@@ -127,6 +127,16 @@ namespace {
 		return std::system((command + " </dev/null").c_str());
 	}
 	/**
+	 * @brief Функция проверки наличия у эталона мок-сервера сообщений CMP
+	 *
+	 * @return признак того, что openssl cmp ведёт ключ -use_mock_srv
+	 *
+	 */
+	static bool __nts_mocked__() noexcept {
+		// Спрашиваем подсказку эталона и ищем ключ мок-сервера
+		return (__nts_shell__("openssl cmp -help 2>&1 | grep -q use_mock_srv") == 0);
+	}
+	/**
 	 * @brief Песочница файлов проверки
 	 *
 	 */
@@ -788,6 +798,10 @@ TEST(CmpTest, OpensslAcceptsOurs) {
 	if(__nts_slurp__(edition).find("LibreSSL") != std::string::npos)
 		// Пропускаем интероп без подкоманды cmp у эталона
 		GTEST_SKIP() << "LibreSSL без подкоманды cmp";
+	// Если эталон без мок-сервера (нет у OpenSSL 1.0.2)
+	if(!__nts_mocked__())
+		// Пропускаем сличение без мок-сервера эталона
+		GTEST_SKIP() << "openssl cmp без -use_mock_srv";
 	// Пароль общего секрета
 	static const char * PASSWORD = "12345";
 	// Запись сертификата и набор блоков PEM
@@ -968,6 +982,10 @@ TEST(CmpTest, OpensslRefusals) {
 	if(__nts_shell__("openssl cmp -help >/dev/null 2>&1") != 0)
 		// Пропускаем интероп без эталона
 		GTEST_SKIP() << "openssl cmp is not available";
+	// Если эталон без мок-сервера (нет у OpenSSL 1.0.2)
+	if(!__nts_mocked__())
+		// Пропускаем сличение без мок-сервера эталона
+		GTEST_SKIP() << "openssl cmp без -use_mock_srv";
 	// Пароль общего секрета
 	static const char * PASSWORD = "12345";
 	// Запись сертификата и набор блоков PEM

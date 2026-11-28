@@ -600,6 +600,12 @@ TEST(FuzzerTest, OpensslRefusals){
 		if(std::system("command -v openssl >/dev/null 2>&1") != 0)
 			// Пропускаем проверку без эталона OpenSSL
 			GTEST_SKIP() << "openssl отсутствует в среде исполнения";
+		// Способности системного openssl, снятые щупами
+		const toolkit_t toolkit = __nts_inspect__();
+		// Если эталон не умеет TLS 1.3 (например, системный OpenSSL 1.0.2)
+		if(!toolkit.tls13)
+			// Пропускаем сличение: без TLS 1.3 эталон не покажет отвержение записи
+			GTEST_SKIP() << "openssl без TLS 1.3: сличение отвержения записи пропущено";
 		// Подлинность стороны сервера
 		context::credential_t credentials;
 		// Читаем классическую подлинность ec256, чтобы отказ зависел только от записи
