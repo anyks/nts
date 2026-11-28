@@ -110,3 +110,8 @@ if (CMAKE_BUILD_LIBFUZZER)
     endif (OPENSSL_FOUND)
 endif()
 
+# Под системами Sun функции сокетов живут в отдельных библиотеках
+if(CMAKE_SYSTEM_NAME STREQUAL "SunOS")
+	target_link_libraries(${TEST_FUZZER_NAME} socket nsl)
+endif()
+

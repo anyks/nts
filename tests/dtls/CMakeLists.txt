@@ -18,3 +18,8 @@ target_link_libraries(${TEST_DTLS_NAME} ${NTS_LIB_NAME}_test GTest::gtest_main $
 
 # Регистрируем цель проверок
 add_test(NAME ${TEST_DTLS_NAME} COMMAND ${TEST_DTLS_NAME})
+
+# Под системами Sun функции сокетов живут в отдельных библиотеках
+if(CMAKE_SYSTEM_NAME STREQUAL "SunOS")
+	target_link_libraries(${TEST_DTLS_NAME} socket nsl)
+endif()
