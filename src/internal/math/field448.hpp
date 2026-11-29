@@ -231,19 +231,19 @@ namespace nts {
 				 *          четвёртую конечности. Две волны переносов приводят элемент к запасу
 				 *          не больше трёх сверх маски.
 				 *
-				 * @param r      сводимые широкие разряды произведения
-				 * @param result место, в которое помещается произведение
+				 * @param reducible сводимые широкие разряды произведения
+				 * @param result    место, в которое помещается произведение
 				 *
 				 */
-				static __NTS_INLINE__ void finish(const wide_t (&r)[LIMBS], element_t & result) noexcept {
+				static __NTS_INLINE__ void finish(const wide_t (&reducible)[LIMBS], element_t & result) noexcept {
 					// Цепочка переносов между разрядами
-					wide_t carry = 0;
+					wide_t carry = static_cast <wide_t> (0);
 					/**
 					 * Выполняем перебор разрядов произведения
 					 */
 					for(size_t i = 0; i < LIMBS; i++){
 						// Очередной разряд с переносом от предыдущего
-						const wide_t item = (r[i] + carry);
+						const wide_t item = (reducible[i] + carry);
 						// Записываем младшие разряды очередной конечности
 						result.limbs[i] = static_cast <uint64_t> (item & MASK);
 						// Запоминаем перенос в следующий разряд
@@ -282,7 +282,7 @@ namespace nts {
 				 */
 				static __NTS_INLINE__ void multiply(const element_t & first, const element_t & second, element_t & result) noexcept {
 					// Сырые суммы столбцов произведения
-					wide_t s[(LIMBS * 2)] = {};
+					wide_t square[(LIMBS * 2)] = {};
 					/**
 					 * Выполняем перебор строк произведения
 					 */
@@ -292,49 +292,49 @@ namespace nts {
 						 */
 						for(size_t j = 0; j < LIMBS; j++)
 							// Прибавляем произведение конечностей к сырой сумме столбца
-							s[(i + j)] += (static_cast <wide_t> (first.limbs[i]) * second.limbs[j]);
+							square[(i + j)] += (static_cast <wide_t> (first.limbs[i]) * second.limbs[j]);
 					}
-					// Перенос между разрядами
-					wide_t carry = 0;
 					// Разряды произведения с масками
-					wide_t t[(LIMBS * 2)];
+					wide_t masks[(LIMBS * 2)];
+					// Перенос между разрядами
+					wide_t carry = static_cast <wide_t> (0);
 					/**
 					 * Выполняем перебор разрядов произведения
 					 */
-					for(size_t k = 0; k < (LIMBS * 2); k++){
+					for(size_t j = 0; j < (LIMBS * 2); j++){
 						// Очередной разряд с переносом от предыдущего
-						const wide_t item = (s[k] + carry);
+						const wide_t item = (square[j] + carry);
 						// Записываем младшие разряды очередного разряда
-						t[k] = (item & MASK);
+						masks[j] = (item & MASK);
 						// Запоминаем перенос в следующий разряд
 						carry = (item >> 56);
 					}
 					// Перенос за старший разряд, приведённый к слову
 					const uint64_t extra = static_cast <uint64_t> (carry);
 					// Сводим перенос за старший разряд в нулевую конечность
-					t[0] += (2 * extra);
+					masks[0] += (2 * extra);
 					// Сводим перенос за старший разряд в четвёртую конечность
-					t[4] += (3 * extra);
+					masks[4] += (3 * extra);
 					// Сводимые разряды произведения
-					wide_t r[LIMBS];
+					wide_t reducible[LIMBS];
 					// Сводим нулевой разряд
-					r[0] = (t[0] + t[8] + t[12]);
+					reducible[0] = (masks[0] + masks[8] + masks[12]);
 					// Сводим первый разряд
-					r[1] = (t[1] + t[9] + t[13]);
+					reducible[1] = (masks[1] + masks[9] + masks[13]);
 					// Сводим второй разряд
-					r[2] = (t[2] + t[10] + t[14]);
+					reducible[2] = (masks[2] + masks[10] + masks[14]);
 					// Сводим третий разряд
-					r[3] = (t[3] + t[11] + t[15]);
+					reducible[3] = (masks[3] + masks[11] + masks[15]);
 					// Сводим четвёртый разряд с удвоенным восьмым
-					r[4] = (t[4] + t[8] + (t[12] << 1));
+					reducible[4] = (masks[4] + masks[8] + (masks[12] << 1));
 					// Сводим пятый разряд с удвоенным девятым
-					r[5] = (t[5] + t[9] + (t[13] << 1));
+					reducible[5] = (masks[5] + masks[9] + (masks[13] << 1));
 					// Сводим шестой разряд с удвоенным десятым
-					r[6] = (t[6] + t[10] + (t[14] << 1));
+					reducible[6] = (masks[6] + masks[10] + (masks[14] << 1));
 					// Сводим старший разряд с удвоенным одиннадцатым
-					r[7] = (t[7] + t[11] + (t[15] << 1));
+					reducible[7] = (masks[7] + masks[11] + (masks[15] << 1));
 					// Завершаем сведение переносами
-					finish(r, result);
+					finish(reducible, result);
 				}
 				/**
 				 * @brief Функция возведения элемента поля в квадрат
@@ -353,27 +353,27 @@ namespace nts {
 				 */
 				static __NTS_INLINE__ void square(const element_t & value, element_t & result) noexcept {
 					// Сырые суммы столбцов квадрата
-					wide_t s[(LIMBS * 2)] = {};
+					wide_t square[(LIMBS * 2)] = {};
 					/**
 					 * Выполняем перебор разрядов квадрата
 					 */
-					for(size_t k = 0; k < (LIMBS * 2); k++){
+					for(size_t i = 0; i < (LIMBS * 2); i++){
 						// Накопитель сырой суммы столбца
-						wide_t sum = 0;
+						wide_t sum = static_cast <wide_t> (0);
 						// Диагональное произведение на чётном разряде
-						if((k % 2) == 0)
+						if((i % 2) == 0)
 							// Прибавляем квадрат конечности с номером половины разряда
-							sum += (static_cast <wide_t> (value.limbs[k / 2]) * value.limbs[k / 2]);
+							sum += (static_cast <wide_t> (value.limbs[i / 2]) * value.limbs[i / 2]);
 						/**
 						 * Выполняем перебор перекрёстных пар разряда
 						 */
-						for(size_t i = ((k > (LIMBS - 1)) ? (k - (LIMBS - 1)) : 0); i <= (k / 2); i++){
+						for(size_t j = ((i > (LIMBS - 1)) ? (i - (LIMBS - 1)) : 0); j <= (i / 2); j++){
 							// Номер встречной конечности пары
-							const size_t opposite = (k - i);
+							const size_t opposite = (i - j);
 							// Удвоенное произведение строгой пары
-							const wide_t item = (static_cast <wide_t> (value.limbs[i]) * value.limbs[opposite]);
+							const wide_t item = (static_cast <wide_t> (value.limbs[j]) * value.limbs[opposite]);
 							// Прибавляем произведение дважды: пара входит двумя порядками
-							if(i < opposite){
+							if(j < opposite){
 								// Прибавляем первое вхождение пары
 								sum += item;
 								// Прибавляем второе вхождение пары
@@ -381,49 +381,49 @@ namespace nts {
 							}
 						}
 						// Запоминаем сырую сумму столбца
-						s[k] = sum;
+						square[i] = sum;
 					}
 					// Разряды квадрата с масками
-					wide_t t[(LIMBS * 2)];
+					wide_t masks[(LIMBS * 2)];
 					// Перенос между разрядами
-					wide_t carry = 0;
+					wide_t carry = static_cast <wide_t> (0);
 					/**
 					 * Выполняем перебор разрядов квадрата
 					 */
-					for(size_t k = 0; k < (LIMBS * 2); k++){
+					for(size_t i = 0; i < (LIMBS * 2); i++){
 						// Очередной разряд с переносом от предыдущего
-						const wide_t item = (s[k] + carry);
+						const wide_t item = (square[i] + carry);
 						// Записываем младшие разряды очередного разряда
-						t[k] = (item & MASK);
+						masks[i] = (item & MASK);
 						// Запоминаем перенос в следующий разряд
 						carry = (item >> 56);
 					}
 					// Перенос за старший разряд, приведённый к слову
 					const uint64_t extra = static_cast <uint64_t> (carry);
 					// Сводим перенос за старший разряд в нулевую конечность
-					t[0] += (2 * extra);
+					masks[0] += (2 * extra);
 					// Сводим перенос за старший разряд в четвёртую конечность
-					t[4] += (3 * extra);
+					masks[4] += (3 * extra);
 					// Сводимые разряды квадрата
-					wide_t r[LIMBS];
+					wide_t reducible[LIMBS];
 					// Сводим нулевой разряд
-					r[0] = (t[0] + t[8] + t[12]);
+					reducible[0] = (masks[0] + masks[8] + masks[12]);
 					// Сводим первый разряд
-					r[1] = (t[1] + t[9] + t[13]);
+					reducible[1] = (masks[1] + masks[9] + masks[13]);
 					// Сводим второй разряд
-					r[2] = (t[2] + t[10] + t[14]);
+					reducible[2] = (masks[2] + masks[10] + masks[14]);
 					// Сводим третий разряд
-					r[3] = (t[3] + t[11] + t[15]);
+					reducible[3] = (masks[3] + masks[11] + masks[15]);
 					// Сводим четвёртый разряд с удвоенным восьмым
-					r[4] = (t[4] + t[8] + (t[12] << 1));
+					reducible[4] = (masks[4] + masks[8] + (masks[12] << 1));
 					// Сводим пятый разряд с удвоенным девятым
-					r[5] = (t[5] + t[9] + (t[13] << 1));
+					reducible[5] = (masks[5] + masks[9] + (masks[13] << 1));
 					// Сводим шестой разряд с удвоенным десятым
-					r[6] = (t[6] + t[10] + (t[14] << 1));
+					reducible[6] = (masks[6] + masks[10] + (masks[14] << 1));
 					// Сводим старший разряд с удвоенным одиннадцатым
-					r[7] = (t[7] + t[11] + (t[15] << 1));
+					reducible[7] = (masks[7] + masks[11] + (masks[15] << 1));
 					// Завершаем сведение переносами
-					finish(r, result);
+					finish(reducible, result);
 				}
 				/**
 				 * @brief Функция умножения элемента поля на малое число
@@ -435,7 +435,7 @@ namespace nts {
 				 */
 				static __NTS_INLINE__ void scale(const element_t & value, const uint64_t factor, element_t & result) noexcept {
 					// Перенос между конечностями
-					wide_t carry = 0;
+					wide_t carry = static_cast <wide_t> (0);
 					/**
 					 * Выполняем перебор конечностей элемента
 					 */
