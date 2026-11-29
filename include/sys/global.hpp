@@ -51,20 +51,20 @@
 #if defined(_MSC_VER) || defined(WIN64) || defined(_WIN64) || defined(__WIN64__) || defined(WIN32) || defined(_WIN32) || defined(__WIN32__) || defined(__NT__)
 	/**
 	 * \~russian
-	 * Экспорт символов из динамической библиотеки
+	 * @brief Экспорт символов из динамической библиотеки
 	 *
 	 * \~english
-	 * Exporting symbols from a dynamic library
+	 * @brief Exporting symbols from a dynamic library
 	 *
 	 * \~
 	 */
 	#define __NTS_DECL_EXPORT__ __declspec(dllexport)
 	/**
 	 * \~russian
-	 * Импорт символов из динамической библиотеки
+	 * @brief Импорт символов из динамической библиотеки
 	 *
 	 * \~english
-	 * Importing symbols from a dynamic library
+	 * @brief Importing symbols from a dynamic library
 	 *
 	 * \~
 	 */
@@ -75,20 +75,20 @@
 #else
 	/**
 	 * \~russian
-	 * Экспорт символов из динамической библиотеки
+	 * @brief Экспорт символов из динамической библиотеки
 	 *
 	 * \~english
-	 * Exporting symbols from a dynamic library
+	 * @brief Exporting symbols from a dynamic library
 	 *
 	 * \~
 	 */
 	#define __NTS_DECL_EXPORT__ __attribute__((visibility("default")))
 	/**
 	 * \~russian
-	 * Импорт символов из динамической библиотеки
+	 * @brief Импорт символов из динамической библиотеки
 	 *
 	 * \~english
-	 * Importing symbols from a dynamic library
+	 * @brief Importing symbols from a dynamic library
 	 *
 	 * \~
 	 */
@@ -101,10 +101,10 @@
 #if defined(NTS_STATICLIB)
 	/**
 	 * \~russian
-	 * Обозначение символов, доступных снаружи библиотеки
+	 * @brief Обозначение символов, доступных снаружи библиотеки
 	 *
 	 * \~english
-	 * Designation of symbols accessible from outside the library
+	 * @brief Designation of symbols accessible from outside the library
 	 *
 	 * \~
 	 */
@@ -115,10 +115,10 @@
 #elif defined(NTS_SHARED_LIBRARY_EXPORT)
 	/**
 	 * \~russian
-	 * Обозначение символов, доступных снаружи библиотеки
+	 * @brief Обозначение символов, доступных снаружи библиотеки
 	 *
 	 * \~english
-	 * Designation of symbols accessible from outside the library
+	 * @brief Designation of symbols accessible from outside the library
 	 *
 	 * \~
 	 */
@@ -129,10 +129,10 @@
 #else
 	/**
 	 * \~russian
-	 * Обозначение символов, доступных снаружи библиотеки
+	 * @brief Обозначение символов, доступных снаружи библиотеки
 	 *
 	 * \~english
-	 * Designation of symbols accessible from outside the library
+	 * @brief Designation of symbols accessible from outside the library
 	 *
 	 * \~
 	 */
@@ -141,7 +141,7 @@
 
 /**
  * \~russian
- * Принудительное встраивание вызова
+ * @brief Принудительное встраивание вызова
  *
  * @note Обычного inline здесь мало: собиратель судит о встраивании по размеру тела,
  *       а внутренние преобразования шифров и хешей велики телом и при этом зовутся
@@ -153,7 +153,7 @@
  *       машинные ветви шифров и хешей там пока идут переносимым путём
  *
  * \~english
- * Forced inlining of a call
+ * @brief Forced inlining of a call
  *
  * @note A plain inline is not enough here: the compiler judges inlining by the size of the body,
  *       and the internal transformations of the ciphers and hashes are large in body and yet are
@@ -169,50 +169,50 @@
 #if defined(_MSC_VER)
 	/**
 	 * \~russian
-	 * Принудительная подстановка средствами Visual Studio
+	 * @brief Встраивание по усмотрению оптимизатора Visual Studio
 	 *
 	 * \~english
-	 * Forced substitution using Visual Studio tools
+	 * @brief Inlining at the Visual Studio optimizer's discretion
 	 *
 	 * \~
 	 */
-	#define __NTS_INLINE__ __forceinline
+	#define __NTS_INLINE__ inline __declspec(inline)
 	/**
 	 * \~russian
-	 * Обозначение вызова, встраивание которого запрещено
+	 * @brief Обозначение вызова, встраивание которого запрещено
 	 *
 	 * \~english
-	 * Designation of a call that is prohibited from being embedded
+	 * @brief Designation of a call that is prohibited from being embedded
 	 *
 	 * \~
 	 */
 	#define __NTS_NO_INLINE__ __declspec(noinline)
 /**
  * \~russian
- * Если компилятор принадлежит к семейству GCC или Clang
+ * @brief Если компилятор принадлежит к семейству GCC или Clang
  *
  * \~english
- * If the compiler belongs to the GCC or Clang family
+ * @brief If the compiler belongs to the GCC or Clang family
  *
  * \~
  */
 #else
 	/**
 	 * \~russian
-	 * Принудительная подстановка средствами GCC и Clang
+	 * @brief Принудительная подстановка средствами GCC и Clang
 	 *
 	 * \~english
-	 * Forced inlining via GCC and Clang
+	 * @brief Forced inlining via GCC and Clang
 	 *
 	 * \~
 	 */
 	#define __NTS_INLINE__ inline __attribute__((always_inline))
 	/**
 	 * \~russian
-	 * Обозначение вызова, встраивание которого запрещено
+	 * @brief Обозначение вызова, встраивание которого запрещено
 	 *
 	 * \~english
-	 * Designation of a call that is prohibited from being embedded
+	 * @brief Designation of a call that is prohibited from being embedded
 	 *
 	 * \~
 	 */
@@ -221,7 +221,7 @@
 
 /**
  * \~russian
- * Признак сборки под ASan без оптимизации
+ * @brief Признак сборки под ASan без оптимизации
  *
  * @note Ядра на ассемблере x86-64 занимают все четырнадцать регистров общего назначения,
  *       а ASan без оптимизации держит адреса своего стека в регистрах, и собиратель
@@ -231,7 +231,7 @@
  *       gcc объявляет признак ASan сам, clang отвечает на вопрос о свойстве
  *
  * \~english
- * The flag of the ASan build without optimization
+ * @brief The flag of the ASan build without optimization
  *
  * @note The x86-64 assembler kernels occupy all fourteen general-purpose registers,
  *       and ASan without optimization keeps the addresses of its stack in registers, and the
@@ -249,10 +249,10 @@
 	#if defined(__SANITIZE_ADDRESS__)
 		/**
 		 * \~russian
-		 * Признак сборки под ASan без оптимизации
+		 * @brief Признак сборки под ASan без оптимизации
 		 *
 		 * \~english
-		 * Build configuration for ASan without optimization
+		 * @brief Build configuration for ASan without optimization
 		 *
 		 * \~
 		 */
@@ -267,10 +267,10 @@
 		#if __has_feature(address_sanitizer)
 			/**
 			 * \~russian
-			 * Признак сборки под ASan без оптимизации
+			 * @brief Признак сборки под ASan без оптимизации
 			 *
 			 * \~english
-			 * Build configuration for ASan without optimization
+			 * @brief Build configuration for ASan without optimization
 			 *
 			 * \~
 			 */
@@ -281,7 +281,7 @@
 
 /**
  * \~russian
- * Признаки сборки под собирателем Microsoft Visual C++ по целевой архитектуре
+ * @brief Признаки сборки под собирателем Microsoft Visual C++ по целевой архитектуре
  *
  * @note Сами по себе _M_X64, _M_AMD64 и _M_ARM64 признаком собирателя не служат:
  *       mingw-w64 объявляет их в собственных системных заголовках, и довольно
@@ -293,7 +293,7 @@
  *       оттого стены ядер пользуют готовые признаки вместо пары условий
  *
  * \~english
- * The flags of the Microsoft Visual C++ build by target architecture
+ * @brief The flags of the Microsoft Visual C++ build by target architecture
  *
  * @note The _M_X64, _M_AMD64 and _M_ARM64 alone are not the compiler sign:
  *       mingw-w64 declares them in its own system headers, and the inclusion
@@ -310,10 +310,10 @@
 #if defined(_MSC_VER) && defined(_M_X64)
 	/**
 	 * \~russian
-	 * Признак сборки под x86-64 собирателем Microsoft Visual C++
+	 * @brief Признак сборки под x86-64 собирателем Microsoft Visual C++
 	 *
 	 * \~english
-	 * Indication of a build for x86-64 using the Microsoft Visual C++ compiler
+	 * @brief Indication of a build for x86-64 using the Microsoft Visual C++ compiler
 	 *
 	 * \~
 	 */
@@ -326,10 +326,10 @@
 #if defined(_MSC_VER) && (defined(_M_ARM64) || defined(_M_ARM64EC))
 	/**
 	 * \~russian
-	 * Признак сборки под ARM64 собирателем Microsoft Visual C++
+	 * @brief Признак сборки под ARM64 собирателем Microsoft Visual C++
 	 *
 	 * \~english
-	 * Indication of a build for ARM64 by the Microsoft Visual C++ compiler
+	 * @brief Indication of a build for ARM64 by the Microsoft Visual C++ compiler
 	 *
 	 * \~
 	 */
