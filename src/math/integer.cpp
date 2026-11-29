@@ -3548,22 +3548,22 @@ namespace {
 			// Выходы рядов
 			uint64_t out0 = 0, out1 = 0, out2 = 0, out3 = 0;
 			// Промежуточное значение
-			wide_t item = 0;
+			wide_t item = static_cast <wide_t> (0);
 			/**
 			 * Шаг ряда на слове c со входом in
 			 */
 			#define __NTS_SHRINK_STEP__(c, in, lift, reducer, out) \
-			item = (static_cast <wide_t> (reducer) * modulus[c] + (in) + lift); \
-			out = static_cast <uint64_t> (item); \
-			lift = static_cast <uint64_t> (item >> 64);
+					item = (static_cast <wide_t> (reducer) * modulus[c] + (in) + lift); \
+					out = static_cast <uint64_t> (item); \
+					lift = static_cast <uint64_t> (item >> 64);
 			/**
 			 * Первый шаг ряда: множитель приведения и обнуление слова
 			 */
 			#define __NTS_SHRINK_FIRST__(in, lift, reducer, out) \
-			reducer = ((in) * inverse); \
-			item = (static_cast <wide_t> (reducer) * modulus[0] + (in)); \
-			out = static_cast <uint64_t> (item); \
-			lift = static_cast <uint64_t> (item >> 64);
+					reducer = ((in) * inverse); \
+					item = (static_cast <wide_t> (reducer) * modulus[0] + (in)); \
+					out = static_cast <uint64_t> (item); \
+					lift = static_cast <uint64_t> (item >> 64);
 			// Пролог: первый ряд начинается первым шагом
 			__NTS_SHRINK_FIRST__(buffer[0], lift0, reducer0, out0)
 			// Пролог: второй ряд вступает первым шагом
@@ -4093,7 +4093,7 @@ namespace {
 	 */
 	static __NTS_NO_INLINE__ uint64_t __nts_modulo__(const uint64_t * data, const size_t count, const uint64_t divisor) noexcept {
 		// Накапливаемый остаток
-		wide_t result = 0;
+		wide_t result = static_cast <wide_t> (0);
 		/**
 		 * Перебираем слова от старшего к младшему
 		 */
@@ -4477,10 +4477,14 @@ namespace {
 		 *
 		 */
 		typedef struct Transition {
-			int64_t firstRowFirst; // Множитель первого числа в первой строке
-			int64_t firstRowSecond; // Множитель второго числа в первой строке
-			int64_t secondRowFirst; // Множитель первого числа во второй строке
-			int64_t secondRowSecond; // Множитель второго числа во второй строке
+			// Множитель первого числа в первой строке
+			int64_t firstRowFirst = 0;
+			// Множитель второго числа в первой строке
+			int64_t firstRowSecond = 0;
+			// Множитель первого числа во второй строке
+			int64_t secondRowFirst = 0;
+			// Множитель второго числа во второй строке
+			int64_t secondRowSecond = 0;
 		} transition_t;
 
 		/**
