@@ -433,7 +433,7 @@ namespace {
 	 * @param invert признак обращения порядка раундовых ключей (расшифрование)
 	 *
 	 */
-	static __NTS_INLINE__ void __nts_circles__(uint32_t & left, uint32_t & right, const uint64_t * rounds, const bool invert) noexcept {
+	static __NTS_FORCE_INLINE__ void __nts_circles__(uint32_t & left, uint32_t & right, const uint64_t * rounds, const bool invert) noexcept {
 		/**
 		 * Перебираем круги Фейстеля
 		 */
@@ -457,7 +457,7 @@ namespace {
 	 * @return       преобразованный блок
 	 *
 	 */
-	static __NTS_INLINE__ uint64_t __nts_transform__(const uint64_t block, const uint64_t * rounds, const bool invert) noexcept {
+	static __NTS_FORCE_INLINE__ uint64_t __nts_transform__(const uint64_t block, const uint64_t * rounds, const bool invert) noexcept {
 		// Блок после начальной перестановки
 		const uint64_t permuted = __nts_entering__(block);
 		// Левая и правая половины блока

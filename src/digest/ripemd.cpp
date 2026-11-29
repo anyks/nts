@@ -214,7 +214,7 @@ namespace {
 	 * @param message слова блока сообщения
 	 *
 	 */
-	static __NTS_INLINE__ void __nts_left_step__(uint32_t & first, uint32_t & second, uint32_t & third, uint32_t & fourth, uint32_t & fifth, const uint32_t * message) noexcept {
+	static __NTS_FORCE_INLINE__ void __nts_left_step__(uint32_t & first, uint32_t & second, uint32_t & third, uint32_t & fourth, uint32_t & fifth, const uint32_t * message) noexcept {
 		// Номер круга шага
 		constexpr size_t round = (STEP / 16);
 		// Временное слово: сумма первого рабочего слова, функции круга, слова сообщения и константы круга
@@ -244,7 +244,7 @@ namespace {
 	 * @param message слова блока сообщения
 	 *
 	 */
-	static __NTS_INLINE__ void __nts_right_step__(uint32_t & first, uint32_t & second, uint32_t & third, uint32_t & fourth, uint32_t & fifth, const uint32_t * message) noexcept {
+	static __NTS_FORCE_INLINE__ void __nts_right_step__(uint32_t & first, uint32_t & second, uint32_t & third, uint32_t & fourth, uint32_t & fifth, const uint32_t * message) noexcept {
 		// Номер круга шага
 		constexpr size_t round = (STEP / 16);
 		// Временное слово: сумма первого рабочего слова, функции круга, слова сообщения и константы круга
@@ -278,7 +278,7 @@ namespace {
 	 * @param steps   перечень номеров шагов
 	 *
 	 */
-	static __NTS_INLINE__ void passSteps(uint32_t & leftA, uint32_t & leftB, uint32_t & leftC, uint32_t & leftD, uint32_t & leftE,
+	static __NTS_FORCE_INLINE__ void passSteps(uint32_t & leftA, uint32_t & leftB, uint32_t & leftC, uint32_t & leftD, uint32_t & leftE,
 	                                      uint32_t & rightA, uint32_t & rightB, uint32_t & rightC, uint32_t & rightD, uint32_t & rightE,
 	                                      const uint32_t * message, const std::index_sequence <STEP...> &) noexcept {
 		// Шаг обоих потоков для каждого номера шага: потоки независимы и идут вперемежку

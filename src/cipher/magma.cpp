@@ -152,7 +152,7 @@ namespace {
 		 * @return      итог раундового преобразования
 		 *
 		 */
-		static __NTS_INLINE__ uint32_t __nts_round__(const uint32_t value, const uint32_t key) noexcept {
+		static __NTS_FORCE_INLINE__ uint32_t __nts_round__(const uint32_t value, const uint32_t key) noexcept {
 			// Сложение преобразуемого слова с раундовым ключом
 			const uint32_t item = (value + key);
 			// Выводим итог преобразования, собранный из слагаемых по байтам слова
@@ -174,7 +174,7 @@ namespace {
 		 * @return      слово с подставленными полубайтами
 		 *
 		 */
-		static __NTS_INLINE__ uint32_t __nts_substitute__(const uint32_t value) noexcept {
+		static __NTS_FORCE_INLINE__ uint32_t __nts_substitute__(const uint32_t value) noexcept {
 			// Собираемое слово итога подстановки
 			uint32_t result = 0;
 			/**
@@ -198,7 +198,7 @@ namespace {
 		 * @return      итог раундового преобразования
 		 *
 		 */
-		static __NTS_INLINE__ uint32_t __nts_round__(const uint32_t value, const uint32_t key) noexcept {
+		static __NTS_FORCE_INLINE__ uint32_t __nts_round__(const uint32_t value, const uint32_t key) noexcept {
 			// Подстановка полубайтов суммы слова и раундового ключа
 			const uint32_t item = __nts_substitute__(value + key);
 			// Выводим итог кругового сдвига подставленного слова
@@ -297,7 +297,7 @@ namespace {
 	 * @param result  место, в которое помещается преобразованный блок
 	 *
 	 */
-	static __NTS_INLINE__ void __nts_process__(const uint32_t * keys, const uint8_t * source, uint8_t * result) noexcept {
+	static __NTS_FORCE_INLINE__ void __nts_process__(const uint32_t * keys, const uint8_t * source, uint8_t * result) noexcept {
 		// Разбираем старшую половину преобразуемого блока
 		uint32_t high = __nts_load__(source);
 		// Разбираем младшую половину преобразуемого блока

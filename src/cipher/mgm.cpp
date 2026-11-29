@@ -422,7 +422,7 @@ namespace {
 	 * @param lo     место, в которое помещается младшая половина произведения
 	 *
 	 */
-	static __NTS_INLINE__ void __nts_product__(const uint64_t first, const uint64_t second, uint64_t & hi, uint64_t & lo) noexcept {
+	static __NTS_FORCE_INLINE__ void __nts_product__(const uint64_t first, const uint64_t second, uint64_t & hi, uint64_t & lo) noexcept {
 		/**
 		 * Если умножение без переносов делает сама машина
 		 */
@@ -466,7 +466,7 @@ namespace {
 	 * @param result место, в которое помещается произведение
 	 *
 	 */
-	static __NTS_INLINE__ void __nts_multiply128__(const uint8_t * first, const uint8_t * second, uint8_t * result) noexcept {
+	static __NTS_FORCE_INLINE__ void __nts_multiply128__(const uint8_t * first, const uint8_t * second, uint8_t * result) noexcept {
 		// Остаток многочлена поля, которому равен разряд w^128
 		static constexpr uint64_t REMAINDER = 0x87;
 		// Читаем старшую половину первого сомножителя
@@ -537,7 +537,7 @@ namespace {
 	 * @param result место, в которое помещается произведение
 	 *
 	 */
-	static __NTS_INLINE__ void __nts_multiply64__(const uint8_t * first, const uint8_t * second, uint8_t * result) noexcept {
+	static __NTS_FORCE_INLINE__ void __nts_multiply64__(const uint8_t * first, const uint8_t * second, uint8_t * result) noexcept {
 		// Остаток многочлена поля, которому равен разряд w^64
 		static constexpr uint64_t REMAINDER = 0x1B;
 		// Половины произведения сомножителей
@@ -571,7 +571,7 @@ namespace {
 	 * @param size   размер перемножаемых блоков
 	 *
 	 */
-	static __NTS_INLINE__ void __nts_multiply__(const uint8_t * first, const uint8_t * second, uint8_t * result, const size_t size) noexcept {
+	static __NTS_FORCE_INLINE__ void __nts_multiply__(const uint8_t * first, const uint8_t * second, uint8_t * result, const size_t size) noexcept {
 		// Если перемножаются блоки длиной 128 разрядов
 		if(size == 16)
 			// Умножение блоков в поле GF(2^128)

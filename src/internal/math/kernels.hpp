@@ -4012,7 +4012,7 @@ namespace nts {
 					 * @param result  место, в которое помещается произведение
 					 *
 					 */
-					static __NTS_INLINE__ void multiplyMinus4Msvc(const uint64_t * first, const uint64_t * second, const uint64_t tail, const uint64_t * modulus, uint64_t * result) noexcept {
+					static __NTS_FORCE_INLINE__ void multiplyMinus4Msvc(const uint64_t * first, const uint64_t * second, const uint64_t tail, const uint64_t * modulus, uint64_t * result) noexcept {
 						// Слова первого сомножителя, снятые в регистры
 						const uint64_t first0 = first[0], first1 = first[1], first2 = first[2], first3 = first[3];
 						// Слова второго сомножителя, снятые в регистры
@@ -4240,7 +4240,7 @@ namespace nts {
 					 * @param result  место, в которое помещается квадрат
 					 *
 					 */
-					static __NTS_INLINE__ void squareMinus4Msvc(const uint64_t * value, const uint64_t tail, const uint64_t * modulus, uint64_t * result) noexcept {
+					static __NTS_FORCE_INLINE__ void squareMinus4Msvc(const uint64_t * value, const uint64_t tail, const uint64_t * modulus, uint64_t * result) noexcept {
 						// Слова возводимого числа, снятые в регистры
 						const uint64_t value0 = value[0], value1 = value[1], value2 = value[2], value3 = value[3];
 						// Полный квадрат в восемь слов
@@ -4450,7 +4450,7 @@ namespace nts {
 					 * @param result  место, в которое помещается сумма
 					 *
 					 */
-					static __NTS_INLINE__ void addMod4Msvc(const uint64_t * first, const uint64_t * second, const uint64_t * modulus, uint64_t * result) noexcept {
+					static __NTS_FORCE_INLINE__ void addMod4Msvc(const uint64_t * first, const uint64_t * second, const uint64_t * modulus, uint64_t * result) noexcept {
 						// Слова первого слагаемого, снятые в регистры
 						const uint64_t first0 = first[0], first1 = first[1], first2 = first[2], first3 = first[3];
 						// Слова второго слагаемого, снятые в регистры
@@ -4507,7 +4507,7 @@ namespace nts {
 					 * @param result  место, в которое помещается разность
 					 *
 					 */
-					static __NTS_INLINE__ void subtractMod4Msvc(const uint64_t * first, const uint64_t * second, const uint64_t * modulus, uint64_t * result) noexcept {
+					static __NTS_FORCE_INLINE__ void subtractMod4Msvc(const uint64_t * first, const uint64_t * second, const uint64_t * modulus, uint64_t * result) noexcept {
 						// Слова уменьшаемого, снятые в регистры
 						const uint64_t first0 = first[0], first1 = first[1], first2 = first[2], first3 = first[3];
 						// Слова вычитаемого, снятые в регистры

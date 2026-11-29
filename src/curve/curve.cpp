@@ -418,7 +418,7 @@ namespace {
 			 * @param result место, в которое помещается произведение
 			 *
 			 */
-			__NTS_INLINE__ void multiply(const value_t & first, const value_t & second, value_t & result) const noexcept {
+			__NTS_FORCE_INLINE__ void multiply(const value_t & first, const value_t & second, value_t & result) const noexcept {
 				// Умножаем встраиваемым ядром: ядра MULX у простого P-256 по признаку шаблона
 				math::kernel::multiply <WORDS, ADX> (this->layout, first, second, result);
 			}
@@ -429,7 +429,7 @@ namespace {
 			 * @param result место, в которое помещается квадрат
 			 *
 			 */
-			__NTS_INLINE__ void square(const value_t & value, value_t & result) const noexcept {
+			__NTS_FORCE_INLINE__ void square(const value_t & value, value_t & result) const noexcept {
 				// Возводим в квадрат встраиваемым ядром: ядра MULX у простого P-256 по признаку шаблона
 				math::kernel::square <WORDS, ADX> (this->layout, value, result);
 			}
@@ -441,7 +441,7 @@ namespace {
 			 * @param result место, в которое помещается сумма
 			 *
 			 */
-			__NTS_INLINE__ void add(const value_t & first, const value_t & second, value_t & result) const noexcept {
+			__NTS_FORCE_INLINE__ void add(const value_t & first, const value_t & second, value_t & result) const noexcept {
 				// Складываем встраиваемым ядром
 				math::kernel::add <WORDS> (this->layout, first, second, result);
 			}
@@ -453,7 +453,7 @@ namespace {
 			 * @param result место, в которое помещается разность
 			 *
 			 */
-			__NTS_INLINE__ void subtract(const value_t & first, const value_t & second, value_t & result) const noexcept {
+			__NTS_FORCE_INLINE__ void subtract(const value_t & first, const value_t & second, value_t & result) const noexcept {
 				// Вычитаем встраиваемым ядром
 				math::kernel::subtract <WORDS> (this->layout, first, second, result);
 			}
@@ -466,7 +466,7 @@ namespace {
 			 * @param result место, в которое помещается выбранное значение
 			 *
 			 */
-			__NTS_INLINE__ void choose(const uint64_t mask, const value_t & first, const value_t & second, value_t & result) const noexcept {
+			__NTS_FORCE_INLINE__ void choose(const uint64_t mask, const value_t & first, const value_t & second, value_t & result) const noexcept {
 				// Выбираем наложением маски
 				math::kernel::choose <WORDS> (mask, first, second, result);
 			}
@@ -477,7 +477,7 @@ namespace {
 			 * @return все единицы, если значение нулевое, и ноль иначе
 			 *
 			 */
-			__NTS_INLINE__ uint64_t zero(const value_t & value) const noexcept {
+			__NTS_FORCE_INLINE__ uint64_t zero(const value_t & value) const noexcept {
 				// Выводим маску равенства нулю
 				return math::kernel::zero <WORDS> (value);
 			}
@@ -488,7 +488,7 @@ namespace {
 			 * @param result место, в которое помещается значение поля
 			 *
 			 */
-			__NTS_INLINE__ void load(const math::number_t & number, value_t & result) const noexcept {
+			__NTS_FORCE_INLINE__ void load(const math::number_t & number, value_t & result) const noexcept {
 				/**
 				* Читаем слова числа по ширине поля
 				*/
@@ -503,7 +503,7 @@ namespace {
 			 * @param result место, в которое помещается значение поля
 			 *
 			 */
-			__NTS_INLINE__ void read(const uint64_t * place, value_t & result) const noexcept {
+			__NTS_FORCE_INLINE__ void read(const uint64_t * place, value_t & result) const noexcept {
 				/**
 				* Читаем слова по ширине поля
 				*/
@@ -518,7 +518,7 @@ namespace {
 			 * @param number число, в которое записываются слова значения
 			 *
 			 */
-			__NTS_INLINE__ void store(const value_t & value, math::number_t & number) const noexcept {
+			__NTS_FORCE_INLINE__ void store(const value_t & value, math::number_t & number) const noexcept {
 				// Обнуляем число: слова выше ширины поля нулевые
 				number = math::number_t();
 				// Записываем слова значения
@@ -540,7 +540,7 @@ namespace {
 			 * @param length количество накапливаемых слов строки: кратно двум
 			 *
 			 */
-			__NTS_INLINE__ void gather(const uint64_t * table, const size_t stride, const size_t count, const uint64_t first, const uint64_t index, uint64_t * result, const size_t length) const noexcept {
+			__NTS_FORCE_INLINE__ void gather(const uint64_t * table, const size_t stride, const size_t count, const uint64_t first, const uint64_t index, uint64_t * result, const size_t length) const noexcept {
 				/**
 				* Выбираем строку таблицы векторными командами NEON
 				*/
