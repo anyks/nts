@@ -1031,8 +1031,10 @@ nts::protect::error_t nts::protect::Protection::seal(const record::type_t type, 
 	 * Выполняем перехват ошибок
 	 */
 	try {
+		// Наращиваем накопитель под заголовок защищённой записи
+		result.resize(offset + record::RECORD_HEADER);
 		// Складываем заголовок защищённой записи в накопитель
-		result.insert(result.end(), associated, associated + record::RECORD_HEADER);
+		::memcpy(result.data() + offset, associated, record::RECORD_HEADER);
 	/**
 	 * Выполняем перехват ошибок
 	 */
@@ -1746,9 +1748,14 @@ nts::protect::error_t nts::protect::Protection::unwrap(const uint64_t sequence, 
 			// Запоминаем отказ метки целостности
 			outcome = error_t::TAG;
 		// Если защита снята
-		else
+		else {
+			// Смещение открытого содержимого в накопителе
+			const size_t start = result.size();
+			// Наращиваем накопитель под открытое содержимое записи
+			result.resize(start + length);
 			// Складываем открытое содержимое записи в накопитель
-			result.insert(result.end(), plain.data(), (plain.data() + length));
+			::memcpy(result.data() + start, plain.data(), length);
+		}
 		// Затирание открытого текста записи
 		wipe(plain.data(), plain.size());
 	/**
@@ -2015,9 +2022,14 @@ nts::protect::error_t nts::protect::Protection::unchain(const uint64_t sequence,
 			// Запоминаем отказ длины
 			outcome = error_t::LENGTH;
 		// Если защита снята
-		else
+		else {
+			// Смещение открытого содержимого в накопителе
+			const size_t start = result.size();
+			// Наращиваем накопитель под открытое содержимое записи
+			result.resize(start + total);
 			// Складываем открытое содержимое записи в накопитель
-			result.insert(result.end(), plain.data(), (plain.data() + total));
+			::memcpy(result.data() + start, plain.data(), total);
+		}
 		// Затирание открытого текста записи
 		wipe(plain.data(), plain.size());
 	/**

@@ -2113,8 +2113,12 @@ context::error_t nts::internal::Engine::emit(const record::type_t type, const vi
 				return failure;
 			// Получаем нарезанные записи содержимого
 			const view_t records = writer.data();
+			// Смещение нарезанных записей в накопителе отправки
+			const size_t start = this->_wire.size();
+			// Наращиваем накопитель отправки под нарезанные записи
+			this->_wire.resize(start + records.size);
 			// Складывание нарезанных записей в накопитель
-			this->_wire.insert(this->_wire.end(), records.data, records.data + records.size);
+			::memcpy(this->_wire.data() + start, records.data, records.size);
 		}
 	/**
 	 * Выполняем перехват ошибок
@@ -15178,8 +15182,12 @@ context::error_t nts::internal::Engine::compatible() noexcept {
 			return failure;
 		// Получаем нарезанную запись смены набора шифрования
 		const view_t records = writer.data();
+		// Смещение нарезанной записи в накопителе отправляемых байтов
+		const size_t start = this->_wire.size();
+		// Наращиваем накопитель отправляемых байтов под нарезанную запись
+		this->_wire.resize(start + records.size);
 		// Складывание нарезанной записи в накопитель отправляемых байтов
-		this->_wire.insert(this->_wire.end(), records.data, records.data + records.size);
+		::memcpy(this->_wire.data() + start, records.data, records.size);
 	/**
 	 * Выполняем перехват ошибок
 	 */
