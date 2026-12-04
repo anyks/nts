@@ -252,6 +252,7 @@ SET(SOURCE_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/cipher/mode.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/codec/base64.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/codec/base64avx.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/codec/prose.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/cipher/ccm.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/cipher/mgm.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/cipher/gcm.cpp"
@@ -1414,6 +1415,11 @@ if (${CMAKE_BUILD_SAMPLES})
     # Указываем что нужно собрать приложение кодирования основания 64
     option(CMAKE_BUILD_BASE64_APP_SAMPLE "Build base 64 codec app sample" ON)
 
+    # Устанавливаем название приложение кодека связного текста
+    SET(PROSE_APP_NAME codec-prose)
+    # Указываем что нужно собрать приложение кодека связного текста
+    option(CMAKE_BUILD_PROSE_APP_SAMPLE "Build prose text codec app sample" ON)
+
     # Устанавливаем название приложения стока журнала
     SET(LOG_APP_NAME sys-log)
     # Указываем что нужно собрать приложение стока журнала
@@ -1763,6 +1769,18 @@ if (${CMAKE_BUILD_SAMPLES})
         # Выводим сообщение о сборке образца
         message(STATUS "Build sample BASE64: No")
     endif (${CMAKE_BUILD_BASE64_APP_SAMPLE})
+
+    # Если нужно собрать образец кодека связного текста
+    if (${CMAKE_BUILD_PROSE_APP_SAMPLE})
+        # Выводим сообщение о сборке образца
+        message(STATUS "Build sample PROSE: Yes")
+        # Выполняем создание приложения кодека связного текста
+        add_sample(${PROSE_APP_NAME} sample/codec/prose.cpp codec)
+    # Если образец кодека связного текста собирать не нужно
+    else()
+        # Выводим сообщение о сборке образца
+        message(STATUS "Build sample PROSE: No")
+    endif (${CMAKE_BUILD_PROSE_APP_SAMPLE})
 
     # Если нужно собрать образец затирания памяти с тайнами
     if (${CMAKE_BUILD_WIPE_APP_SAMPLE})

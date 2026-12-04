@@ -21,7 +21,7 @@
  *          честное сжатие повторами по образу LZ77 из lz77.hpp под частным
  *          опознавателем 16384, а рядом, если системный zlib найден сборкой, - настоящий
  *          zlib под опознавателем 1. Цепочка из трёх сертификатов ECDSA берётся из набора
- *          tests/corpus: повторы имён издателя и опознавателей в ней настоящие
+ *          tests/corpus: повторы имён издателя и опознавателей в ней настоящие.
  *
  * @note Сжатие вправе отказать - цепочка тогда уходит несжатой, как велит раздел 4 RFC
  *       8879; распаковка обязана выдать ровно ожидаемую длину, иначе цепочка отвергается
@@ -349,7 +349,7 @@ int main(int argc, char * argv[]) noexcept {
 			 */
 			#ifdef NTS_SAMPLE_ZLIB
 				// Добавляем zlib клиенту под опознавателем 1 реестра RFC 8879
-				mine.push_back(context::codec_t(static_cast <uint16_t> (extension::compression_t::ZLIB), zlibCompress, zlibDecompress, &ours));
+				mine.push_back(context::codec_t(static_cast <uint16_t> (extension::compression_t::ZLIB), __nts_zlib_compress__, __nts_zlib_decompress__, &ours));
 			#endif
 			// Добавляем частный кодек клиенту
 			mine.push_back(context::codec_t(LZ77_ALGORITHM, __nts_lz77_compress__, __nts_lz77_decompress__, &ours));
@@ -421,9 +421,9 @@ int main(int argc, char * argv[]) noexcept {
 			// Счётчики работы zlib
 			tally_t zipped, unzipped;
 			// Обе стороны знают zlib
-			client.codecs(vector <context::codec_t> {context::codec_t(static_cast <uint16_t> (extension::compression_t::ZLIB), zlibCompress, zlibDecompress, &unzipped)}, 0);
+			client.codecs(vector <context::codec_t> {context::codec_t(static_cast <uint16_t> (extension::compression_t::ZLIB), __nts_zlib_compress__, __nts_zlib_decompress__, &unzipped)}, 0);
 			// Алгоритмы сервера
-			server.codecs(vector <context::codec_t> {context::codec_t(static_cast <uint16_t> (extension::compression_t::ZLIB), zlibCompress, zlibDecompress, &zipped)}, 0);
+			server.codecs(vector <context::codec_t> {context::codec_t(static_cast <uint16_t> (extension::compression_t::ZLIB), __nts_zlib_compress__, __nts_zlib_decompress__, &zipped)}, 0);
 			// Если связь завести не удалось
 			if((server.start() != context::error_t::NONE) || (client.start() != context::error_t::NONE)){
 				// Выводим сообщение об отказе заведения связи

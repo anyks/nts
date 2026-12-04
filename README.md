@@ -1519,6 +1519,60 @@ Pins: `tests/sys/log.cpp` — silent without a sink, the sink gets the level, th
 truncation, removal of the sink, the abort of a connection into the sink, the lowering and the refusal of the vault into the sink. The sample
 `sys/sys-log` shows the adapter to a static log of the consumer, as at AWH.
 
+## Prose text codec
+
+`codec::prose::encode(data, result, alphabet)` and `decode(text, result, alphabet)`
+(`codec/prose.hpp`): a reversible representation of binary data as a record that looks like
+coherent text in one of four alphabets. The alphabet is set by the `alphabet_t` argument and
+switches freely for any conditions; Cyrillic is taken by default, and calls without the
+argument stay as before. The parsing alphabet must match the encoding alphabet: a record of
+a foreign alphabet is rejected.
+
+| `alphabet_t` | Script | Signs | Space | Tail |
+|---|---|---|---|---|
+| `CYRILLIC` | Cyrillic (Russian) | 38 | yes | 6 signs of base 37 |
+| `LATIN` | Latin (English) | 32 | yes | 7 signs of base 31 |
+| `KANA` | Japanese kana (hiragana and katakana) | 172 | no | 5 signs of base 172 |
+| `ARABIC` | Arabic script | 36 | yes | 7 signs of base 35 |
+
+The record is built by streaming rANS over a bigram model of the language: the context is the
+previous sign or the start of the record, the frequency quantum is 4096. The cumulative
+frequencies and the UTF-8 tables are derived from the integer frequencies at build time
+(`constexpr`), without floating point, so the record matches on every machine. The sign is
+found by a binary search over the cumulative frequencies, without a large slot table, so the
+kana model of 172 signs does not bloat the tables. The frequencies are taken from the texts of
+the corresponding language and smoothed so that no transition has zero probability.
+
+The framing of the record is bijective: four leading bytes carry the length of the data offset
+by the lower bound of the state, the body is encoded in reverse order (rANS is a stack), and
+the residue of the state is sent as a tail of a fixed length in the base of the alphabet
+without a space. The length of the data is limited to 2^31 - 2^23 bytes. The parsing is strict:
+a foreign sign, a sign outside the model alphabet, a transition forbidden by the model (a
+leading or a double space), a tail out of range, non-zero discarded digits and a truncation of
+the record are rejected. The model does not produce a leading space or a doubling of a space,
+so the line wrapping is reversible.
+
+`wrap(text, result, width, alphabet)` wraps the record into lines counting signs (code points,
+not bytes). In the spaced alphabets every newline takes the place of one space, and
+`unwrap(text, result, alphabet)` puts the spaces back in place of the newlines. In kana there
+is no space: the newline is inserted by the count of signs and removed without replacement.
+The expansion of the record depends on the alphabet: Cyrillic is about 2.2 times in signs and
+4 times in UTF-8 bytes, Latin about 2.4 times (an ASCII sign equals a byte), Arabic about 2.3
+times in signs and 4.2 times in bytes, kana about 1.8 times in signs but 5.4 times in UTF-8
+bytes (a kana sign weighs three bytes).
+
+The codec neither encrypts nor compresses: the whitening (a gamma, a cipher or a compression)
+is done by the consumer beforehand, the module only gives the data the look of text. The
+wiping of the parsed bytes on a refusal is `sys::wipe`.
+
+Pins: `tests/codec/prose.cpp` — the vectors of the streaming reference byte for byte across all
+four alphabets, the round trip on random lengths and boundary patterns (zeros, ones, a monotone
+count) for each alphabet, the reversibility of the line wrapping, the switching of the
+alphabets and the refusal of parsing by a foreign alphabet, the strict refusals of the parsing,
+the refusal on a null pointer and on an invalid `alphabet_t` value. The sample `codec/codec-prose`
+writes the same data in every alphabet and shows the strict refusal on a foreign sign and on a
+foreign alphabet.
+
 ## Packages for the supported systems
 
 The drivers of `sh/dist/` build the system packages on the target machine itself; every driver makes
@@ -1646,6 +1700,7 @@ The built samples are put into `samples` of the build directory:
 | `sys/sys-vault` | The sheltered vault of secrets: the piece `sys::Secret` with a single owner and moving, wiping on return, the set `sys::bytes_t` over the vault, the report `shelter()` about what has happened in fact, the demand `demand()` |
 | `sys/sys-log` | The log sink: without a sink the library stays silent, the adapter with one function to a static log of the consumer (as at AWH), the abort of a connection and the lowering of the sheltering in the log, removal of the sink |
 | `sys/sys-wipe` | Wiping of the memory with secrets: an area on the stack with exact bounds, a byte vector and a string with emptying, the bandwidth of wiping 16 KiB, the wiping classes of a connection `wiping` (the default, with the plaintext, without wipings) and the copy of the consumer |
+| `codec/codec-prose` | The prose text codec: writing binary data as text `encode` in four switchable alphabets (Cyrillic, Latin, kana, Arabic), line wrapping `wrap` and unwrapping `unwrap`, parsing back `decode` with a comparison of the round trip, a strict refusal on a foreign sign and on a foreign alphabet |
 
 The samples of version 1.2, datagrams, levels, OCSP stapling and compression read the keys, certificates
 and the responses of the responder from the set `tests/corpus` (the path is passed by the build): generating
