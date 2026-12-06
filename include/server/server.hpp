@@ -842,19 +842,20 @@ namespace nts {
 				 *
 				 * @return перечень кривых обмена ключами: назначенный потребителем либо умолчание
 				 *
-				 * @note Умолчание - то, что предлагают браузеры и OpenSSL 3.5: X25519MLKEM768,
-				 *       X25519, secp256r1, secp384r1; кривых ГОСТ в нём нет, их потребитель
-				 *       объявляет сам вызовом groups(), дописав к этому перечню либо заменив его
-				 *       целиком
+				 * @note Умолчание - порядок браузеров после предупреждения АНБ (Mozilla,
+				 *       03.12.2026): X25519MLKEM768, secp384r1, X25519, secp256r1; кривых
+				 *       ГОСТ в нём нет, их потребитель объявляет сам вызовом groups(),
+				 *       дописав к этому перечню либо заменив его целиком
 				 *
 				 * \~english
 				 * @brief Method of getting the offered curves of the key exchange
 				 *
 				 * @return the list of the curves of the key exchange: the one set by the consumer or the default
 				 *
-				 * @note The default is what the browsers and OpenSSL 3.5 offer: X25519MLKEM768, X25519,
-				 *       secp256r1, secp384r1; there are no GOST curves in it, the consumer declares them by the
-				 *       call of groups(), appending to this list or replacing it wholly
+				 * @note The default is the order of the browsers after the NSA warning (Mozilla,
+				 *       03.12.2026): X25519MLKEM768, secp384r1, X25519, secp256r1; there are no
+				 *       GOST curves in it, the consumer declares them by the call of groups(),
+				 *       appending to this list or replacing it wholly
 				 *
 				 * \~
 				 */

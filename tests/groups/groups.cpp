@@ -947,7 +947,7 @@ TEST(GroupsTest, OpensslEcdsa521){
 
 /**
  * Умолчания связи против openssl s_server с его умолчаниями: связь без просьбы о повторе,
- * группа - гибрид X25519MLKEM768, если openssl его знает, иначе X25519 по второй доле
+ * группа - гибрид X25519MLKEM768, если openssl его знает, иначе secp384r1 по второй доле
  */
 TEST(GroupsTest, OpensslDefaults){
 	// Осматриваем системный инструмент
@@ -959,10 +959,10 @@ TEST(GroupsTest, OpensslDefaults){
 	}
 	// Объявляем пути к подлинности набора
 	const std::string crt = std::string(CORPUS) + "/ec256.crt", key = std::string(CORPUS) + "/ec256.pem";
-	// Гибрид берётся, когда openssl его знает; иначе сервер без ML-KEM берёт долю X25519
+	// Гибрид берётся, когда openssl его знает; иначе сервер без ML-KEM берёт долю secp384r1
 	const bool hybrid = (__nts_shell__("(openssl list -tls-groups 2>/dev/null | tr ':' '\\n' | grep -qw X25519MLKEM768) >/dev/null 2>&1") == 0);
 	// Определяем ожидаемую группу по известности гибрида
-	const extension::group_t expected = (hybrid ? extension::group_t::X25519MLKEM768 : extension::group_t::X25519);
+	const extension::group_t expected = (hybrid ? extension::group_t::X25519MLKEM768 : extension::group_t::SECP384R1);
 	// Объявляем журнал связи
 	std::string journal;
 	// Пустые перечни оставляют умолчания клиента; -msg кладёт сообщения рукопожатия в журнал сервера

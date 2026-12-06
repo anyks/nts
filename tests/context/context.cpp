@@ -8141,13 +8141,13 @@ namespace {
 };
 
 /**
- * Проверка умолчаний связи: классика без ГОСТ, как у браузеров и OpenSSL 3.5, доли ключа
- * по гибриду X25519MLKEM768 и по X25519, получатели перечней отдают то же, что уходит в
- * приветствие (намеренное решение 19 движка)
+ * Проверка умолчаний связи: классика без ГОСТ, порядок браузеров после предупреждения
+ * АНБ (Mozilla, 03.12.2026), доли ключа по гибриду X25519MLKEM768 и по secp384r1,
+ * получатели перечней отдают то же, что уходит в приветствие (намеренное решение 19 движка)
  */
 TEST(ContextTest, Defaults){
 	// Ожидаемые кривые обмена ключами умолчания
-	const vector <extension::group_t> groups {extension::group_t::X25519MLKEM768, extension::group_t::X25519, extension::group_t::SECP256R1, extension::group_t::SECP384R1};
+	const vector <extension::group_t> groups {extension::group_t::X25519MLKEM768, extension::group_t::SECP384R1, extension::group_t::X25519, extension::group_t::SECP256R1};
 	// Ожидаемые схемы подписи умолчания
 	const vector <extension::scheme_t> schemes {
 		// Продолжаем перечень ожидаемых схем подписи умолчания
@@ -8205,11 +8205,11 @@ TEST(ContextTest, Defaults){
 	vector <extension::share_t> shares;
 	// Разбираем доли ключа
 	ASSERT_EQ(extension::shares(extension->data, shares), extension::error_t::NONE);
-	// Долей две: по гибриду и по его классической половине X25519
+	// Долей две: по гибриду и по первой классической кривой secp384r1
 	ASSERT_EQ(shares.size(), static_cast <size_t> (2));
 	// Первой идёт доля гибрида X25519MLKEM768
 	EXPECT_EQ(shares[0].group, extension::group_t::X25519MLKEM768);
-	EXPECT_EQ(shares[1].group, extension::group_t::X25519);
+	EXPECT_EQ(shares[1].group, extension::group_t::SECP384R1);
 	// Разыскиваем расширение схем подписи
 	extension = hello::extension(greeting.extensions, static_cast <uint16_t> (extension::type_t::SCHEMES));
 	// Расширение схем подписи обязано быть
@@ -8293,7 +8293,31 @@ TEST(ContextTest, Compatible){
 		EXPECT_EQ(client.version(), static_cast <uint16_t> (0x0304));
 	}
 	/**
-	 * Сервер без ML-KEM: доля X25519 берётся без просьбы о повторе
+	 * Сервер без ML-KEM: доля secp384r1 берётся без просьбы о повторе
+	 */
+	{
+		// Связи сторон
+		client::context_t client;
+		// Создаём контекст стороны сервера
+		server::context_t server;
+		// Сервер ведёт лишь P-384
+		server.groups({extension::group_t::SECP384R1});
+		// Устанавливаем подлинность стороны сервера
+		server.credential(ecdsa);
+		// Заводим связей сторон
+		ASSERT_EQ(server.start(), context::error_t::NONE);
+		ASSERT_EQ(client.start(), context::error_t::NONE);
+		// Рукопожатие идёт за два хода: сервер взял вторую долю
+		EXPECT_EQ(__nts_rounds__(client, server), static_cast <size_t> (2));
+		// Проверяем установленность связи обеими сторонами
+		ASSERT_TRUE(client.established());
+		ASSERT_TRUE(server.established());
+		// Согласована P-384
+		EXPECT_EQ(client.group(), extension::group_t::SECP384R1);
+		EXPECT_EQ(server.group(), extension::group_t::SECP384R1);
+	}
+	/**
+	 * Сервер лишь с X25519: долей по ней нет, просьба о повторе и связь за три хода
 	 */
 	{
 		// Связи сторон
@@ -8307,8 +8331,8 @@ TEST(ContextTest, Compatible){
 		// Заводим связей сторон
 		ASSERT_EQ(server.start(), context::error_t::NONE);
 		ASSERT_EQ(client.start(), context::error_t::NONE);
-		// Рукопожатие идёт за два хода: сервер взял вторую долю
-		EXPECT_EQ(__nts_rounds__(client, server), static_cast <size_t> (2));
+		// Рукопожатие идёт за три хода: просьба о повторе
+		EXPECT_EQ(__nts_rounds__(client, server), static_cast <size_t> (3));
 		// Проверяем установленность связи обеими сторонами
 		ASSERT_TRUE(client.established());
 		ASSERT_TRUE(server.established());
