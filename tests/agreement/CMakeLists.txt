@@ -73,6 +73,27 @@ target_link_libraries(${TEST_MLKEM_NAME} ${NTS_LIB_NAME}_test GTest::gtest_main 
 # Регистрируем цель проверок
 add_test(NAME ${TEST_MLKEM_NAME} COMMAND ${TEST_MLKEM_NAME})
 
+# Устанавливаем имя цели проверок модуля инкапсуляции ключа HQC
+SET(TEST_HQC_NAME hqc)
+
+# Добавляем цель проверок модуля инкапсуляции ключа HQC
+add_executable(${TEST_HQC_NAME} "${CMAKE_CURRENT_SOURCE_DIR}/hqc.cpp")
+
+# Включаем флаги компиляции проверок
+target_compile_options(${TEST_HQC_NAME} PRIVATE ${GCC_COVERAGE_COMPILE_FLAGS})
+
+# Передаём путь к набору векторов
+target_compile_definitions(${TEST_HQC_NAME} PRIVATE NTS_CORPUS="${NTS_ROOT}/tests/corpus")
+
+# Подключаем каталог общих заголовочных файлов набора проверок
+target_include_directories(${TEST_HQC_NAME} PRIVATE "${NTS_ROOT}/tests")
+
+# Выполняем подключение зависимостей цели проверок
+target_link_libraries(${TEST_HQC_NAME} ${NTS_LIB_NAME}_test GTest::gtest_main ${GCC_COVERAGE_LIBS})
+
+# Регистрируем цель проверок
+add_test(NAME ${TEST_HQC_NAME} COMMAND ${TEST_HQC_NAME})
+
 # Устанавливаем имя цели проверок модуля выработки общего ключа X448
 SET(TEST_X448_NAME x448)
 
