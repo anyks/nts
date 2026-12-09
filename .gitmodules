@@ -1,0 +1,6 @@
+[submodule "submodules/libtpms"]
+	path = submodules/libtpms
+	url = https://github.com/stefanberger/libtpms.git
+[submodule "submodules/swtpm"]
+	path = submodules/swtpm
+	url = https://github.com/stefanberger/swtpm.git

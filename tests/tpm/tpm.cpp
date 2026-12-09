@@ -139,10 +139,17 @@ namespace {
 		response.resize(size);
 		// Кладём заголовок в ответ
 		::memcpy(response.data(), head.data(), head.size());
-		// Если тело ответа не прочитано
-		if(size > 10 && !::__nts_read__(exchange->sock, response, size))
-			// Выводим отказ обмена
-			return false;
+		// Тело ответа идёт за заголовком: читаем size-10 октетов, не весь size
+		if(size > 10){
+			// Буфер тела ответа
+			vector <uint8_t> body(size - 10);
+			// Если тело ответа не прочитано
+			if(!::__nts_read__(exchange->sock, body, body.size()))
+				// Выводим отказ обмена
+				return false;
+			// Кладём тело за заголовком
+			::memcpy(response.data() + 10, body.data(), body.size());
+		}
 		// Выводим успешность обмена
 		return true;
 	}

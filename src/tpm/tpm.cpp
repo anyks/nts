@@ -306,8 +306,16 @@ namespace {
 		if(!inner.open(asn1::tag_t::SEQUENCE))
 			// Выводим отказ сборки
 			return false;
+		// Модуль — положительное INTEGER: ведущий ноль при установленном старшем бите
+		vector <uint8_t> positive;
+		// Если старший бит модуля установлен, добавляем ведущий ноль
+		if(modulus.size > 0 && (modulus.data[0] & 0x80) != 0)
+			// Ведущий ноль сохраняет знак положительным
+			positive.push_back(0x00);
+		// Дописываем байты модуля
+		positive.insert(positive.end(), modulus.data, modulus.data + modulus.size);
 		// Дописываем модуль ключа
-		if(!inner.element(asn1::cls_t::UNIVERSAL, false, static_cast <uint32_t> (asn1::tag_t::INTEGER), modulus))
+		if(!inner.element(asn1::cls_t::UNIVERSAL, false, static_cast <uint32_t> (asn1::tag_t::INTEGER), view_t(positive.data(), positive.size())))
 			// Выводим отказ сборки
 			return false;
 		// Дописываем показатель ключа
@@ -440,12 +448,12 @@ namespace {
 		::__nts_put__(tpl, 0, 4);
 		// Пустая уникальная часть
 		::__nts_put__(tpl, 0, 2);
-		// Дописываем открытую часть с размерным префиксом
-		::__nts_put2b__(body, tpl.data(), tpl.size());
-		// Чувствительная часть: пустые пароль и данные
+		// Чувствительная часть: пустые пароль и данные — первый параметр CreatePrimary
 		const uint8_t sensitive[] = {0x00, 0x04, 0x00, 0x00, 0x00, 0x00};
-		// Дописываем чувствительную часть
+		// Дописываем чувствительную часть первой (порядок параметров TPM2_CreatePrimary)
 		body.insert(body.end(), sensitive, sensitive + sizeof(sensitive));
+		// Дописываем открытую часть с размерным префиксом вторым параметром
+		::__nts_put2b__(body, tpl.data(), tpl.size());
 		// Пустые внешние сведения
 		::__nts_put__(body, 0, 2);
 		// Пустой набор регистров PCR
@@ -597,6 +605,8 @@ bool nts::tpm::Anchor::now(uint64_t & time) noexcept {
 	if(::__nts_response__(response, cursor) != error_t::NONE)
 		// Выводим отказ получения времени
 		return false;
+	// Ответ с сессией несёт parameterSize перед параметрами: пропускаем его
+	::__nts_get__(cursor, 4);
 	// Аттестация времени TPM2B_ATTEST
 	const view_t attest = ::__nts_get2b__(cursor);
 	// Алгоритм подписи аттестации
@@ -726,6 +736,8 @@ bool nts::tpm::Anchor::sign(const void * message, const size_t size, vector <uin
 	if(::__nts_response__(response, cursor) != error_t::NONE)
 		// Выводим отказ подписи
 		return false;
+	// Ответ с сессией несёт parameterSize перед параметрами: пропускаем его
+	::__nts_get__(cursor, 4);
 	// Алгоритм подписи
 	::__nts_get__(cursor, 2);
 	// Хеш подписи
