@@ -1422,3 +1422,92 @@ TEST(HybridTest, Hqc){
 		EXPECT_TRUE(__nts_exchanged__(client, server)) << i;
 	}
 }
+
+/**
+ * Просьба о повторе для групп HQC: клиент шлёт долю X25519, сервер ведёт лишь группу HQC,
+ * повторное приветствие несёт долю HQC. Второй блок: HQC не первая группа и доли по умолчанию
+ * (род HQC своей доли не получает) - связь устанавливается через повтор приветствия
+ */
+TEST(HybridTest, HqcRetry){
+	// Объявляем подлинность стороны
+	context::credential_t credential;
+	// Проверяем составление подлинности из набора
+	ASSERT_TRUE(__nts_identity__("ec256", credential));
+	{
+		// Создаём контекст клиента
+		client::context_t client;
+		// Создаём контекст сервера
+		server::context_t server;
+		// Задаём группы клиента: X25519 впереди, группа HQC запасная
+		client.groups(vector <extension::group_t> {extension::group_t::X25519, extension::group_t::HQCKEM192X25519});
+		// Задаём долю клиента по X25519
+		client.shares(vector <extension::group_t> {extension::group_t::X25519});
+		// Задаём группы сервера: лишь группа HQC
+		server.groups(vector <extension::group_t> {extension::group_t::HQCKEM192X25519});
+		// Устанавливаем подлинность сервера
+		server.credential(credential);
+		// Проверяем успешность запуска
+		ASSERT_EQ(server.start(), context::error_t::NONE);
+		ASSERT_EQ(client.start(), context::error_t::NONE);
+		// Приветствие и просьба о повторе
+		ASSERT_TRUE(__nts_forth__(client, server));
+		ASSERT_TRUE(__nts_back__(client, server));
+		// Повторное приветствие клиента
+		fingerprint::profile_t again;
+		// Проверяем снятие приветствия
+		ASSERT_TRUE(__nts_captured__(client, again));
+		// Объявляем список долей
+		const vector <extension::share_t> offered = offersof(again);
+		// Проверяем число долей
+		ASSERT_EQ(offered.size(), static_cast <size_t> (1));
+		// Доля группы HQC и её размер сходятся
+		EXPECT_EQ(offered[0].group, extension::group_t::HQCKEM192X25519);
+		EXPECT_EQ(offered[0].key.size, extension::length(extension::group_t::HQCKEM192X25519));
+		// Проводим рукопожатие сторон
+		__nts_converse__(client, server);
+		// Проверяем установление связи обеими сторонами
+		ASSERT_TRUE(client.established() && server.established()) << static_cast <int> (client.error()) << " " << static_cast <int> (server.error());
+		// Согласованная группа у обеих сторон - гибрид HQC
+		EXPECT_EQ(client.group(), extension::group_t::HQCKEM192X25519);
+		EXPECT_EQ(server.group(), extension::group_t::HQCKEM192X25519);
+		// Проверяем обмен данными в обе стороны
+		EXPECT_TRUE(__nts_exchanged__(client, server));
+	}
+	{
+		// Создаём контекст клиента
+		client::context_t client;
+		// Создаём контекст сервера
+		server::context_t server;
+		// Задаём группы клиента: HQC не первая, доли назначаются по умолчанию
+		client.groups(vector <extension::group_t> {extension::group_t::X25519, extension::group_t::HQCKEM192});
+		// Задаём группы сервера: лишь чистый HQC, чтобы форсировать просьбу о повторе
+		server.groups(vector <extension::group_t> {extension::group_t::HQCKEM192});
+		// Устанавливаем подлинность сервера
+		server.credential(credential);
+		// Проверяем успешность запуска
+		ASSERT_EQ(server.start(), context::error_t::NONE);
+		ASSERT_EQ(client.start(), context::error_t::NONE);
+		// Объявляем профиль отпечатка
+		fingerprint::profile_t offer;
+		// Проверяем снятие приветствия
+		ASSERT_TRUE(__nts_captured__(client, offer));
+		// Объявляем список долей
+		const vector <extension::share_t> offered = offersof(offer);
+		// Доля по умолчанию лишь по первой группе: род HQC своей доли не получает
+		ASSERT_EQ(offered.size(), static_cast <size_t> (1));
+		// Первая доля идёт по классической X25519
+		EXPECT_EQ(offered[0].group, extension::group_t::X25519);
+		// Приветствие и просьба о повторе
+		ASSERT_TRUE(__nts_forth__(client, server));
+		ASSERT_TRUE(__nts_back__(client, server));
+		// Проводим рукопожатие сторон
+		__nts_converse__(client, server);
+		// Проверяем установление связи обеими сторонами
+		ASSERT_TRUE(client.established() && server.established()) << static_cast <int> (client.error()) << " " << static_cast <int> (server.error());
+		// Согласованная группа у обеих сторон - чистый HQC-192
+		EXPECT_EQ(client.group(), extension::group_t::HQCKEM192);
+		EXPECT_EQ(server.group(), extension::group_t::HQCKEM192);
+		// Проверяем обмен данными в обе стороны
+		EXPECT_TRUE(__nts_exchanged__(client, server));
+	}
+}
