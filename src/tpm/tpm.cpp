@@ -114,7 +114,7 @@ namespace {
 	/**
 	 * Метка аттестации времени
 	 */
-	static constexpr uint16_t ST_ATTEST_TIME = 0x8011;
+	static constexpr uint16_t ST_ATTEST_TIME = 0x8019;
 
 	/**
 	 * Признаки ключа подписи: закреплён, происхождение в TPM, подпись, неограничен
@@ -132,7 +132,7 @@ namespace {
 	/**
 	 * Код команды TPM2_GetTime
 	 */
-	static constexpr uint32_t CC_GET_TIME = 0x00000149;
+	static constexpr uint32_t CC_GET_TIME = 0x0000014C;
 	/**
 	 * Код команды TPM2_ReadPublic
 	 */

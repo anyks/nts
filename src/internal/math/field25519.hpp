@@ -232,65 +232,65 @@ namespace nts {
 					// Конечности второго сомножителя: старшие по ходу получают множитель сворачивания
 					uint64_t b0 = second.limbs[0], b1 = second.limbs[1], b2 = second.limbs[2], b3 = second.limbs[3], b4 = second.limbs[4];
 					// Очередная конечность первого сомножителя
-					uint64_t a = first.limbs[0];
+					uint64_t limb = first.limbs[0];
 					// Произведения младшей конечности первого сомножителя на все конечности второго
-					wide_t r0 = (static_cast <wide_t> (a) * b0);
+					wide_t r0 = (static_cast <wide_t> (limb) * b0);
 					// Произведение младшей конечности на вторую конечность второго сомножителя
-					wide_t r1 = (static_cast <wide_t> (a) * b1);
+					wide_t r1 = (static_cast <wide_t> (limb) * b1);
 					// Произведение младшей конечности на третью конечность второго сомножителя
-					wide_t r2 = (static_cast <wide_t> (a) * b2);
+					wide_t r2 = (static_cast <wide_t> (limb) * b2);
 					// Произведение младшей конечности на четвёртую конечность второго сомножителя
-					wide_t r3 = (static_cast <wide_t> (a) * b3);
+					wide_t r3 = (static_cast <wide_t> (limb) * b3);
 					// Произведение младшей конечности на старшую конечность второго сомножителя
-					wide_t r4 = (static_cast <wide_t> (a) * b4);
+					wide_t r4 = (static_cast <wide_t> (limb) * b4);
 					// Вторая конечность первого сомножителя: старшая конечность второго сворачивается множителем девятнадцать
-					a = first.limbs[1];
+					limb = first.limbs[1];
 					// Произведение второй конечности со свёрнутой старшей второго сомножителя
-					r0 += (static_cast <wide_t> (a) * (b4 *= 19));
+					r0 += (static_cast <wide_t> (limb) * (b4 *= 19));
 					// Произведение второй конечности с младшей второго сомножителя
-					r1 += (static_cast <wide_t> (a) * b0);
+					r1 += (static_cast <wide_t> (limb) * b0);
 					// Произведение второй конечности со второй второго сомножителя
-					r2 += (static_cast <wide_t> (a) * b1);
+					r2 += (static_cast <wide_t> (limb) * b1);
 					// Произведение второй конечности с третьей второго сомножителя
-					r3 += (static_cast <wide_t> (a) * b2);
+					r3 += (static_cast <wide_t> (limb) * b2);
 					// Произведение второй конечности с четвёртой второго сомножителя
-					r4 += (static_cast <wide_t> (a) * b3);
+					r4 += (static_cast <wide_t> (limb) * b3);
 					// Третья конечность первого сомножителя
-					a = first.limbs[2];
+					limb = first.limbs[2];
 					// Произведение третьей конечности со свёрнутой четвёртой второго сомножителя
-					r0 += (static_cast <wide_t> (a) * (b3 *= 19));
+					r0 += (static_cast <wide_t> (limb) * (b3 *= 19));
 					// Произведение третьей конечности со свёрнутой старшей второго сомножителя
-					r1 += (static_cast <wide_t> (a) * b4);
+					r1 += (static_cast <wide_t> (limb) * b4);
 					// Произведение третьей конечности с младшей второго сомножителя
-					r2 += (static_cast <wide_t> (a) * b0);
+					r2 += (static_cast <wide_t> (limb) * b0);
 					// Произведение третьей конечности со второй второго сомножителя
-					r3 += (static_cast <wide_t> (a) * b1);
+					r3 += (static_cast <wide_t> (limb) * b1);
 					// Произведение третьей конечности с третьей второго сомножителя
-					r4 += (static_cast <wide_t> (a) * b2);
+					r4 += (static_cast <wide_t> (limb) * b2);
 					// Четвёртая конечность первого сомножителя
-					a = first.limbs[3];
+					limb = first.limbs[3];
 					// Произведение четвёртой конечности со свёрнутой третьей второго сомножителя
-					r0 += (static_cast <wide_t> (a) * (b2 *= 19));
+					r0 += (static_cast <wide_t> (limb) * (b2 *= 19));
 					// Произведение четвёртой конечности со свёрнутой четвёртой второго сомножителя
-					r1 += (static_cast <wide_t> (a) * b3);
+					r1 += (static_cast <wide_t> (limb) * b3);
 					// Произведение четвёртой конечности со свёрнутой старшей второго сомножителя
-					r2 += (static_cast <wide_t> (a) * b4);
+					r2 += (static_cast <wide_t> (limb) * b4);
 					// Произведение четвёртой конечности с младшей второго сомножителя
-					r3 += (static_cast <wide_t> (a) * b0);
+					r3 += (static_cast <wide_t> (limb) * b0);
 					// Произведение четвёртой конечности со второй второго сомножителя
-					r4 += (static_cast <wide_t> (a) * b1);
+					r4 += (static_cast <wide_t> (limb) * b1);
 					// Старшая конечность первого сомножителя
-					a = first.limbs[4];
+					limb = first.limbs[4];
 					// Произведение старшей конечности со свёрнутой второй второго сомножителя
-					r0 += (static_cast <wide_t> (a) * (b1 *= 19));
+					r0 += (static_cast <wide_t> (limb) * (b1 *= 19));
 					// Произведение старшей конечности со свёрнутой третьей второго сомножителя
-					r1 += (static_cast <wide_t> (a) * b2);
+					r1 += (static_cast <wide_t> (limb) * b2);
 					// Произведение старшей конечности со свёрнутой четвёртой второго сомножителя
-					r2 += (static_cast <wide_t> (a) * b3);
+					r2 += (static_cast <wide_t> (limb) * b3);
 					// Произведение старшей конечности со свёрнутой старшей второго сомножителя
-					r3 += (static_cast <wide_t> (a) * b4);
+					r3 += (static_cast <wide_t> (limb) * b4);
 					// Произведение старшей конечности с младшей второго сомножителя
-					r4 += (static_cast <wide_t> (a) * b0);
+					r4 += (static_cast <wide_t> (limb) * b0);
 					// Завершаем произведение переносами
 					finish(r0, r1, r2, r3, r4, result);
 				}
