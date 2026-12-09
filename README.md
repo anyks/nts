@@ -1197,6 +1197,46 @@ The NIST hybrids by the same draft: `SECP256R1MLKEM768` (0x11EB: a secp256r1 poi
 value is ss_ECDH ‖ ss_ML-KEM; they are not in the list of defaults, they are enabled through `groups()`/`shares()`
 or by a profile; checked against openssl 3.5+ in both roles.
 
+## HQC by the specification 2026-10-12
+
+The module `agreement::hqc` (`include/agreement/hqc.hpp`): the sets `hqc_t::HQC128/192/256`
+(security categories 1, 3, 5), the lengths `encapsulation`, `decapsulation`, `ciphertext`, `message`,
+the generation `generate(kem, seed, key, secret)` deterministically and on a random seed,
+`encapsulate(kem, key, message m||salt, cipher, shared)` with the message from outside and on a random one,
+`decapsulate(kem, secret, cipher, shared)`. HQC is a code-based KEM — an alternative hardness basis to the
+lattice ML-KEM: the ring F2[X]/(X^n-1), the field GF(256) (polynomial 0x11B, generator 3), the fixed-weight
+sampling SampleSupport2 (Lemire), the concatenated shortened Reed-Solomon (LFSR encode, Berlekamp-Massey and
+Forney decode) and the duplicated Reed-Muller RM(1,7) (Hadamard transform), the hashes SHAKE256/SHA3-512/SHA3-256
+with domain separators. The decapsulation key is kept as a 32-byte seed (the compressed format); the PKE pair is
+recomputed from it at decapsulation. The Fujisaki-Okamoto transform gives implicit rejection J(H(ek)||sigma||c)
+on an unfit ciphertext instead of an error. The sizes match table 9 of the specification: the encapsulation key
+2241/4514/7237 bytes, the ciphertext 4433/8978/14421 bytes. Pinned by `tests/agreement/hqc`: the sizes, the
+round trip of all three sets, the determinism, the implicit rejection on a corrupted ciphertext and on a foreign
+seed. Conformance with the official KAT of the version 2026-10-12 remains open (the available go-hqc KAT are of
+the version v5.0.0 with a different field polynomial).
+
+## HQC groups for TLS 1.3 (draft-preussmattsson-tls-hqckem)
+
+Nine groups of the family HQC by `draft-preussmattsson-tls-hqckem-03` (based on the same specification
+2026-10-12): three standalone `HQCKEM128/192/256` and six hybrids — PQ/T `HQCKEM192X25519`, `HQCKEM256X448`;
+PQ/PQ `HQCKEM192MLKEM768`, `HQCKEM256MLKEM1024`; PQ/PQ/T `HQCKEM192MLKEM768X25519`, `HQCKEM256MLKEM1024X448`.
+The codepoints are temporary, of the private-use range 0xFE40…0xFE48, until IANA assigns them by the draft
+(the draft values are TBD). By RFC 9954 the components go in the order of the name, the HQC share first; the
+asymmetric shared secret is ss_HQC ‖ [ss_ML-KEM] ‖ [ss_curve]. The client share is the encapsulation key of HQC
+followed by the encapsulation key of ML-KEM and the public key of the curve; the server share is the ciphertext
+of HQC followed by the ciphertext of ML-KEM and the public key of the curve. The sizes (client/server/shared,
+bytes): HQCKEM128 2241/4433/32, HQCKEM192 4514/8978/32, HQCKEM256 7237/14421/32, HQCKEM192X25519 4546/9010/64,
+HQCKEM256X448 7293/14477/88, HQCKEM192MLKEM768 5698/10066/64, HQCKEM256MLKEM1024 8805/15989/64,
+HQCKEM192MLKEM768X25519 5730/10098/96, HQCKEM256MLKEM1024X448 8861/16045/120.
+
+The groups are not in the list of defaults (the draft marks them Recommended=N, the target is high-security
+deployments, not the web); they are enabled through `groups()`/`shares()`. `extension::length(group)` gives the
+length of the client share; the server generates its share by encapsulation to the share of the client
+(`Engine::encapsulating`), the client opens the ciphertext with its key (`Engine::agree`); the family is
+distinguished internally and is unfit for TLS 1.2 on both sides. The all-zero check of X25519/X448 and the
+length checks of the shares are kept. Pinned by `tests/hybrid` (the case Hqc): the loopback handshake of all
+nine groups, the size of the client share by table 1 of the draft, the negotiated group and the data exchange.
+
 ## BLAKE2b and BLAKE2s by RFC 7693
 
 The module `digest::blake2_t` (`include/digest/blake2.hpp`): the variants `blake_t::BLAKE2B`

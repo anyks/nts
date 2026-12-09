@@ -202,7 +202,7 @@ namespace {
 		if(cursor.bad || cursor.place + width > cursor.view.size){
 			// Отмечаем отказ чтения
 			cursor.bad = true;
-			// Выводим ноль
+			// Возвращаем ноль как признак отказа чтения
 			return 0;
 		}
 		// Прочитанное число
@@ -542,11 +542,11 @@ namespace {
 bool nts::tpm::Anchor::provision() noexcept {
 	// Если ключи уже заведены
 	if(this->_ready)
-		// Выводим успешность
+		// Повторное заведение не нужно, ключи готовы
 		return true;
 	// Если транспорт не подан
 	if(this->_transport == nullptr)
-		// Выводим отказ заведения
+		// Без транспорта заведение ключей невозможно
 		return false;
 	// Заводим ключ подписи сообщений
 	if(!::__nts_create__(this->_transport, this->_context, ATTR_SIGN, false, this->_sign, this->_public))

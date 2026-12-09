@@ -47,6 +47,8 @@
  * Подключаем заголовочные файлы проекта
  */
 #include "field/field.hpp"
+#include "agreement/hqc.hpp"
+#include "agreement/x448.hpp"
 #include "agreement/mlkem.hpp"
 #include "agreement/x25519.hpp"
 
@@ -451,6 +453,42 @@ size_t nts::extension::length(const scheme_t scheme) noexcept {
  *
  */
 size_t nts::extension::length(const group_t group) noexcept {
+	// Если группа - чистый HQC-KEM-128: доля клиента есть ключ инкапсуляции HQC-128
+	if(group == group_t::HQCKEM128)
+		// Выводим длину ключа инкапсуляции HQC-128
+		return agreement::encapsulation(agreement::hqc_t::HQC128);
+	// Если группа - чистый HQC-KEM-192: доля клиента есть ключ инкапсуляции HQC-192
+	if(group == group_t::HQCKEM192)
+		// Выводим длину ключа инкапсуляции HQC-192
+		return agreement::encapsulation(agreement::hqc_t::HQC192);
+	// Если группа - чистый HQC-KEM-256: доля клиента есть ключ инкапсуляции HQC-256
+	if(group == group_t::HQCKEM256)
+		// Выводим длину ключа инкапсуляции HQC-256
+		return agreement::encapsulation(agreement::hqc_t::HQC256);
+	// Если группа - гибрид HQC-KEM-192 и X25519: ключ инкапсуляции HQC-192 и точка X25519
+	if(group == group_t::HQCKEM192X25519)
+		// Выводим длину доли: HQC впереди, за ним X25519
+		return (agreement::encapsulation(agreement::hqc_t::HQC192) + agreement::X25519_SIZE);
+	// Если группа - гибрид HQC-KEM-256 и X448: ключ инкапсуляции HQC-256 и точка X448
+	if(group == group_t::HQCKEM256X448)
+		// Выводим длину доли: HQC впереди, за ним X448
+		return (agreement::encapsulation(agreement::hqc_t::HQC256) + agreement::X448_SIZE);
+	// Если группа - гибрид HQC-KEM-192 и ML-KEM-768: ключи инкапсуляции HQC-192 и ML-KEM-768
+	if(group == group_t::HQCKEM192MLKEM768)
+		// Выводим длину доли: HQC впереди, за ним ML-KEM-768
+		return (agreement::encapsulation(agreement::hqc_t::HQC192) + agreement::encapsulation(agreement::kem_t::MLKEM768));
+	// Если группа - гибрид HQC-KEM-256 и ML-KEM-1024: ключи инкапсуляции HQC-256 и ML-KEM-1024
+	if(group == group_t::HQCKEM256MLKEM1024)
+		// Выводим длину доли: HQC впереди, за ним ML-KEM-1024
+		return (agreement::encapsulation(agreement::hqc_t::HQC256) + agreement::encapsulation(agreement::kem_t::MLKEM1024));
+	// Если группа - гибрид HQC-KEM-192, ML-KEM-768 и X25519: ключи инкапсуляции и точка X25519
+	if(group == group_t::HQCKEM192MLKEM768X25519)
+		// Выводим длину доли: HQC, ML-KEM-768 и X25519 порядком имени
+		return (agreement::encapsulation(agreement::hqc_t::HQC192) + agreement::encapsulation(agreement::kem_t::MLKEM768) + agreement::X25519_SIZE);
+	// Если группа - гибрид HQC-KEM-256, ML-KEM-1024 и X448: ключи инкапсуляции и точка X448
+	if(group == group_t::HQCKEM256MLKEM1024X448)
+		// Выводим длину доли: HQC, ML-KEM-1024 и X448 порядком имени
+		return (agreement::encapsulation(agreement::hqc_t::HQC256) + agreement::encapsulation(agreement::kem_t::MLKEM1024) + agreement::X448_SIZE);
 	// Если группа обмена - гибрид X25519 и ML-KEM-768: доля клиента есть ключ инкапсуляции и точка
 	if(group == group_t::X25519MLKEM768)
 		// Выводим длину доли клиента

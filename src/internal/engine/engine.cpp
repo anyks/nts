@@ -222,6 +222,7 @@
 #include "digest/streebog.hpp"
 #include "x509/x509.hpp"
 #include "x509/signature.hpp"
+#include "agreement/hqc.hpp"
 #include "agreement/x448.hpp"
 #include "agreement/ecdhe.hpp"
 #include "agreement/ffdhe.hpp"
@@ -1236,6 +1237,109 @@ namespace {
 		return ((group == extension::group_t::X25519) || (group == extension::group_t::X448));
 	}
 	/**
+	 * @brief Функция проверки принадлежности группы семейству HQC
+	 *
+	 * @details Девять групп драфта draft-preussmattsson-tls-hqckem-03 идут подряд в приватном
+	 *          диапазоне 0xFE40…0xFE48: три чистых HQC и шесть гибридов с X25519/X448 и ML-KEM
+	 *
+	 * @param group проверяемая группа обмена ключами
+	 * @return      признак того, что группа принадлежит семейству HQC
+	 *
+	 */
+	static constexpr bool __nts_hqc__(const extension::group_t group) noexcept {
+		// Коды групп HQC образуют непрерывный отрезок приватного диапазона
+		return (
+			(static_cast <uint16_t> (group) >= static_cast <uint16_t> (extension::group_t::HQCKEM128)) &&
+			(static_cast <uint16_t> (group) <= static_cast <uint16_t> (extension::group_t::HQCKEM256MLKEM1024X448))
+		);
+	}
+	/**
+	 * @brief Функция получения набора HQC группы семейства HQC
+	 *
+	 * @param group группа обмена ключами семейства HQC
+	 * @return      набор HQC группы либо NONE у прочей группы
+	 *
+	 */
+	static constexpr agreement::hqc_t __nts_hqckem__(const extension::group_t group) noexcept {
+		/**
+		 * Определяем набор HQC по группе семейства HQC
+		 */
+		switch(static_cast <uint16_t> (group)){
+			// Чистый HQC-KEM-128
+			case static_cast <uint16_t> (extension::group_t::HQCKEM128):
+				// Выводим набор HQC-128
+				return agreement::hqc_t::HQC128;
+			// Группы на основе HQC-KEM-192
+			case static_cast <uint16_t> (extension::group_t::HQCKEM192):
+			case static_cast <uint16_t> (extension::group_t::HQCKEM192X25519):
+			case static_cast <uint16_t> (extension::group_t::HQCKEM192MLKEM768):
+			case static_cast <uint16_t> (extension::group_t::HQCKEM192MLKEM768X25519):
+				// Выводим набор HQC-192
+				return agreement::hqc_t::HQC192;
+			// Группы на основе HQC-KEM-256
+			case static_cast <uint16_t> (extension::group_t::HQCKEM256):
+			case static_cast <uint16_t> (extension::group_t::HQCKEM256X448):
+			case static_cast <uint16_t> (extension::group_t::HQCKEM256MLKEM1024):
+			case static_cast <uint16_t> (extension::group_t::HQCKEM256MLKEM1024X448):
+				// Выводим набор HQC-256
+				return agreement::hqc_t::HQC256;
+		}
+		// Прочая группа набора HQC не имеет
+		return agreement::hqc_t::NONE;
+	}
+	/**
+	 * @brief Функция получения набора ML-KEM гибрида семейства HQC
+	 *
+	 * @param group группа обмена ключами семейства HQC
+	 * @return      набор ML-KEM второй компоненты либо NONE у группы без ML-KEM
+	 *
+	 */
+	static constexpr agreement::kem_t __nts_hqcmlkem__(const extension::group_t group) noexcept {
+		/**
+		 * Определяем набор ML-KEM по группе семейства HQC
+		 */
+		switch(static_cast <uint16_t> (group)){
+			// Гибриды PQ/PQ и PQ/PQ/T на основе ML-KEM-768
+			case static_cast <uint16_t> (extension::group_t::HQCKEM192MLKEM768):
+			case static_cast <uint16_t> (extension::group_t::HQCKEM192MLKEM768X25519):
+				// Выводим набор ML-KEM-768
+				return agreement::kem_t::MLKEM768;
+			// Гибриды PQ/PQ и PQ/PQ/T на основе ML-KEM-1024
+			case static_cast <uint16_t> (extension::group_t::HQCKEM256MLKEM1024):
+			case static_cast <uint16_t> (extension::group_t::HQCKEM256MLKEM1024X448):
+				// Выводим набор ML-KEM-1024
+				return agreement::kem_t::MLKEM1024;
+		}
+		// Группа без компоненты ML-KEM
+		return agreement::kem_t::NONE;
+	}
+	/**
+	 * @brief Функция получения классической кривой гибрида семейства HQC
+	 *
+	 * @param group группа обмена ключами семейства HQC
+	 * @return      группа кривой X25519 либо X448, NONE у группы без классической компоненты
+	 *
+	 */
+	static constexpr extension::group_t __nts_hqccurve__(const extension::group_t group) noexcept {
+		/**
+		 * Определяем классическую кривую по группе семейства HQC
+		 */
+		switch(static_cast <uint16_t> (group)){
+			// Гибриды с кривой X25519
+			case static_cast <uint16_t> (extension::group_t::HQCKEM192X25519):
+			case static_cast <uint16_t> (extension::group_t::HQCKEM192MLKEM768X25519):
+				// Выводим кривую X25519
+				return extension::group_t::X25519;
+			// Гибриды с кривой X448
+			case static_cast <uint16_t> (extension::group_t::HQCKEM256X448):
+			case static_cast <uint16_t> (extension::group_t::HQCKEM256MLKEM1024X448):
+				// Выводим кривую X448
+				return extension::group_t::X448;
+		}
+		// Группа без классической компоненты
+		return extension::group_t::NONE;
+	}
+	/**
 	 * @brief Функция проверки допустимости группы обмена изданию протокола
 	 *
 	 * @details Реестр IANA групп TLS: secp256k1 изданием 1.3 не допускается (RFC 8446 знает лишь
@@ -1482,8 +1586,8 @@ namespace {
 	 *
 	 */
 	static __NTS_INLINE__ bool __nts_known__(const extension::group_t group) noexcept {
-		// Выводим признак того, что кривая группы связи ведома, группа есть гибрид с инкапсуляцией либо конечное поле RFC 7919
-		return ((extension::curve(group) != nullptr) || extension::hybrid(group) || (extension::finite(group) > 0));
+		// Выводим признак того, что кривая группы связи ведома, группа есть гибрид с инкапсуляцией, семейство HQC либо конечное поле RFC 7919
+		return ((extension::curve(group) != nullptr) || extension::hybrid(group) || ::__nts_hqc__(group) || (extension::finite(group) > 0));
 	}
 	/**
 	 * @brief Функция получения длины доли классической половины гибрида
@@ -2272,10 +2376,12 @@ context::error_t nts::internal::Engine::send(const handshake::type_t type, const
 	 */
 	const view_t recorded = ((!this->_server && (type == handshake::type_t::CLIENT) && (this->_ech == ech_t::ACCEPTED) && !this->_inner.empty()) ? view_t(this->_inner.data(), this->_inner.size()) : message);
 	/**
-	 * Запись складывается ключами той поры, которая идёт до объявления сообщения:
-	 * приветствие сервера уходит открытым, а защита появляется лишь за ним
-	 */
-	// Порядковый номер сообщения поверх дейтаграмм: берётся до складывания, которое его продвигает
+	 * @brief Порядковый номер сообщения поверх дейтаграмм: берётся до складывания, которое его продвигает
+	 *
+	 * @details Запись складывается ключами той поры, которая идёт до объявления сообщения:
+	 *          приветствие сервера уходит открытым, а защита появляется лишь за ним.
+	 *
+	 */ 
 	const uint16_t number = this->_flight.outgoing();
 	// Отказ складывания записи в накопитель
 	const context::error_t error = this->emit(record::type_t::HANDSHAKE, message);
@@ -2423,6 +2529,95 @@ context::error_t nts::internal::Engine::hashing() noexcept {
  *
  */
 context::error_t nts::internal::Engine::encapsulating(const extension::group_t group, const view_t & peer) noexcept {
+	// Если группа принадлежит семейству HQC, инкапсулируем компоненты порядком имени
+	if(::__nts_hqc__(group)){
+		// Набор HQC группы
+		const agreement::hqc_t hqc = ::__nts_hqckem__(group);
+		// Набор ML-KEM второй компоненты: NONE у группы без ML-KEM
+		const agreement::kem_t kem = ::__nts_hqcmlkem__(group);
+		// Классическая кривая группы: NONE у группы без кривой
+		const extension::group_t half = ::__nts_hqccurve__(group);
+		// Длины шифртекстов HQC и ML-KEM в доле сервера
+		const size_t hqcCipher = agreement::ciphertext(hqc), kemCipher = ((kem == agreement::kem_t::NONE) ? 0 : agreement::ciphertext(kem));
+		// Длины ключей инкапсуляции HQC и ML-KEM в доле клиента
+		const size_t hqcOpened = agreement::encapsulation(hqc), kemOpened = ((kem == agreement::kem_t::NONE) ? 0 : agreement::encapsulation(kem));
+		// Длина доли классической кривой: ноль у группы без кривой
+		const size_t point = ((half == extension::group_t::NONE) ? 0 : extension::length(half));
+		// Длина секрета классической кривой: 32 у X25519, 56 у X448, ноль без кривой
+		const size_t scalar = ((half == extension::group_t::X25519) ? agreement::X25519_SIZE : ((half == extension::group_t::X448) ? agreement::X448_SIZE : 0));
+		// Длина общего значения компонент инкапсуляции: HQC и ML-KEM
+		const size_t kemShared = agreement::HQC_SHARED + ((kem == agreement::kem_t::NONE) ? 0 : agreement::MLKEM_SHARED);
+		// Если доля клиента не той длины
+		if((peer.data == nullptr) || (peer.size != (hqcOpened + kemOpened + point)))
+			// Выходим с ошибкой обмена
+			return context::error_t::EXCHANGE;
+		/**
+		 * Выполняем перехват ошибок
+		 */
+		try {
+			// Пара обмена сервера
+			exchange_t item;
+			// Устанавливаем группу
+			item.group = group;
+			// Доля сервера: шифртекст HQC, шифртекст ML-KEM и открытая доля кривой
+			item.opened.assign(hqcCipher + kemCipher + point, 0);
+			// Общее значение компонент инкапсуляции: секрет HQC и секрет ML-KEM
+			item.shared.assign(kemShared, 0);
+			// Секрет кривой: пуст у группы без классической компоненты
+			item.secret.assign(scalar, 0);
+			// Инкапсулируем HQC на ключе клиента: шифртекст в долю, секрет в итог
+			if(!agreement::encapsulate(hqc, view_t(peer.data, hqcOpened), item.opened.data(), item.shared.data())){
+				// Затираем общее значение
+				this->purge(item.shared.data(), item.shared.size());
+				// Выводим отказ обмена
+				return context::error_t::EXCHANGE;
+			}
+			// Если есть компонента ML-KEM, инкапсулируем на её ключе клиента за долей HQC
+			if(kem != agreement::kem_t::NONE){
+				// Если инкапсуляцию ML-KEM провести не удалось
+				if(!agreement::encapsulate(kem, view_t(peer.data + hqcOpened, kemOpened), item.opened.data() + hqcCipher, item.shared.data() + agreement::HQC_SHARED)){
+					// Затираем общее значение
+					this->purge(item.shared.data(), item.shared.size());
+					// Выводим отказ обмена
+					return context::error_t::EXCHANGE;
+				}
+			}
+			// Если есть классическая кривая, вырабатываем её пару за шифртекстами
+			if(half != extension::group_t::NONE){
+				// Место открытой доли кривой в доле сервера
+				uint8_t * curveOpened = item.opened.data() + hqcCipher + kemCipher;
+				// Набираем случайный секрет кривой Монтгомери
+				if(!entropy::bytes(item.secret.data(), scalar)){
+					// Затираем общее значение
+					this->purge(item.shared.data(), item.shared.size());
+					// Выводим отказ обмена
+					return context::error_t::EXCHANGE;
+				}
+				// Вырабатываем открытую долю кривой Монтгомери из секрета
+				const bool produced = ((half == extension::group_t::X25519) ? agreement::x25519(view_t(item.secret.data(), scalar), curveOpened) : agreement::x448(view_t(item.secret.data(), scalar), curveOpened));
+				// Если открытую долю кривой выработать не удалось
+				if(!produced){
+					// Затираем секрет кривой и общее значение
+					this->purge(item.secret.data(), item.secret.size());
+					this->purge(item.shared.data(), item.shared.size());
+					// Выводим отказ обмена
+					return context::error_t::EXCHANGE;
+				}
+			}
+			// Запоминаем пару и группу
+			this->_exchanges.push_back(::move(item));
+			// Запоминаем группу обмена
+			this->_group = group;
+			// Сообщаем об успешном запоминании пары
+			return context::error_t::NONE;
+		/**
+		 * Выполняем перехват ошибок
+		 */
+		} catch(const bad_alloc &) {
+			// Выводим ошибку памяти
+			return context::error_t::MEMORY;
+		}
+	}
 	// Если группа не гибрид
 	if(!extension::hybrid(group))
 		// Выходим с ошибкой группы
@@ -2543,6 +2738,87 @@ context::error_t nts::internal::Engine::agree(const extension::group_t group, co
 		if(this->_exchanges[i].group == group)
 			// Запоминаем найденную пару ключей
 			own = &this->_exchanges[i];
+	}
+	// Если группа принадлежит семейству HQC, общее значение собирается из компонент порядком имени
+	if(::__nts_hqc__(group)){
+		// Если своей пары ключей по выбранной группе нет
+		if(own == nullptr)
+			// Выводим отказ обмена по неведомой группе
+			return context::error_t::GROUP;
+		// Набор HQC группы
+		const agreement::hqc_t hqc = ::__nts_hqckem__(group);
+		// Набор ML-KEM второй компоненты: NONE у группы без ML-KEM
+		const agreement::kem_t kem = ::__nts_hqcmlkem__(group);
+		// Классическая кривая группы: NONE у группы без кривой
+		const extension::group_t half = ::__nts_hqccurve__(group);
+		// Длины шифртекстов HQC и ML-KEM в доле сервера
+		const size_t hqcCipher = agreement::ciphertext(hqc), kemCipher = ((kem == agreement::kem_t::NONE) ? 0 : agreement::ciphertext(kem));
+		// Длины зерна декапсуляции HQC и секрета декапсуляции ML-KEM
+		const size_t hqcSecret = agreement::decapsulation(hqc), kemSecret = ((kem == agreement::kem_t::NONE) ? 0 : agreement::decapsulation(kem));
+		// Длины ключей инкапсуляции HQC и ML-KEM в доле клиента
+		const size_t hqcOpened = agreement::encapsulation(hqc), kemOpened = ((kem == agreement::kem_t::NONE) ? 0 : agreement::encapsulation(kem));
+		// Длина доли классической кривой: ноль у группы без кривой
+		const size_t point = ((half == extension::group_t::NONE) ? 0 : extension::length(half));
+		// Длина общего значения кривой: 32 у X25519, 56 у X448, ноль без кривой
+		const size_t curveShared = ((half == extension::group_t::X25519) ? agreement::X25519_SIZE : ((half == extension::group_t::X448) ? agreement::X448_SIZE : 0));
+		// Длина общего значения компонент инкапсуляции: HQC и ML-KEM
+		const size_t kemShared = agreement::HQC_SHARED + ((kem == agreement::kem_t::NONE) ? 0 : agreement::MLKEM_SHARED);
+		// Сервер отвечал (общее значение инкапсуляции уже есть) либо клиент распаковывает
+		const bool responded = !own->shared.empty();
+		// Длина доли собеседника: у сервера доля клиента, у клиента доля сервера
+		const size_t peerSize = (responded ? (hqcOpened + kemOpened + point) : (hqcCipher + kemCipher + point));
+		// Если доля собеседника не той длины
+		if((key.data == nullptr) || (key.size != peerSize))
+			// Выходим с ошибкой обмена
+			return context::error_t::EXCHANGE;
+		// Место общего значения кривой в выходном буфере: за секретами инкапсуляции
+		uint8_t * curveOut = result + kemShared;
+		// Если сервер отвечал, общее значение инкапсуляции уже выработано
+		if(responded)
+			// Переносим готовое общее значение HQC и ML-KEM
+			::memcpy(result, own->shared.data(), kemShared);
+		// Если клиент распаковывает шифртекст HQC
+		else {
+			// Если декапсуляцию HQC провести не удалось
+			if(!agreement::decapsulate(hqc, view_t(own->secret.data(), hqcSecret), view_t(key.data, hqcCipher), result)){
+				// Затираем выходной буфер
+				this->purge(result, kemShared + curveShared);
+				// Выходим с ошибкой обмена
+				return context::error_t::EXCHANGE;
+			}
+			// Если есть компонента ML-KEM, распаковываем её шифртекст за шифртекстом HQC
+			if(kem != agreement::kem_t::NONE){
+				// Если декапсуляцию ML-KEM провести не удалось
+				if(!agreement::decapsulate(kem, view_t(own->secret.data() + hqcSecret, kemSecret), view_t(key.data + hqcCipher, kemCipher), result + agreement::HQC_SHARED)){
+					// Затираем выходной буфер
+					this->purge(result, kemShared + curveShared);
+					// Выходим с ошибкой обмена
+					return context::error_t::EXCHANGE;
+				}
+			}
+		}
+		// Если есть классическая кривая, вырабатываем её общее значение
+		if(half != extension::group_t::NONE){
+			// Место доли кривой собеседника: у сервера в доле клиента, у клиента в доле сервера
+			const uint8_t * peer = key.data + (responded ? (hqcOpened + kemOpened) : (hqcCipher + kemCipher));
+			// Секрет кривой: у сервера весь секрет, у клиента за секретами декапсуляции
+			const uint8_t * scalar = (responded ? own->secret.data() : (own->secret.data() + hqcSecret + kemSecret));
+			// Длина секрета кривой: без секретов декапсуляции у клиента
+			const size_t scalarSize = (responded ? own->secret.size() : (own->secret.size() - hqcSecret - kemSecret));
+			// Вырабатываем общее значение кривой Монтгомери: примитив отвергает нулевой итог
+			const bool produced = ((half == extension::group_t::X25519) ? agreement::x25519(view_t(scalar, scalarSize), view_t(peer, point), curveOut) : agreement::x448(view_t(scalar, scalarSize), view_t(peer, point), curveOut));
+			// Если общее значение кривой выработать не удалось
+			if(!produced){
+				// Затираем выходной буфер
+				this->purge(result, kemShared + curveShared);
+				// Выводим отказ обмена
+				return context::error_t::EXCHANGE;
+			}
+		}
+		// Длина общего значения
+		length = kemShared + curveShared;
+		// Сообщаем об успешной выработке общего значения
+		return context::error_t::NONE;
 	}
 	// Если своей пары ключей по выбранной группе нет либо группа связи неведома
 	if((own == nullptr) || own->secret.empty() || !::__nts_known__(group))
@@ -2771,12 +3047,13 @@ context::error_t nts::internal::Engine::derive(const extension::group_t group, c
 		// Признак успешности вывода ключей рукопожатия связи
 		bool ok = (this->_transcript.digest(transcript) == session::error_t::NONE);
 		/**
-		 * Начальная ступень расписания ключей заводится лишь тогда, когда её ещё нет:
-		 * при возобновлении связи билетом в неё уже вложен заранее разделённый ключ
+		 * @brief Начальная ступень расписания ключей заводится лишь тогда, когда её ещё нет:
+		 *        при возобновлении связи билетом в неё уже вложен заранее разделённый ключ
 		 *
-		 * Слагаемое ok здесь истинно всегда: хеш переписки отказывает лишь у незаведённой
-		 * переписки, а ключи рукопожатия выводятся не прежде приветствий. Слагаемое
-		 * оставлено ради цепочки: заведение ступени после отказавшего хеша шло бы уже по мусору
+		 * @details Слагаемое ok здесь истинно всегда: хеш переписки отказывает лишь у незаведённой
+		 *          переписки, а ключи рукопожатия выводятся не прежде приветствий. Слагаемое
+		 *          оставлено ради цепочки: заведение ступени после отказавшего хеша шло бы уже по мусору.
+		 *
 		 */
 		if(ok && (this->_secrets.stage() == session::stage_t::NONE))
 			// Заведение начальной ступени расписания ключей хешем набора
@@ -3050,8 +3327,68 @@ context::error_t nts::internal::Engine::exchange(const extension::group_t group)
 			// Выводим успешность выработки доли ключа
 			return context::error_t::NONE;
 		}
+		// Если группа принадлежит семейству HQC: доля клиента есть ключ инкапсуляции HQC и доли прочих компонент
+		if(::__nts_hqc__(group)){
+			// Набор HQC группы
+			const agreement::hqc_t hqc = ::__nts_hqckem__(group);
+			// Набор ML-KEM второй компоненты: NONE у группы без ML-KEM
+			const agreement::kem_t kem = ::__nts_hqcmlkem__(group);
+			// Классическая кривая группы: NONE у группы без кривой
+			const extension::group_t half = ::__nts_hqccurve__(group);
+			// Длины ключа инкапсуляции и зерна декапсуляции HQC
+			const size_t hqcOpened = agreement::encapsulation(hqc), hqcSecret = agreement::decapsulation(hqc);
+			// Длины ключа инкапсуляции и секрета декапсуляции ML-KEM: ноль у группы без ML-KEM
+			const size_t kemOpened = ((kem == agreement::kem_t::NONE) ? 0 : agreement::encapsulation(kem)), kemSecret = ((kem == agreement::kem_t::NONE) ? 0 : agreement::decapsulation(kem));
+			// Длина доли классической кривой: ноль у группы без кривой
+			const size_t point = ((half == extension::group_t::NONE) ? 0 : extension::length(half));
+			// Длина секрета классической кривой: 32 у X25519, 56 у X448, ноль без кривой
+			const size_t scalar = ((half == extension::group_t::X25519) ? agreement::X25519_SIZE : ((half == extension::group_t::X448) ? agreement::X448_SIZE : 0));
+			// Занимаем место под долю клиента: HQC, ML-KEM и кривая порядком имени
+			item.opened.assign(hqcOpened + kemOpened + point, 0);
+			// Секрет: зерно декапсуляции HQC, секрет декапсуляции ML-KEM и секрет кривой
+			item.secret.assign(hqcSecret + kemSecret + scalar, 0);
+			// Вырабатываем пару HQC: ключ инкапсуляции в долю, зерно декапсуляции в секрет
+			if(!agreement::generate(hqc, item.opened.data(), item.secret.data())){
+				// Затираем секрет пары
+				this->purge(item.secret.data(), item.secret.size());
+				// Выводим отказ обмена
+				return context::error_t::EXCHANGE;
+			}
+			// Если есть компонента ML-KEM, вырабатываем её пару за долей HQC
+			if(kem != agreement::kem_t::NONE){
+				// Если пару ML-KEM породить не удалось
+				if(!agreement::generate(kem, item.opened.data() + hqcOpened, item.secret.data() + hqcSecret)){
+					// Затираем секрет пары
+					this->purge(item.secret.data(), item.secret.size());
+					// Выводим отказ обмена
+					return context::error_t::EXCHANGE;
+				}
+			}
+			// Если есть классическая кривая, вырабатываем её пару за долями инкапсуляции
+			if(half != extension::group_t::NONE){
+				// Место секрета кривой в секрете пары
+				uint8_t * curveSecret = item.secret.data() + hqcSecret + kemSecret;
+				// Место открытой доли кривой в доле клиента
+				uint8_t * curveOpened = item.opened.data() + hqcOpened + kemOpened;
+				// Набираем случайный секрет кривой Монтгомери
+				if(!entropy::bytes(curveSecret, scalar)){
+					// Затираем секрет пары
+					this->purge(item.secret.data(), item.secret.size());
+					// Выводим отказ обмена
+					return context::error_t::EXCHANGE;
+				}
+				// Вырабатываем открытую долю кривой Монтгомери из секрета
+				const bool produced = ((half == extension::group_t::X25519) ? agreement::x25519(view_t(curveSecret, scalar), curveOpened) : agreement::x448(view_t(curveSecret, scalar), curveOpened));
+				// Если открытую долю кривой выработать не удалось
+				if(!produced){
+					// Затираем секрет пары
+					this->purge(item.secret.data(), item.secret.size());
+					// Выводим отказ обмена
+					return context::error_t::EXCHANGE;
+				}
+			}
 		// Если группа обмена - гибрид X25519 и ML-KEM-768
-		if(extension::hybrid(group)){
+		} else if(extension::hybrid(group)) {
 			// Механизм инкапсуляции, кривая и порядок половин гибрида
 			const agreement::kem_t kem = ::__nts_kemof__(group);
 			// Кривая классической половины гибрида
@@ -6772,10 +7109,10 @@ context::error_t nts::internal::Engine::incoming(const view_t & body, const view
 			 */
 			} else this->_skipped = (static_cast <size_t> ((this->_granted > this->_limit) ? this->_granted : this->_limit) * 2 + 4096);
 		}
-		// Разыскиваем расширение открытых частей ключей обмена
-		extension = hello::extension(greeting.extensions, static_cast <uint16_t> (extension::type_t::SHARE));
 		// Перечень открытых частей ключей обмена, объявленных клиентом
 		vector <extension::share_t> shares;
+		// Разыскиваем расширение открытых частей ключей обмена
+		extension = hello::extension(greeting.extensions, static_cast <uint16_t> (extension::type_t::SHARE));
 		// Если открытые части ключей обмена приветствием объявлены
 		if(extension != nullptr){
 			// Отказ разбора расширения приветствия
@@ -6990,8 +7327,8 @@ context::error_t nts::internal::Engine::incoming(const view_t & body, const view
 		const extension::group_t group = selected->group;
 		// Сброс мимолётных пар ключей своей стороны
 		this->_exchanges.clear();
-		// Выработка своей доли: у гибридной группы инкапсуляцией на долю клиента, иначе своей парой ключей
-		context::error_t error = (extension::hybrid(group) ? this->encapsulating(group, view_t(key.data(), key.size())) : this->exchange(group));
+		// Выработка своей доли: у гибрида и группы HQC инкапсуляцией на долю клиента, иначе своей парой ключей
+		context::error_t error = ((extension::hybrid(group) || ::__nts_hqc__(group)) ? this->encapsulating(group, view_t(key.data(), key.size())) : this->exchange(group));
 		// Если мимолётную пару ключей выработать не удалось
 		if(error != context::error_t::NONE)
 			// Выводим отказ выработки мимолётной пары ключей

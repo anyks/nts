@@ -1360,3 +1360,65 @@ TEST(HybridTest, Boringssl){
 		::remove(holder.c_str());
 	}
 }
+
+/**
+ * Проверка семейства HQC по draft-preussmattsson-tls-hqckem-03: девять групп (три чистых
+ * HQC и шесть гибридов с X25519/X448 и ML-KEM), доля HQC впереди; размеры клиентских долей
+ * по таблице 1 драфта, согласованная группа и обмен данными в loopback-рукопожатии TLS 1.3
+ */
+TEST(HybridTest, Hqc){
+	// Девять групп семейства HQC порядком таблицы 1 драфта
+	static const extension::group_t GROUPS[] = {extension::group_t::HQCKEM128, extension::group_t::HQCKEM192, extension::group_t::HQCKEM256, extension::group_t::HQCKEM192X25519, extension::group_t::HQCKEM256X448, extension::group_t::HQCKEM192MLKEM768, extension::group_t::HQCKEM256MLKEM1024, extension::group_t::HQCKEM192MLKEM768X25519, extension::group_t::HQCKEM256MLKEM1024X448};
+	// Длины клиентских долей по таблице 1 драфта
+	static const size_t OFFERS[] = {2241, 4514, 7237, 4546, 7293, 5698, 8805, 5730, 8861};
+	/**
+	 * Перебираем группы семейства HQC
+	 */
+	for(size_t i = 0; i < 9; i++){
+		// Объявляем подлинность стороны
+		context::credential_t credential;
+		// Проверяем составление подлинности из набора
+		ASSERT_TRUE(__nts_identity__("ec256", credential)) << i;
+		// Создаём контекст клиента
+		client::context_t client;
+		// Создаём контекст сервера
+		server::context_t server;
+		// Задаём группы клиента: группа HQC впереди, X25519 запасная
+		client.groups(vector <extension::group_t> {GROUPS[i], extension::group_t::X25519});
+		// Задаём долю клиента по группе HQC
+		client.shares(vector <extension::group_t> {GROUPS[i]});
+		// Задаём имя клиента
+		client.name("localhost");
+		// Задаём группы сервера
+		server.groups(vector <extension::group_t> {GROUPS[i], extension::group_t::X25519});
+		// Устанавливаем подлинность сервера
+		server.credential(credential);
+		// Проверяем успешность запуска
+		ASSERT_EQ(server.start(), context::error_t::NONE) << i;
+		ASSERT_EQ(client.start(), context::error_t::NONE) << i;
+		// Объявляем профиль отпечатка
+		fingerprint::profile_t offer;
+		// Проверяем снятие приветствия
+		ASSERT_TRUE(__nts_captured__(client, offer)) << i;
+		// Объявляем список долей
+		const vector <extension::share_t> offered = offersof(offer);
+		// Проверяем число долей
+		ASSERT_EQ(offered.size(), static_cast <size_t> (1)) << i;
+		// Группа и размер доли сходятся с таблицей 1 драфта
+		EXPECT_EQ(offered[0].group, GROUPS[i]) << i;
+		EXPECT_EQ(offered[0].key.size, OFFERS[i]) << i;
+		// Размер доли открытого API совпадает с проводом
+		EXPECT_EQ(offered[0].key.size, extension::length(GROUPS[i])) << i;
+		// Первая передача: приветствие уходит серверу
+		ASSERT_TRUE(__nts_forth__(client, server)) << i;
+		// Проводим рукопожатие сторон
+		__nts_converse__(client, server);
+		// Проверяем установление связи обеими сторонами
+		ASSERT_TRUE(client.established() && server.established()) << i << " " << static_cast <int> (client.error()) << " " << static_cast <int> (server.error());
+		// Согласованная группа у обеих сторон - группа семейства HQC
+		EXPECT_EQ(client.group(), GROUPS[i]) << i;
+		EXPECT_EQ(server.group(), GROUPS[i]) << i;
+		// Проверяем обмен данными в обе стороны
+		EXPECT_TRUE(__nts_exchanged__(client, server)) << i;
+	}
+}

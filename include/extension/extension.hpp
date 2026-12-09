@@ -103,55 +103,55 @@ namespace nts {
 		 */
 		enum class type_t : uint16_t {
 			// Имя запрашиваемого узла
-			NAME      = 0x0000, /*!< \~russian Имя запрашиваемого узла \~english The name of the requested host \~ */
+			NAME = 0x0000, /*!< \~russian Имя запрашиваемого узла \~english The name of the requested host \~ */
 			// Наибольшая длина открытого содержимого записи по разделу 4 RFC 6066 (max_fragment_length)
-			FRAGMENT  = 0x0001, /*!< \~russian Наибольшая длина открытого содержимого записи по разделу 4 RFC 6066 (max_fragment_length) \~english The greatest length of the plaintext content of a record by the section 4 of RFC 6066 (max_fragment_length) \~ */
+			FRAGMENT = 0x0001, /*!< \~russian Наибольшая длина открытого содержимого записи по разделу 4 RFC 6066 (max_fragment_length) \~english The greatest length of the plaintext content of a record by the section 4 of RFC 6066 (max_fragment_length) \~ */
 			// Запрос состояния сертификата OCSP (RFC 6066, раздел 4.4.2.1 RFC 8446)
-			STATUS    = 0x0005, /*!< \~russian Запрос состояния сертификата OCSP (RFC 6066, раздел 4.4.2.1 RFC 8446) \~english The request of the certificate status OCSP (RFC 6066, the section 4.4.2.1 of RFC 8446) \~ */
+			STATUS = 0x0005, /*!< \~russian Запрос состояния сертификата OCSP (RFC 6066, раздел 4.4.2.1 RFC 8446) \~english The request of the certificate status OCSP (RFC 6066, the section 4.4.2.1 of RFC 8446) \~ */
 			// Поддерживаемые группы обмена ключами
-			GROUPS    = 0x000A, /*!< \~russian Поддерживаемые группы обмена ключами \~english The supported groups of the exchange of the keys \~ */
+			GROUPS = 0x000A, /*!< \~russian Поддерживаемые группы обмена ключами \~english The supported groups of the exchange of the keys \~ */
 			// Вид сертификата клиента client_certificate_type (RFC 7250)
 			CLIENT_CERT_TYPE = 0x0013, /*!< \~russian Вид сертификата клиента client_certificate_type (RFC 7250) \~english The certificate type of the client client_certificate_type (RFC 7250) \~ */
 			// Вид сертификата сервера server_certificate_type (RFC 7250)
 			SERVER_CERT_TYPE = 0x0014, /*!< \~russian Вид сертификата сервера server_certificate_type (RFC 7250) \~english The certificate type of the server server_certificate_type (RFC 7250) \~ */
 			// Записи точек кривой ec_point_formats (раздел 5.1.2 RFC 8422, TLS 1.2)
-			FORMATS   = 0x000B, /*!< \~russian Записи точек кривой ec_point_formats (раздел 5.1.2 RFC 8422, TLS 1.2) \~english The ec_point_formats of the points of a curve (the section 5.1.2 of RFC 8422, TLS 1.2) \~ */
+			FORMATS = 0x000B, /*!< \~russian Записи точек кривой ec_point_formats (раздел 5.1.2 RFC 8422, TLS 1.2) \~english The ec_point_formats of the points of a curve (the section 5.1.2 of RFC 8422, TLS 1.2) \~ */
 			// Поддерживаемые схемы подписи
-			SCHEMES   = 0x000D, /*!< \~russian Поддерживаемые схемы подписи \~english The supported signature schemes \~ */
+			SCHEMES = 0x000D, /*!< \~russian Поддерживаемые схемы подписи \~english The supported signature schemes \~ */
 			// Перечень прикладных протоколов связи
 			PROTOCOLS = 0x0010, /*!< \~russian Перечень прикладных протоколов связи \~english The list of the application protocols of a connection \~ */
 			// Перечень профилей защиты RTP use_srtp (RFC 5764)
-			PROFILES  = 0x000E, /*!< \~russian Перечень профилей защиты RTP use_srtp (RFC 5764) \~english The list of the protection profiles of the RTP use_srtp (RFC 5764) \~ */
+			PROFILES = 0x000E, /*!< \~russian Перечень профилей защиты RTP use_srtp (RFC 5764) \~english The list of the protection profiles of the RTP use_srtp (RFC 5764) \~ */
 			// Порядок «шифрование, затем имитовставка» encrypt_then_mac (RFC 7366, TLS 1.2)
-			ETM       = 0x0016, /*!< \~russian Порядок «шифрование, затем имитовставка» encrypt_then_mac (RFC 7366, TLS 1.2) \~english The encrypt_then_mac order (RFC 7366, TLS 1.2) \~ */
+			ETM = 0x0016, /*!< \~russian Порядок «шифрование, затем имитовставка» encrypt_then_mac (RFC 7366, TLS 1.2) \~english The encrypt_then_mac order (RFC 7366, TLS 1.2) \~ */
 			// Расширенный главный секрет extended_master_secret (RFC 7627, TLS 1.2)
-			MASTER    = 0x0017, /*!< \~russian Расширенный главный секрет extended_master_secret (RFC 7627, TLS 1.2) \~english The extended_master_secret (RFC 7627, TLS 1.2) \~ */
+			MASTER = 0x0017, /*!< \~russian Расширенный главный секрет extended_master_secret (RFC 7627, TLS 1.2) \~english The extended_master_secret (RFC 7627, TLS 1.2) \~ */
 			// Билет сеанса session_ticket (RFC 5077, TLS 1.2)
-			TICKET    = 0x0023, /*!< \~russian Билет сеанса session_ticket (RFC 5077, TLS 1.2) \~english The session_ticket (RFC 5077, TLS 1.2) \~ */
+			TICKET = 0x0023, /*!< \~russian Билет сеанса session_ticket (RFC 5077, TLS 1.2) \~english The session_ticket (RFC 5077, TLS 1.2) \~ */
 			// Перечень алгоритмов сжатия цепочки сертификатов (RFC 8879)
-			COMPRESS  = 0x001B, /*!< \~russian Перечень алгоритмов сжатия цепочки сертификатов (RFC 8879) \~english The list of the algorithms of the compression of the chain of the certificates (RFC 8879) \~ */
+			COMPRESS = 0x001B, /*!< \~russian Перечень алгоритмов сжатия цепочки сертификатов (RFC 8879) \~english The list of the algorithms of the compression of the chain of the certificates (RFC 8879) \~ */
 			// Предел длины принимаемой записи по RFC 8449 (record_size_limit)
-			LIMIT     = 0x001C, /*!< \~russian Предел длины принимаемой записи по RFC 8449 (record_size_limit) \~english The limit of the length of a record being received by RFC 8449 (record_size_limit) \~ */
+			LIMIT = 0x001C, /*!< \~russian Предел длины принимаемой записи по RFC 8449 (record_size_limit) \~english The limit of the length of a record being received by RFC 8449 (record_size_limit) \~ */
 			// Метки времени подписанного сертификата signed_certificate_timestamp (RFC 6962, раздел 4.4.2.1 RFC 8446)
 			TIMESTAMPS = 0x0012, /*!< \~russian Метки времени подписанного сертификата signed_certificate_timestamp (RFC 6962, раздел 4.4.2.1 RFC 8446) \~english The signed_certificate_timestamp (RFC 6962, the section 4.4.2.1 of RFC 8446) \~ */
 			// Заранее разделённый ключ
-			SECRET    = 0x0029, /*!< \~russian Заранее разделённый ключ \~english The pre-shared key \~ */
+			SECRET = 0x0029, /*!< \~russian Заранее разделённый ключ \~english The pre-shared key \~ */
 			// Упреждающие данные связи
-			EARLY     = 0x002A, /*!< \~russian Упреждающие данные связи \~english The early data of a connection \~ */
+			EARLY = 0x002A, /*!< \~russian Упреждающие данные связи \~english The early data of a connection \~ */
 			// Метка возврата состояния сервера
-			COOKIE    = 0x002C, /*!< \~russian Метка возврата состояния сервера \~english The label of the return of the state of the server \~ */
+			COOKIE = 0x002C, /*!< \~russian Метка возврата состояния сервера \~english The label of the return of the state of the server \~ */
 			// Перечень доверенных удостоверяющих центров certificate_authorities (раздел 4.2.4 RFC 8446)
 			AUTHORITIES = 0x002F, /*!< \~russian Перечень доверенных удостоверяющих центров certificate_authorities (раздел 4.2.4 RFC 8446) \~english The certificate_authorities (the section 4.2.4 of RFC 8446) \~ */
 			// Поддерживаемые издания протокола
-			VERSIONS  = 0x002B, /*!< \~russian Поддерживаемые издания протокола \~english The supported editions of the protocol \~ */
+			VERSIONS = 0x002B, /*!< \~russian Поддерживаемые издания протокола \~english The supported editions of the protocol \~ */
 			// Способы обмена с заранее разделённым ключом
-			MODES     = 0x002D, /*!< \~russian Способы обмена с заранее разделённым ключом \~english The modes of the exchange with a pre-shared key \~ */
+			MODES = 0x002D, /*!< \~russian Способы обмена с заранее разделённым ключом \~english The modes of the exchange with a pre-shared key \~ */
 			// Открытая часть ключа обмена
-			SHARE     = 0x0033, /*!< \~russian Открытая часть ключа обмена \~english The public part of the key of the exchange \~ */
+			SHARE = 0x0033, /*!< \~russian Открытая часть ключа обмена \~english The public part of the key of the exchange \~ */
 			// Прикладные настройки ALPS прежней точкой кода (draft-vvv-tls-alps, 17513)
 			SETTINGS_OLD = 0x4469, /*!< \~russian Прикладные настройки ALPS прежней точкой кода (draft-vvv-tls-alps, 17513) \~english The application settings ALPS by the former code point (draft-vvv-tls-alps, 17513) \~ */
 			// Прикладные настройки ALPS новой точкой кода (draft-vvv-tls-alps, 17613)
-			SETTINGS  = 0x44CD, /*!< \~russian Прикладные настройки ALPS новой точкой кода (draft-vvv-tls-alps, 17613) \~english The application settings ALPS by the new code point (draft-vvv-tls-alps, 17613) \~ */
+			SETTINGS = 0x44CD, /*!< \~russian Прикладные настройки ALPS новой точкой кода (draft-vvv-tls-alps, 17613) \~english The application settings ALPS by the new code point (draft-vvv-tls-alps, 17613) \~ */
 			// Выработка следующего протокола next_protocol_negotiation (draft-agl-tls-nextprotoneg, TLS 1.2)
 			NEGOTIATION = 0x3374, /*!< \~russian Выработка следующего протокола next_protocol_negotiation (draft-agl-tls-nextprotoneg, TLS 1.2) \~english The next_protocol_negotiation (draft-agl-tls-nextprotoneg, TLS 1.2) \~ */
 			// Признак безопасного пересогласования renegotiation_info (RFC 5746, TLS 1.2)
@@ -183,7 +183,7 @@ namespace nts {
 		 */
 		enum class group_t : uint16_t {
 			// Группа обмена ключами не установлена
-			NONE   = 0x0000, /*!< \~russian Группа обмена ключами не установлена \~english The group of the exchange of the keys is not set \~ */
+			NONE = 0x0000, /*!< \~russian Группа обмена ключами не установлена \~english The group of the exchange of the keys is not set \~ */
 			// Кривая набора параметров A длиной 256 разрядов
 			GC256A = 0x0022, /*!< \~russian Кривая набора параметров A длиной 256 разрядов \~english The curve of the parameter set A of a length of 256 bits \~ */
 			// Кривая набора параметров A издания 2001 года
@@ -203,9 +203,9 @@ namespace nts {
 			// Кривая secp384r1 (NIST P-384) по разделу 4.2.7 RFC 8446
 			SECP384R1 = 0x0018, /*!< \~russian Кривая secp384r1 (NIST P-384) по разделу 4.2.7 RFC 8446 \~english The secp384r1 (NIST P-384) curve by the section 4.2.7 of RFC 8446 \~ */
 			// Кривая Curve25519 по RFC 7748
-			X25519    = 0x001D, /*!< \~russian Кривая Curve25519 по RFC 7748 \~english The Curve25519 curve by RFC 7748 \~ */
+			X25519 = 0x001D, /*!< \~russian Кривая Curve25519 по RFC 7748 \~english The Curve25519 curve by RFC 7748 \~ */
 			// Кривая Curve448 по RFC 7748
-			X448      = 0x001E, /*!< \~russian Кривая Curve448 по RFC 7748 \~english The Curve448 curve by RFC 7748 \~ */
+			X448 = 0x001E, /*!< \~russian Кривая Curve448 по RFC 7748 \~english The Curve448 curve by RFC 7748 \~ */
 			// Кривая secp521r1 (NIST P-521) по разделу 4.2.7 RFC 8446
 			SECP521R1 = 0x0019, /*!< \~russian Кривая secp521r1 (NIST P-521) по разделу 4.2.7 RFC 8446 \~english The secp521r1 (NIST P-521) curve by the section 4.2.7 of RFC 8446 \~ */
 			// Кривая secp256k1 по RFC 8422: лишь TLS 1.2, изданием 1.3 не допускается
@@ -229,7 +229,25 @@ namespace nts {
 			// Гибрид secp384r1 и ML-KEM-1024 по RFC 10024: доля кривой впереди
 			SECP384R1MLKEM1024 = 0x11ED, /*!< \~russian Гибрид secp384r1 и ML-KEM-1024 по RFC 10024: доля кривой впереди \~english The hybrid of secp384r1 and ML-KEM-1024 by RFC 10024: the curve share goes first \~ */
 			// Гибрид curveSM2 и ML-KEM-768 по RFC 10024: доля кривой впереди
-			CURVESM2MLKEM768 = 0x11EE /*!< \~russian Гибрид curveSM2 и ML-KEM-768 по RFC 10024: доля кривой впереди \~english The hybrid of curveSM2 and ML-KEM-768 by RFC 10024: the curve share goes first \~ */
+			CURVESM2MLKEM768 = 0x11EE, /*!< \~russian Гибрид curveSM2 и ML-KEM-768 по RFC 10024: доля кривой впереди \~english The hybrid of curveSM2 and ML-KEM-768 by RFC 10024: the curve share goes first \~ */
+			// Чистый HQC-KEM-128 по draft-preussmattsson-tls-hqckem-03: кодпойнт временный, приватный диапазон
+			HQCKEM128 = 0xFE40, /*!< \~russian Чистый HQC-KEM-128 по draft-preussmattsson-tls-hqckem-03, уровень стойкости 1; кодпойнт временный до присвоения IANA \~english The standalone HQC-KEM-128 by draft-preussmattsson-tls-hqckem-03, security category 1; the codepoint is temporary until IANA assigns it \~ */
+			// Чистый HQC-KEM-192 по draft-preussmattsson-tls-hqckem-03: кодпойнт временный, приватный диапазон
+			HQCKEM192 = 0xFE41, /*!< \~russian Чистый HQC-KEM-192 по draft-preussmattsson-tls-hqckem-03, уровень стойкости 3; кодпойнт временный до присвоения IANA \~english The standalone HQC-KEM-192 by draft-preussmattsson-tls-hqckem-03, security category 3; the codepoint is temporary until IANA assigns it \~ */
+			// Чистый HQC-KEM-256 по draft-preussmattsson-tls-hqckem-03: кодпойнт временный, приватный диапазон
+			HQCKEM256 = 0xFE42, /*!< \~russian Чистый HQC-KEM-256 по draft-preussmattsson-tls-hqckem-03, уровень стойкости 5; кодпойнт временный до присвоения IANA \~english The standalone HQC-KEM-256 by draft-preussmattsson-tls-hqckem-03, security category 5; the codepoint is temporary until IANA assigns it \~ */
+			// Гибрид HQC-KEM-192 и X25519 по draft-preussmattsson-tls-hqckem-03: доля HQC впереди
+			HQCKEM192X25519 = 0xFE43, /*!< \~russian PQ/T гибрид HQC-KEM-192 и X25519 по draft-preussmattsson-tls-hqckem-03: доля HQC впереди; кодпойнт временный до присвоения IANA \~english The PQ/T hybrid of HQC-KEM-192 and X25519 by draft-preussmattsson-tls-hqckem-03: the HQC share goes first; the codepoint is temporary until IANA assigns it \~ */
+			// Гибрид HQC-KEM-256 и X448 по draft-preussmattsson-tls-hqckem-03: доля HQC впереди
+			HQCKEM256X448 = 0xFE44, /*!< \~russian PQ/T гибрид HQC-KEM-256 и X448 по draft-preussmattsson-tls-hqckem-03: доля HQC впереди; кодпойнт временный до присвоения IANA \~english The PQ/T hybrid of HQC-KEM-256 and X448 by draft-preussmattsson-tls-hqckem-03: the HQC share goes first; the codepoint is temporary until IANA assigns it \~ */
+			// Гибрид HQC-KEM-192 и ML-KEM-768 по draft-preussmattsson-tls-hqckem-03: доля HQC впереди
+			HQCKEM192MLKEM768 = 0xFE45, /*!< \~russian PQ/PQ гибрид HQC-KEM-192 и ML-KEM-768 по draft-preussmattsson-tls-hqckem-03: доля HQC впереди; кодпойнт временный до присвоения IANA \~english The PQ/PQ hybrid of HQC-KEM-192 and ML-KEM-768 by draft-preussmattsson-tls-hqckem-03: the HQC share goes first; the codepoint is temporary until IANA assigns it \~ */
+			// Гибрид HQC-KEM-256 и ML-KEM-1024 по draft-preussmattsson-tls-hqckem-03: доля HQC впереди
+			HQCKEM256MLKEM1024 = 0xFE46, /*!< \~russian PQ/PQ гибрид HQC-KEM-256 и ML-KEM-1024 по draft-preussmattsson-tls-hqckem-03: доля HQC впереди; кодпойнт временный до присвоения IANA \~english The PQ/PQ hybrid of HQC-KEM-256 and ML-KEM-1024 by draft-preussmattsson-tls-hqckem-03: the HQC share goes first; the codepoint is temporary until IANA assigns it \~ */
+			// Гибрид HQC-KEM-192, ML-KEM-768 и X25519 по draft-preussmattsson-tls-hqckem-03: доля HQC впереди
+			HQCKEM192MLKEM768X25519 = 0xFE47, /*!< \~russian PQ/PQ/T гибрид HQC-KEM-192, ML-KEM-768 и X25519 по draft-preussmattsson-tls-hqckem-03: доля HQC впереди; кодпойнт временный до присвоения IANA \~english The PQ/PQ/T hybrid of HQC-KEM-192, ML-KEM-768 and X25519 by draft-preussmattsson-tls-hqckem-03: the HQC share goes first; the codepoint is temporary until IANA assigns it \~ */
+			// Гибрид HQC-KEM-256, ML-KEM-1024 и X448 по draft-preussmattsson-tls-hqckem-03: доля HQC впереди
+			HQCKEM256MLKEM1024X448 = 0xFE48 /*!< \~russian PQ/PQ/T гибрид HQC-KEM-256, ML-KEM-1024 и X448 по draft-preussmattsson-tls-hqckem-03: доля HQC впереди; кодпойнт временный до присвоения IANA \~english The PQ/PQ/T hybrid of HQC-KEM-256, ML-KEM-1024 and X448 by draft-preussmattsson-tls-hqckem-03: the HQC share goes first; the codepoint is temporary until IANA assigns it \~ */
 		};
 		/**
 		 * \~russian
@@ -305,41 +323,41 @@ namespace nts {
 			// Подпись на кривой GC512C
 			S512C = 0x070F, /*!< \~russian Подпись на кривой GC512C \~english The signature on the GC512C curve \~ */
 			// Подпись RSASSA-PKCS1-v1_5 с хешем SHA-256 (TLS 1.2, раздел 7.4.1.4.1 RFC 5246)
-			RSA_PKCS1_SHA256       = 0x0401, /*!< \~russian Подпись RSASSA-PKCS1-v1_5 с хешем SHA-256 (TLS 1.2, раздел 7.4.1.4.1 RFC 5246) \~english The RSASSA-PKCS1-v1_5 signature with the SHA-256 hash (TLS 1.2, the section 7.4.1.4.1 of RFC 5246) \~ */
+			RSA_PKCS1_SHA256 = 0x0401, /*!< \~russian Подпись RSASSA-PKCS1-v1_5 с хешем SHA-256 (TLS 1.2, раздел 7.4.1.4.1 RFC 5246) \~english The RSASSA-PKCS1-v1_5 signature with the SHA-256 hash (TLS 1.2, the section 7.4.1.4.1 of RFC 5246) \~ */
 			// Подпись ECDSA на кривой secp256r1 с хешем SHA-256
 			ECDSA_SECP256R1_SHA256 = 0x0403, /*!< \~russian Подпись ECDSA на кривой secp256r1 с хешем SHA-256 \~english The ECDSA signature on the secp256r1 curve with the SHA-256 hash \~ */
 			// Подпись RSASSA-PKCS1-v1_5 с хешем SHA-384 (TLS 1.2)
-			RSA_PKCS1_SHA384       = 0x0501, /*!< \~russian Подпись RSASSA-PKCS1-v1_5 с хешем SHA-384 (TLS 1.2) \~english The RSASSA-PKCS1-v1_5 signature with the SHA-384 hash (TLS 1.2) \~ */
+			RSA_PKCS1_SHA384 = 0x0501, /*!< \~russian Подпись RSASSA-PKCS1-v1_5 с хешем SHA-384 (TLS 1.2) \~english The RSASSA-PKCS1-v1_5 signature with the SHA-384 hash (TLS 1.2) \~ */
 			// Подпись ECDSA на кривой secp384r1 с хешем SHA-384
 			ECDSA_SECP384R1_SHA384 = 0x0503, /*!< \~russian Подпись ECDSA на кривой secp384r1 с хешем SHA-384 \~english The ECDSA signature on the secp384r1 curve with the SHA-384 hash \~ */
 			// Подпись RSASSA-PKCS1-v1_5 с хешем SHA-512 (TLS 1.2)
-			RSA_PKCS1_SHA512       = 0x0601, /*!< \~russian Подпись RSASSA-PKCS1-v1_5 с хешем SHA-512 (TLS 1.2) \~english The RSASSA-PKCS1-v1_5 signature with the SHA-512 hash (TLS 1.2) \~ */
+			RSA_PKCS1_SHA512 = 0x0601, /*!< \~russian Подпись RSASSA-PKCS1-v1_5 с хешем SHA-512 (TLS 1.2) \~english The RSASSA-PKCS1-v1_5 signature with the SHA-512 hash (TLS 1.2) \~ */
 			// Подпись ECDSA на кривой secp521r1 с хешем SHA-512
 			ECDSA_SECP521R1_SHA512 = 0x0603, /*!< \~russian Подпись ECDSA на кривой secp521r1 с хешем SHA-512 \~english The ECDSA signature on the secp521r1 curve with the SHA-512 hash \~ */
 			// Подпись RSASSA-PSS ключом rsaEncryption с хешем SHA-256
-			RSA_PSS_RSAE_SHA256    = 0x0804, /*!< \~russian Подпись RSASSA-PSS ключом rsaEncryption с хешем SHA-256 \~english The RSASSA-PSS signature by an rsaEncryption key with the SHA-256 hash \~ */
+			RSA_PSS_RSAE_SHA256 = 0x0804, /*!< \~russian Подпись RSASSA-PSS ключом rsaEncryption с хешем SHA-256 \~english The RSASSA-PSS signature by an rsaEncryption key with the SHA-256 hash \~ */
 			// Подпись RSASSA-PSS ключом rsaEncryption с хешем SHA-384
-			RSA_PSS_RSAE_SHA384    = 0x0805, /*!< \~russian Подпись RSASSA-PSS ключом rsaEncryption с хешем SHA-384 \~english The RSASSA-PSS signature by an rsaEncryption key with the SHA-384 hash \~ */
+			RSA_PSS_RSAE_SHA384 = 0x0805, /*!< \~russian Подпись RSASSA-PSS ключом rsaEncryption с хешем SHA-384 \~english The RSASSA-PSS signature by an rsaEncryption key with the SHA-384 hash \~ */
 			// Подпись RSASSA-PSS ключом rsaEncryption с хешем SHA-512
-			RSA_PSS_RSAE_SHA512    = 0x0806, /*!< \~russian Подпись RSASSA-PSS ключом rsaEncryption с хешем SHA-512 \~english The RSASSA-PSS signature by an rsaEncryption key with the SHA-512 hash \~ */
+			RSA_PSS_RSAE_SHA512 = 0x0806, /*!< \~russian Подпись RSASSA-PSS ключом rsaEncryption с хешем SHA-512 \~english The RSASSA-PSS signature by an rsaEncryption key with the SHA-512 hash \~ */
 			// Подпись Ed25519 по RFC 8032
-			ED25519                = 0x0807, /*!< \~russian Подпись Ed25519 по RFC 8032 \~english The Ed25519 signature by RFC 8032 \~ */
+			ED25519 = 0x0807, /*!< \~russian Подпись Ed25519 по RFC 8032 \~english The Ed25519 signature by RFC 8032 \~ */
 			// Подпись Ed448 по RFC 8032
-			ED448                  = 0x0808, /*!< \~russian Подпись Ed448 по RFC 8032 \~english The Ed448 signature by RFC 8032 \~ */
+			ED448 = 0x0808, /*!< \~russian Подпись Ed448 по RFC 8032 \~english The Ed448 signature by RFC 8032 \~ */
 			// Подпись RSASSA-PSS ключом id-RSASSA-PSS с хешем SHA-256
-			RSA_PSS_PSS_SHA256     = 0x0809, /*!< \~russian Подпись RSASSA-PSS ключом id-RSASSA-PSS с хешем SHA-256 \~english The RSASSA-PSS signature by an id-RSASSA-PSS key with the SHA-256 hash \~ */
+			RSA_PSS_PSS_SHA256 = 0x0809, /*!< \~russian Подпись RSASSA-PSS ключом id-RSASSA-PSS с хешем SHA-256 \~english The RSASSA-PSS signature by an id-RSASSA-PSS key with the SHA-256 hash \~ */
 			// Подпись RSASSA-PSS ключом id-RSASSA-PSS с хешем SHA-384
-			RSA_PSS_PSS_SHA384     = 0x080A, /*!< \~russian Подпись RSASSA-PSS ключом id-RSASSA-PSS с хешем SHA-384 \~english The RSASSA-PSS signature by an id-RSASSA-PSS key with the SHA-384 hash \~ */
+			RSA_PSS_PSS_SHA384 = 0x080A, /*!< \~russian Подпись RSASSA-PSS ключом id-RSASSA-PSS с хешем SHA-384 \~english The RSASSA-PSS signature by an id-RSASSA-PSS key with the SHA-384 hash \~ */
 			// Подпись RSASSA-PSS ключом id-RSASSA-PSS с хешем SHA-512
-			RSA_PSS_PSS_SHA512     = 0x080B, /*!< \~russian Подпись RSASSA-PSS ключом id-RSASSA-PSS с хешем SHA-512 \~english The RSASSA-PSS signature by an id-RSASSA-PSS key with the SHA-512 hash \~ */
+			RSA_PSS_PSS_SHA512 = 0x080B, /*!< \~russian Подпись RSASSA-PSS ключом id-RSASSA-PSS с хешем SHA-512 \~english The RSASSA-PSS signature by an id-RSASSA-PSS key with the SHA-512 hash \~ */
 			// Подпись ML-DSA-44 по FIPS 204 (draft-ietf-tls-mldsa-06)
-			MLDSA44                = 0x0904, /*!< \~russian Подпись ML-DSA-44 по FIPS 204 (draft-ietf-tls-mldsa-06) \~english The ML-DSA-44 signature by FIPS 204 (draft-ietf-tls-mldsa-06) \~ */
+			MLDSA44 = 0x0904, /*!< \~russian Подпись ML-DSA-44 по FIPS 204 (draft-ietf-tls-mldsa-06) \~english The ML-DSA-44 signature by FIPS 204 (draft-ietf-tls-mldsa-06) \~ */
 			// Подпись ML-DSA-65 по FIPS 204 (draft-ietf-tls-mldsa-06)
-			MLDSA65                = 0x0905, /*!< \~russian Подпись ML-DSA-65 по FIPS 204 (draft-ietf-tls-mldsa-06) \~english The ML-DSA-65 signature by FIPS 204 (draft-ietf-tls-mldsa-06) \~ */
+			MLDSA65 = 0x0905, /*!< \~russian Подпись ML-DSA-65 по FIPS 204 (draft-ietf-tls-mldsa-06) \~english The ML-DSA-65 signature by FIPS 204 (draft-ietf-tls-mldsa-06) \~ */
 			// Подпись ML-DSA-87 по FIPS 204 (draft-ietf-tls-mldsa-06)
-			MLDSA87                = 0x0906, /*!< \~russian Подпись ML-DSA-87 по FIPS 204 (draft-ietf-tls-mldsa-06) \~english The ML-DSA-87 signature by FIPS 204 (draft-ietf-tls-mldsa-06) \~ */
+			MLDSA87 = 0x0906, /*!< \~russian Подпись ML-DSA-87 по FIPS 204 (draft-ietf-tls-mldsa-06) \~english The ML-DSA-87 signature by FIPS 204 (draft-ietf-tls-mldsa-06) \~ */
 			// Подпись SM2 на кривой curveSM2 с хешем SM3 (RFC 8998)
-			SM2SIG_SM3             = 0x0708  /*!< \~russian Подпись SM2 на кривой curveSM2 с хешем SM3 (RFC 8998) \~english The SM2 signature on the curveSM2 curve with the SM3 hash (RFC 8998) \~ */
+			SM2SIG_SM3 = 0x0708  /*!< \~russian Подпись SM2 на кривой curveSM2 с хешем SM3 (RFC 8998) \~english The SM2 signature on the curveSM2 curve with the SM3 hash (RFC 8998) \~ */
 		};
 
 		/**
@@ -369,13 +387,13 @@ namespace nts {
 		 */
 		enum class compression_t : uint16_t {
 			// Сжатия нет
-			NONE   = 0x0000, /*!< \~russian Сжатия нет \~english There is no compression \~ */
+			NONE = 0x0000, /*!< \~russian Сжатия нет \~english There is no compression \~ */
 			// Сжатие zlib по RFC 1950
-			ZLIB   = 0x0001, /*!< \~russian Сжатие zlib по RFC 1950 \~english The zlib compression by RFC 1950 \~ */
+			ZLIB = 0x0001, /*!< \~russian Сжатие zlib по RFC 1950 \~english The zlib compression by RFC 1950 \~ */
 			// Сжатие Brotli по RFC 7932
 			BROTLI = 0x0002, /*!< \~russian Сжатие Brotli по RFC 7932 \~english The Brotli compression by RFC 7932 \~ */
 			// Сжатие Zstandard по RFC 8878
-			ZSTD   = 0x0003  /*!< \~russian Сжатие Zstandard по RFC 8878 \~english The Zstandard compression by RFC 8878 \~ */
+			ZSTD = 0x0003  /*!< \~russian Сжатие Zstandard по RFC 8878 \~english The Zstandard compression by RFC 8878 \~ */
 		};
 
 		/**
@@ -413,9 +431,9 @@ namespace nts {
 		 */
 		enum class cert_t : uint8_t {
 			// Сертификат X.509
-			X509  = 0x00, /*!< \~russian Сертификат X.509 \~english The X.509 certificate \~ */
+			X509 = 0x00, /*!< \~russian Сертификат X.509 \~english The X.509 certificate \~ */
 			// Сырой открытый ключ RawPublicKey
-			RAW   = 0x01  /*!< \~russian Сырой открытый ключ RawPublicKey \~english The raw public key RawPublicKey \~ */
+			RAW = 0x01  /*!< \~russian Сырой открытый ключ RawPublicKey \~english The raw public key RawPublicKey \~ */
 		};
 
 		/**
@@ -429,19 +447,19 @@ namespace nts {
 		 */
 		enum class error_t : uint8_t {
 			// Отказа нет
-			NONE     = 0x00, /*!< \~russian Отказа нет \~english There is no failure \~ */
+			NONE = 0x00, /*!< \~russian Отказа нет \~english There is no failure \~ */
 			// Тело расширения оборвано посреди поля
-			HUNGRY   = 0x01, /*!< \~russian Тело расширения оборвано посреди поля \~english The body of the extension is cut off in the middle of a field \~ */
+			HUNGRY = 0x01, /*!< \~russian Тело расширения оборвано посреди поля \~english The body of the extension is cut off in the middle of a field \~ */
 			// Перечень тела расширения пуст
-			EMPTY    = 0x02, /*!< \~russian Перечень тела расширения пуст \~english The list of the body of the extension is empty \~ */
+			EMPTY = 0x02, /*!< \~russian Перечень тела расширения пуст \~english The list of the body of the extension is empty \~ */
 			// За телом расширения идут лишние байты
 			TRAILING = 0x03, /*!< \~russian За телом расширения идут лишние байты \~english There are extra bytes behind the body of the extension \~ */
 			// Составляемое поле в свою длину не входит
-			LENGTH   = 0x04, /*!< \~russian Составляемое поле в свою длину не входит \~english A field being composed does not fit into its length \~ */
+			LENGTH = 0x04, /*!< \~russian Составляемое поле в свою длину не входит \~english A field being composed does not fit into its length \~ */
 			// Памяти под итог не хватило
-			MEMORY   = 0x05, /*!< \~russian Памяти под итог не хватило \~english There was not enough memory for the outcome \~ */
+			MEMORY = 0x05, /*!< \~russian Памяти под итог не хватило \~english There was not enough memory for the outcome \~ */
 			// Поле негодного вида: имя узла с байтом вне печатаемого ASCII либо с точкой на конце (раздел 3 RFC 6066)
-			FORMAT   = 0x06  /*!< \~russian Поле негодного вида: имя узла с байтом вне печатаемого ASCII либо с точкой на конце (раздел 3 RFC 6066) \~english A field of an unfit form: a host name with a byte outside the printable ASCII or with a trailing dot (the section 3 of RFC 6066) \~ */
+			FORMAT = 0x06  /*!< \~russian Поле негодного вида: имя узла с байтом вне печатаемого ASCII либо с точкой на конце (раздел 3 RFC 6066) \~english A field of an unfit form: a host name with a byte outside the printable ASCII or with a trailing dot (the section 3 of RFC 6066) \~ */
 		};
 
 		/**
@@ -1630,4 +1648,3 @@ namespace nts {
 		__NTS_SHARED_EXPORT__ error_t algorithms(const vector <uint16_t> & algorithms, vector <uint8_t> & result) noexcept;
 	};
 };
-
