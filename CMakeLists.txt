@@ -1384,6 +1384,11 @@ if (${CMAKE_BUILD_SAMPLES})
     # Указываем что нужно собрать приложение кодеков ключей
     option(CMAKE_BUILD_KEYS_APP_SAMPLE "Build keys codec app sample" ON)
 
+    # Устанавливаем имя приложения аппаратного ключа PKCS#11
+    SET(PKCS11_APP_NAME pkcs11-token)
+    # Указываем что нужно собрать приложение аппаратного ключа PKCS#11
+    option(CMAKE_BUILD_PKCS11_APP_SAMPLE "Build PKCS11 hardware key app sample" ON)
+
     # Устанавливаем имя приложения поточного шифрования
     SET(STREAM_APP_NAME cipher-stream)
     # Указываем что нужно собрать приложение поточного шифрования
@@ -1641,6 +1646,18 @@ if (${CMAKE_BUILD_SAMPLES})
         # Выводим сообщение о сборке образца
         message(STATUS "Build sample KEYS: No")
     endif (${CMAKE_BUILD_KEYS_APP_SAMPLE})
+
+    # Если нужно собрать образец аппаратного ключа PKCS#11
+    if (${CMAKE_BUILD_PKCS11_APP_SAMPLE})
+        # Выводим сообщение о сборке образца
+        message(STATUS "Build sample PKCS11: Yes")
+        # Выполняем создание приложения аппаратного ключа PKCS#11
+        add_sample(${PKCS11_APP_NAME} sample/pkcs11/pkcs11.cpp pkcs11)
+    # Если образец аппаратного ключа PKCS#11 собирать не нужно
+    else()
+        # Выводим сообщение о сборке образца
+        message(STATUS "Build sample PKCS11: No")
+    endif (${CMAKE_BUILD_PKCS11_APP_SAMPLE})
 
     # Если нужно собрать образец поточного шифрования
     if (${CMAKE_BUILD_STREAM_APP_SAMPLE})

@@ -10,7 +10,9 @@ It is not yet wired into the TLS engine — that is the next step.
 |---|---|
 | `include/pkcs11/pkcs11.hpp` | class `pkcs11::Token`: `open`, `close`, `ready`, `sign`, `decrypt`, `certificate`, `id`, `error`; enums `error_t`, `scheme_t`, `hash_t` |
 | `src/pkcs11/pkcs11.cpp` | local declaration of Cryptoki 2.40 within the used calls, dynamic loading of the token module (`dlopen`/`LoadLibrary`), parsing of the `pkcs11:` address per RFC 7512 (token, serial, id, object; percent codes), lookup of the key and certificate by `CKA_ID` |
-| `CMakeLists.txt` | `src/pkcs11/pkcs11.cpp` added to `SOURCE_FILES` next to `src/tpm/tpm.cpp` |
+| `CMakeLists.txt` | `src/pkcs11/pkcs11.cpp` in `SOURCE_FILES` next to `src/tpm/tpm.cpp`; the `sample/pkcs11` sample and `tests/pkcs11` checks are registered in the build |
+| `tests/pkcs11/pkcs11.cpp` | GTest checks: rejected address, rejected module and operations on a closed token; the full circle on a live token is driven by `NTS_PKCS11_MODULE`, `NTS_PKCS11_URI`, `NTS_PKCS11_PIN` (skipped without them) |
+| `sample/pkcs11/pkcs11.cpp` | the `pkcs11-token` sample: opens the token from arguments, outputs the certificate, makes PKCS#1 and PSS signatures, prints the openssl verification commands |
 
 The principle is the same as of `tpm::Anchor` nearby: the tree does not include
 the PKCS#11 headers, the Cryptoki interface is declared in the `.cpp`; the key
@@ -85,3 +87,24 @@ RSA-PKCS, RSA-PKCS-PSS, RSA-PKCS-OAEP, ECDSA (256/384).
 - Automated tests without hardware: SoftHSMv2 as a PKCS#11 module (the key and
   certificate are created with `softhsm2-util` + `pkcs11-tool`); the live YubiKey
   is used for manual verification only.
+
+## Checks and sample
+
+```
+# checks without a token: three refusals, the live circle is skipped
+build/tests/pkcs11/pkcs11
+
+# checks on a live key
+NTS_PKCS11_MODULE=/opt/homebrew/lib/libykcs11.dylib \
+NTS_PKCS11_URI='pkcs11:token=YubiKey PIV %2342054255;id=%01' \
+NTS_PKCS11_PIN=123456 build/tests/pkcs11/pkcs11
+
+# sample
+build/samples/pkcs11/pkcs11-token /opt/homebrew/lib/libykcs11.dylib \
+  'pkcs11:token=YubiKey PIV %2342054255;id=%01' 123456
+```
+
+Result on the live YubiKey 5C NFC: 4/4 checks pass (PKCS#1 and PSS signatures are
+verified by openssl inside the run, the OAEP envelope is decrypted), the sample
+outputs the certificate and both signatures, and the external openssl answers
+Verified OK.

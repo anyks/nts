@@ -139,330 +139,349 @@ namespace {
 	 * @brief Структура версии интерфейса
 	 *
 	 */
-	typedef struct {
-		// Старший разряд версии
+	typedef struct ck_version {
+		// Старший разряд номера версии интерфейса Cryptoki
 		ck_byte_t major = 0;
-		// Младший разряд версии
+		// Младший разряд номера версии интерфейса Cryptoki
 		ck_byte_t minor = 0;
 	} ck_version_t;
 	/**
 	 * @brief Структура атрибута объекта
 	 *
+	 * @details Порядок полей задан спецификацией Cryptoki 2.40: вид атрибута,
+	 *          адрес значения и длина значения; менять порядок нельзя, модуль
+	 *          заполняет поля по этим смещениям
+	 *
 	 */
-	typedef struct {
-		// Длина значения атрибута
-		ck_ulong_t size = 0;
-		// Вид атрибута
+	typedef struct ck_attribute {
+		// Вид атрибута по таблице Cryptoki, задающий смысл значения
 		ck_attribute_type_t type = 0;
-		// Значение атрибута
+		// Адрес значения атрибута, который заполняет вызывающий
 		void * value = nullptr;
+		// Длина значения атрибута в октетах, заполняемая Cryptoki
+		ck_ulong_t size = 0;
 	} ck_attribute_t;
 	/**
 	 * @brief Структура механизма операции
 	 *
+	 * @details Порядок полей задан спецификацией Cryptoki 2.40: вид механизма,
+	 *          адрес записи параметров и длина записи; менять порядок нельзя
+	 *
 	 */
-	typedef struct {
-		// Длина параметров механизма
-		ck_ulong_t size = 0;
-		// Вид механизма
+	typedef struct ck_mechanism {
+		// Вид механизма операции по таблице Cryptoki
 		ck_mechanism_type_t mechanism = 0;
-		// Параметры механизма
+		// Адрес записи параметров механизма либо nullptr при их отсутствии
 		void * value = nullptr;
+		// Длина записи параметров механизма в октетах
+		ck_ulong_t size = 0;
 	} ck_mechanism_t;
 	/**
 	 * @brief Структура параметров схемы RSA-PSS
 	 *
+	 * @details Порядок полей задан спецификацией Cryptoki 2.40: хеш, функция
+	 *          маски и длина соли; менять порядок нельзя
+	 *
 	 */
-	typedef struct {
-		// Длина соли в октетах
-		ck_ulong_t size = 0;
-		// Функция маски схемы
-		ck_mechanism_type_t mask = 0;
-		// Хеш схемы
+	typedef struct ck_rsa_pkcs_pss_params {
+		// Хеш, которым схема порождает маску и соль
 		ck_mechanism_type_t hash = 0;
+		// Функция порождения маски MGF1 на том же хеше
+		ck_mechanism_type_t mask = 0;
+		// Длина соли в октетах, равная размеру выбранного хеша
+		ck_ulong_t size = 0;
 	} ck_rsa_pkcs_pss_params_t;
 	/**
 	 * @brief Структура параметров схемы RSA-OAEP
 	 *
+	 * @details Порядок полей задан спецификацией Cryptoki 2.40: хеш, функция
+	 *          маски, источник метки, адрес метки и длина метки
+	 *
 	 */
-	typedef struct {
-		// Длина метки схемы
-		ck_ulong_t size = 0;
-		// Хеш схемы
+	typedef struct ck_rsa_pkcs_oaep_params {
+		// Хеш, которым схема порождает маску и метку
 		ck_mechanism_type_t hash = 0;
-		// Функция маски схемы
+		// Функция порождения маски MGF1 на том же хеше
 		ck_mechanism_type_t mask = 0;
-		// Источник метки схемы
+		// Источник метки схемы: данные заданы вызывающим
 		ck_mechanism_type_t source = 0;
-		// Метка схемы
+		// Адрес записи метки схемы либо nullptr при её отсутствии
 		char * value = nullptr;
+		// Длина записи метки схемы в октетах
+		ck_ulong_t size = 0;
 	} ck_rsa_pkcs_oaep_params_t;
 	/**
 	 * @brief Структура сведений о токене
 	 *
+	 * @details Порядок полей задан спецификацией Cryptoki 2.40: текстовые поля,
+	 *          флаги, счётчики сессий, длины PIN, память, версии и часы; модуль
+	 *          заполняет поля по этим смещениям, менять порядок нельзя
+	 *
 	 */
-	typedef struct {
-		// Модель токена
-		char model[16];
-		// Метка токена
+	typedef struct ck_token_info {
+		// Метка токена: имя из сведений Cryptoki, дополненное пробелами до полной длины поля
 		char label[32];
-		// Часы токена в UTC
-		char utcTime[16];
-		// Серийный номер токена
-		char serialNumber[16];
-		// Изготовитель токена
+		// Изготовитель токена по сведениям Cryptoki
 		char manufacturerID[32];
-		// Флаги токена
+		// Модель токена по сведениям Cryptoki
+		char model[16];
+		// Серийный номер токена, дополненный пробелами до полной длины поля
+		char serialNumber[16];
+		// Флаги токена: вход, смена PIN и работа с закрытыми объектами
 		ck_flags_t flags;
-		// Предельная длина PIN
-		ck_ulong_t maxPinSize;
-		// Наименьшая длина PIN
-		ck_ulong_t minPinSize;
-		// Текущее число сессий
-		ck_ulong_t sessionCount;
-		// Текущее число сессий чтения и записи
-		ck_ulong_t rwSessionCount;
-		// Предел числа сессий
+		// Предел числа одновременно открытых сессий
 		ck_ulong_t maxSessionCount;
+		// Текущее число открытых сессий
+		ck_ulong_t sessionCount;
 		// Предел числа сессий чтения и записи
 		ck_ulong_t maxRwSessionCount;
-		// Свободная память под открытые объекты
-		ck_ulong_t freePublicMemory;
-		// Память под открытые объекты
+		// Текущее число сессий чтения и записи
+		ck_ulong_t rwSessionCount;
+		// Предельная длина PIN в знаках
+		ck_ulong_t maxPinSize;
+		// Наименьшая допустимая длина PIN в знаках
+		ck_ulong_t minPinSize;
+		// Объём памяти токена под открытые объекты
 		ck_ulong_t totalPublicMemory;
-		// Свободная память под закрытые объекты
-		ck_ulong_t freePrivateMemory;
-		// Память под закрытые объекты
+		// Свободная память токена под открытые объекты
+		ck_ulong_t freePublicMemory;
+		// Объём памяти токена под закрытые объекты
 		ck_ulong_t totalPrivateMemory;
-		// Версия изготовления
+		// Свободная память токена под закрытые объекты
+		ck_ulong_t freePrivateMemory;
+		// Версия изготовления токена
 		ck_version_t hardwareVersion;
-		// Версия прошивки
+		// Версия прошивки токена
 		ck_version_t firmwareVersion;
+		// Часы токена в записи UTC либо пробелы при их отсутствии
+		char utcTime[16];
 	} ck_token_info_t;
 	/**
 	 * @brief Список функций модуля Cryptoki по порядку спецификации 2.40
 	 *
-	 * @details Порядок членов задан спецификацией; объявлен до signFinal
-	 *          включительно, дальше список не читается. Неиспользуемые вызовы
-	 *          объявлены одинаковой заглушкой — важен лишь их размер.
+	 * @details Порядок членов задан спецификацией и менять его нельзя: модуль
+	 *          отдаёт указатель на эту запись, и вызов читается по смещению.
+	 *          Объявлен до signFinal включительно, дальше список не читается;
+	 *          неиспользуемые вызовы объявлены одинаковой заглушкой — важен
+	 *          лишь их размер
 	 *
 	 */
-	typedef struct {
-		// Версия интерфейса
+	typedef struct ck_function_list {
+		// Номер версии интерфейса Cryptoki, объявленный загруженным модулем
 		ck_version_t version;
-		// Выход пользователя
-		ck_rv_t (* logout)(void);
-		// Смена PIN
-		ck_rv_t (* setPIN)(void);
-		// Хеширование данных
-		ck_rv_t (* digest)(void);
-		// Сведения о библиотеке
-		ck_rv_t (* getInfo)(void);
-		// Инициализация PIN
-		ck_rv_t (* initPIN)(void);
-		// Шифрование данных
-		ck_rv_t (* encrypt)(void);
-		// Инициализация токена
-		ck_rv_t (* initToken)(void);
-		// Хеширование ключа
-		ck_rv_t (* digestKey)(void);
-		// Завершение подписи
-		ck_rv_t (* signFinal)(void);
-		// Продолжение подписи
-		ck_rv_t (* signUpdate)(void);
-		// Завершение работы библиотеки
-		ck_rv_t (* finalize)(void *);
-		// Копирование объекта
-		ck_rv_t (* copyObject)(void);
-		// Открытие хеширования
-		ck_rv_t (* digestInit)(void);
-		// Завершение хеширования
-		ck_rv_t (* digestFinal)(void);
-		// Открытие шифрования
-		ck_rv_t (* encryptInit)(void);
-		// Сведения о слоте
-		ck_rv_t (* getSlotInfo)(void);
-		// Продолжение хеширования
-		ck_rv_t (* digestUpdate)(void);
-		// Завершение расшифровки
-		ck_rv_t (* decryptFinal)(void);
-		// Создание объекта
-		ck_rv_t (* createObject)(void);
-		// Инициализация библиотеки
+		// Инициализация библиотеки Cryptoki: первый вызов до любой работы с токеном
 		ck_rv_t (* initialize)(void *);
-		// Завершение шифрования
-		ck_rv_t (* encryptFinal)(void);
-		// Продолжение расшифровки
-		ck_rv_t (* decryptUpdate)(void);
-		// Уничтожение объекта
-		ck_rv_t (* destroyObject)(void);
-		// Размер объекта
-		ck_rv_t (* getObjectSize)(void);
-		// Продолжение шифрования
-		ck_rv_t (* encryptUpdate)(void);
-		// Сведения о сессии
-		ck_rv_t (* getSessionInfo)(void);
-		// Список функций библиотеки
+		// Завершение работы библиотеки Cryptoki и освобождение её состояния
+		ck_rv_t (* finalize)(void *);
+		// Сведения о библиотеке Cryptoki: изготовитель и версия
+		ck_rv_t (* getInfo)(void);
+		// Список функций Cryptoki: точка входа загруженного модуля
 		ck_rv_t (* getFunctionList)(void);
-		// Список механизмов
-		ck_rv_t (* getMechanismList)(void);
-		// Сведения о механизме
-		ck_rv_t (* getMechanismInfo)(void);
-		// Закрытие всех сессий
-		ck_rv_t (* closeAllSessions)(void);
-		// Установка атрибута
-		ck_rv_t (* setAttributeValue)(void);
-		// Состояние операции
-		ck_rv_t (* getOperationState)(void);
-		// Установка состояния операции
-		ck_rv_t (* setOperationState)(void);
-		// Закрытие сессии
-		ck_rv_t (* closeSession)(ck_session_handle_t);
-		// Завершение поиска объектов
-		ck_rv_t (* findObjectsFinal)(ck_session_handle_t);
-		// Сведения о токене
-		ck_rv_t (* getTokenInfo)(ck_slot_id_t, ck_token_info_t *);
-		// Список слотов
+		// Список слотов: все либо только занятые токенами
 		ck_rv_t (* getSlotList)(ck_bbool_t, ck_slot_id_t *, ck_ulong_t *);
-		// Открытие поиска объектов
-		ck_rv_t (* findObjectsInit)(ck_session_handle_t, ck_attribute_t *, ck_ulong_t);
-		// Открытие подписи
-		ck_rv_t (* dignInit)(ck_session_handle_t, ck_mechanism_t *, ck_object_handle_t);
-		// Вход пользователя
-		ck_rv_t (* login)(ck_session_handle_t, ck_user_type_t, const char *, ck_ulong_t);
-		// Открытие расшифровки
-		ck_rv_t (* decryptInit)(ck_session_handle_t, ck_mechanism_t *, ck_object_handle_t);
-		// Открытие сессии
+		// Сведения о слоте: описание и флаги аппаратной части
+		ck_rv_t (* getSlotInfo)(void);
+		// Сведения о токене: метка, серийный номер и версии
+		ck_rv_t (* getTokenInfo)(ck_slot_id_t, ck_token_info_t *);
+		// Список механизмов, которые поддерживает токен
+		ck_rv_t (* getMechanismList)(void);
+		// Сведения о механизме: разрядность ключа и допустимые операции
+		ck_rv_t (* getMechanismInfo)(void);
+		// Инициализация токена: метка и первичный PIN
+		ck_rv_t (* initToken)(void);
+		// Инициализация PIN пользователя в открытой сессии
+		ck_rv_t (* initPIN)(void);
+		// Смена PIN пользователя в открытой сессии
+		ck_rv_t (* setPIN)(void);
+		// Открытие сессии с токеном: только чтение либо чтение и запись
 		ck_rv_t (* openSession)(ck_slot_id_t, ck_flags_t, void *, void *, ck_session_handle_t *);
-		// Подпись данных
-		ck_rv_t (* sign)(ck_session_handle_t, ck_byte_t *, ck_ulong_t, ck_byte_t *, ck_ulong_t *);
-		// Поиск объектов
-		ck_rv_t (* findObjects)(ck_session_handle_t, ck_object_handle_t *, ck_ulong_t, ck_ulong_t *);
-		// Расшифровка данных
-		ck_rv_t (* decrypt)(ck_session_handle_t, ck_byte_t *, ck_ulong_t, ck_byte_t *, ck_ulong_t *);
-		// Значение атрибута
+		// Закрытие ранее открытой сессии с токеном
+		ck_rv_t (* closeSession)(ck_session_handle_t);
+		// Закрытие всех сессий, открытых приложением с этим токеном
+		ck_rv_t (* closeAllSessions)(void);
+		// Сведения о сессии: слот, состояние и флаги
+		ck_rv_t (* getSessionInfo)(void);
+		// Состояние открытой операции для переноса в другую сессию
+		ck_rv_t (* getOperationState)(void);
+		// Установка ранее снятого состояния операции
+		ck_rv_t (* setOperationState)(void);
+		// Вход пользователя на токен по PIN либо иному секрету
+		ck_rv_t (* login)(ck_session_handle_t, ck_user_type_t, const char *, ck_ulong_t);
+		// Выход пользователя и закрытие доступа к закрытым объектам
+		ck_rv_t (* logout)(void);
+		// Создание объекта на токене: ключа, сертификата либо данных
+		ck_rv_t (* createObject)(void);
+		// Копирование существующего объекта на токене
+		ck_rv_t (* copyObject)(void);
+		// Уничтожение объекта на токене
+		ck_rv_t (* destroyObject)(void);
+		// Размер объекта на токене в октетах
+		ck_rv_t (* getObjectSize)(void);
+		// Чтение значения атрибута найденного объекта
 		ck_rv_t (* getAttributeValue)(ck_session_handle_t, ck_object_handle_t, ck_attribute_t *, ck_ulong_t);
+		// Запись значения атрибута найденного объекта
+		ck_rv_t (* setAttributeValue)(void);
+		// Открытие поиска объектов по шаблону атрибутов
+		ck_rv_t (* findObjectsInit)(ck_session_handle_t, ck_attribute_t *, ck_ulong_t);
+		// Выдача очередной порции найденных объектов
+		ck_rv_t (* findObjects)(ck_session_handle_t, ck_object_handle_t *, ck_ulong_t, ck_ulong_t *);
+		// Завершение поиска объектов и освобождение его состояния
+		ck_rv_t (* findObjectsFinal)(ck_session_handle_t);
+		// Открытие шифрования выбранным механизмом и ключом
+		ck_rv_t (* encryptInit)(void);
+		// Шифрование данных одним вызовом
+		ck_rv_t (* encrypt)(void);
+		// Продолжение шифрования порциями
+		ck_rv_t (* encryptUpdate)(void);
+		// Завершение шифрования и выдача последней порции
+		ck_rv_t (* encryptFinal)(void);
+		// Открытие расшифровки выбранным механизмом и ключом
+		ck_rv_t (* decryptInit)(ck_session_handle_t, ck_mechanism_t *, ck_object_handle_t);
+		// Расшифровка данных одним вызовом
+		ck_rv_t (* decrypt)(ck_session_handle_t, ck_byte_t *, ck_ulong_t, ck_byte_t *, ck_ulong_t *);
+		// Продолжение расшифровки порциями
+		ck_rv_t (* decryptUpdate)(void);
+		// Завершение расшифровки и выдача последней порции
+		ck_rv_t (* decryptFinal)(void);
+		// Открытие хеширования выбранным механизмом
+		ck_rv_t (* digestInit)(void);
+		// Хеширование данных одним вызовом
+		ck_rv_t (* digest)(void);
+		// Продолжение хеширования порциями
+		ck_rv_t (* digestUpdate)(void);
+		// Примешивание ключа токена к открытому хешированию
+		ck_rv_t (* digestKey)(void);
+		// Завершение хеширования и выдача значения
+		ck_rv_t (* digestFinal)(void);
+		// Открытие подписи выбранным механизмом и ключом
+		ck_rv_t (* signInit)(ck_session_handle_t, ck_mechanism_t *, ck_object_handle_t);
+		// Подпись данных одним вызовом
+		ck_rv_t (* sign)(ck_session_handle_t, ck_byte_t *, ck_ulong_t, ck_byte_t *, ck_ulong_t *);
+		// Продолжение подписи порциями
+		ck_rv_t (* signUpdate)(void);
+		// Завершение подписи и выдача её значения
+		ck_rv_t (* signFinal)(void);
 	} ck_function_list_t;
 
 	/**
-	 * @brief Признак сессии чтения и записи
+	 * @brief Признак сессии Cryptoki с правом записи объектов на токен
 	 *
 	 */
 	static constexpr ck_flags_t CKF_RW_SESSION = 0x00000002;
 	/**
-	 * @brief Признак сессии с последовательным доступом
+	 * @brief Признак сессии Cryptoki с последовательным доступом к объектам токена
 	 *
 	 */
 	static constexpr ck_flags_t CKF_SERIAL_SESSION = 0x00000004;
 
 	/**
-	 * @brief Пользователь токена
+	 * @brief Вид входящего пользователя токена: обычный пользователь
 	 *
 	 */
 	static constexpr ck_user_type_t CKU_USER = 0x00000001;
 
 	/**
-	 * @brief Класс объекта: сертификат
+	 * @brief Класс объекта Cryptoki: сертификат открытого ключа
 	 *
 	 */
 	static constexpr ck_object_class_t CKO_CERTIFICATE = 0x00000001;
 	/**
-	 * @brief Класс объекта: закрытый ключ
+	 * @brief Класс объекта Cryptoki: закрытый ключ
 	 *
 	 */
 	static constexpr ck_object_class_t CKO_PRIVATE_KEY = 0x00000003;
 
 	/**
-	 * @brief Атрибут: класс объекта
+	 * @brief Атрибут Cryptoki: класс объекта
 	 *
 	 */
 	static constexpr ck_attribute_type_t CKA_CLASS = 0x00000000;
 	/**
-	 * @brief Атрибут: значение
+	 * @brief Атрибут Cryptoki: значение объекта
 	 *
 	 */
 	static constexpr ck_attribute_type_t CKA_VALUE = 0x00000011;
 	/**
-	 * @brief Атрибут: отпечаток ключа
+	 * @brief Атрибут Cryptoki: отпечаток ключа, связывающий ключ и сертификат
 	 *
 	 */
 	static constexpr ck_attribute_type_t CKA_ID = 0x00000102;
 
 	/**
-	 * @brief Механизм RSASSA-PKCS1-v1_5
+	 * @brief Механизм RSASSA-PKCS1-v1_5 над готовым DigestInfo
 	 *
 	 */
 	static constexpr ck_mechanism_type_t CKM_RSA_PKCS = 0x00000001;
 	/**
-	 * @brief Механизм RSA-OAEP
+	 * @brief Механизм RSA-OAEP с хешем и маской по параметрам
 	 *
 	 */
 	static constexpr ck_mechanism_type_t CKM_RSA_PKCS_OAEP = 0x00000009;
 	/**
-	 * @brief Механизм RSASSA-PSS
+	 * @brief Механизм RSASSA-PSS с солью и маской по параметрам
 	 *
 	 */
 	static constexpr ck_mechanism_type_t CKM_RSA_PKCS_PSS = 0x0000000D;
 	/**
-	 * @brief Механизм ECDSA
+	 * @brief Механизм ECDSA над сырым хешем сообщения
 	 *
 	 */
 	static constexpr ck_mechanism_type_t CKM_ECDSA = 0x00001041;
 	/**
-	 * @brief Хеш SHA-1
+	 * @brief Хеш SHA-1 для параметров схем и DigestInfo
 	 *
 	 */
 	static constexpr ck_mechanism_type_t CKM_SHA_1 = 0x00000220;
 	/**
-	 * @brief Хеш SHA-256
+	 * @brief Хеш SHA-256 для параметров схем и DigestInfo
 	 *
 	 */
 	static constexpr ck_mechanism_type_t CKM_SHA256 = 0x00000250;
 	/**
-	 * @brief Хеш SHA-384
+	 * @brief Хеш SHA-384 для параметров схем и DigestInfo
 	 *
 	 */
 	static constexpr ck_mechanism_type_t CKM_SHA384 = 0x00000260;
 	/**
-	 * @brief Хеш SHA-512
+	 * @brief Хеш SHA-512 для параметров схем и DigestInfo
 	 *
 	 */
 	static constexpr ck_mechanism_type_t CKM_SHA512 = 0x00000270;
 
 	/**
-	 * @brief Функция маски MGF1 с SHA-1
+	 * @brief Функция порождения маски MGF1 на хеше SHA-1
 	 *
 	 */
 	static constexpr ck_mechanism_type_t CKG_MGF1_SHA1 = 0x00000001;
 	/**
-	 * @brief Функция маски MGF1 с SHA-256
+	 * @brief Функция порождения маски MGF1 на хеше SHA-256
 	 *
 	 */
 	static constexpr ck_mechanism_type_t CKG_MGF1_SHA256 = 0x00000002;
 	/**
-	 * @brief Функция маски MGF1 с SHA-384
+	 * @brief Функция порождения маски MGF1 на хеше SHA-384
 	 *
 	 */
 	static constexpr ck_mechanism_type_t CKG_MGF1_SHA384 = 0x00000003;
 	/**
-	 * @brief Функция маски MGF1 с SHA-512
+	 * @brief Функция порождения маски MGF1 на хеше SHA-512
 	 *
 	 */
 	static constexpr ck_mechanism_type_t CKG_MGF1_SHA512 = 0x00000004;
 
 	/**
-	 * @brief Источник метки OAEP: данные заданы
+	 * @brief Источник метки OAEP: данные заданы вызывающим
 	 *
 	 */
 	static constexpr ck_mechanism_type_t CKZ_DATA_SPECIFIED = 0x00000001;
 
 	/**
-	 * @brief Код возврата: успех
+	 * @brief Код возврата Cryptoki: вызов завершился успехом
 	 *
 	 */
 	static constexpr ck_rv_t CKR_OK = 0x00000000;
 	/**
-	 * @brief Код возврата: библиотека уже инициализирована
+	 * @brief Код возврата Cryptoki: библиотека уже инициализирована ранее
 	 *
 	 */
 	static constexpr ck_rv_t CKR_CRYPTOKI_ALREADY_INITIALIZED = 0x00000191;
@@ -759,7 +778,7 @@ namespace {
 		// Указатель на вызов получения списка
 		ck_rv_t (* getList)(ck_function_list_t **) = nullptr;
 		// Ищем вызов получения списка функций
-		void * symbol = ::__nts_symbol__(module, "getFunctionList");
+		void * symbol = ::__nts_symbol__(module, "C_GetFunctionList");
 		// Если вызов не найден
 		if(symbol == nullptr)
 			// Список функций не получен
@@ -1453,13 +1472,13 @@ bool nts::pkcs11::Token::sign(const vector <uint8_t> & hash, const hash_t hashTy
 		// Механизм подписи схемы ECDSA
 		mechanism.mechanism = CKM_ECDSA;
 	// Открываем подпись ключом токена
-	status = list->dignInit(this->_session, &mechanism, handle);
+	status = list->signInit(this->_session, &mechanism, handle);
 	/**
 	 * Подпись не открыта — сообщаем об отказе
 	 */
 	if(status != CKR_OK){
 		// Запоминаем отказ открытия подписи
-		::__nts_rv__("dignInit", status, this->_error);
+		::__nts_rv__("signInit", status, this->_error);
 		// Выводим результат
 		return false;
 	}

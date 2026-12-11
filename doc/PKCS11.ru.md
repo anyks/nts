@@ -10,7 +10,9 @@
 |---|---|
 | `include/pkcs11/pkcs11.hpp` | класс `pkcs11::Token`: `open`, `close`, `ready`, `sign`, `decrypt`, `certificate`, `id`, `error`; перечисления `error_t`, `scheme_t`, `hash_t` |
 | `src/pkcs11/pkcs11.cpp` | своё объявление Cryptoki 2.40 в объёме используемых вызовов, динамическая загрузка модуля токена (`dlopen`/`LoadLibrary`), разбор адреса `pkcs11:` записи RFC 7512 (token, serial, id, object; процентные коды), поиск ключа и сертификата по `CKA_ID` |
-| `CMakeLists.txt` | `src/pkcs11/pkcs11.cpp` добавлен в `SOURCE_FILES` рядом с `src/tpm/tpm.cpp` |
+| `CMakeLists.txt` | `src/pkcs11/pkcs11.cpp` в `SOURCE_FILES` рядом с `src/tpm/tpm.cpp`; образец `sample/pkcs11` и проверки `tests/pkcs11` зарегистрированы в сборке |
+| `tests/pkcs11/pkcs11.cpp` | проверки GTest: отказы адреса, модуля и операций на закрытом токене; полный круг на живом токене по переменным `NTS_PKCS11_MODULE`, `NTS_PKCS11_URI`, `NTS_PKCS11_PIN` (без них круг пропускается) |
+| `sample/pkcs11/pkcs11.cpp` | пример `pkcs11-token`: открытие токена по доводам, выдача сертификата, подписи PKCS#1 и PSS, команды проверки openssl |
 
 Принцип тот же, что у `tpm::Anchor` рядом: заголовков PKCS#11 дерево не
 подключает, интерфейс Cryptoki объявлен в `.cpp`; ключ живёт на токене и наружу
@@ -81,3 +83,23 @@ RSA-PKCS-PSS, RSA-PKCS-OAEP, ECDSA (256/384).
 - Автотесты без железа: SoftHSMv2 как модуль PKCS#11 (ключ и сертификат
   заводятся `softhsm2-util` + `pkcs11-tool`), живой YubiKey — только ручная
   проверка.
+
+## Проверки и пример
+
+```
+# проверки без токена: три отказа, живой круг пропускается
+build/tests/pkcs11/pkcs11
+
+# проверки на живом ключе
+NTS_PKCS11_MODULE=/opt/homebrew/lib/libykcs11.dylib \
+NTS_PKCS11_URI='pkcs11:token=YubiKey PIV %2342054255;id=%01' \
+NTS_PKCS11_PIN=123456 build/tests/pkcs11/pkcs11
+
+# пример
+build/samples/pkcs11/pkcs11-token /opt/homebrew/lib/libykcs11.dylib \
+  'pkcs11:token=YubiKey PIV %2342054255;id=%01' 123456
+```
+
+Итог на живом YubiKey 5C NFC: проверки 4/4 (подписи PKCS#1 и PSS сверены
+openssl внутри прогона, OAEP-конверт расшифрован), пример выдаёт сертификат и
+обе подписи, внешний openssl отвечает Verified OK.

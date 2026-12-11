@@ -95,11 +95,11 @@ namespace nts {
 		 * \~
 		 */
 		enum class scheme_t : uint8_t {
-			// Схема RSASSA-PKCS1-v1_5
+			// Схема RSASSA-PKCS1-v1_5: подпись идёт над DigestInfo переданного хеша
 			PKCS1 = 0x00, /*!< \~russian RSASSA-PKCS1-v1_5 \~english RSASSA-PKCS1-v1_5 \~ */
-			// Схема RSASSA-PSS
+			// Схема RSASSA-PSS: соль равна размеру хеша, маска MGF1 на том же хеше
 			PSS = 0x01, /*!< \~russian RSASSA-PSS \~english RSASSA-PSS \~ */
-			// Схема ECDSA
+			// Схема ECDSA: подпись идёт над сырым хешем сообщения
 			ECDSA = 0x02  /*!< \~russian ECDSA \~english ECDSA \~ */
 		};
 		/**
@@ -112,13 +112,13 @@ namespace nts {
 		 * \~
 		 */
 		enum class hash_t : uint8_t {
-			// Хеш SHA-1
+			// Хеш SHA-1: DigestInfo и параметры схем для подписи
 			SHA1 = 0x00, /*!< \~russian SHA-1 \~english SHA-1 \~ */
-			// Хеш SHA-256
+			// Хеш SHA-256: DigestInfo и параметры схем для подписи
 			SHA256 = 0x01, /*!< \~russian SHA-256 \~english SHA-256 \~ */
-			// Хеш SHA-384
+			// Хеш SHA-384: DigestInfo и параметры схем для подписи
 			SHA384 = 0x02, /*!< \~russian SHA-384 \~english SHA-384 \~ */
-			// Хеш SHA-512
+			// Хеш SHA-512: DigestInfo и параметры схем для подписи
 			SHA512 = 0x03  /*!< \~russian SHA-512 \~english SHA-512 \~ */
 		};
 		/**
@@ -131,27 +131,27 @@ namespace nts {
 		 * \~
 		 */
 		enum class error_t : uint8_t {
-			// Отказа не произошло
+			// Отказа не произошло: вызов завершился успешно
 			NONE = 0x00, /*!< \~russian Отказа нет \~english There is no failure \~ */
-			// Модуль токена не загружен
+			// Модуль токена не загружен: путь пуст либо библиотека не найдена
 			MODULE = 0x01, /*!< \~russian Модуль токена не загружен \~english The token module is not loaded \~ */
-			// Интерфейс Cryptoki не получен
+			// Интерфейс Cryptoki не получен: модуль не объявляет C_GetFunctionList
 			INTERFACE = 0x02, /*!< \~russian Интерфейс Cryptoki не получен \~english The Cryptoki interface is not obtained \~ */
-			// Токен по адресу не найден
+			// Токен по адресу не найден: ни метка, ни серийный номер не совпали
 			SLOT = 0x03, /*!< \~russian Токен по адресу не найден \~english The token is not found by the address \~ */
-			// Сессия токена не открыта
+			// Сессия токена не открыта: слот отверг и режим записи, и режим чтения
 			SESSION = 0x04, /*!< \~russian Сессия токена не открыта \~english The session of the token is not opened \~ */
-			// Вход по PIN отвергнут
+			// Вход по PIN отвергнут: PIN неверен либо попытки исчерпаны
 			LOGIN = 0x05, /*!< \~russian Вход по PIN отвергнут \~english The login by the PIN is rejected \~ */
-			// Объект ключа не найден
+			// Объект ключа не найден: на токене нет закрытого ключа по отпечатку
 			OBJECT = 0x06, /*!< \~russian Объект ключа не найден \~english The object of the key is not found \~ */
-			// Сертификат не получен
+			// Сертификат не получен: объекта сертификата с этим отпечатком нет
 			CERTIFICATE = 0x07, /*!< \~russian Сертификат не получен \~english The certificate is not obtained \~ */
-			// Подпись не выполнена
+			// Подпись не выполнена: механизм либо ключ ответил отказом
 			SIGNATURE = 0x08, /*!< \~russian Подпись не выполнена \~english The signature is not made \~ */
-			// Расшифровка не выполнена
+			// Расшифровка не выполнена: механизм либо ключ ответил отказом
 			DECRYPT = 0x09, /*!< \~russian Расшифровка не выполнена \~english The decryption is not made \~ */
-			// Адрес pkcs11: не разобран
+			// Адрес pkcs11: не разобран: запись пуста либо не по RFC 7512
 			URI = 0x0A  /*!< \~russian Адрес pkcs11: не разобран \~english The address pkcs11: is not parsed \~ */
 		};
 
