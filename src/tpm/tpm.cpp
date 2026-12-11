@@ -141,6 +141,10 @@ namespace {
 	 * Код команды TPM2_CreatePrimary
 	 */
 	static constexpr uint32_t CC_CREATE_PRIMARY = 0x00000131;
+	/**
+	 * Код команды TPM2_FlushContext
+	 */
+	static constexpr uint32_t CC_FLUSH_CONTEXT = 0x00000165;
 
 	/**
 	 * @brief Курсор чтения ответа TPM
@@ -539,6 +543,30 @@ namespace {
 		// Собираем открытый ключ в кодировку SubjectPublicKeyInfo
 		return ::__nts_spki__(modulus, real, spki);
 	}
+	/**
+	 * @brief Функция сброса transient-объекта TPM
+	 *
+	 * @param transport функция обмена с TPM
+	 * @param context   указатель сведений потребителя
+	 * @param handle    дескриптор сбрасываемого объекта
+	 *
+	 */
+	static __NTS_INLINE__ void __nts_flush__(const transport_t transport, void * context, const uint32_t handle) noexcept {
+		// Нулевой дескриптор сбрасывать нечего
+		if(handle == 0)
+			// Выходим без обмена
+			return;
+		// Собранная команда сброса
+		vector <uint8_t> command;
+		// Пустое тело команды FlushContext
+		const vector <uint8_t> body;
+		// FlushContext идёт без сессий и параметров: один дескриптор объекта
+		::__nts_command__(CC_FLUSH_CONTEXT, &handle, 1, 0, body, command);
+		// Ответ на сброс
+		vector <uint8_t> response;
+		// Обмен сброса: итог не важен, объект освобождается по факту команды
+		[[maybe_unused]] transport(view_t(command.data(), command.size()), response, context);
+	}
 };
 
 /**
@@ -801,3 +829,16 @@ bool nts::tpm::Anchor::check(const void * message, const size_t size, const vect
  */
 nts::tpm::Anchor::Anchor(const transport_t transport, void * context) noexcept :
  _ready(false), _sign(0), _attest(0), _transport(transport), _context(context) {}
+/**
+ * @brief Деструктор: сброс transient-объектов ключей
+ *
+ */
+nts::tpm::Anchor::~Anchor() noexcept {
+	// Если ключи заведены, сбрасываем их объекты, чтобы они не копились в TPM между процессами
+	if(this->_ready){
+		// Сбрасываем объект ключа подписи
+		::__nts_flush__(this->_transport, this->_context, this->_sign);
+		// Сбрасываем объект ключа аттестации
+		::__nts_flush__(this->_transport, this->_context, this->_attest);
+	}
+}

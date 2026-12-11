@@ -307,6 +307,46 @@ TEST_F(TpmFixture, SignAndCheck){
 }
 
 /**
+ * @brief Межпроцессный сценарий: два якоря на одном симуляторе подряд
+ *
+ * @details Первый якорь подписывает и разрушается, сбрасывая объекты ключей; второй на
+ *          том же симуляторе заводит ключи и проверяет подпись первого. Без сброса
+ *          объектов второй не завёл бы ключи: предел загруженных объектов TPM ограничен
+ *
+ */
+TEST_F(TpmFixture, CrossProcess){
+	// Выставляем часы TPM в настенное время, как обязана платформа
+	ASSERT_TRUE(::__nts_clock__(this->exchange));
+	// Сообщение доказательства
+	const string message = "AWHANCHOR\x01lifetime-container-hash";
+	// Подпись первого процесса
+	vector <uint8_t> signature;
+	// Открытый ключ первого процесса
+	vector <uint8_t> certificate;
+	{
+		// Якорь первого процесса
+		tpm::anchor_t first(::__nts_transport__, &this->exchange);
+		// Подписываем сообщение
+		ASSERT_TRUE(first.sign(message.data(), message.size(), signature));
+		// Забираем открытый ключ проверки
+		certificate = first.certificate();
+		// Якорь разрушается здесь: деструктор сбрасывает transient-объекты ключей
+	}
+	{
+		// Якорь второго процесса на том же симуляторе
+		tpm::anchor_t second(::__nts_transport__, &this->exchange);
+		// Второй процесс заводит ключи и проверяет подпись первого
+		EXPECT_TRUE(second.check(message.data(), message.size(), signature));
+		// Открытый ключ второго процесса побайтово тот же: то же зерно симулятора
+		EXPECT_EQ(second.certificate(), certificate);
+		// Подписанное время тоже доступно второму процессу
+		uint64_t time = 0;
+		// Второй процесс получает подписанное время
+		EXPECT_TRUE(second.now(time));
+	}
+}
+
+/**
  * @brief Проверка отказа на битом сообщении
  *
  */

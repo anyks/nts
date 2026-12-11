@@ -157,6 +157,40 @@ namespace nts {
 
 		/**
 		 * \~russian
+		 * @brief Карта, найденная в модуле PKCS#11
+		 *
+		 * @details Метка и серийный номер карты в записи Cryptoki дополнены пробелами
+		 *          до полной длины поля; структура хранит их уже без хвостовых пробелов,
+		 *          чтобы по ним собирался адрес pkcs11:serial=… либо pkcs11:token=….
+		 *
+		 * \~english
+		 * @brief A card found in the module PKCS#11
+		 *
+		 * @details The label and the serial number of the card in the record of Cryptoki are
+		 *          padded with spaces to the full length of the field; the structure keeps them
+		 *          already without the trailing spaces, so that the address pkcs11:serial=… or
+		 *          pkcs11:token=… can be assembled from them.
+		 *
+		 * \~
+		 */
+		typedef struct __NTS_SHARED_EXPORT__ Card {
+			// Метка карты без хвостовых пробелов
+			string label;
+			// Серийный номер карты без хвостовых пробелов
+			string serial;
+			/**
+			 * \~russian
+			 * @brief Конструктор
+			 *
+			 * \~english
+			 * @brief Constructor
+			 *
+			 * \~
+			 */
+			explicit Card() noexcept;
+		} card_t;
+		/**
+		 * \~russian
 		 * @brief Класс аппаратного ключа PKCS#11
 		 *
 		 * @details Класс загружает модуль токена по пути, ищет токен по адресу pkcs11:
@@ -271,6 +305,85 @@ namespace nts {
 				 * \~
 				 */
 				bool certificate(vector <uint8_t> & der) noexcept;
+				/**
+				 * \~russian
+				 * @brief Метод выдачи сертификата ключа по отпечатку
+				 *
+				 * @details Ищет объект сертификата с переданным отпечатком CKA_ID и отдаёт
+				 *          его запись в DER; отпечаток берётся из перечисления identities()
+				 *          либо из адреса, которым открыт токен.
+				 *
+				 * @param id  отпечаток ключа CKA_ID
+				 * @param der накопитель, в который кладётся сертификат в DER
+				 * @return    признак полученного сертификата
+				 *
+				 * \~english
+				 * @brief Method of the output of the certificate of the key by the fingerprint
+				 *
+				 * @details Searches the object of the certificate with the passed fingerprint CKA_ID
+				 *          and outputs its record in DER; the fingerprint is taken from the enumeration
+				 *          identities() or from the address the token was opened by.
+				 *
+				 * @param id  the fingerprint of the key CKA_ID
+				 * @param der the accumulator into which the certificate in DER is put
+				 * @return    the sign that the certificate is obtained
+				 *
+				 * \~
+				 */
+				bool certificate(const vector <uint8_t> & id, vector <uint8_t> & der) noexcept;
+			public:
+				/**
+				 * \~russian
+				 * @brief Метод перечисления отпечатков ключей токена
+				 *
+				 * @details Перебирает объекты сертификатов открытого токена и собирает их
+				 *          отпечатки CKA_ID уникальными; оставляет только те, у которых на
+				 *          токене есть закрытый ключ, — остальные для подписи и расшифровки
+				 *          непригодны.
+				 *
+				 * @param ids накопитель, в который кладутся отпечатки ключей
+				 * @return    признак собранного перечня
+				 *
+				 * \~english
+				 * @brief Method of the enumeration of the fingerprints of the keys of the token
+				 *
+				 * @details Iterates the objects of the certificates of the opened token and collects
+				 *          their fingerprints CKA_ID uniquely; keeps only those for which the token
+				 *          holds a private key — the rest are unfit for the signature and decryption.
+				 *
+				 * @param ids the accumulator into which the fingerprints of the keys are put
+				 * @return    the sign that the list is collected
+				 *
+				 * \~
+				 */
+				bool identities(vector <vector <uint8_t>> & ids) noexcept;
+			public:
+				/**
+				 * \~russian
+				 * @brief Метод перечисления карт модуля PKCS#11
+				 *
+				 * @details Загружает модуль токена по пути, обходит слоты с картами и
+				 *          отдаёт метки и серийные номера найденных карт; сессия не
+				 *          открывается, вход не выполняется — перечисление открытое
+				 *
+				 * @param module путь к динамическому модулю PKCS#11
+				 * @param list   накопитель, в который кладутся найденные карты
+				 * @return       признак собранного перечня
+				 *
+				 * \~english
+				 * @brief Method of the enumeration of the cards of the module PKCS#11
+				 *
+				 * @details Loads the token module by the path, walks the slots with cards and
+				 *          outputs the labels and serial numbers of the found cards; no session is
+				 *          opened and no login is performed — the enumeration is open
+				 *
+				 * @param module the path to the dynamic module PKCS#11
+				 * @param list   the accumulator into which the found cards are put
+				 * @return       the sign that the list is collected
+				 *
+				 * \~
+				 */
+				static bool cards(const string & module, vector <card_t> & list) noexcept;
 			public:
 				/**
 				 * \~russian

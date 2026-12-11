@@ -481,6 +481,11 @@ namespace {
 	 */
 	static constexpr ck_rv_t CKR_OK = 0x00000000;
 	/**
+	 * @brief Код возврата Cryptoki: пользователь уже вошёл на токен
+	 *
+	 */
+	static constexpr ck_rv_t CKR_USER_ALREADY_LOGGED_IN = 0x00000100;
+	/**
 	 * @brief Код возврата Cryptoki: библиотека уже инициализирована ранее
 	 *
 	 */
@@ -695,6 +700,29 @@ namespace {
 		return (wanted.size() == length) && (::memcmp(field, wanted.data(), length) == 0);
 	}
 	/**
+	 * @brief Функция снятия хвостовых пробелов поля сведений Cryptoki
+	 *
+	 * @details Текстовые поля сведений о карте дополнены пробелами до полной длины,
+	 *          поэтому значащая часть отдаётся без хвостовых пробелов
+	 *
+	 * @param field поле сведений Cryptoki
+	 * @param size  полная длина поля
+	 * @return      значащая часть поля
+	 *
+	 */
+	static __NTS_INLINE__ string __nts_trim__(const char * field, const size_t size) noexcept {
+		// Значащая длина поля
+		size_t length = size;
+		/**
+		 * Отбрасываем хвостовые пробелы поля
+		 */
+		while((length > 0) && (field[length - 1] == ' '))
+			// Укорачиваем значащую часть
+			length--;
+		// Выводим значащую часть поля
+		return string(field, length);
+	}
+	/**
 	 * @brief Функция загрузки модуля токена по пути
 	 *
 	 * @param module путь к динамическому модулю PKCS#11
@@ -797,6 +825,12 @@ namespace {
 };
 
 /**
+ * @brief Конструктор
+ *
+ */
+nts::pkcs11::Card::Card() noexcept : label{""}, serial{""} {}
+
+/**
  * @brief Метод закрытия токена
  *
  */
@@ -866,6 +900,17 @@ const vector <uint8_t> & nts::pkcs11::Token::id() const noexcept {
  *
  */
 bool nts::pkcs11::Token::certificate(vector <uint8_t> & der) noexcept {
+	// Сертификат ищется по отпечатку открытого ключа токена
+	return this->certificate(this->_id, der);
+}
+/**
+ * @brief Метод выдачи сертификата ключа
+ *
+ * @param der накопитель, в который кладётся сертификат в DER
+ * @return    признак полученного сертификата
+ *
+ */
+bool nts::pkcs11::Token::certificate(const vector <uint8_t> & id, vector <uint8_t> & der) noexcept {
 	// Сбрасываем прежний сертификат
 	der.clear();
 	// Очищаем текст последнего отказа
@@ -873,7 +918,7 @@ bool nts::pkcs11::Token::certificate(vector <uint8_t> & der) noexcept {
 	/**
 	 * Токен не открыт либо отпечаток ключа не известен — сообщаем об отказе
 	 */
-	if(!this->ready() || this->_id.empty()){
+	if(!this->ready() || id.empty()){
 		// Запоминаем отказ готовности
 		this->_error = (!this->ready() ? "the token is not opened" : "the fingerprint of the key is not known");
 		// Выводим результат
@@ -958,6 +1003,231 @@ bool nts::pkcs11::Token::certificate(vector <uint8_t> & der) noexcept {
 	// Укорачиваем сертификат до полученной длины
 	der.resize(value.size);
 	// Сертификат получен
+	return true;
+}
+/**
+ * @brief Метод перечисления отпечатков ключей токена
+ *
+ * @details Перебирает сертификаты открытого токена, собирает их отпечатки CKA_ID
+ *          уникальными и оставляет только те, у которых есть закрытый ключ.
+ *
+ * @param ids накопитель, в который кладутся отпечатки ключей
+ * @return    признак собранного перечня
+ *
+ */
+bool nts::pkcs11::Token::identities(vector <vector <uint8_t>> & ids) noexcept {
+	// Очищаем текст последнего отказа и прежний перечень
+	this->_error.clear();
+	// Сбрасываем прежний перечень отпечатков
+	ids.clear();
+	// На токене без открытой сессии перечислять нечего
+	if(!this->ready()){
+		// Запоминаем отказ готовности
+		this->_error = "the token is not opened";
+		// Сообщаем об отказе
+		return false;
+	}
+	// Список функций Cryptoki
+	ck_function_list_t * list = ::__nts_list__(this->_interface);
+	// Шаблон поиска сертификатов: только класс объекта
+	ck_attribute_t search = {0};
+	// Класс искомого объекта
+	ck_object_class_t kind = CKO_CERTIFICATE;
+	// Заполняем класс искомого объекта
+	search.type = CKA_CLASS;
+	// Адрес значения класса
+	search.value = &kind;
+	// Длина значения класса
+	search.size = sizeof(kind);
+	// Открываем поиск сертификатов
+	ck_rv_t status = list->findObjectsInit(this->_session, &search, 1);
+	/**
+	 * Поиск сертификатов не открыт — сообщаем об отказе
+	 */
+	if(status != CKR_OK){
+		// Запоминаем отказ поиска
+		::__nts_rv__("findObjectsInit", status, this->_error);
+		// Сообщаем об отказе
+		return false;
+	}
+	// Число найденных объектов порции
+	ck_ulong_t count = 0;
+	// Описатели найденных сертификатов порцией
+	ck_object_handle_t handles[16];
+	/**
+	 * Выбираем сертификаты порциями до исчерпания
+	 */
+	do {
+		// Запрашиваем очередную порцию объектов
+		status = list->findObjects(this->_session, handles, 16, &count);
+		// Если запрос отвергнут, поиск прекращаем
+		if(status != CKR_OK)
+			// Выходим из цикла
+			break;
+		/**
+		 * Перебираем объекты порции
+		 */
+		for(ck_ulong_t i = 0; i < count; i++){
+			// Заполняем вид атрибута
+			id.type = CKA_ID;
+			// Атрибут отпечатка очередного сертификата
+			ck_attribute_t id = {0};
+			// Запрашиваем длину отпечатка
+			if(list->getAttributeValue(this->_session, handles[i], &id, 1) != CKR_OK)
+				// Переходим к следующему объекту
+				continue;
+			// Отпечаток очередного сертификата
+			vector <uint8_t> value(id.size, 0);
+			// Заполняем адрес значения отпечатка
+			id.value = value.data();
+			// Запрашиваем отпечаток
+			if(list->getAttributeValue(this->_session, handles[i], &id, 1) != CKR_OK)
+				// Переходим к следующему объекту
+				continue;
+			// Укорачиваем отпечаток до прочитанного
+			value.resize(id.size);
+			// Дописываем отпечаток в перечень
+			ids.push_back(::move(value));
+		}
+	} while(count == 16);
+	// Завершаем поиск сертификатов
+	list->findObjectsFinal(this->_session);
+	/**
+	 * Оставляем только отпечатки, у которых на токене есть закрытый ключ:
+	 * без него подпись и расшифровка невозможны
+	 */
+	for(size_t i = 0; i < ids.size(); ){
+		// Шаблон поиска закрытого ключа по отпечатку
+		ck_attribute_t pair[2] = {{0}, {0}};
+		// Класс искомого объекта
+		ck_object_class_t secret = CKO_PRIVATE_KEY;
+		// Заполняем класс искомого объекта
+		pair[0].type = CKA_CLASS;
+		// Адрес значения класса
+		pair[0].value = &secret;
+		// Длина значения класса
+		pair[0].size = sizeof(secret);
+		// Заполняем отпечаток искомого ключа
+		pair[1].type = CKA_ID;
+		// Адрес значения отпечатка
+		pair[1].value = const_cast <uint8_t *> (ids[i].data());
+		// Длина значения отпечатка
+		pair[1].size = static_cast <ck_ulong_t> (ids[i].size());
+		// Открываем поиск закрытого ключа
+		status = list->findObjectsInit(this->_session, pair, 2);
+		// Флаг найденного закрытого ключа
+		bool found = false;
+		/**
+		 * Ключ ищется, если поиск открылся
+		 */
+		if(status == CKR_OK){
+			// Число найденных ключей
+			ck_ulong_t keys = 0;
+			// Описатель найденного ключа
+			ck_object_handle_t handle = 0;
+			// Ищем закрытый ключ по отпечатку
+			found = (list->findObjects(this->_session, &handle, 1, &keys) == CKR_OK) && (keys > 0);
+			// Завершаем поиск ключа
+			list->findObjectsFinal(this->_session);
+		}
+		/**
+		 * Сертификат без закрытого ключа из перечня убирается
+		 */
+		if(!found)
+			// Вычёркиваем отпечаток
+			ids.erase(ids.begin() + static_cast <ptrdiff_t> (i));
+		// Иначе переходим к следующему отпечатку
+		else i++;
+	}
+	// Перечень собран
+	return true;
+}
+/**
+ * @brief Метод перечисления карт модуля PKCS#11
+ *
+ * @details Обходит слоты модуля с картами и отдаёт метку и серийный номер каждой;
+ *          сессия не открывается и вход не выполняется.
+ *
+ * @param module путь к динамическому модулю PKCS#11
+ * @param list   накопитель, в который кладутся найденные карты
+ * @return       признак собранного перечня
+ *
+ */
+bool nts::pkcs11::Token::cards(const string & module, vector <card_t> & list) noexcept {
+	// Сбрасываем прежний перечень карт
+	list.clear();
+	// Загружаем модуль токена по пути
+	void * handle = ::__nts_load__(module);
+	/**
+	 * Модуль не загружен — перечень пуст
+	 */
+	if(handle == nullptr)
+		// Сообщаем об отказе
+		return false;
+	// Получаем список функций Cryptoki
+	ck_function_list_t * list_ = ::__nts_list__(handle);
+	/**
+	 * Список функций не получен — выгружаем модуль
+	 */
+	if(list_ == nullptr){
+		// Выгружаем модуль
+		::__nts_unload__(handle);
+		// Сообщаем об отказе
+		return false;
+	}
+	// Инициализируем библиотеку Cryptoki
+	ck_rv_t status = list_->initialize(nullptr);
+	/**
+	 * Библиотека уже инициализирована потребителем — это не отказ
+	 */
+	if(status == CKR_CRYPTOKI_ALREADY_INITIALIZED)
+		// Считаем инициализацию состоявшейся
+		status = CKR_OK;
+	// Число слотов с картами
+	ck_ulong_t slots = 0;
+	/**
+	 * Список слотов запрашивается, если инициализация состоялась
+	 */
+	if(status == CKR_OK)
+		// Запрашиваем число слотов с картами
+		status = list_->getSlotList(1, nullptr, &slots);
+	/**
+	 * Слоты получены — перебираем карты
+	 */
+	if((status == CKR_OK) && (slots > 0)){
+		// Номера слотов с картами
+		vector <ck_slot_id_t> ids(slots, 0);
+		// Запрашиваем номера слотов
+		status = list_->getSlotList(1, ids.data(), &slots);
+		/**
+		 * Номера слотов получены — снимаем сведения о картах
+		 */
+		if(status == CKR_OK){
+			/**
+			 * Перебираем слоты с картами
+			 */
+			for(ck_ulong_t i = 0; i < slots; i++){
+				// Сведения об очередной карте
+				ck_token_info_t info;
+				// Если сведения получены, карта попадает в перечень
+				if(list_->getTokenInfo(ids[i], &info) == CKR_OK){
+					// Карта с меткой и серийным номером без хвостовых пробелов
+					card_t card;
+					// Запоминаем метку карты
+					card.label = ::__nts_trim__(info.label, sizeof(info.label));
+					// Запоминаем серийный номер карты
+					card.serial = ::__nts_trim__(info.serialNumber, sizeof(info.serialNumber));
+					// Дописываем карту в перечень
+					list.push_back(::move(card));
+				}
+			}
+		}
+	}
+	// Завершаем работу библиотеки
+	list_->finalize(nullptr);
+	// Выгружаем модуль токена
+	::__nts_unload__(handle);
+	// Перечень карт собран
 	return true;
 }
 /**
@@ -1135,6 +1405,13 @@ bool nts::pkcs11::Token::open(const string & module, const string & uri, const c
 	if((pin != nullptr) && (*pin != '\0')){
 		// Входим на токен по PIN
 		status = list->login(this->_session, CKU_USER, pin, static_cast <ck_ulong_t> (::strlen(pin)));
+		/**
+		 * Повторный вход на тот же токен не является отказом: состояние входа
+		 * принадлежит токену, а не сессии
+		 */
+		if(status == CKR_USER_ALREADY_LOGGED_IN)
+			// Считаем вход состоявшимся
+			status = CKR_OK;
 		/**
 		 * Вход по PIN отвергнут — сообщаем об отказе
 		 */

@@ -303,6 +303,26 @@ namespace nts {
 				 * \~
 				 */
 				explicit Anchor(const transport_t transport, void * context) noexcept;
+				/**
+				 * \~russian
+				 * @brief Деструктор
+				 *
+				 * @details Сбрасывает transient-объекты ключей командой TPM2_FlushContext, чтобы
+				 *          они не копились в TPM между процессами: предел загруженных объектов
+				 *          ограничен, и без сброса второй процесс на том же симуляторе не заведёт
+				 *          ключи. Транспорт потребителя должен переживать якорь.
+				 *
+				 * \~english
+				 * @brief Destructor
+				 *
+				 * @details Flushes the transient key objects by the TPM2_FlushContext command so they
+				 *          do not accumulate in the TPM between processes: the limit of loaded objects
+				 *          is bounded, and without the flush a second process on the same simulator
+				 *          cannot create the keys. The transport of the consumer must outlive the anchor.
+				 *
+				 * \~
+				 */
+				~Anchor() noexcept;
 		} anchor_t;
 	};
 };
