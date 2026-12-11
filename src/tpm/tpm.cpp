@@ -19,7 +19,7 @@
  *          разбирает, а обмен несёт потребитель своим транспортом. Ключ подписи
  *          живёт в TPM и наружу не выходит; наружу отдаётся лишь открытый ключ.
  *          Часы TPM не настенные: платформа обязана выставить их вызовом
- *          TPM2_ClockSet, и время якоря сравнимо со сроком жизни лишь после этого
+ *          TPM2_ClockSet, и время якоря сравнимо со сроком жизни лишь после этого.
  *
  * @copyright Copyright © 2026
  *
@@ -268,11 +268,11 @@ namespace {
 	 * @return         отказ разбора: NONE - ответ принят
 	 *
 	 */
-	static __NTS_INLINE__ error_t __nts_response__(const vector <uint8_t> & response, cursor_t & cursor) noexcept {
+	static __NTS_INLINE__ nts::tpm::error_t __nts_response__(const vector <uint8_t> & response, cursor_t & cursor) noexcept {
 		// Если ответ короче заголовка
 		if(response.size() < 10)
 			// Выводим отказ оборванной записи
-			return error_t::HUNGRY;
+			return nts::tpm::error_t::HUNGRY;
 		// Курсор чтения заголовка
 		cursor_t head = {false, 0, view_t(response.data(), response.size())};
 		// Метка ответа
@@ -284,7 +284,7 @@ namespace {
 		// Если размер не сошёлся либо TPM ответил отказом
 		if(head.bad || size != response.size() || code != 0)
 			// Выводим отказ TPM
-			return error_t::TPM;
+			return nts::tpm::error_t::TPM;
 		// Курсор чтения тела ответа
 		cursor.view = view_t(response.data(), response.size());
 		// Место чтения после заголовка
@@ -292,7 +292,7 @@ namespace {
 		// Признак отказа чтения
 		cursor.bad = false;
 		// Выводим успешность разбора
-		return error_t::NONE;
+		return nts::tpm::error_t::NONE;
 	}
 	/**
 	 * @brief Функция сборки открытого ключа RSA в кодировке SubjectPublicKeyInfo
@@ -477,7 +477,7 @@ namespace {
 		// Курсор чтения ответа
 		cursor_t cursor = {false, 0, view_t()};
 		// Если ответ не принят
-		if(::__nts_response__(response, cursor) != error_t::NONE)
+		if(::__nts_response__(response, cursor) != nts::tpm::error_t::NONE)
 			// Выводим отказ заведения
 			return false;
 		// Дескриптор заведённого ключа
@@ -501,7 +501,7 @@ namespace {
 		// Курсор чтения ответа
 		cursor_t readCursor = {false, 0, view_t()};
 		// Если ответ не принят
-		if(::__nts_response__(readResponse, readCursor) != error_t::NONE)
+		if(::__nts_response__(readResponse, readCursor) != nts::tpm::error_t::NONE)
 			// Выводим отказ заведения
 			return false;
 		// Открытая часть ключа TPM2B_PUBLIC
@@ -630,7 +630,7 @@ bool nts::tpm::Anchor::now(uint64_t & time) noexcept {
 	// Курсор чтения ответа
 	cursor_t cursor = {false, 0, view_t()};
 	// Если ответ не принят
-	if(::__nts_response__(response, cursor) != error_t::NONE)
+	if(::__nts_response__(response, cursor) != nts::tpm::error_t::NONE)
 		// Выводим отказ получения времени
 		return false;
 	// Ответ с сессией несёт parameterSize перед параметрами: пропускаем его
@@ -761,7 +761,7 @@ bool nts::tpm::Anchor::sign(const void * message, const size_t size, vector <uin
 	// Курсор чтения ответа
 	cursor_t cursor = {false, 0, view_t()};
 	// Если ответ не принят
-	if(::__nts_response__(response, cursor) != error_t::NONE)
+	if(::__nts_response__(response, cursor) != nts::tpm::error_t::NONE)
 		// Выводим отказ подписи
 		return false;
 	// Ответ с сессией несёт parameterSize перед параметрами: пропускаем его
