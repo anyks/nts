@@ -291,7 +291,7 @@ namespace {
 		// Если подписанных атрибутов нет: подпись стоит над содержимым
 		if(signer.attributes.size == 0)
 			// Выводим итог проверки подписи над содержимым
-			return ((x509::verify(content, signer.signature, ::__nts_signature_algorithm__(signer), key) == x509::error_t::NONE) ? error_t::NONE : error_t::SIGNATURE);
+			return ((x509::verify(content, signer.signature, ::__nts_signature_algorithm__(signer), key) == x509::error_t::NONE) ? nts::tsp::error_t::NONE : nts::tsp::error_t::SIGNATURE);
 		// Разборщик записи подписанных атрибутов с меткой [0]
 		asn1::reader_t holder(signer.attributes);
 		// Элемент записи подписанных атрибутов
@@ -299,13 +299,13 @@ namespace {
 		// Если запись атрибутов не разобрана
 		if(!holder.next(attribute))
 			// Выводим отказ устройства записи
-			return error_t::FORMAT;
+			return nts::tsp::error_t::FORMAT;
 		// Записчик набора подписанных атрибутов с меткой SET OF
 		asn1::writer_t writer;
 		// Если набор не собран
 		if(!writer.element(asn1::cls_t::UNIVERSAL, true, static_cast <uint32_t> (asn1::tag_t::SET), attribute.content))
 			// Выводим отказ памяти
-			return error_t::MEMORY;
+			return nts::tsp::error_t::MEMORY;
 		// Хеш содержимого токена SHA-256
 		uint8_t digest[nts::tsp::IMPRINT];
 		// Если хеш содержимого не посчитан
@@ -375,7 +375,7 @@ namespace {
 			// Выводим отказ устройства записи
 			return nts::tsp::error_t::FORMAT;
 		// Выводим итог проверки подписи над набором атрибутов
-		return ((x509::verify(writer.data(), signer.signature, ::__nts_signature_algorithm__(signer), key) == x509::error_t::NONE) ? error_t::NONE : error_t::SIGNATURE);
+		return ((x509::verify(writer.data(), signer.signature, ::__nts_signature_algorithm__(signer), key) == x509::error_t::NONE) ? nts::tsp::error_t::NONE : nts::tsp::error_t::SIGNATURE);
 	}
 	/**
 	 * @brief Функция проверки цепочки сертификатов сервиса меток времени
@@ -395,7 +395,7 @@ namespace {
 		// Если цепочка пуста
 		if(chain.empty())
 			// Выводим отказ пустой цепочки
-			return error_t::CHAIN;
+			return nts::tsp::error_t::CHAIN;
 		/**
 		 * Перебираем звенья цепочки
 		 */
@@ -405,11 +405,11 @@ namespace {
 			// Если звено не разобрано
 			if(certificate.parse(view_t(chain[i].data(), chain[i].size())) != x509::error_t::NONE)
 				// Выводим отказ разбора звена
-				return error_t::CHAIN;
+				return nts::tsp::error_t::CHAIN;
 			// Если звено несёт неизвестное критичное расширение
 			if(!x509::recognized(certificate))
 				// Выводим отказ неизвестного расширения
-				return error_t::CHAIN;
+				return nts::tsp::error_t::CHAIN;
 			// Начало и конец срока действия звена
 			int64_t before = 0, after = 0;
 			// Снимаем срок действия звена
@@ -417,7 +417,7 @@ namespace {
 			// Если миг проверки вне срока действия звена
 			if(moment < before || moment > after)
 				// Выводим отказ истечения срока
-				return error_t::CHAIN;
+				return nts::tsp::error_t::CHAIN;
 			// Если звено не последнее
 			if((i + 1) < chain.size()){
 				// Разборщик следующего звена
@@ -425,15 +425,15 @@ namespace {
 				// Если следующее звено не разобрано
 				if(issuer.parse(view_t(chain[i + 1].data(), chain[i + 1].size())) != x509::error_t::NONE)
 					// Выводим отказ разбора звена
-					return error_t::CHAIN;
+					return nts::tsp::error_t::CHAIN;
 				// Если имя издателя звена не совпало с именем следующего звена
 				if(!::__nts_same__(certificate.issuers().element, issuer.subjects().element))
 					// Выводим отказ расхождения имён
-					return error_t::CHAIN;
+					return nts::tsp::error_t::CHAIN;
 				// Если подпись звена издателем не сошлась
 				if(x509::verify(certificate, issuer.key()) != x509::error_t::NONE)
 					// Выводим отказ несовпадения подписи
-					return error_t::CHAIN;
+					return nts::tsp::error_t::CHAIN;
 			// Если звено последнее: оно обязано быть якорем доверия
 			} else {
 				// Признак найденного якоря
@@ -465,7 +465,7 @@ namespace {
 				// Если якорь доверия не найден
 				if(!anchored)
 					// Выводим отказ недоверия цепочке
-					return error_t::CHAIN;
+					return nts::tsp::error_t::CHAIN;
 			}
 		}
 		// Разборщик листа цепочки
@@ -473,7 +473,7 @@ namespace {
 		// Если лист не разобран
 		if(leaf.parse(view_t(chain[0].data(), chain[0].size())) != x509::error_t::NONE)
 			// Выводим отказ разбора листа
-			return error_t::CHAIN;
+			return nts::tsp::error_t::CHAIN;
 		// Расширение расширенного назначения листа
 		const x509::extension_t * extended = leaf.extension("2.5.29.37");
 		// Если расширенное назначение объявлено
@@ -483,7 +483,7 @@ namespace {
 			// Если назначения не разобраны
 			if(x509::purpose(*extended, purposes) != x509::error_t::NONE)
 				// Выводим отказ непригодного назначения
-				return error_t::CHAIN;
+				return nts::tsp::error_t::CHAIN;
 			// Признак назначения меток времени
 			bool stamping = false;
 			/**
@@ -495,10 +495,10 @@ namespace {
 			// Если назначение меток времени не объявлено
 			if(!stamping)
 				// Выводим отказ назначения листа
-				return error_t::CHAIN;
+				return nts::tsp::error_t::CHAIN;
 		}
 		// Выводим успешность проверки цепочки
-		return error_t::NONE;
+		return nts::tsp::error_t::NONE;
 	}
 	/**
 	 * @brief Функция построения цепочки сертификатов от подписывающего к издателю
@@ -571,64 +571,64 @@ nts::tsp::error_t nts::tsp::request(const view_t & imprint, const view_t & nonce
 	// Если длина отпечатка негодна
 	if(imprint.size != IMPRINT)
 		// Выводим отказ негодной длины
-		return error_t::LENGTH;
+		return nts::tsp::error_t::LENGTH;
 	// Записчик запроса метки времени
 	asn1::writer_t writer;
 	// Открываем запись TimeStampReq
 	if(!writer.open(asn1::tag_t::SEQUENCE))
 		// Выводим отказ памяти
-		return error_t::MEMORY;
+		return nts::tsp::error_t::MEMORY;
 	// Записываем издание записи
 	if(!writer.integer(VERSION))
 		// Выводим отказ памяти
-		return error_t::MEMORY;
+		return nts::tsp::error_t::MEMORY;
 	// Открываем запись MessageImprint
 	if(!writer.open(asn1::tag_t::SEQUENCE))
 		// Выводим отказ памяти
-		return error_t::MEMORY;
+		return nts::tsp::error_t::MEMORY;
 	// Открываем запись AlgorithmIdentifier
 	if(!writer.open(asn1::tag_t::SEQUENCE))
 		// Выводим отказ памяти
-		return error_t::MEMORY;
+		return nts::tsp::error_t::MEMORY;
 	// Записываем опознаватель хеша SHA-256
 	if(!writer.oid(SHA256))
 		// Выводим отказ памяти
-		return error_t::MEMORY;
+		return nts::tsp::error_t::MEMORY;
 	// Записываем отсутствие настроек алгоритма
 	if(!writer.nothing())
 		// Выводим отказ памяти
-		return error_t::MEMORY;
+		return nts::tsp::error_t::MEMORY;
 	// Закрываем запись AlgorithmIdentifier
 	if(!writer.close())
 		// Выводим отказ памяти
-		return error_t::MEMORY;
+		return nts::tsp::error_t::MEMORY;
 	// Записываем отпечаток сообщения
 	if(!writer.octets(imprint))
 		// Выводим отказ памяти
-		return error_t::MEMORY;
+		return nts::tsp::error_t::MEMORY;
 	// Закрываем запись MessageImprint
 	if(!writer.close())
 		// Выводим отказ памяти
-		return error_t::MEMORY;
+		return nts::tsp::error_t::MEMORY;
 	// Если случайное число подано
 	if(nonce.size > 0){
 		// Записываем случайное число запроса
 		if(!writer.element(asn1::cls_t::UNIVERSAL, false, static_cast <uint32_t> (asn1::tag_t::INTEGER), nonce))
 			// Выводим отказ памяти
-			return error_t::MEMORY;
+			return nts::tsp::error_t::MEMORY;
 	}
 	// Записываем просьбу о сертификатах certReq
 	if(!writer.boolean(true))
 		// Выводим отказ памяти
-		return error_t::MEMORY;
+		return nts::tsp::error_t::MEMORY;
 	// Закрываем запись TimeStampReq
 	if(!writer.close())
 		// Выводим отказ памяти
-		return error_t::MEMORY;
+		return nts::tsp::error_t::MEMORY;
 	// Кладём собранный запрос в накопитель
 	result.assign(writer.data().data, writer.data().data + writer.data().size);
 	// Выводим успешность составления
-	return error_t::NONE;
+	return nts::tsp::error_t::NONE;
 }
 /**
  * @brief Функция проверки токена метки времени TimeStampToken
@@ -646,29 +646,29 @@ nts::tsp::error_t nts::tsp::verify(const view_t & token, const view_t & imprint,
 	// Опознаватель вложенного содержимого токена
 	string sort = "";
 	// Если опознаватель не извлечён либо содержимое не TSTInfo
-	if(::__nts_content_type__(token, sort) != error_t::NONE || sort != TST_INFO)
+	if(::__nts_content_type__(token, sort) != nts::tsp::error_t::NONE || sort != TST_INFO)
 		// Выводим отказ устройства записи
-		return error_t::FORMAT;
+		return nts::tsp::error_t::FORMAT;
 	// Разборщик записи SignedData токена
 	cms::Signed signedData;
 	// Если запись SignedData не разобрана
 	if(signedData.parse(token) != cms::error_t::NONE)
 		// Выводим отказ устройства записи
-		return error_t::FORMAT;
+		return nts::tsp::error_t::FORMAT;
 	// Если содержимое токена отделено
 	if(signedData.content().size == 0)
 		// Выводим отказ устройства записи
-		return error_t::FORMAT;
+		return nts::tsp::error_t::FORMAT;
 	// Если подписывающих нет
 	if(signedData.signers().empty())
 		// Выводим отказ устройства записи
-		return error_t::FORMAT;
+		return nts::tsp::error_t::FORMAT;
 	// Время составления метки
 	int64_t stamp = 0;
 	// Если тело TSTInfo не прошло сверку
-	if(::__nts_tst_info__(signedData.content(), imprint, nonce, stamp) != error_t::NONE)
+	if(::__nts_tst_info__(signedData.content(), imprint, nonce, stamp) != nts::tsp::error_t::NONE)
 		// Выводим отказ проверки тела
-		return error_t::IMPRINT;
+		return nts::tsp::error_t::IMPRINT;
 	// Сертификат подписывающего из набора токена
 	const view_t * signerCertificate = nullptr;
 	// Сведения о подписывающем
@@ -694,33 +694,33 @@ nts::tsp::error_t nts::tsp::verify(const view_t & token, const view_t & imprint,
 	// Если сертификат подписывающего не найден
 	if(signerCertificate == nullptr)
 		// Выводим отказ устройства записи
-		return error_t::FORMAT;
+		return nts::tsp::error_t::FORMAT;
 	// Разборщик сертификата подписывающего
 	x509::certificate_t signerParsed;
 	// Если сертификат подписывающего не разобран
 	if(signerParsed.parse(*signerCertificate) != x509::error_t::NONE)
 		// Выводим отказ устройства записи
-		return error_t::FORMAT;
+		return nts::tsp::error_t::FORMAT;
 	// Если подпись подписывающего не сошлась
-	if(::__nts_signer_check__(signer, signedData.content(), signerParsed.key()) != error_t::NONE)
+	if(::__nts_signer_check__(signer, signedData.content(), signerParsed.key()) != nts::tsp::error_t::NONE)
 		// Выводим отказ несовпадения подписи
-		return error_t::SIGNATURE;
+		return nts::tsp::error_t::SIGNATURE;
 	// Цепочка сертификатов от подписывающего к издателю
 	vector <vector <uint8_t>> chain;
 	// Если цепочка не построена
 	if(!::__nts_chain__(signedData.certificates(), *signerCertificate, chain))
 		// Выводим отказ построения цепочки
-		return error_t::CHAIN;
+		return nts::tsp::error_t::CHAIN;
 	// Если цепочка не доверена на время составления метки
-	if(::__nts_chain_trust__(chain, store, stamp) != error_t::NONE)
+	if(::__nts_chain_trust__(chain, store, stamp) != nts::tsp::error_t::NONE)
 		// Выводим отказ недоверия цепочке
-		return error_t::CHAIN;
+		return nts::tsp::error_t::CHAIN;
 	// Кладём сертификат подписавшего в накопитель
 	certificate.assign(static_cast <const uint8_t *> (signerCertificate->data), static_cast <const uint8_t *> (signerCertificate->data) + signerCertificate->size);
 	// Отдаём время составления метки
 	genTime = stamp;
 	// Выводим успешность проверки
-	return error_t::NONE;
+	return nts::tsp::error_t::NONE;
 }
 
 /**
@@ -754,7 +754,7 @@ bool nts::tsp::Anchor::now(uint64_t & time) noexcept {
 	// Сертификат подписавшего сервис
 	vector <uint8_t> certificate;
 	// Если токен не прошёл проверку
-	if(tsp::verify(view_t(signature.data(), signature.size()), view_t(imprint.data(), imprint.size()), view_t(), this->_store, genTime, certificate) != error_t::NONE)
+	if(tsp::verify(view_t(signature.data(), signature.size()), view_t(imprint.data(), imprint.size()), view_t(), this->_store, genTime, certificate) != nts::tsp::error_t::NONE)
 		// Выводим отказ получения времени
 		return false;
 	// Если время составления метки отрицательно
@@ -807,7 +807,7 @@ bool nts::tsp::Anchor::sign(const void * message, const size_t size, vector <uin
 	// Запрос метки времени в кодировке DER
 	vector <uint8_t> request;
 	// Если запрос не собран
-	if(tsp::request(view_t(imprint.data(), imprint.size()), view_t(nonce, sizeof(nonce)), request) != error_t::NONE)
+	if(tsp::request(view_t(imprint.data(), imprint.size()), view_t(nonce, sizeof(nonce)), request) != nts::tsp::error_t::NONE)
 		// Выводим отказ подписи
 		return false;
 	// Ответ сервиса времени в кодировке DER
@@ -853,7 +853,7 @@ bool nts::tsp::Anchor::sign(const void * message, const size_t size, vector <uin
 	// Сертификат подписавшего сервис
 	vector <uint8_t> certificate;
 	// Если токен не прошёл проверку
-	if(tsp::verify(token.element, view_t(imprint.data(), imprint.size()), view_t(nonce, sizeof(nonce)), this->_store, genTime, certificate) != error_t::NONE)
+	if(tsp::verify(token.element, view_t(imprint.data(), imprint.size()), view_t(nonce, sizeof(nonce)), this->_store, genTime, certificate) != nts::tsp::error_t::NONE)
 		// Выводим отказ подписи
 		return false;
 	// Запоминаем сертификат подписавшего сервис
@@ -888,7 +888,7 @@ bool nts::tsp::Anchor::check(const void * message, const size_t size, const vect
 	// Сертификат подписавшего сервис
 	vector <uint8_t> certificate;
 	// Если токен не прошёл проверку
-	if(tsp::verify(view_t(signature.data(), signature.size()), view_t(imprint.data(), imprint.size()), view_t(), this->_store, genTime, certificate) != error_t::NONE)
+	if(tsp::verify(view_t(signature.data(), signature.size()), view_t(imprint.data(), imprint.size()), view_t(), this->_store, genTime, certificate) != nts::tsp::error_t::NONE)
 		// Выводим отказ проверки
 		return false;
 	// Запоминаем сертификат подписавшего сервис
