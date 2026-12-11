@@ -1,0 +1,370 @@
+/**
+ * @file pkcs11.hpp
+ * @date 2026-12-11
+ *
+ * @license{LicenseRef-A-NTS-1.0}
+ *
+ * @author Yuriy Lobarev
+ *
+ * @telegram{forman}
+ * @phone{+7 (910) 983-95-90}
+ *
+ * @email forman@anyks.com
+ * @site https://anyks.com
+ *
+ * \~russian
+ * @brief Заголовочный файл модуля аппаратного ключа PKCS#11 — операции с ключом,
+ *        живущим на токене: подпись, расшифровка и выдача сертификата
+ *
+ * \~english
+ * @brief Header file of the module of the hardware key PKCS#11 — operations with the key
+ *        living on a token: signature, decryption and certificate output
+ *
+ * \~
+ * @copyright Copyright © 2026
+ *
+ */
+
+/**
+ * Экранируем повторную инициализацию модуля
+ */
+#pragma once
+
+/**
+ * Стандартные заголовочные файлы
+ */
+#include <string>
+#include <vector>
+#include <cstdint>
+#include <cstddef>
+
+/**
+ * Подключаем заголовочные файлы проекта
+ */
+#include "sys/global.hpp"
+
+/**
+ * \~russian
+ * @brief Основное пространство имён
+ *
+ * \~english
+ * @brief Main namespace
+ *
+ * \~
+ */
+namespace nts {
+	/**
+	 * Подписываемся на стандартное пространство имён
+	 */
+	using namespace std;
+
+	/**
+	 * \~russian
+	 * @brief Пространство имён модуля аппаратного ключа PKCS#11
+	 *
+	 * @details Модуль держит ту же меру, что и модуль TPM рядом: заголовков PKCS#11
+	 *          не подключает, интерфейс Cryptoki объявляет сам, а сам модуль токена
+	 *          (libykcs11, OpenSC, SoftHSM) загружает динамически по переданному пути.
+	 *          Ключ подписи и расшифровки живёт на токене и наружу не выходит: наружу
+	 *          отдаются только открытый сертификат и подпись. Токен ищется по адресу
+	 *          pkcs11: в записи RFC 7512 (token, serial, id, label, type), PIN задаёт
+	 *          потребитель; без PIN работают только открытые операции.
+	 *
+	 * \~english
+	 * @brief Namespace of the module of the hardware key PKCS#11
+	 *
+	 * @details The module keeps the same measure as the TPM module nearby: it does not
+	 *          include the headers of PKCS#11, it declares the interface of Cryptoki itself,
+	 *          and it loads the token module (libykcs11, OpenSC, SoftHSM) dynamically by the
+	 *          passed path. The key of the signature and of the decryption lives on the token
+	 *          and does not go outside: only the public certificate and the signature are
+	 *          given outside. The token is searched by the address pkcs11: in the record
+	 *          RFC 7512 (token, serial, id, label, type), the PIN is set by the consumer;
+	 *          without a PIN only the open operations work.
+	 *
+	 * \~
+	 */
+	namespace pkcs11 {
+		/**
+		 * \~russian
+		 * @brief Схема подписи на токене
+		 *
+		 * \~english
+		 * @brief The scheme of the signature on the token
+		 *
+		 * \~
+		 */
+		enum class scheme_t : uint8_t {
+			// Схема RSASSA-PKCS1-v1_5
+			PKCS1 = 0x00, /*!< \~russian RSASSA-PKCS1-v1_5 \~english RSASSA-PKCS1-v1_5 \~ */
+			// Схема RSASSA-PSS
+			PSS = 0x01, /*!< \~russian RSASSA-PSS \~english RSASSA-PSS \~ */
+			// Схема ECDSA
+			ECDSA = 0x02  /*!< \~russian ECDSA \~english ECDSA \~ */
+		};
+		/**
+		 * \~russian
+		 * @brief Хеш подписи
+		 *
+		 * \~english
+		 * @brief The hash of the signature
+		 *
+		 * \~
+		 */
+		enum class hash_t : uint8_t {
+			// Хеш SHA-1
+			SHA1 = 0x00, /*!< \~russian SHA-1 \~english SHA-1 \~ */
+			// Хеш SHA-256
+			SHA256 = 0x01, /*!< \~russian SHA-256 \~english SHA-256 \~ */
+			// Хеш SHA-384
+			SHA384 = 0x02, /*!< \~russian SHA-384 \~english SHA-384 \~ */
+			// Хеш SHA-512
+			SHA512 = 0x03  /*!< \~russian SHA-512 \~english SHA-512 \~ */
+		};
+		/**
+		 * \~russian
+		 * @brief Причины отказа модуля PKCS#11
+		 *
+		 * \~english
+		 * @brief The reasons of the failure of the module PKCS#11
+		 *
+		 * \~
+		 */
+		enum class error_t : uint8_t {
+			// Отказа не произошло
+			NONE = 0x00, /*!< \~russian Отказа нет \~english There is no failure \~ */
+			// Модуль токена не загружен
+			MODULE = 0x01, /*!< \~russian Модуль токена не загружен \~english The token module is not loaded \~ */
+			// Интерфейс Cryptoki не получен
+			INTERFACE = 0x02, /*!< \~russian Интерфейс Cryptoki не получен \~english The Cryptoki interface is not obtained \~ */
+			// Токен по адресу не найден
+			SLOT = 0x03, /*!< \~russian Токен по адресу не найден \~english The token is not found by the address \~ */
+			// Сессия токена не открыта
+			SESSION = 0x04, /*!< \~russian Сессия токена не открыта \~english The session of the token is not opened \~ */
+			// Вход по PIN отвергнут
+			LOGIN = 0x05, /*!< \~russian Вход по PIN отвергнут \~english The login by the PIN is rejected \~ */
+			// Объект ключа не найден
+			OBJECT = 0x06, /*!< \~russian Объект ключа не найден \~english The object of the key is not found \~ */
+			// Сертификат не получен
+			CERTIFICATE = 0x07, /*!< \~russian Сертификат не получен \~english The certificate is not obtained \~ */
+			// Подпись не выполнена
+			SIGNATURE = 0x08, /*!< \~russian Подпись не выполнена \~english The signature is not made \~ */
+			// Расшифровка не выполнена
+			DECRYPT = 0x09, /*!< \~russian Расшифровка не выполнена \~english The decryption is not made \~ */
+			// Адрес pkcs11: не разобран
+			URI = 0x0A  /*!< \~russian Адрес pkcs11: не разобран \~english The address pkcs11: is not parsed \~ */
+		};
+
+		/**
+		 * \~russian
+		 * @brief Класс аппаратного ключа PKCS#11
+		 *
+		 * @details Класс загружает модуль токена по пути, ищет токен по адресу pkcs11:
+		 *          и работает с единственным ключом, привязанным к найденному объекту
+		 *          (CKA_ID ключа и сертификата совпадают, как их заводит PIV). Расшифровка
+		 *          идёт схемой OAEP с SHA-256 по умолчанию, подпись — по переданному хешу:
+		 *          PKCS#1 получает DigestInfo, собранный здесь же, PSS — параметры соли
+		 *          в размер хеша, ECDSA — сырой хеш.
+		 *
+		 * \~english
+		 * @brief Class of the hardware key PKCS#11
+		 *
+		 * @details The class loads the module of the token by the path, searches the token
+		 *          by the address pkcs11: and works with the single key bound to the found
+		 *          object (the CKA_ID of the key and of the certificate coincide as the PIV
+		 *          establishes them). The decryption goes by the scheme OAEP with SHA-256 by
+		 *          default, the signature goes by the passed hash: PKCS#1 receives the
+		 *          DigestInfo composed here, PSS receives the salt parameters in the size of
+		 *          the hash, ECDSA receives the raw hash.
+		 *
+		 * \~
+		 */
+		typedef class __NTS_SHARED_EXPORT__ Token {
+			private:
+				// Номер слота токена
+				uint64_t _slot;
+				// Описатель сессии токена
+				uint64_t _session;
+			private:
+				// Текст последнего отказа
+				string _error;
+			private:
+				// Отпечаток ключа токена (CKA_ID)
+				vector <uint8_t> _id;
+			private:
+				// Интерфейс Cryptoki загруженного модуля
+				void * _interface;
+			public:
+				/**
+				 * \~russian
+				 * @brief Метод закрытия токена
+				 *
+				 * @details Сессия закрывается, модуль выгружается, отпечаток прежнего ключа
+				 *          сбрасывается; повторное открытие возможно после close.
+				 *
+				 * \~english
+				 * @brief Method of closing the token
+				 *
+				 * @details The session is closed, the module is unloaded, the fingerprint of the
+				 *          previous key is dropped; the repeated opening is possible after close.
+				 *
+				 * \~
+				 */
+				void close() noexcept;
+				/**
+				 * \~russian
+				 * @brief Метод проверки готовности токена
+				 *
+				 * @return признак открытого токена
+				 *
+				 * \~english
+				 * @brief Method of checking the readiness of the token
+				 *
+				 * @return the sign of the opened token
+				 *
+				 * \~
+				 */
+				bool ready() const noexcept;
+			public:
+				/**
+				 * \~russian
+				 * @brief Метод получения текста последнего отказа
+				 *
+				 * @return текст последнего отказа
+				 *
+				 * \~english
+				 * @brief Method of getting the text of the last failure
+				 *
+				 * @return the text of the last failure
+				 *
+				 * \~
+				 */
+				const string & error() const noexcept;
+				/**
+				 * \~russian
+				 * @brief Метод получения отпечатка ключа токена
+				 *
+				 * @return отпечаток CKA_ID найденного ключа
+				 *
+				 * \~english
+				 * @brief Method of getting the fingerprint of the key of the token
+				 *
+				 * @return the fingerprint CKA_ID of the found key
+				 *
+				 * \~
+				 */
+				const vector <uint8_t> & id() const noexcept;
+			public:
+				/**
+				 * \~russian
+				 * @brief Метод выдачи сертификата ключа
+				 *
+				 * @param der накопитель, в который кладётся сертификат в DER
+				 * @return    признак полученного сертификата
+				 *
+				 * \~english
+				 * @brief Method of the output of the certificate of the key
+				 *
+				 * @param der the accumulator into which the certificate in DER is put
+				 * @return    the sign that the certificate is obtained
+				 *
+				 * \~
+				 */
+				bool certificate(vector <uint8_t> & der) noexcept;
+			public:
+				/**
+				 * \~russian
+				 * @brief Метод открытия токена
+				 *
+				 * @details Модуль загружается по пути (libykcs11, opensc-pkcs11, softhsm2),
+				 *          токен ищется по адресу pkcs11: записи RFC 7512, затем открывается
+				 *          сессия и выполняется вход по PIN, если он передан.
+				 *
+				 * @param module путь к динамическому модулю PKCS#11
+				 * @param uri    адрес токена и ключа в записи RFC 7512
+				 * @param pin    PIN пользователя, пусто у открытых операций
+				 * @return       признак успешно открытого токена
+				 *
+				 * \~english
+				 * @brief Method of opening the token
+				 *
+				 * @details The module is loaded by the path (libykcs11, opensc-pkcs11, softhsm2),
+				 *          the token is searched by the address pkcs11: of the record RFC 7512,
+				 *          then a session is opened and the login by the PIN is performed if it
+				 *          is passed.
+				 *
+				 * @param module the path to the dynamic module PKCS#11
+				 * @param uri    the address of the token and of the key in the record RFC 7512
+				 * @param pin    the PIN of the user, empty at the open operations
+				 * @return       the sign that the token is opened successfully
+				 *
+				 * \~
+				 */
+				bool open(const string & module, const string & uri, const char * pin = nullptr) noexcept;
+			public:
+				/**
+				 * \~russian
+				 * @brief Метод расшифровки данных ключом токена
+				 *
+				 * @param data  зашифрованные данные
+				 * @param plain накопитель, в который кладётся открытый текст
+				 * @param oaep  признак схемы OAEP с SHA-256, ложь — PKCS#1 v1.5
+				 * @return      признак выполненной расшифровки
+				 *
+				 * \~english
+				 * @brief Method of the decryption of the data by the key of the token
+				 *
+				 * @param data  the encrypted data
+				 * @param plain the accumulator into which the plain text is put
+				 * @param oaep  the sign of the scheme OAEP with SHA-256, false — PKCS#1 v1.5
+				 * @return      the sign that the decryption is made
+				 *
+				 * \~
+				 */
+				bool decrypt(const vector <uint8_t> & data, vector <uint8_t> & plain, const bool oaep = true) noexcept;
+				/**
+				 * \~russian
+				 * @brief Метод подписи хеша ключом токена
+				 *
+				 * @param hash      хеш подписываемого сообщения
+				 * @param hashType  вид хеша, из которого собирается DigestInfo для PKCS#1
+				 * @param scheme    схема подписи
+				 * @param signature накопитель, в который кладётся подпись
+				 * @return          признак выполненной подписи
+				 *
+				 * \~english
+				 * @brief Method of the signature of the hash by the key of the token
+				 *
+				 * @param hash      the hash of the message being signed
+				 * @param hashType  the kind of the hash from which the DigestInfo is composed for PKCS#1
+				 * @param scheme    the scheme of the signature
+				 * @param signature the accumulator into which the signature is put
+				 * @return          the sign that the signature is made
+				 *
+				 * \~
+				 */
+				bool sign(const vector <uint8_t> & hash, const hash_t hashType, const scheme_t scheme, vector <uint8_t> & signature) noexcept;
+			public:
+				/**
+				 * \~russian
+				 * @brief Конструктор
+				 *
+				 * \~english
+				 * @brief Constructor
+				 *
+				 * \~
+				 */
+				explicit Token() noexcept;
+				/**
+				 * \~russian
+				 * @brief Деструктор
+				 *
+				 * \~english
+				 * @brief Destructor
+				 *
+				 * \~
+				 */
+				~Token() noexcept;
+		} token_t;
+	};
+};

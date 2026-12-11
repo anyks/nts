@@ -1,0 +1,1512 @@
+/**
+ * @file pkcs11.cpp
+ * @date 2026-12-11
+ *
+ * @license{LicenseRef-A-NTS-1.0}
+ *
+ * @author Yuriy Lobarev
+ *
+ * @telegram{forman}
+ * @phone{+7 (910) 983-95-90}
+ *
+ * @email forman@anyks.com
+ * @site https://anyks.com
+ *
+ * @brief Модуль аппаратного ключа PKCS#11 — свои объявления Cryptoki, разбор
+ *        адреса pkcs11: записи RFC 7512 и операции подписи, расшифровки и
+ *        выдачи сертификата ключом, живущим на токене
+ *
+ * @details Заголовков PKCS#11 модуль не подключает: интерфейс Cryptoki объявлен
+ *          здесь по спецификации 2.40 в объёме используемых вызовов, а сам модуль
+ *          токена (libykcs11, OpenSC, SoftHSM) загружается динамически по пути,
+ *          переданному потребителем. Ключ подписи и расшифровки живёт на токене
+ *          и наружу не выходит; наружу отдаются только подпись и сертификат.
+ *
+ * @copyright Copyright © 2026
+ *
+ */
+
+/**
+ * Стандартные заголовочные файлы
+ */
+#include <cstdio>
+#include <cstring>
+
+/**
+ * Системные заголовочные файлы: Windows
+ */
+#if defined(_WIN32)
+	/**
+	 * Системный заголовочный файл
+	 */
+	#include <windows.h>
+/**
+ * Системные заголовочные файлы: POSIX
+ */
+#else
+	/**
+	 * Системный заголовочный файл
+	 */
+	#include <dlfcn.h>
+#endif
+
+/**
+ * Подключаем заголовочный файл модуля
+ */
+#include "pkcs11/pkcs11.hpp"
+
+/**
+ * Используем стандартное пространство имён
+ */
+using namespace std;
+
+/**
+ * @brief Пространство имён вспомогательных средств
+ *
+ */
+namespace {
+	/**
+	 * Пространство имён библиотеки
+	 */
+	using namespace nts;
+	/**
+	 * Пространство имён модуля
+	 */
+	using namespace nts::pkcs11;
+
+	/**
+	 * @brief Тип одного байта Cryptoki 2.40 в объёме используемых вызовов
+	 *
+	 */
+	using ck_byte_t = unsigned char;
+	/**
+	 * @brief Белый знак Cryptoki 2.40 в объёме используемых вызовов
+	 *
+	 */
+	using ck_bbool_t = ck_byte_t;
+	/**
+	 * @brief Тип длинного целого Cryptoki 2.40 в объёме используемых вызовов
+	 *
+	 */
+	using ck_ulong_t = unsigned long;
+	/**
+	 * @brief Код возврата Cryptoki 2.40 в объёме используемых вызовов
+	 *
+	 */
+	using ck_rv_t = ck_ulong_t;
+	/**
+	 * @brief Номер слота Cryptoki 2.40 в объёме используемых вызовов
+	 *
+	 */
+	using ck_slot_id_t = ck_ulong_t;
+	/**
+	 * @brief Описатель сессии Cryptoki 2.40 в объёме используемых вызовов
+	 *
+	 */
+	using ck_session_handle_t = ck_ulong_t;
+	/**
+	 * @brief Описатель объекта Cryptoki 2.40 в объёме используемых вызовов
+	 *
+	 */
+	using ck_object_handle_t = ck_ulong_t;
+	/**
+	 * @brief Флаги вызовов Cryptoki 2.40 в объёме используемых вызовов
+	 *
+	 */
+	using ck_flags_t = ck_ulong_t;
+	/**
+	 * @brief Вид механизма Cryptoki 2.40 в объёме используемых вызовов
+	 *
+	 */
+	using ck_mechanism_type_t = ck_ulong_t;
+	/**
+	 * @brief Вид атрибута Cryptoki 2.40 в объёме используемых вызовов
+	 *
+	 */
+	using ck_attribute_type_t = ck_ulong_t;
+	/**
+	 * @brief Класс объекта Cryptoki 2.40 в объёме используемых вызовов
+	 *
+	 */
+	using ck_object_class_t = ck_ulong_t;
+	/**
+	 * @brief Вид пользователя Cryptoki 2.40 в объёме используемых вызовов
+	 *
+	 */
+	using ck_user_type_t = ck_ulong_t;
+
+	/**
+	 * @brief Структура версии интерфейса
+	 *
+	 */
+	typedef struct {
+		// Старший разряд версии
+		ck_byte_t major = 0;
+		// Младший разряд версии
+		ck_byte_t minor = 0;
+	} ck_version_t;
+	/**
+	 * @brief Структура атрибута объекта
+	 *
+	 */
+	typedef struct {
+		// Длина значения атрибута
+		ck_ulong_t size = 0;
+		// Вид атрибута
+		ck_attribute_type_t type = 0;
+		// Значение атрибута
+		void * value = nullptr;
+	} ck_attribute_t;
+	/**
+	 * @brief Структура механизма операции
+	 *
+	 */
+	typedef struct {
+		// Длина параметров механизма
+		ck_ulong_t size = 0;
+		// Вид механизма
+		ck_mechanism_type_t mechanism = 0;
+		// Параметры механизма
+		void * value = nullptr;
+	} ck_mechanism_t;
+	/**
+	 * @brief Структура параметров схемы RSA-PSS
+	 *
+	 */
+	typedef struct {
+		// Длина соли в октетах
+		ck_ulong_t size = 0;
+		// Функция маски схемы
+		ck_mechanism_type_t mask = 0;
+		// Хеш схемы
+		ck_mechanism_type_t hash = 0;
+	} ck_rsa_pkcs_pss_params_t;
+	/**
+	 * @brief Структура параметров схемы RSA-OAEP
+	 *
+	 */
+	typedef struct {
+		// Длина метки схемы
+		ck_ulong_t size = 0;
+		// Хеш схемы
+		ck_mechanism_type_t hash = 0;
+		// Функция маски схемы
+		ck_mechanism_type_t mask = 0;
+		// Источник метки схемы
+		ck_mechanism_type_t source = 0;
+		// Метка схемы
+		char * value = nullptr;
+	} ck_rsa_pkcs_oaep_params_t;
+	/**
+	 * @brief Структура сведений о токене
+	 *
+	 */
+	typedef struct {
+		// Модель токена
+		char model[16];
+		// Метка токена
+		char label[32];
+		// Часы токена в UTC
+		char utcTime[16];
+		// Серийный номер токена
+		char serialNumber[16];
+		// Изготовитель токена
+		char manufacturerID[32];
+		// Флаги токена
+		ck_flags_t flags;
+		// Предельная длина PIN
+		ck_ulong_t maxPinSize;
+		// Наименьшая длина PIN
+		ck_ulong_t minPinSize;
+		// Текущее число сессий
+		ck_ulong_t sessionCount;
+		// Текущее число сессий чтения и записи
+		ck_ulong_t rwSessionCount;
+		// Предел числа сессий
+		ck_ulong_t maxSessionCount;
+		// Предел числа сессий чтения и записи
+		ck_ulong_t maxRwSessionCount;
+		// Свободная память под открытые объекты
+		ck_ulong_t freePublicMemory;
+		// Память под открытые объекты
+		ck_ulong_t totalPublicMemory;
+		// Свободная память под закрытые объекты
+		ck_ulong_t freePrivateMemory;
+		// Память под закрытые объекты
+		ck_ulong_t totalPrivateMemory;
+		// Версия изготовления
+		ck_version_t hardwareVersion;
+		// Версия прошивки
+		ck_version_t firmwareVersion;
+	} ck_token_info_t;
+	/**
+	 * @brief Список функций модуля Cryptoki по порядку спецификации 2.40
+	 *
+	 * @details Порядок членов задан спецификацией; объявлен до signFinal
+	 *          включительно, дальше список не читается. Неиспользуемые вызовы
+	 *          объявлены одинаковой заглушкой — важен лишь их размер.
+	 *
+	 */
+	typedef struct {
+		// Версия интерфейса
+		ck_version_t version;
+		// Выход пользователя
+		ck_rv_t (* logout)(void);
+		// Смена PIN
+		ck_rv_t (* setPIN)(void);
+		// Хеширование данных
+		ck_rv_t (* digest)(void);
+		// Сведения о библиотеке
+		ck_rv_t (* getInfo)(void);
+		// Инициализация PIN
+		ck_rv_t (* initPIN)(void);
+		// Шифрование данных
+		ck_rv_t (* encrypt)(void);
+		// Инициализация токена
+		ck_rv_t (* initToken)(void);
+		// Хеширование ключа
+		ck_rv_t (* digestKey)(void);
+		// Завершение подписи
+		ck_rv_t (* signFinal)(void);
+		// Продолжение подписи
+		ck_rv_t (* signUpdate)(void);
+		// Завершение работы библиотеки
+		ck_rv_t (* finalize)(void *);
+		// Копирование объекта
+		ck_rv_t (* copyObject)(void);
+		// Открытие хеширования
+		ck_rv_t (* digestInit)(void);
+		// Завершение хеширования
+		ck_rv_t (* digestFinal)(void);
+		// Открытие шифрования
+		ck_rv_t (* encryptInit)(void);
+		// Сведения о слоте
+		ck_rv_t (* getSlotInfo)(void);
+		// Продолжение хеширования
+		ck_rv_t (* digestUpdate)(void);
+		// Завершение расшифровки
+		ck_rv_t (* decryptFinal)(void);
+		// Создание объекта
+		ck_rv_t (* createObject)(void);
+		// Инициализация библиотеки
+		ck_rv_t (* initialize)(void *);
+		// Завершение шифрования
+		ck_rv_t (* encryptFinal)(void);
+		// Продолжение расшифровки
+		ck_rv_t (* decryptUpdate)(void);
+		// Уничтожение объекта
+		ck_rv_t (* destroyObject)(void);
+		// Размер объекта
+		ck_rv_t (* getObjectSize)(void);
+		// Продолжение шифрования
+		ck_rv_t (* encryptUpdate)(void);
+		// Сведения о сессии
+		ck_rv_t (* getSessionInfo)(void);
+		// Список функций библиотеки
+		ck_rv_t (* getFunctionList)(void);
+		// Список механизмов
+		ck_rv_t (* getMechanismList)(void);
+		// Сведения о механизме
+		ck_rv_t (* getMechanismInfo)(void);
+		// Закрытие всех сессий
+		ck_rv_t (* closeAllSessions)(void);
+		// Установка атрибута
+		ck_rv_t (* setAttributeValue)(void);
+		// Состояние операции
+		ck_rv_t (* getOperationState)(void);
+		// Установка состояния операции
+		ck_rv_t (* setOperationState)(void);
+		// Закрытие сессии
+		ck_rv_t (* closeSession)(ck_session_handle_t);
+		// Завершение поиска объектов
+		ck_rv_t (* findObjectsFinal)(ck_session_handle_t);
+		// Сведения о токене
+		ck_rv_t (* getTokenInfo)(ck_slot_id_t, ck_token_info_t *);
+		// Список слотов
+		ck_rv_t (* getSlotList)(ck_bbool_t, ck_slot_id_t *, ck_ulong_t *);
+		// Открытие поиска объектов
+		ck_rv_t (* findObjectsInit)(ck_session_handle_t, ck_attribute_t *, ck_ulong_t);
+		// Открытие подписи
+		ck_rv_t (* dignInit)(ck_session_handle_t, ck_mechanism_t *, ck_object_handle_t);
+		// Вход пользователя
+		ck_rv_t (* login)(ck_session_handle_t, ck_user_type_t, const char *, ck_ulong_t);
+		// Открытие расшифровки
+		ck_rv_t (* decryptInit)(ck_session_handle_t, ck_mechanism_t *, ck_object_handle_t);
+		// Открытие сессии
+		ck_rv_t (* openSession)(ck_slot_id_t, ck_flags_t, void *, void *, ck_session_handle_t *);
+		// Подпись данных
+		ck_rv_t (* sign)(ck_session_handle_t, ck_byte_t *, ck_ulong_t, ck_byte_t *, ck_ulong_t *);
+		// Поиск объектов
+		ck_rv_t (* findObjects)(ck_session_handle_t, ck_object_handle_t *, ck_ulong_t, ck_ulong_t *);
+		// Расшифровка данных
+		ck_rv_t (* decrypt)(ck_session_handle_t, ck_byte_t *, ck_ulong_t, ck_byte_t *, ck_ulong_t *);
+		// Значение атрибута
+		ck_rv_t (* getAttributeValue)(ck_session_handle_t, ck_object_handle_t, ck_attribute_t *, ck_ulong_t);
+	} ck_function_list_t;
+
+	/**
+	 * @brief Признак сессии чтения и записи
+	 *
+	 */
+	static constexpr ck_flags_t CKF_RW_SESSION = 0x00000002;
+	/**
+	 * @brief Признак сессии с последовательным доступом
+	 *
+	 */
+	static constexpr ck_flags_t CKF_SERIAL_SESSION = 0x00000004;
+
+	/**
+	 * @brief Пользователь токена
+	 *
+	 */
+	static constexpr ck_user_type_t CKU_USER = 0x00000001;
+
+	/**
+	 * @brief Класс объекта: сертификат
+	 *
+	 */
+	static constexpr ck_object_class_t CKO_CERTIFICATE = 0x00000001;
+	/**
+	 * @brief Класс объекта: закрытый ключ
+	 *
+	 */
+	static constexpr ck_object_class_t CKO_PRIVATE_KEY = 0x00000003;
+
+	/**
+	 * @brief Атрибут: класс объекта
+	 *
+	 */
+	static constexpr ck_attribute_type_t CKA_CLASS = 0x00000000;
+	/**
+	 * @brief Атрибут: значение
+	 *
+	 */
+	static constexpr ck_attribute_type_t CKA_VALUE = 0x00000011;
+	/**
+	 * @brief Атрибут: отпечаток ключа
+	 *
+	 */
+	static constexpr ck_attribute_type_t CKA_ID = 0x00000102;
+
+	/**
+	 * @brief Механизм RSASSA-PKCS1-v1_5
+	 *
+	 */
+	static constexpr ck_mechanism_type_t CKM_RSA_PKCS = 0x00000001;
+	/**
+	 * @brief Механизм RSA-OAEP
+	 *
+	 */
+	static constexpr ck_mechanism_type_t CKM_RSA_PKCS_OAEP = 0x00000009;
+	/**
+	 * @brief Механизм RSASSA-PSS
+	 *
+	 */
+	static constexpr ck_mechanism_type_t CKM_RSA_PKCS_PSS = 0x0000000D;
+	/**
+	 * @brief Механизм ECDSA
+	 *
+	 */
+	static constexpr ck_mechanism_type_t CKM_ECDSA = 0x00001041;
+	/**
+	 * @brief Хеш SHA-1
+	 *
+	 */
+	static constexpr ck_mechanism_type_t CKM_SHA_1 = 0x00000220;
+	/**
+	 * @brief Хеш SHA-256
+	 *
+	 */
+	static constexpr ck_mechanism_type_t CKM_SHA256 = 0x00000250;
+	/**
+	 * @brief Хеш SHA-384
+	 *
+	 */
+	static constexpr ck_mechanism_type_t CKM_SHA384 = 0x00000260;
+	/**
+	 * @brief Хеш SHA-512
+	 *
+	 */
+	static constexpr ck_mechanism_type_t CKM_SHA512 = 0x00000270;
+
+	/**
+	 * @brief Функция маски MGF1 с SHA-1
+	 *
+	 */
+	static constexpr ck_mechanism_type_t CKG_MGF1_SHA1 = 0x00000001;
+	/**
+	 * @brief Функция маски MGF1 с SHA-256
+	 *
+	 */
+	static constexpr ck_mechanism_type_t CKG_MGF1_SHA256 = 0x00000002;
+	/**
+	 * @brief Функция маски MGF1 с SHA-384
+	 *
+	 */
+	static constexpr ck_mechanism_type_t CKG_MGF1_SHA384 = 0x00000003;
+	/**
+	 * @brief Функция маски MGF1 с SHA-512
+	 *
+	 */
+	static constexpr ck_mechanism_type_t CKG_MGF1_SHA512 = 0x00000004;
+
+	/**
+	 * @brief Источник метки OAEP: данные заданы
+	 *
+	 */
+	static constexpr ck_mechanism_type_t CKZ_DATA_SPECIFIED = 0x00000001;
+
+	/**
+	 * @brief Код возврата: успех
+	 *
+	 */
+	static constexpr ck_rv_t CKR_OK = 0x00000000;
+	/**
+	 * @brief Код возврата: библиотека уже инициализирована
+	 *
+	 */
+	static constexpr ck_rv_t CKR_CRYPTOKI_ALREADY_INITIALIZED = 0x00000191;
+
+	/**
+	 * @brief Длины подготовительных блоков DigestInfo
+	 *
+	 */
+	static constexpr const size_t DIGEST_INFO_SIZE[] = {
+		// Блок SHA-1
+		15,
+		// Блок SHA-256
+		19,
+		// Блок SHA-384
+		19,
+		// Блок SHA-512
+		19
+	};
+	/**
+	 * @brief Размеры хешей по видам
+	 *
+	 */
+	static constexpr const size_t HASH_SIZE[] = {
+		// Хеш SHA-1
+		20,
+		// Хеш SHA-256
+		32,
+		// Хеш SHA-384
+		48,
+		// Хеш SHA-512
+		64
+	};
+	/**
+	 * @brief Подготовительные блоки DigestInfo схемы PKCS#1
+	 *
+	 */
+	static constexpr const char * DIGEST_INFO[] = {
+		// Блок SHA-1
+		"\x30\x21\x30\x09\x06\x05\x2B\x0E\x03\x02\x1A\x05\x00\x04\x14",
+		// Блок SHA-256
+		"\x30\x31\x30\x0D\x06\x09\x60\x86\x48\x01\x65\x03\x04\x02\x01\x05\x00\x04\x20",
+		// Блок SHA-384
+		"\x30\x41\x30\x0D\x06\x09\x60\x86\x48\x01\x65\x03\x04\x02\x02\x05\x00\x04\x30",
+		// Блок SHA-512
+		"\x30\x51\x30\x0D\x06\x09\x60\x86\x48\x01\x65\x03\x04\x02\x03\x05\x00\x04\x40"
+	};
+
+	/**
+	 * @brief Функция записи текста последнего отказа с кодом возврата Cryptoki
+	 *
+	 * @param call   имя вызова Cryptoki
+	 * @param status код возврата вызова
+	 * @param text   накопитель текста отказа
+	 *
+	 */
+	static __NTS_INLINE__ void __nts_rv__(const char * call, const ck_rv_t status, string & text) noexcept {
+		// Буфер текста отказа
+		char buffer[96];
+		// Собираем текст отказа с кодом возврата
+		::snprintf(buffer, sizeof(buffer), "%s status=0x%08lX", call, static_cast <unsigned long> (status));
+		// Запоминаем текст отказа
+		text = buffer;
+	}
+	/**
+	 * @brief Функция проверки шестнадцатеричного знака
+	 *
+	 * @param sign проверяемый знак
+	 * @return     признак шестнадцатеричного знака
+	 *
+	 */
+	static constexpr bool __nts_ishex__(const char sign) noexcept {
+		// Проверяем разряды цифр, строчных и заглавных знаков
+		return (((sign >= '0') && (sign <= '9')) || ((sign >= 'a') && (sign <= 'f')) || ((sign >= 'A') && (sign <= 'F')));
+	}
+	/**
+	 * @brief Функция раскрытия процентной записи адреса RFC 7512
+	 *
+	 * @param text запись с процентными кодами
+	 * @return     раскрытая запись
+	 *
+	 */
+	static __NTS_INLINE__ string __nts_unescape__(const string & text) noexcept {
+		// Результат раскрытия
+		string result;
+		// Резервируем место под результат
+		result.reserve(text.size());
+		/**
+		 * Перебираем знаки записи
+		 */
+		for(size_t i = 0; i < text.size(); i++){
+			// Если знак начинает процентный код и код полон
+			if((text[i] == '%') && ((i + 2) < text.size())){
+				// Старший знак кода
+				const char hiSign = text[i + 1];
+				// Младший знак кода
+				const char loSign = text[i + 2];
+				// Если оба знака шестнадцатеричные
+				if(::__nts_ishex__(hiSign) && ::__nts_ishex__(loSign)){
+					// Значение старшего разряда
+					const uint8_t high = ((hiSign <= '9') ? (hiSign - '0') : ((hiSign | 0x20) - 'a' + 10));
+					// Значение младшего разряда
+					const uint8_t low = ((loSign <= '9') ? (loSign - '0') : ((loSign | 0x20) - 'a' + 10));
+					// Дописываем раскрытый знак
+					result.push_back(static_cast <char> ((high << 4) | low));
+					// Перескакиваем код
+					i += 2;
+					// Переходим к следующему знаку
+					continue;
+				}
+			}
+			// Дописываем знак как есть
+			result.push_back(text[i]);
+		}
+		// Выводим результат
+		return result;
+	}
+	/**
+	 * @brief Функция разбора адреса pkcs11: записи RFC 7512
+	 *
+	 * @param uri    адрес токена и ключа
+	 * @param token  метка токена
+	 * @param serial серийный номер токена
+	 * @param id     отпечаток ключа
+	 * @param label  метка объекта
+	 * @return       признак разобранного адреса
+	 *
+	 */
+	static __NTS_INLINE__ bool __nts_uri__(const string & uri, string & token, string & serial, vector <uint8_t> & id, string & label) noexcept {
+		// Если адрес не задан
+		if(uri.empty())
+			// Адрес не разобран
+			return false;
+		// Если адрес не в записи pkcs11:
+		if(uri.compare(0, 7, "pkcs11:") != 0)
+			// Адрес не разобран
+			return false;
+		// Начало очередного поля
+		size_t begin = 7;
+		/**
+		 * Перебираем поля адреса
+		 */
+		while(begin < uri.size()){
+			// Конец очередного поля
+			const size_t end = uri.find_first_of(";?", begin);
+			// Запись очередного поля
+			const string field = uri.substr(begin, ((end == string::npos) ? string::npos : (end - begin)));
+			// Позиция равенства в поле
+			const size_t assign = field.find('=');
+			// Если равенство в поле найдено
+			if(assign != string::npos){
+				// Имя поля
+				const string name = field.substr(0, assign);
+				// Значение поля
+				const string value = field.substr(assign + 1);
+				// Если поле задаёт метку токена
+				if(name == "token")
+					// Запоминаем метку токена
+					token = ::__nts_unescape__(value);
+				// Если поле задаёт серийный номер токена
+				else if(name == "serial")
+					// Запоминаем серийный номер
+					serial = ::__nts_unescape__(value);
+				// Если поле задаёт метку объекта
+				else if(name == "object")
+					// Запоминаем метку объекта
+					label = ::__nts_unescape__(value);
+				// Если поле задаёт отпечаток ключа
+				else if(name == "id"){
+					// Раскрытая запись отпечатка
+					const string bytes = ::__nts_unescape__(value);
+					// Запоминаем отпечаток октетами
+					id.assign(bytes.begin(), bytes.end());
+				}
+			}
+			// Если полей больше нет
+			if(end == string::npos)
+				// Выходим из цикла
+				break;
+			// Переходим к следующему полю
+			begin = end + 1;
+		}
+		// Адрес разобран
+		return true;
+	}
+	/**
+	 * @brief Функция сверки метки токена из сведений Cryptoki с искомой
+	 *
+	 * @details Метка в сведениях дополнена пробелами до полной длины, поэтому
+	 *          сверка идёт по значащей части без хвостовых пробелов.
+	 *
+	 * @param field  поле метки из сведений о токене
+	 * @param size   полная длина поля
+	 * @param wanted искомая метка
+	 * @return       признак совпадения
+	 *
+	 */
+	static __NTS_INLINE__ bool __nts_label__(const char * field, const size_t size, const string & wanted) noexcept {
+		// Если искомая метка не задана
+		if(wanted.empty())
+			// Совпадение не требуется
+			return true;
+		// Значащая длина метки
+		size_t length = size;
+		/**
+		 * Отбрасываем хвостовые пробелы метки
+		 */
+		while((length > 0) && (field[length - 1] == ' '))
+			// Укорачиваем значащую часть
+			length--;
+		// Сверяем значащую часть с искомой меткой
+		return (wanted.size() == length) && (::memcmp(field, wanted.data(), length) == 0);
+	}
+	/**
+	 * @brief Функция загрузки модуля токена по пути
+	 *
+	 * @param module путь к динамическому модулю PKCS#11
+	 * @return       указатель на загруженный модуль либо nullptr
+	 *
+	 */
+	static __NTS_INLINE__ void * __nts_load__(const string & module) noexcept {
+		// Если путь не задан
+		if(module.empty())
+			// Модуль не загружен
+			return nullptr;
+		/**
+		 * Загрузка модуля средствами Windows
+		 */
+		#if defined(_WIN32)
+			// Загружаем модуль средствами Windows
+			return reinterpret_cast <void *> (::LoadLibraryA(module.c_str()));
+		/**
+		 * Загрузка модуля средствами POSIX
+		 */
+		#else
+			// Загружаем модуль средствами POSIX
+			return ::dlopen(module.c_str(), RTLD_NOW | RTLD_LOCAL);
+		#endif
+	}
+	/**
+	 * @brief Функция выгрузки модуля токена
+	 *
+	 * @param module указатель на загруженный модуль
+	 *
+	 */
+	static __NTS_INLINE__ void __nts_unload__(void * module) noexcept {
+		// Если модуль загружен
+		if(module != nullptr){
+			/**
+			 * Выгрузка модуля средствами Windows
+			 */
+			#if defined(_WIN32)
+				// Выгружаем модуль средствами Windows
+				::FreeLibrary(reinterpret_cast <HMODULE> (module));
+			/**
+			 * Выгрузка модуля средствами POSIX
+			 */
+			#else
+				// Выгружаем модуль средствами POSIX
+				::dlclose(module);
+			#endif
+		}
+	}
+	/**
+	 * @brief Функция поиска адреса вызова в загруженном модуле
+	 *
+	 * @param module указатель на загруженный модуль
+	 * @param name   имя вызова
+	 * @return       адрес вызова либо nullptr
+	 *
+	 */
+	static __NTS_INLINE__ void * __nts_symbol__(void * module, const char * name) noexcept {
+		/**
+		 * Поиск вызова средствами Windows
+		 */
+		#if defined(_WIN32)
+			// Ищем вызов средствами Windows
+			return reinterpret_cast <void *> (::GetProcAddress(reinterpret_cast <HMODULE> (module), name));
+		/**
+		 * Поиск вызова средствами POSIX
+		 */
+		#else
+			// Ищем вызов средствами POSIX
+			return ::dlsym(module, name);
+		#endif
+	}
+	/**
+	 * @brief Функция получения списка функций Cryptoki загруженного модуля
+	 *
+	 * @param module указатель на загруженный модуль
+	 * @return       список функций либо nullptr
+	 *
+	 */
+	static __NTS_INLINE__ ck_function_list_t * __nts_list__(void * module) noexcept {
+		// Указатель на вызов получения списка
+		ck_rv_t (* getList)(ck_function_list_t **) = nullptr;
+		// Ищем вызов получения списка функций
+		void * symbol = ::__nts_symbol__(module, "getFunctionList");
+		// Если вызов не найден
+		if(symbol == nullptr)
+			// Список функций не получен
+			return nullptr;
+		// Приводим вызов к его записи
+		::memcpy(&getList, &symbol, sizeof(getList));
+		// Список функций модуля
+		ck_function_list_t * list = nullptr;
+		// Запрашиваем список функций у модуля
+		if(getList(&list) != CKR_OK)
+			// Список функций не получен
+			return nullptr;
+		// Выводим список функций
+		return list;
+	}
+};
+
+/**
+ * @brief Метод закрытия токена
+ *
+ */
+void nts::pkcs11::Token::close() noexcept {
+	// Если модуль загружен
+	if(this->_interface != nullptr){
+		// Получаем список функций Cryptoki
+		ck_function_list_t * list = ::__nts_list__(this->_interface);
+		/**
+		 * Список функций получен — закрываем сессию и библиотеку
+		 */
+		if(list != nullptr){
+			// Выходим из сеанса пользователя
+			if(this->_session != 0)
+				// Закрываем сессию токена
+				list->closeSession(this->_session);
+			// Завершаем работу библиотеки
+			list->finalize(nullptr);
+		}
+		// Выгружаем модуль токена
+		::__nts_unload__(this->_interface);
+	}
+	// Сбрасываем указатель модуля
+	this->_interface = nullptr;
+	// Сбрасываем номер слота
+	this->_slot = 0;
+	// Сбрасываем описатель сессии
+	this->_session = 0;
+	// Сбрасываем отпечаток ключа
+	this->_id.clear();
+}
+/**
+ * @brief Метод проверки готовности токена
+ *
+ * @return признак открытого токена
+ *
+ */
+bool nts::pkcs11::Token::ready() const noexcept {
+	// Токен готов, если модуль загружен и сессия открыта
+	return (this->_interface != nullptr) && (this->_session != 0);
+}
+/**
+ * @brief Метод получения текста последнего отказа
+ *
+ * @return текст последнего отказа
+ *
+ */
+const string & nts::pkcs11::Token::error() const noexcept {
+	// Выводим текст последнего отказа
+	return this->_error;
+}
+/**
+ * @brief Метод получения отпечатка ключа токена
+ *
+ * @return отпечаток CKA_ID найденного ключа
+ *
+ */
+const vector <uint8_t> & nts::pkcs11::Token::id() const noexcept {
+	// Выводим отпечаток ключа
+	return this->_id;
+}
+/**
+ * @brief Метод выдачи сертификата ключа
+ *
+ * @param der накопитель, в который кладётся сертификат в DER
+ * @return    признак полученного сертификата
+ *
+ */
+bool nts::pkcs11::Token::certificate(vector <uint8_t> & der) noexcept {
+	// Сбрасываем прежний сертификат
+	der.clear();
+	// Очищаем текст последнего отказа
+	this->_error.clear();
+	/**
+	 * Токен не открыт либо отпечаток ключа не известен — сообщаем об отказе
+	 */
+	if(!this->ready() || this->_id.empty()){
+		// Запоминаем отказ готовности
+		this->_error = (!this->ready() ? "the token is not opened" : "the fingerprint of the key is not known");
+		// Выводим результат
+		return false;
+	}
+	// Класс искомого объекта
+	ck_object_class_t kind = CKO_CERTIFICATE;
+	// Список функций Cryptoki
+	ck_function_list_t * list = ::__nts_list__(this->_interface);
+	// Шаблон поиска сертификата
+	ck_attribute_t search[2] = {{CKA_CLASS, nullptr, 0}, {CKA_ID, nullptr, 0}};
+	// Заполняем класс искомого объекта
+	search[0].value = &kind;
+	// Заполняем длину класса
+	search[0].size = sizeof(kind);
+	// Отпечаток искомого сертификата
+	search[1].value = this->_id.data();
+	// Длина отпечатка искомого сертификата
+	search[1].size = static_cast <ck_ulong_t> (this->_id.size());
+	// Открываем поиск сертификата
+	ck_rv_t status = list->findObjectsInit(this->_session, search, 2);
+	/**
+	 * Поиск сертификата не открыт — сообщаем об отказе
+	 */
+	if(status != CKR_OK){
+		// Запоминаем отказ поиска сертификата
+		::__nts_rv__("findObjectsInit", status, this->_error);
+		// Выводим результат
+		return false;
+	}
+	// Число найденных сертификатов
+	ck_ulong_t foundCount = 0;
+	// Описатель найденного сертификата
+	ck_object_handle_t handle = 0;
+	// Ищем сертификат по шаблону
+	status = list->findObjects(this->_session, &handle, 1, &foundCount);
+	// Завершаем поиск сертификата
+	list->findObjectsFinal(this->_session);
+	/**
+	 * Сертификат не найден — сообщаем об отказе
+	 */
+	if((status != CKR_OK) || (foundCount == 0)){
+		// Текст отказа
+		if(status != CKR_OK)
+			// Запоминаем отказ поиска сертификата
+			::__nts_rv__("findObjects", status, this->_error);
+		// Сертификат на токене не найден
+		else this->_error = "the certificate of the token is not found";
+		// Выводим результат
+		return false;
+	}
+	// Атрибут значения сертификата
+	ck_attribute_t value = {CKA_VALUE, nullptr, 0};
+	// Запрашиваем длину значения сертификата
+	status = list->getAttributeValue(this->_session, handle, &value, 1);
+	/**
+	 * Длина значения сертификата не получена — сообщаем об отказе
+	 */
+	if(status != CKR_OK){
+		// Запоминаем отказ длины сертификата
+		::__nts_rv__("getAttributeValue", status, this->_error);
+		// Выводим результат
+		return false;
+	}
+	// Резервируем место под сертификат
+	der.resize(value.size);
+	// Заполняем значение сертификата
+	value.value = der.data();
+	// Запрашиваем значение сертификата
+	status = list->getAttributeValue(this->_session, handle, &value, 1);
+	/**
+	 * Значение сертификата не получено — сообщаем об отказе
+	 */
+	if(status != CKR_OK){
+		// Запоминаем отказ значения сертификата
+		::__nts_rv__("getAttributeValue", status, this->_error);
+		// Сбрасываем неполный сертификат
+		der.clear();
+		// Выводим результат
+		return false;
+	}
+	// Укорачиваем сертификат до полученной длины
+	der.resize(value.size);
+	// Сертификат получен
+	return true;
+}
+/**
+ * @brief Метод открытия токена
+ *
+ * @param module путь к динамическому модулю PKCS#11
+ * @param uri    адрес токена и ключа в записи RFC 7512
+ * @param pin    PIN пользователя, пусто у открытых операций
+ * @return       признак успешно открытого токена
+ *
+ */
+bool nts::pkcs11::Token::open(const string & module, const string & uri, const char * pin) noexcept {
+	// Сбрасываем прежнее состояние токена
+	this->close();
+	// Очищаем текст последнего отказа
+	this->_error.clear();
+	// Метка объекта из адреса
+	string label = "";
+	// Метка токена из адреса
+	string token = "";
+	// Серийный номер токена из адреса
+	string serial = "";
+	/**
+	 * Разбираем адрес токена и ключа
+	 */
+	if(!::__nts_uri__(uri, token, serial, this->_id, label)){
+		// Запоминаем отказ разбора адреса
+		this->_error = "the address pkcs11: is not parsed";
+		// Выводим результат
+		return false;
+	}
+	// Загружаем модуль токена по пути
+	this->_interface = ::__nts_load__(module);
+	/**
+	 * Модуль не загружен — сообщаем об отказе
+	 */
+	if(this->_interface == nullptr){
+		// Запоминаем отказ загрузки модуля
+		this->_error = "the module of the token is not loaded: " + module;
+		// Выводим результат
+		return false;
+	}
+	// Получаем список функций Cryptoki
+	ck_function_list_t * list = ::__nts_list__(this->_interface);
+	/**
+	 * Список функций не получен — сообщаем об отказе
+	 */
+	if(list == nullptr){
+		// Запоминаем отказ интерфейса Cryptoki
+		this->_error = "the interface of Cryptoki is not obtained";
+		// Выгружаем модуль
+		::__nts_unload__(this->_interface);
+		// Сбрасываем указатель модуля
+		this->_interface = nullptr;
+		// Выводим результат
+		return false;
+	}
+	// Инициализируем библиотеку Cryptoki
+	ck_rv_t status = list->initialize(nullptr);
+	/**
+	 * Библиотека уже инициализирована потребителем — это не отказ
+	 */
+	if(status == CKR_CRYPTOKI_ALREADY_INITIALIZED)
+		// Считаем инициализацию состоявшейся
+		status = CKR_OK;
+	/**
+	 * Инициализация не состоялась — сообщаем об отказе
+	 */
+	if(status != CKR_OK){
+		// Запоминаем отказ инициализации
+		::__nts_rv__("initialize", status, this->_error);
+		// Выгружаем модуль
+		::__nts_unload__(this->_interface);
+		// Сбрасываем указатель модуля
+		this->_interface = nullptr;
+		// Выводим результат
+		return false;
+	}
+	// Число слотов с токенами
+	ck_ulong_t slots = 0;
+	// Запрашиваем число слотов с токенами
+	status = list->getSlotList(1, nullptr, &slots);
+	/**
+	 * Список слотов не получен либо токенов нет — сообщаем об отказе
+	 */
+	if((status != CKR_OK) || (slots == 0)){
+		// Текст отказа
+		if(status != CKR_OK)
+			// Запоминаем отказ списка слотов
+			::__nts_rv__("getSlotList", status, this->_error);
+		// Токенов нет
+		else this->_error = "the token is not found by the address";
+		// Закрываем токен
+		this->close();
+		// Выводим результат
+		return false;
+	}
+	// Номера слотов с токенами
+	vector <ck_slot_id_t> ids(slots, 0);
+	// Запрашиваем номера слотов с токенами
+	status = list->getSlotList(1, ids.data(), &slots);
+	/**
+	 * Номера слотов не получены — сообщаем об отказе
+	 */
+	if(status != CKR_OK){
+		// Запоминаем отказ списка слотов
+		::__nts_rv__("getSlotList", status, this->_error);
+		// Закрываем токен
+		this->close();
+		// Выводим результат
+		return false;
+	}
+	// Флаг найденного токена
+	bool found = false;
+	/**
+	 * Ищем токен по метке и серийному номеру из адреса
+	 */
+	for(size_t i = 0; i < slots; i++){
+		// Сведения об очередном токене
+		ck_token_info_t info;
+		// Запрашиваем сведения об очередном токене
+		if(list->getTokenInfo(ids[i], &info) == CKR_OK){
+			// Совпадение по метке токена
+			const bool matchToken = ::__nts_label__(info.label, sizeof(info.label), token);
+			// Совпадение по серийному номеру
+			const bool matchSerial = ::__nts_label__(info.serialNumber, sizeof(info.serialNumber), serial);
+			/**
+			 * Токен совпал по всем заданным полям адреса
+			 */
+			if((found = (matchToken && matchSerial))){
+				// Запоминаем номер слота
+				this->_slot = ids[i];
+				// Выходим из цикла
+				break;
+			}
+		}
+	}
+	/**
+	 * Токен по адресу не найден — сообщаем об отказе
+	 */
+	if(!found){
+		// Запоминаем отказ поиска токена
+		this->_error = "the token is not found by the address";
+		// Закрываем токен
+		this->close();
+		// Выводим результат
+		return false;
+	}
+	// Описатель открываемой сессии
+	ck_session_handle_t session = 0;
+	// Открываем сессию чтения и записи
+	status = list->openSession(static_cast <ck_slot_id_t> (this->_slot), (CKF_SERIAL_SESSION | CKF_RW_SESSION), nullptr, nullptr, &session);
+	/**
+	 * Сессия чтения и записи не открылась — пробуем сессию только чтения
+	 */
+	if(status != CKR_OK)
+		// Открываем сессию только чтения
+		status = list->openSession(static_cast <ck_slot_id_t> (this->_slot), CKF_SERIAL_SESSION, nullptr, nullptr, &session);
+	// Запоминаем описатель открытой сессии
+	this->_session = session;
+	/**
+	 * Сессия не открыта — сообщаем об отказе
+	 */
+	if(status != CKR_OK){
+		// Запоминаем отказ открытия сессии
+		::__nts_rv__("openSession", status, this->_error);
+		// Закрываем токен
+		this->close();
+		// Выводим результат
+		return false;
+	}
+	/**
+	 * Вход по PIN выполняется, если PIN передан
+	 */
+	if((pin != nullptr) && (*pin != '\0')){
+		// Входим на токен по PIN
+		status = list->login(this->_session, CKU_USER, pin, static_cast <ck_ulong_t> (::strlen(pin)));
+		/**
+		 * Вход по PIN отвергнут — сообщаем об отказе
+		 */
+		if(status != CKR_OK){
+			// Запоминаем отказ входа
+			::__nts_rv__("login", status, this->_error);
+			// Закрываем токен
+			this->close();
+			// Выводим результат
+			return false;
+		}
+	}
+	// Число полей шаблона
+	ck_ulong_t count = 1;
+	// Класс искомого объекта
+	ck_object_class_t kind = CKO_PRIVATE_KEY;
+	// Шаблон поиска закрытого ключа
+	ck_attribute_t search[2] = {{CKA_CLASS, nullptr, 0}, {CKA_ID, nullptr, 0}};
+	// Заполняем класс искомого объекта
+	search[0].value = &kind;
+	// Заполняем длину класса
+	search[0].size = sizeof(kind);
+	/**
+	 * Отпечаток ключа из адреса уточняет поиск
+	 */
+	if(!this->_id.empty()){
+		// Дополняем шаблон отпечатком
+		count = 2;
+		// Заполняем отпечаток искомого ключа
+		search[1].value = this->_id.data();
+		// Заполняем длину отпечатка
+		search[1].size = static_cast <ck_ulong_t> (this->_id.size());
+	}
+	// Открываем поиск объектов
+	status = list->findObjectsInit(this->_session, search, count);
+	/**
+	 * Поиск объектов не открыт — сообщаем об отказе
+	 */
+	if(status != CKR_OK){
+		// Запоминаем отказ поиска объектов
+		::__nts_rv__("findObjectsInit", status, this->_error);
+		// Закрываем токен
+		this->close();
+		// Выводим результат
+		return false;
+	}
+	// Число найденных объектов
+	ck_ulong_t foundCount = 0;
+	// Описатель найденного ключа
+	ck_object_handle_t handle = 0;
+	// Ищем объекты по шаблону
+	status = list->findObjects(this->_session, &handle, 1, &foundCount);
+	// Завершаем поиск объектов
+	list->findObjectsFinal(this->_session);
+	/**
+	 * Ключ не найден — сообщаем об отказе
+	 */
+	if((status != CKR_OK) || (foundCount == 0)){
+		// Текст отказа
+		if(status != CKR_OK)
+			// Запоминаем отказ поиска объектов
+			::__nts_rv__("findObjects", status, this->_error);
+		// Ключпо адресу не найден
+		else this->_error = "the key of the token is not found by the address";
+		// Закрываем токен
+		this->close();
+		// Выводим результат
+		return false;
+	}
+	/**
+	 * Отпечаток ключа из адреса не задан — читаем отпечаток найденного ключа
+	 */
+	if(this->_id.empty()){
+		// Атрибут отпечатка ключа
+		ck_attribute_t id = {CKA_ID, nullptr, 0};
+		// Запрашиваем длину отпечатка
+		status = list->getAttributeValue(this->_session, handle, &id, 1);
+		/**
+		 * Длина отпечатка получена
+		 */
+		if(status == CKR_OK){
+			// Резервируем место под отпечаток
+			this->_id.resize(id.size);
+			// Заполняем значение отпечатка
+			id.value = this->_id.data();
+			// Запрашиваем отпечаток
+			if(list->getAttributeValue(this->_session, handle, &id, 1) == CKR_OK)
+				// Укорачиваем отпечаток до прочитанного
+				this->_id.resize(id.size);
+			// Отпечаток не прочитан
+			else this->_id.clear();
+		}
+	}
+	// Токен открыт
+	return true;
+}
+/**
+ * @brief Метод расшифровки данных ключом токена
+ *
+ * @param data  зашифрованные данные
+ * @param plain накопитель, в который кладётся открытый текст
+ * @param oaep  признак схемы OAEP с SHA-256, ложь — PKCS#1 v1.5
+ * @return      признак выполненной расшифровки
+ *
+ */
+bool nts::pkcs11::Token::decrypt(const vector <uint8_t> & data, vector <uint8_t> & plain, const bool oaep) noexcept {
+	// Сбрасываем прежний открытый текст
+	plain.clear();
+	// Очищаем текст последнего отказа
+	this->_error.clear();
+	/**
+	 * Токен не открыт либо данные пусты — сообщаем об отказе
+	 */
+	if(!this->ready() || data.empty()){
+		// Запоминаем отказ готовности
+		this->_error = (!this->ready() ? "the token is not opened" : "the data of the decryption is empty");
+		// Выводим результат
+		return false;
+	}
+	// Класс искомого объекта
+	ck_object_class_t kind = CKO_PRIVATE_KEY;
+	// Список функций Cryptoki
+	ck_function_list_t * list = ::__nts_list__(this->_interface);
+	// Шаблон поиска закрытого ключа
+	ck_attribute_t search[2] = {{CKA_CLASS, nullptr, 0}, {CKA_ID, nullptr, 0}};
+	// Заполняем класс искомого объекта
+	search[0].value = &kind;
+	// Заполняем длину класса
+	search[0].size = sizeof(kind);
+	// Отпечаток искомого ключа
+	search[1].value = this->_id.data();
+	// Длина отпечатка искомого ключа
+	search[1].size = static_cast <ck_ulong_t> (this->_id.size());
+	// Открываем поиск ключа
+	ck_rv_t status = list->findObjectsInit(this->_session, search, this->_id.empty() ? 1 : 2);
+	/**
+	 * Поиск ключа не открыт — сообщаем об отказе
+	 */
+	if(status != CKR_OK){
+		// Запоминаем отказ поиска ключа
+		::__nts_rv__("findObjectsInit", status, this->_error);
+		// Выводим результат
+		return false;
+	}
+	// Число найденных ключей
+	ck_ulong_t foundCount = 0;
+	// Описатель найденного ключа
+	ck_object_handle_t handle = 0;
+	// Ищем ключ по шаблону
+	status = list->findObjects(this->_session, &handle, 1, &foundCount);
+	// Завершаем поиск ключа
+	list->findObjectsFinal(this->_session);
+	/**
+	 * Ключ не найден — сообщаем об отказе
+	 */
+	if((status != CKR_OK) || (foundCount == 0)){
+		// Текст отказа
+		if(status != CKR_OK)
+			// Запоминаем отказ поиска ключа
+			::__nts_rv__("findObjects", status, this->_error);
+		// Ключ на токене не найден
+		else this->_error = "the key of the token is not found";
+		// Выводим результат
+		return false;
+	}
+	// Механизм расшифровки
+	ck_mechanism_t mechanism = {CKM_RSA_PKCS, nullptr, 0};
+	// Параметры схемы OAEP с SHA-256
+	ck_rsa_pkcs_oaep_params_t oaepParams = {CKM_SHA256, CKG_MGF1_SHA256, CKZ_DATA_SPECIFIED, nullptr, 0};
+	/**
+	 * Схема OAEP задаёт свои параметры механизма
+	 */
+	if(oaep){
+		// Механизм расшифровки схемы OAEP
+		mechanism.mechanism = CKM_RSA_PKCS_OAEP;
+		// Параметры механизма расшифровки
+		mechanism.value = &oaepParams;
+		// Длина параметров механизма
+		mechanism.size = sizeof(oaepParams);
+	}
+	// Открываем расшифровку ключом токена
+	status = list->decryptInit(this->_session, &mechanism, handle);
+	/**
+	 * Расшифровка не открыта — сообщаем об отказе
+	 */
+	if(status != CKR_OK){
+		// Запоминаем отказ открытия расшифровки
+		::__nts_rv__("decryptInit", status, this->_error);
+		// Выводим результат
+		return false;
+	}
+	// Длина открытого текста
+	ck_ulong_t length = 0;
+	// Запрашиваем длину открытого текста
+	status = list->decrypt(this->_session, const_cast <ck_byte_t *> (data.data()), static_cast <ck_ulong_t> (data.size()), nullptr, &length);
+	/**
+	 * Длина открытого текста не получена — сообщаем об отказе
+	 */
+	if(status != CKR_OK){
+		// Запоминаем отказ длины открытого текста
+		::__nts_rv__("decrypt", status, this->_error);
+		// Выводим результат
+		return false;
+	}
+	// Резервируем место под открытый текст
+	plain.resize(length);
+	// Расшифровываем данные ключом токена
+	status = list->decrypt(this->_session, const_cast <ck_byte_t *> (data.data()), static_cast <ck_ulong_t> (data.size()), plain.data(), &length);
+	/**
+	 * Расшифровка не выполнена — сообщаем об отказе
+	 */
+	if(status != CKR_OK){
+		// Запоминаем отказ расшифровки
+		::__nts_rv__("decrypt", status, this->_error);
+		// Сбрасываем неполный открытый текст
+		plain.clear();
+		// Выводим результат
+		return false;
+	}
+	// Укорачиваем открытый текст до полученной длины
+	plain.resize(length);
+	// Расшифровка выполнена
+	return true;
+}
+/**
+ * @brief Метод подписи хеша ключом токена
+ *
+ * @param hash      хеш подписываемого сообщения
+ * @param hashType  вид хеша, из которого собирается DigestInfo для PKCS#1
+ * @param scheme    схема подписи
+ * @param signature накопитель, в который кладётся подпись
+ * @return          признак выполненной подписи
+ *
+ */
+bool nts::pkcs11::Token::sign(const vector <uint8_t> & hash, const hash_t hashType, const scheme_t scheme, vector <uint8_t> & signature) noexcept {
+	// Сбрасываем прежнюю подпись
+	signature.clear();
+	// Очищаем текст последнего отказа
+	this->_error.clear();
+	/**
+	 * Токен не открыт либо хеш пуст — сообщаем об отказе
+	 */
+	if(!this->ready() || hash.empty()){
+		// Запоминаем отказ готовности
+		this->_error = (!this->ready() ? "the token is not opened" : "the hash of the signature is empty");
+		// Выводим результат
+		return false;
+	}
+	// Класс искомого объекта
+	ck_object_class_t kind = CKO_PRIVATE_KEY;
+	// Список функций Cryptoki
+	ck_function_list_t * list = ::__nts_list__(this->_interface);
+	// Шаблон поиска закрытого ключа
+	ck_attribute_t search[2] = {{CKA_CLASS, nullptr, 0}, {CKA_ID, nullptr, 0}};
+	// Заполняем класс искомого объекта
+	search[0].value = &kind;
+	// Заполняем длину класса
+	search[0].size = sizeof(kind);
+	// Отпечаток искомого ключа
+	search[1].value = this->_id.data();
+	// Длина отпечатка искомого ключа
+	search[1].size = static_cast <ck_ulong_t> (this->_id.size());
+	// Открываем поиск ключа
+	ck_rv_t status = list->findObjectsInit(this->_session, search, this->_id.empty() ? 1 : 2);
+	/**
+	 * Поиск ключа не открыт — сообщаем об отказе
+	 */
+	if(status != CKR_OK){
+		// Запоминаем отказ поиска ключа
+		::__nts_rv__("findObjectsInit", status, this->_error);
+		// Выводим результат
+		return false;
+	}
+	// Число найденных ключей
+	ck_ulong_t foundCount = 0;
+	// Описатель найденного ключа
+	ck_object_handle_t handle = 0;
+	// Ищем ключ по шаблону
+	status = list->findObjects(this->_session, &handle, 1, &foundCount);
+	// Завершаем поиск ключа
+	list->findObjectsFinal(this->_session);
+	/**
+	 * Ключ не найден — сообщаем об отказе
+	 */
+	if((status != CKR_OK) || (foundCount == 0)){
+		// Текст отказа
+		if(status != CKR_OK)
+			// Запоминаем отказ поиска ключа
+			::__nts_rv__("findObjects", status, this->_error);
+		// Ключ на токене не найден
+		else this->_error = "the key of the token is not found";
+		// Выводим результат
+		return false;
+	}
+	// Данные, подаваемые на подпись
+	vector <uint8_t> data = hash;
+	// Механизм подписи
+	ck_mechanism_t mechanism = {CKM_RSA_PKCS, nullptr, 0};
+	// Параметры схемы RSA-PSS
+	ck_rsa_pkcs_pss_params_t pss = {CKM_SHA256, CKG_MGF1_SHA256, 0};
+	/**
+	 * Схема PKCS#1 получает DigestInfo, собранный над переданным хешем
+	 */
+	if(scheme == scheme_t::PKCS1){
+		// Вид хеша в таблицах модуля
+		const size_t kind = static_cast <size_t> (hashType);
+		// Очищаем данные подписи
+		data.clear();
+		// Дописываем подготовительный блок DigestInfo
+		data.insert(data.end(), DIGEST_INFO[kind], DIGEST_INFO[kind] + DIGEST_INFO_SIZE[kind]);
+		// Дописываем хеш сообщения
+		data.insert(data.end(), hash.begin(), hash.end());
+	/**
+	 * Схема PSS получает параметры со солью в размер хеша
+	 */
+	} else if(scheme == scheme_t::PSS) {
+		// Вид хеша в таблицах модуля
+		const size_t kind = static_cast <size_t> (hashType);
+		// Хеш схемы PSS
+		pss.hash = ((hashType == hash_t::SHA1) ? CKM_SHA_1 : ((hashType == hash_t::SHA256) ? CKM_SHA256 : ((hashType == hash_t::SHA384) ? CKM_SHA384 : CKM_SHA512)));
+		// Функция маски схемы PSS
+		pss.mask = ((hashType == hash_t::SHA1) ? CKG_MGF1_SHA1 : ((hashType == hash_t::SHA256) ? CKG_MGF1_SHA256 : ((hashType == hash_t::SHA384) ? CKG_MGF1_SHA384 : CKG_MGF1_SHA512)));
+		// Соль схемы PSS в размер хеша
+		pss.size = static_cast <ck_ulong_t> (HASH_SIZE[kind]);
+		// Параметры механизма подписи
+		mechanism.value = &pss;
+		// Механизм подписи схемы PSS
+		mechanism.mechanism = CKM_RSA_PKCS_PSS;
+		// Длина параметров механизма
+		mechanism.size = sizeof(pss);
+	/**
+	 * Схема ECDSA получает сырой хеш
+	 */
+	} else
+		// Механизм подписи схемы ECDSA
+		mechanism.mechanism = CKM_ECDSA;
+	// Открываем подпись ключом токена
+	status = list->dignInit(this->_session, &mechanism, handle);
+	/**
+	 * Подпись не открыта — сообщаем об отказе
+	 */
+	if(status != CKR_OK){
+		// Запоминаем отказ открытия подписи
+		::__nts_rv__("dignInit", status, this->_error);
+		// Выводим результат
+		return false;
+	}
+	// Длина подписи
+	ck_ulong_t length = 0;
+	// Запрашиваем длину подписи
+	status = list->sign(this->_session, data.data(), static_cast <ck_ulong_t> (data.size()), nullptr, &length);
+	/**
+	 * Длина подписи не получена — сообщаем об отказе
+	 */
+	if(status != CKR_OK){
+		// Запоминаем отказ длины подписи
+		::__nts_rv__("sign", status, this->_error);
+		// Выводим результат
+		return false;
+	}
+	// Резервируем место под подпись
+	signature.resize(length);
+	// Подписываем хеш ключом токена
+	status = list->sign(this->_session, data.data(), static_cast <ck_ulong_t> (data.size()), signature.data(), &length);
+	/**
+	 * Подпись не выполнена — сообщаем об отказе
+	 */
+	if(status != CKR_OK){
+		// Запоминаем отказ подписи
+		::__nts_rv__("sign", status, this->_error);
+		// Сбрасываем неполную подпись
+		signature.clear();
+		// Выводим результат
+		return false;
+	}
+	// Укорачиваем подпись до полученной длины
+	signature.resize(length);
+	// Подпись выполнена
+	return true;
+}
+/**
+ * @brief Конструктор
+ *
+ */
+nts::pkcs11::Token::Token() noexcept :
+ _slot(0), _session(0), _error{""}, _interface(nullptr) {}
+/**
+ * @brief Деструктор
+ *
+ */
+nts::pkcs11::Token::~Token() noexcept {
+	// Закрываем токен
+	this->close();
+}
