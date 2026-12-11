@@ -421,7 +421,7 @@ namespace {
 	 * @return           признак того, что ключ заведён
 	 *
 	 */
-	static __NTS_INLINE__ bool __nts_create__(const transport_t transport, void * context, const uint32_t attributes, const bool restricted, uint32_t & handle, vector <uint8_t> & spki) noexcept {
+	static __NTS_INLINE__ bool __nts_create__(const transport_t & transport, void * context, const uint32_t attributes, const bool restricted, uint32_t & handle, vector <uint8_t> & spki) noexcept {
 		// Тело команды TPM2_CreatePrimary
 		vector <uint8_t> body;
 		// Записчик открытой части ключа TPMT_PUBLIC
@@ -551,21 +551,21 @@ namespace {
 	 * @param handle    дескриптор сбрасываемого объекта
 	 *
 	 */
-	static __NTS_INLINE__ void __nts_flush__(const transport_t transport, void * context, const uint32_t handle) noexcept {
+	static __NTS_INLINE__ void __nts_flush__(const transport_t & transport, void * context, const uint32_t handle) noexcept {
 		// Нулевой дескриптор сбрасывать нечего
 		if(handle == 0)
 			// Выходим без обмена
 			return;
 		// Собранная команда сброса
 		vector <uint8_t> command;
+		// Ответ на сброс
+		vector <uint8_t> response;
 		// Пустое тело команды FlushContext
 		const vector <uint8_t> body;
 		// FlushContext идёт без сессий и параметров: один дескриптор объекта
 		::__nts_command__(CC_FLUSH_CONTEXT, &handle, 1, 0, body, command);
-		// Ответ на сброс
-		vector <uint8_t> response;
 		// Обмен сброса: итог не важен, объект освобождается по факту команды
-		[[maybe_unused]] transport(view_t(command.data(), command.size()), response, context);
+		[[maybe_unused]] auto result = transport(view_t(command.data(), command.size()), response, context);
 	}
 };
 
@@ -828,7 +828,7 @@ bool nts::tpm::Anchor::check(const void * message, const size_t size, const vect
  *
  */
 nts::tpm::Anchor::Anchor(const transport_t transport, void * context) noexcept :
- _ready(false), _sign(0), _attest(0), _transport(transport), _context(context) {}
+ _ready(false), _sign(0), _attest(0), _transport(::move(transport)), _context(context) {}
 /**
  * @brief Деструктор: сброс transient-объектов ключей
  *

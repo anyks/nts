@@ -905,4 +905,4 @@ bool nts::tsp::Anchor::check(const void * message, const size_t size, const vect
  *
  */
 nts::tsp::Anchor::Anchor(const transport_t transport, void * context, const trust::store_t & store) noexcept :
- _store(store), _transport(transport), _context(context) {}
+ _store(store), _transport(::move(transport)), _context(context) {}

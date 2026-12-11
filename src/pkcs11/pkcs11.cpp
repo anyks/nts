@@ -1068,10 +1068,10 @@ bool nts::pkcs11::Token::identities(vector <vector <uint8_t>> & ids) noexcept {
 		 * Перебираем объекты порции
 		 */
 		for(ck_ulong_t i = 0; i < count; i++){
-			// Заполняем вид атрибута
-			id.type = CKA_ID;
 			// Атрибут отпечатка очередного сертификата
 			ck_attribute_t id = {0};
+			// Заполняем вид атрибута
+			id.type = CKA_ID;
 			// Запрашиваем длину отпечатка
 			if(list->getAttributeValue(this->_session, handles[i], &id, 1) != CKR_OK)
 				// Переходим к следующему объекту
