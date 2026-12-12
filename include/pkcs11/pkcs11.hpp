@@ -363,8 +363,9 @@ namespace nts {
 				 * @brief Метод перечисления карт модуля PKCS#11
 				 *
 				 * @details Загружает модуль токена по пути, обходит слоты с картами и
-				 *          отдаёт метки и серийные номера найденных карт; сессия не
-				 *          открывается, вход не выполняется — перечисление открытое
+				 *          отдаёт метки и серийные номера найденных карт; слоты без метки
+				 *          и серийного номера пропускаются, сессия не открывается, вход
+				 *          не выполняется — перечисление открытое.
 				 *
 				 * @param module путь к динамическому модулю PKCS#11
 				 * @param list   накопитель, в который кладутся найденные карты
@@ -374,8 +375,9 @@ namespace nts {
 				 * @brief Method of the enumeration of the cards of the module PKCS#11
 				 *
 				 * @details Loads the token module by the path, walks the slots with cards and
-				 *          outputs the labels and serial numbers of the found cards; no session is
-				 *          opened and no login is performed — the enumeration is open
+				 *          outputs the labels and serial numbers of the found cards; slots without
+				 *          a label and a serial number are skipped, no session is opened and no
+				 *          login is performed — the enumeration is open.
 				 *
 				 * @param module the path to the dynamic module PKCS#11
 				 * @param list   the accumulator into which the found cards are put

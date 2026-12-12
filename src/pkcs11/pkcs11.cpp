@@ -1146,7 +1146,8 @@ bool nts::pkcs11::Token::identities(vector <vector <uint8_t>> & ids) noexcept {
  * @brief Метод перечисления карт модуля PKCS#11
  *
  * @details Обходит слоты модуля с картами и отдаёт метку и серийный номер каждой;
- *          сессия не открывается и вход не выполняется.
+ *          слоты без метки и серийного номера пропускаются, сессия не открывается
+ *          и вход не выполняется.
  *
  * @param module путь к динамическому модулю PKCS#11
  * @param list   накопитель, в который кладутся найденные карты
@@ -1217,6 +1218,10 @@ bool nts::pkcs11::Token::cards(const string & module, vector <card_t> & list) no
 					card.label = ::__nts_trim__(info.label, sizeof(info.label));
 					// Запоминаем серийный номер карты
 					card.serial = ::__nts_trim__(info.serialNumber, sizeof(info.serialNumber));
+					// Слот без метки и серийного номера — неинициализированный токен
+					if(card.label.empty() && card.serial.empty())
+						// Переходим к следующему слоту
+						continue;
 					// Дописываем карту в перечень
 					list.push_back(::move(card));
 				}
