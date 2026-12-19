@@ -6307,6 +6307,13 @@ context::error_t nts::internal::Engine::incoming(const view_t & body, const view
 		if(failure != context::error_t::NONE)
 			// Выводим отказ разбора приветствия клиента
 			return this->dismissing(failure, ::__nts_blame__(failure, alert::description_t::DECODE));
+		/**
+		 * Раздел 8.4 RFC 9001: QUIC запрещает middlebox compatibility mode, потому непустой
+		 * legacy_session_id в приветствии клиента есть нарушение протокола
+		 */
+		if((this->_transport == context::transport_t::LEVELS) && !greeting.session.empty())
+			// Выводим отказ нарушения протокола QUIC
+			return this->abort(context::error_t::MESSAGE, alert::description_t::PARAMETER);
 		// Запоминаем принятое приветствие вместе с обвязкой: с него потребитель снимает отпечаток (внешнее, как на проводе)
 		if(!this->_unshrouding)
 			// Запоминаем приветствие
@@ -11208,8 +11215,11 @@ context::error_t nts::internal::Engine::start() noexcept {
 	 * Выполняем перехват ошибок
 	 */
 	try {
-		// Занимаем место под опознаватель связи: по профилю отпечатка - той же длины, что у обозревателя
-		this->_session.assign((this->_profiled ? this->_profile.session.size() : hello::HELLO_SESSION), 0);
+		/**
+		 * Занимаем место под опознаватель связи: по профилю отпечатка - той же длины, что у обозревателя;
+		 * QUIC (раздел 8.4 RFC 9001) запрещает middlebox compatibility mode, потому legacy_session_id пуст
+		 */
+		this->_session.assign(((this->_transport == context::transport_t::LEVELS) ? 0 : (this->_profiled ? this->_profile.session.size() : hello::HELLO_SESSION)), 0);
 	/**
 	 * Выполняем перехват ошибок
 	 */

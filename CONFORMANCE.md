@@ -10116,3 +10116,26 @@ FFDHE_MOST) вмещает максимум HQC 120 байт.
 логику TLS 1.2 правка не меняет (HQC отсекается `!classic`). Сверка с официальными
 KAT HQC 2026-10-12 остаётся открытой (доступные go-hqc KAT — v5.0.0 с иным многочленом поля).
 Коммит и отправку делает владелец.
+
+## 12.12.2026. QUIC: запрет TLS middlebox compatibility mode (раздел 8.4 RFC 9001)
+
+Заявка Валентина (AWH HTTP/3): внешний клиент client-web-curl --http3 к Cloudflare/Google
+получал CONNECTION_CLOSE на Initial, код 303 = CRYPTO_ERROR(0x0100) + alert 47
+illegal_parameter. Причина: A-NTS в QUIC (transport_t::LEVELS) слал в ClientHello непустой
+32-байтный legacy_session_id (middlebox compatibility mode), запрещённый разделом 8.4 RFC 9001.
+
+Сделано. src/internal/engine/engine.cpp: клиентская выработка опознавателя связи (~11212)
+для LEVELS даёт пустой legacy_session_id (в том числе при профильном отпечатке); не-QUIC
+(RECORDS/DATAGRAMS) без изменений. Серверная SHOULD-проверка раздела 8.4 RFC 9001 в
+Engine::incoming после разбора приветствия: непустой legacy_session_id в QUIC ClientHello
+обрывает связь извещением illegal_parameter (47).
+
+Обновлено в том же круге: tests/quic/quic.cpp — QuicTest.Loopback проверяет пустой
+legacy_session_id (байт 38 ClientHello); случай QuicTest.Refusals «клиент записями → сервер
+по уровням» переведён на SHOULD-проверку (MESSAGE/PARAMETER). Записи прежних кругов не
+переписаны.
+
+Приёмка: чекер оформления 0 ERROR / 0 WARN; QUIC 7/7; полный ctest 124/124 на macOS (M4),
+регресса в TLS/DTLS нет. Внешнюю повторную проверку HTTP/3 к Cloudflare/Google делает
+Валентин после коммита владельца и обновления submodule a-nts в AWH. Коммит и отправку
+делает владелец.

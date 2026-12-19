@@ -361,6 +361,9 @@ TEST(QuicTest, Loopback){
 				ASSERT_GT(client.output(context::level_t::INITIAL).size, static_cast <size_t> (0));
 				// Проверяем, что приветствие клиента начинается видом ClientHello
 				ASSERT_EQ(client.output(context::level_t::INITIAL).data[0], static_cast <uint8_t> (handshake::type_t::CLIENT));
+				// Проверяем пустой legacy_session_id: раздел 8.4 RFC 9001 запрещает middlebox compatibility в QUIC
+				// (заголовок рукопожатия 4 байта + legacy_version 2 + random 32 = длина session_id на байте 38)
+				ASSERT_EQ(client.output(context::level_t::INITIAL).data[38], static_cast <uint8_t> (0)) << ENTRIES[k] << " " << s << " " << g;
 				// Проверяем пустоту прочих уровней клиента
 				ASSERT_EQ(client.output(context::level_t::HANDSHAKE).size, static_cast <size_t> (0));
 				// Проверяем недоступность секретов до приветствия сервера
@@ -827,7 +830,7 @@ TEST(QuicTest, Refusals){
 		// Проверяем извещение unexpected_message
 		ASSERT_EQ(server.alert().description, alert::description_t::UNEXPECTED);
 	}
-	// Отказ: приветствие без параметров переноса у сервера по уровням
+	// Отказ: непустой legacy_session_id у сервера по уровням (раздел 8.4 RFC 9001)
 	{
 		// Связь стороны клиента переносом записями
 		client::context_t client;
@@ -835,7 +838,7 @@ TEST(QuicTest, Refusals){
 		server::context_t server;
 		// Настраиваем стороны
 		__nts_arrange__(client, server, protect::suite_t::AES_128_GCM_SHA256, extension::group_t::X25519, credential, false);
-		// Возвращаем клиента к переносу записями: параметров переноса он не шлёт
+		// Возвращаем клиента к переносу записями: он шлёт непустой legacy_session_id
 		client.transport(context::transport_t::RECORDS);
 		// Заводим сервер
 		ASSERT_EQ(server.start(), context::error_t::NONE);
@@ -845,12 +848,12 @@ TEST(QuicTest, Refusals){
 		const view_t wire = client.output();
 		// Проверяем, что приветствие сложено записью
 		ASSERT_GT(wire.size, record::RECORD_HEADER);
-		// Подаём серверу тело записи: само сообщение без заголовка записи
-		ASSERT_EQ(server.push(context::level_t::INITIAL, view_t(wire.data + record::RECORD_HEADER, wire.size - record::RECORD_HEADER)), context::error_t::PARAMETERS);
+		// Подаём серверу тело записи: непустой legacy_session_id отвергается сервером QUIC
+		ASSERT_EQ(server.push(context::level_t::INITIAL, view_t(wire.data + record::RECORD_HEADER, wire.size - record::RECORD_HEADER)), context::error_t::MESSAGE);
 		// Проверяем обрыв связи
 		ASSERT_EQ(server.state(), context::state_t::FAILED);
-		// Проверяем извещение missing_extension
-		ASSERT_EQ(server.alert().description, alert::description_t::MISSING);
+		// Проверяем извещение illegal_parameter
+		ASSERT_EQ(server.alert().description, alert::description_t::PARAMETER);
 	}
 	// Отказ: параметры переноса в приветствии у сервера переносом записями
 	{
