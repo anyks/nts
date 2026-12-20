@@ -207,6 +207,37 @@ namespace {
 		return ((word >> count) | (word << (64 - count)));
 	}
 	/**
+	 * @brief Функция остатка от деления за постоянное время
+	 *
+	 * @details Восстанавливающее деление с ровно тридцатью двумя шагами и без ветвлений по
+	 *          делимому: на платформах, где деление не постоянно по времени (e2k/lcc), задержка
+	 *          штатного остатка зависит от старших разрядов делимого и выдаёт пароль через
+	 *          адресацию Argon2d/2id. Делимое здесь не старше 32 разрядов (J2 - старшая половина
+	 *          слова), делитель - публичное число дорожек, поэтому разрядов остатка хватает.
+	 *
+	 * @param value   делимое, не старше 32 разрядов
+	 * @param divisor делитель, не меньше единицы и не старше 24 разрядов
+	 * @return        остаток от деления value на divisor
+	 *
+	 */
+	static constexpr uint32_t __nts_remain__(const uint32_t value, const uint32_t divisor) noexcept {
+		// Накопитель остатка, всегда меньше делителя
+		uint32_t rest = 0;
+		/**
+		 * Перебираем разряды делимого от старшего к младшему за фиксированные 32 шага
+		 */
+		for(int bit = 31; bit >= 0; bit--){
+			// Сдвигаем остаток и вносим очередной разряд делимого
+			rest = ((rest << 1) | ((value >> bit) & 1U));
+			// Маска вычитания делителя, когда остаток достиг его
+			const uint32_t mask = (0U - static_cast <uint32_t> (rest >= divisor));
+			// Вычитаем делитель без ветвления по тайному остатку
+			rest -= (divisor & mask);
+		}
+		// Выводим остаток от деления
+		return rest;
+	}
+	/**
 	 * @brief Функция смешивания четырёх слов GB по разделу 3.6
 	 *
 	 * @param first  первое слово четвёрки
@@ -622,51 +653,57 @@ bool nts::digest::argon2(const argon_params_t & params, const view_t & password,
 						// Старшие разряды слова — второе число J2
 						address2 = (word >> 32);
 					}
-					// Опорная дорожка
-					size_t reference = static_cast <size_t> (address2 % params.lanes);
+					/**
+					 * Опорная дорожка: остаток J2 по числу дорожек за постоянное время, иначе
+					 * задержка деления на e2k зависит от пароля; одна дорожка даёт нуль без деления
+					 */
+					size_t reference = ((params.lanes == 1) ? 0 : static_cast <size_t> (::__nts_remain__(static_cast <uint32_t> (address2), params.lanes)));
 					// В первом срезе первого прохода - своя дорожка
 					if((pass == 0) && (slice == 0))
 						// Своя дорожка: чужие ещё не начаты
 						reference = track;
-					// Признак своей дорожки
-					const bool same = (reference == track);
 					// Размер опорной области по разделу 3.4.1.2
 					size_t area = 0;
-					// Если первый проход
-					if(pass == 0){
-						// Если это первый срез прохода
-						if(slice == 0)
-							// Своя дорожка первого среза: всё до текущего блока
-							area = (index - 1);
-						// Если опора на свою дорожку
-						else if(same)
-							// Своя дорожка: все блоки прохода до текущего
-							area = ((slice * segment) + index - 1);
-						// Иначе чужая дорожка: только завершённые срезы
-						else area = ((slice * segment) + ((index == 0) ? static_cast <size_t> (-1) : 0));
-					// Если это следующий проход
-					} else {
-						// Если опора на свою дорожку
-						if(same)
-							// Своя дорожка: пройденные срезы и текущий до блока
-							area = (lane - segment + index - 1);
-						// Иначе чужая дорожка: весь проход, кроме текущего среза
-						else area = (lane - segment + ((index == 0) ? static_cast <size_t> (-1) : 0));
+					// Признак своей дорожки
+					const bool same = (reference == track);
+					// Первый срез первого прохода: опорная область публична, всё до текущего блока
+					if((pass == 0) && (slice == 0))
+						// Своя дорожка первого среза: всё до текущего блока
+						area = (index - 1);
+					// Иначе опорная область зависит от тайного признака своей дорожки
+					else {
+						// База отсчёта: пройденные срезы первого прохода либо проход без текущего среза
+						const size_t base = ((pass == 0) ? (slice * segment) : (lane - segment));
+						// Своя дорожка: база и текущий срез до текущего блока
+						const size_t areaSame = (base + index - 1);
+						// Чужая дорожка: база без текущего среза, на нулевом блоке шаг назад
+						const size_t areaOther = (base + ((index == 0) ? static_cast <size_t> (-1) : 0));
+						// Маска выбора своей дорожки по тайному признаку
+						const size_t sameMask = (static_cast <size_t> (0) - static_cast <size_t> (same));
+						// Выбираем опорную область без ветвления по тайному признаку
+						area = ((areaSame & sameMask) | (areaOther & ~sameMask));
 					}
+					// Начало отсчёта опорной области
+					size_t start = 0;
 					// square = J1² / 2³², share = area·square / 2³², backset = area − 1 − share
 					const uint64_t square = ((address1 * address1) >> 32);
 					// Доля площади опорной области
 					const uint64_t share = ((static_cast <uint64_t> (area) * square) >> 32);
 					// Смещение от конца области
 					const size_t backset = (area - 1 - static_cast <size_t> (share));
-					// Начало отсчёта опорной области
-					size_t start = 0;
 					// После первого прохода отсчёт идёт от начала следующего среза
 					if((pass != 0) && (slice != (SLICES - 1)))
 						// Сдвигаем начало отсчёта на следующий срез
 						start = ((slice + 1) * segment);
-					// Опорный столбец
-					const size_t position = ((start + backset) % lane);
+					/**
+					 * Опорный столбец: start + backset заведомо меньше двух длин дорожки,
+					 * поэтому остаток по длине дорожки - один вычитаемый переход без деления
+					 */
+					size_t position = (start + backset);
+					// Маска вычитания длины дорожки, когда сумма достигла её
+					const size_t laneMask = (static_cast <size_t> (0) - static_cast <size_t> (position >= lane));
+					// Вычитаем длину дорожки без ветвления по тайному смещению
+					position -= (lane & laneMask);
 					// Опорный блок
 					const block_t & ref = matrix[(reference * lane) + position];
 					// Предыдущий блок

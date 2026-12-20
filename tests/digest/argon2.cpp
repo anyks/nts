@@ -108,6 +108,7 @@ TEST(Argon2Test, Openssl){
 	}
 	// Задаём таблицу случаев сличения
 	const struct { digest::argon_t type; const char * name; uint32_t memory, passes, lanes; size_t size; } cases[] = {
+		{digest::argon_t::ARGON2ID, "ARGON2ID", 8, 1, 1, 32},
 		{digest::argon_t::ARGON2ID, "ARGON2ID", 64, 2, 2, 100},
 		{digest::argon_t::ARGON2I, "ARGON2I", 40, 1, 1, 48},
 		{digest::argon_t::ARGON2D, "ARGON2D", 96, 4, 3, 16},
