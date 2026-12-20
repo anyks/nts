@@ -130,7 +130,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если цепочка не прочитана
 	if(text.empty()){
 		// Выводим сообщение об отказе чтения цепочки
-		cout << "Цепочка сертификатов не прочитана" << endl;
+		cout << "Certificate chain not read" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -139,14 +139,14 @@ int main(int argc, char * argv[]) noexcept {
 	// Разбираем цепочку сертификатов из записи PEM
 	if(pem::certificates(string(text.begin(), text.end()), chain) != pem::error_t::NONE){
 		// Выводим сообщение об отказе разбора цепочки
-		cout << "Разобрать цепочку сертификатов не удалось" << endl;
+		cout << "Failed to parse the certificate chain" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Если цепочка не из трёх звеньев
 	if(chain.size() != 3){
 		// Выводим сообщение о неожиданной длине цепочки
-		cout << "Цепочка сертификатов не из трёх звеньев: " << chain.size() << endl;
+		cout << "Certificate chain is not three links: " << chain.size() << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -163,7 +163,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если ответы не прочитаны
 	if(status.empty() || statuses[1].empty()){
 		// Выводим сообщение об отказе чтения ответов
-		cout << "Ответы OCSP не прочитаны" << endl;
+		cout << "OCSP responses not read" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -189,20 +189,20 @@ int main(int argc, char * argv[]) noexcept {
 	// Если проверка не удалась
 	if(error != ocsp::error_t::NONE){
 		// Выводим сообщение об отказе проверки
-		cout << "Проверка ответов OCSP не удалась: " << static_cast <uint32_t> (error) << endl;
+		cout << "OCSP response verification failed: " << static_cast <uint32_t> (error) << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим состояния сертификатов по местам цепочки
-	cout << "Состояние листа        : " << ::__nts_status__(results[0]) << endl;
+	cout << "Leaf status           : " << ::__nts_status__(results[0]) << endl;
 	// Выводим состояние промежуточного сертификата
-	cout << "Состояние промежуточного: " << ::__nts_status__(results[1]) << endl;
+	cout << "Intermediate status   : " << ::__nts_status__(results[1]) << endl;
 	// Выводим состояние корневого сертификата
-	cout << "Состояние корневого     : " << ::__nts_status__(results[2]) << endl;
+	cout << "Root status           : " << ::__nts_status__(results[2]) << endl;
 	// Если все состояния годные
 	if((results[0] == ocsp::status_t::GOOD) && (results[1] == ocsp::status_t::GOOD) && (results[2] == ocsp::status_t::NONE))
 		// Выводим сообщение об успешной проверке цепочки
-		cout << "Проверка цепочки    : все ответы годные" << endl;
+		cout << "Chain check        : all responses valid" << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

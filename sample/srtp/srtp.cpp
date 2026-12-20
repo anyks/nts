@@ -133,22 +133,22 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(srtp::keys(srtp::profile_t::AES128_CM_SHA1_80, ::__nts_view__(masterKey), ::__nts_view__(masterSalt), keys) != srtp::error_t::NONE){
 		// Выводим сообщение об отказе вывода сессионных ключей
-		cout << "Вывести сессионные ключи не удалось" << endl;
+		cout << "Failed to derive the session keys" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим сессионный ключ шифрования
-	::__nts_print__("Ключ шифрования    ", keys.cipher.data(), keys.cipher.size());
+	::__nts_print__("Encryption key   ", keys.cipher.data(), keys.cipher.size());
 	// Выводим сессионный ключ имитовставки
-	::__nts_print__("Ключ имитовставки  ", keys.auth.data(), keys.auth.size());
+	::__nts_print__("MAC key          ", keys.auth.data(), keys.auth.size());
 	// Выводим сессионную соль
-	::__nts_print__("Сессионная соль    ", keys.salt.data(), keys.salt.size());
+	::__nts_print__("Session salt     ", keys.salt.data(), keys.salt.size());
 	// Полусессии отправителя и получателя направления потока
 	srtp::session_t sender, receiver;
 	// Устанавливаем сессионных ключей полусессиям
 	if(!sender.start(srtp::profile_t::AES128_CM_SHA1_80, keys) || !receiver.start(srtp::profile_t::AES128_CM_SHA1_80, keys)){
 		// Выводим сообщение об отказе установки ключей
-		cout << "Установить сессионные ключи не удалось" << endl;
+		cout << "Failed to set the session keys" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -176,12 +176,12 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(sender.protect(::__nts_view__(packet), protectedPacket) != srtp::error_t::NONE){
 		// Выводим сообщение об отказе защиты пакета
-		cout << "Защитить пакет RTP не удалось" << endl;
+		cout << "Failed to protect the RTP packet" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим защищённый пакет целиком
-	::__nts_print__("Защищённый пакет   ", protectedPacket.data(), protectedPacket.size());
+	::__nts_print__("Protected packet   ", protectedPacket.data(), protectedPacket.size());
 	// Место, в которое помещается открытый пакет
 	vector <uint8_t> plain;
 	/**
@@ -193,25 +193,25 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(receiver.unprotect(::__nts_view__(protectedPacket), plain) != srtp::error_t::NONE){
 		// Выводим сообщение об отказе снятия защиты
-		cout << "Снять защиту с пакета не удалось" << endl;
+		cout << "Failed to unprotect the packet" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Если открытый пакет совпал с исходным
 	if(plain == packet)
 		// Выводим сообщение об успешном снятии защиты
-		cout << "Снятие защиты      : пакет совпал с исходным" << endl;
+		cout << "Unprotect          : packet matched the original" << endl;
 	// Иначе пакет не совпал
 	else {
 		// Выводим сообщение о несовпадении пакета
-		cout << "Снятие защиты      : пакет не совпал с исходным" << endl;
+		cout << "Unprotect          : packet did not match the original" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Повторяем приём того же защищённого пакета
 	if(receiver.unprotect(::__nts_view__(protectedPacket), plain) == srtp::error_t::REPLAY)
 		// Выводим сообщение об отсечении повтора
-		cout << "Повтор пакета      : отсечён окном приёма" << endl;
+		cout << "Packet repeat      : cut off by the receive window" << endl;
 	// Портим последний байт метки имитовставки
 	protectedPacket[protectedPacket.size() - 1] ^= 0x01;
 	// Порядковый номер подделанного пакета наращиваем, чтобы не угодить в повтор
@@ -219,7 +219,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Проверяем подделанный пакет
 	if(receiver.unprotect(::__nts_view__(protectedPacket), plain) == srtp::error_t::SIGNATURE)
 		// Выводим сообщение об отвержении подделки
-		cout << "Подделка пакета    : имитовставка не сошлась, пакет отвергнут" << endl;
+		cout << "Packet forgery     : MAC did not match, packet rejected" << endl;
 	// Пакет RTCP образца: отчёт отправителя с именем участника
 	const vector <uint8_t> control = {
 		// Версия 2, вид пакета SDES и длина
@@ -242,25 +242,25 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(sender.protectControl(::__nts_view__(control), protectedControl) != srtp::error_t::NONE){
 		// Выводим сообщение об отказе защиты пакета RTCP
-		cout << "Защитить пакет RTCP не удалось" << endl;
+		cout << "Failed to protect the RTCP packet" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим защищённый пакет SRTCP целиком
-	::__nts_print__("Защищённый SRTCP   ", protectedControl.data(), protectedControl.size());
+	::__nts_print__("Protected SRTCP  ", protectedControl.data(), protectedControl.size());
 	// Место, в которое помещается открытый пакет RTCP
 	vector <uint8_t> plainControl;
 	// Снимаем защиты пакета SRTCP получателем
 	if(receiver.unprotectControl(::__nts_view__(protectedControl), plainControl) != srtp::error_t::NONE){
 		// Выводим сообщение об отказе снятия защиты
-		cout << "Снять защиту с пакета SRTCP не удалось" << endl;
+		cout << "Failed to unprotect the SRTCP packet" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Если открытый пакет совпал с исходным
 	if(plainControl == control)
 		// Выводим сообщение об успешном снятии защиты
-		cout << "Снятие защиты SRTCP: пакет совпал с исходным" << endl;
+		cout << "SRTCP unprotect: packet matched the original" << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

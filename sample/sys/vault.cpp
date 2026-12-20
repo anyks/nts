@@ -79,11 +79,11 @@ namespace {
 	 */
 	void __nts_report__(const sys::shelter_t & shelter) noexcept {
 		// Печатаем, что состоялось на деле
-		cout << "Укрытие: подкачка запрещена - " << (shelter.wired ? "да" : "нет")
+		cout << "Vault: swapping disabled - " << (shelter.wired ? "yes" : "no")
 		     // Продолжаем сведения об укрытии: снимки памяти
-		     << ", от снимков памяти укрыто - " << (shelter.hidden ? "да" : "нет")
+		     << ", hidden from memory snapshots - " << (shelter.hidden ? "yes" : "no")
 		     // Продолжаем сведения об укрытии: наследник после fork
-		     << ", потомку достаётся затёртым - " << (shelter.forked ? "да" : "нет") << endl;
+		     << ", passed to the child wiped - " << (shelter.forked ? "yes" : "no") << endl;
 	}
 };
 
@@ -110,7 +110,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если участок под ключ завести не удалось
 	if(!key.reserve(32)){
 		// Печатаем отказ
-		cout << "Хранилище участка не дало" << endl;
+		cout << "Region storage did not provide" << endl;
 		// Выходим с отказом
 		return EXIT_FAILURE;
 	}
@@ -119,7 +119,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Выходим с отказом
 		return EXIT_FAILURE;
 	// Печатаем ключ
-	::__nts_print__("Ключ в укрытой памяти", key.data(), key.size());
+	::__nts_print__("Key in vaulted memory", key.data(), key.size());
 	// Печатаем, что состоялось на деле: понижение не отказ, но и не молчание
 	::__nts_report__(vault.shelter());
 	// Адрес участка: понадобится показать затирание
@@ -127,7 +127,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Переносим владение: прежний владелец пуст, участок тот же
 	sys::secret_t owner(::move(key));
 	// Печатаем итог переноса
-	cout << "После переноса: у прежнего владельца " << key.size() << " байтов, у нового " << owner.size() << ", адрес тот же - " << ((owner.data() == address) ? "да" : "нет") << endl;
+	cout << "After move: previous owner has " << key.size() << " bytes, new owner " << owner.size() << ", same address - " << ((owner.data() == address) ? "yes" : "no") << endl;
 	// Возвращаем участок хранилищу: он затирается в момент возврата
 	owner.release();
 	// Берём участок той же длины: хранилище отдаёт только что возвращённый, и он нулевой
@@ -135,7 +135,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если участок выдан
 	if(again != nullptr){
 		// Печатаем итог затирания
-		cout << "Повторная выдача того же участка: " << ((again == address) ? "тот же адрес" : "иной адрес") << ", первый байт " << static_cast <uint32_t> (again[0]) << endl;
+		cout << "Re-issuing the same region: " << ((again == address) ? "same address" : "different address") << ", first byte " << static_cast <uint32_t> (again[0]) << endl;
 		// Возвращаем участок
 		vault.give(again, 32);
 	}
@@ -145,11 +145,11 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	sys::bytes_t preshared;
 	// Текст ключа
-	const char * text = "заранее разделённый ключ достаточной длины";
+	const char * text = "a pre-shared key of sufficient length";
 	// Переносим ключ в укрытую память
 	preshared.assign(reinterpret_cast <const uint8_t *> (text), reinterpret_cast <const uint8_t *> (text) + ::strlen(text));
 	// Печатаем длину набора и число кусков хранилища
-	cout << "Набор над хранилищем: " << preshared.size() << " байтов, кусков у хранилища: " << vault.chunks() << endl;
+	cout << "Array over storage: " << preshared.size() << " bytes, storage chunks: " << vault.chunks() << endl;
 	/**
 	 * Требование укрытия: кому понижение непозволительно, тот включает его - тогда кусок
 	 * без запрета подкачки не принимается и запрос отвечается отказом, а связь без участка
@@ -157,7 +157,7 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	vault.demand(true);
 	// Печатаем требование
-	cout << "Требование укрытия включено: " << (vault.demand() ? "да" : "нет") << endl;
+	cout << "Vault requirement enabled: " << (vault.demand() ? "yes" : "no") << endl;
 	// Снимаем требование: образцу оно больше не нужно
 	vault.demand(false);
 	// Выходим с успехом

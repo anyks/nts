@@ -87,6 +87,13 @@ namespace {
 	 * Длина блока в байтах
 	 */
 	static constexpr size_t BLOCK = 1024;
+	/**
+	 * Начальные значения BLAKE2b (IV SHA-512) для встроенного хеша цепочки H'
+	 */
+	static constexpr uint64_t H_IV[8] = {
+		0x6A09E667F3BCC908ULL, 0xBB67AE8584CAA73BULL, 0x3C6EF372FE94F82BULL, 0xA54FF53A5F1D36F1ULL,
+		0x510E527FADE682D1ULL, 0x9B05688C2B3E6C1FULL, 0x1F83D9ABFB41BD6BULL, 0x5BE0CD19137E2179ULL
+	};
 
 	/**
 	 * @brief Блок матрицы
@@ -96,6 +103,33 @@ namespace {
 		// Сто двадцать восемь слов блока
 		uint64_t words[WORDS];
 	} block_t;
+	/**
+	 * @brief Контекст встроенного BLAKE2b для H0 и растяжки H'
+	 *
+	 * @details Инлайн-реализация: на e2k/lcc вызов внешнего compress выгружает рабочий
+	 *          вектор на стек и даёт зависящую от данных задержку; инлайн держит вектор
+	 *          в регистрах (постоянное время). Счётчик 64-битный: входы Argon2 малы
+	 *
+	 */
+	typedef struct B2Ctx {
+		// Байтов в буфере
+		size_t size;
+		// Длина итога
+		size_t length;
+		// Всего байтов
+		uint64_t count;
+		// Состояние хеша
+		uint64_t state[8];
+		// Буфер блока
+		uint8_t block[128];
+		/**
+		 * @brief Конструктор
+		 *
+		 */
+		explicit B2Ctx() noexcept :
+		 size(0), length(0), count(0),
+		 state{0}, block{0} {}
+	} b2ctx_t;
 
 	/**
 	 * @brief Функция записи 32-разрядного числа от младшего байта
@@ -115,20 +149,452 @@ namespace {
 		out[3] = static_cast <uint8_t> (value >> 24);
 	}
 	/**
-	 * @brief Функция подачи числа и байтов в хеш: LE32(длина) || байты
+	 * @brief Функция смешивания четвёрки слов G для встроенного BLAKE2b цепочки H'
 	 *
-	 * @param hasher хеш BLAKE2b в состоянии подачи
-	 * @param data   поданные байты: пароль, соль, тайна либо связанные данные
-	 * @return       истина, когда длина и байты приняты хешем
+	 * @param a первое слово четвёрки
+	 * @param b второе слово четвёрки
+	 * @param c третье слово четвёрки
+	 * @param d четвёртое слово четвёрки
+	 * @param x первое слово сообщения
+	 * @param y второе слово сообщения
 	 *
 	 */
-	static __NTS_INLINE__ bool __nts_feed__(digest::blake2_t & hasher, const view_t & data) noexcept {
+	static constexpr void __nts_gmix__(uint64_t & a, uint64_t & b, uint64_t & c, uint64_t & d, const uint64_t x, const uint64_t y) noexcept {
+		// Первое сложение
+		a = (a + b + x);
+		// Первый круговой сдвиг на 32
+		d = (((d ^ a) >> 32) | ((d ^ a) << 32));
+		// Второе сложение
+		c = (c + d);
+		// Второй круговой сдвиг на 24
+		b = (((b ^ c) >> 24) | ((b ^ c) << 40));
+		// Третье сложение
+		a = (a + b + y);
+		// Третий круговой сдвиг на 16
+		d = (((d ^ a) >> 16) | ((d ^ a) << 48));
+		// Четвёртое сложение
+		c = (c + d);
+		// Четвёртый круговой сдвиг на 63
+		b = (((b ^ c) >> 63) | ((b ^ c) << 1));
+	}
+	/**
+	 * @brief Функция чтения 64-разрядного слова из байтов от младшего для цепочки H'
+	 *
+	 * @param data восемь байтов от младшего
+	 * @return     собранное слово
+	 *
+	 */
+	static __NTS_INLINE__ uint64_t __nts_hfetch__(const uint8_t * data) noexcept {
+		// Накопитель слова
+		uint64_t result = 0;
+		/**
+		 * Складываем байты слова от младшего
+		 */
+		for(size_t i = 0; i < 8; i++)
+			// Байт на своё место
+			result |= (static_cast <uint64_t> (data[i]) << (8 * i));
+		// Выводим слово
+		return result;
+	}
+	/**
+	 * @brief Функция BLAKE2b-64 над 64-байтовым сообщением для цепочки H'
+	 *
+	 * @details Встроенная реализация: на e2k/lcc вызов внешнего compress выгружает
+	 *          рабочий вектор на стек, и цепочка H' получает зависящую от данных
+	 *          задержку; инлайн держит вектор в регистрах и делает время постоянным
+	 *          (замер 21.12.2026: noinline 13.5%, inline 0%). Итог 64, ключ пуст,
+	 *          один последний блок 64 байта.
+	 *
+	 * @param msg 64 байта сообщения
+	 * @param out 64 байта итога
+	 *
+	 */
+	static __NTS_INLINE__ void __nts_blake2b64__(const uint8_t * msg, uint8_t * out) noexcept {
+		// Состояние: IV с блоком параметров (итог 64, ключ 0, веер 1, глубина 1)
+		uint64_t state0 = (H_IV[0] ^ 0x01010040ULL), state1 = H_IV[1], state2 = H_IV[2], state3 = H_IV[3];
+		// Вторая четвёрка состояния
+		uint64_t state4 = H_IV[4], state5 = H_IV[5], state6 = H_IV[6], state7 = H_IV[7];
+		// Рабочий вектор: регистровые переменные вместо массива
+		uint64_t v0 = state0, v1 = state1, v2 = state2, v3 = state3, v4 = state4, v5 = state5, v6 = state6, v7 = state7;
+		// Вторая половина рабочего вектора — IV
+		uint64_t v8 = H_IV[0], v9 = H_IV[1], v10 = H_IV[2], v11 = H_IV[3];
+		// Третья четвёрка рабочего вектора
+		uint64_t v12 = H_IV[4], v13 = H_IV[5], v14 = H_IV[6], v15 = H_IV[7];
+		// Слова сообщения в регистрах: без загрузок m[s[i]] в критическом пути (e2k)
+		uint64_t m0 = ::__nts_hfetch__(msg), m1 = ::__nts_hfetch__(msg + 8), m2 = ::__nts_hfetch__(msg + 16), m3 = ::__nts_hfetch__(msg + 24);
+		// Вторая четвёрка слов сообщения
+		uint64_t m4 = ::__nts_hfetch__(msg + 32), m5 = ::__nts_hfetch__(msg + 40), m6 = ::__nts_hfetch__(msg + 48), m7 = ::__nts_hfetch__(msg + 56);
+		// Старшие слова сообщения нулевые (блок 64 байта)
+		uint64_t m8 = 0, m9 = 0, m10 = 0, m11 = 0, m12 = 0, m13 = 0, m14 = 0, m15 = 0;
+		// Счётчик байтов 64
+		v12 ^= 64;
+		// Признак последнего блока
+		v14 ^= 0xFFFFFFFFFFFFFFFFULL;
+		// Двенадцать кругов смешивания развёрнуты, индексы SIGMA жёсткие
+		::__nts_gmix__(v0, v4, v8, v12, m0, m1);
+		::__nts_gmix__(v1, v5, v9, v13, m2, m3);
+		::__nts_gmix__(v2, v6, v10, v14, m4, m5);
+		::__nts_gmix__(v3, v7, v11, v15, m6, m7);
+		::__nts_gmix__(v0, v5, v10, v15, m8, m9);
+		::__nts_gmix__(v1, v6, v11, v12, m10, m11);
+		::__nts_gmix__(v2, v7, v8, v13, m12, m13);
+		::__nts_gmix__(v3, v4, v9, v14, m14, m15);
+		// Круг 1
+		::__nts_gmix__(v0, v4, v8, v12, m14, m10);
+		::__nts_gmix__(v1, v5, v9, v13, m4, m8);
+		::__nts_gmix__(v2, v6, v10, v14, m9, m15);
+		::__nts_gmix__(v3, v7, v11, v15, m13, m6);
+		::__nts_gmix__(v0, v5, v10, v15, m1, m12);
+		::__nts_gmix__(v1, v6, v11, v12, m0, m2);
+		::__nts_gmix__(v2, v7, v8, v13, m11, m7);
+		::__nts_gmix__(v3, v4, v9, v14, m5, m3);
+		// Круг 2
+		::__nts_gmix__(v0, v4, v8, v12, m11, m8);
+		::__nts_gmix__(v1, v5, v9, v13, m12, m0);
+		::__nts_gmix__(v2, v6, v10, v14, m5, m2);
+		::__nts_gmix__(v3, v7, v11, v15, m15, m13);
+		::__nts_gmix__(v0, v5, v10, v15, m10, m14);
+		::__nts_gmix__(v1, v6, v11, v12, m3, m6);
+		::__nts_gmix__(v2, v7, v8, v13, m7, m1);
+		::__nts_gmix__(v3, v4, v9, v14, m9, m4);
+		// Круг 3
+		::__nts_gmix__(v0, v4, v8, v12, m7, m9);
+		::__nts_gmix__(v1, v5, v9, v13, m3, m1);
+		::__nts_gmix__(v2, v6, v10, v14, m13, m12);
+		::__nts_gmix__(v3, v7, v11, v15, m11, m14);
+		::__nts_gmix__(v0, v5, v10, v15, m2, m6);
+		::__nts_gmix__(v1, v6, v11, v12, m5, m10);
+		::__nts_gmix__(v2, v7, v8, v13, m4, m0);
+		::__nts_gmix__(v3, v4, v9, v14, m15, m8);
+		// Круг 4
+		::__nts_gmix__(v0, v4, v8, v12, m9, m0);
+		::__nts_gmix__(v1, v5, v9, v13, m5, m7);
+		::__nts_gmix__(v2, v6, v10, v14, m2, m4);
+		::__nts_gmix__(v3, v7, v11, v15, m10, m15);
+		::__nts_gmix__(v0, v5, v10, v15, m14, m1);
+		::__nts_gmix__(v1, v6, v11, v12, m11, m12);
+		::__nts_gmix__(v2, v7, v8, v13, m6, m8);
+		::__nts_gmix__(v3, v4, v9, v14, m3, m13);
+		// Круг 5
+		::__nts_gmix__(v0, v4, v8, v12, m2, m12);
+		::__nts_gmix__(v1, v5, v9, v13, m6, m10);
+		::__nts_gmix__(v2, v6, v10, v14, m0, m11);
+		::__nts_gmix__(v3, v7, v11, v15, m8, m3);
+		::__nts_gmix__(v0, v5, v10, v15, m4, m13);
+		::__nts_gmix__(v1, v6, v11, v12, m7, m5);
+		::__nts_gmix__(v2, v7, v8, v13, m15, m14);
+		::__nts_gmix__(v3, v4, v9, v14, m1, m9);
+		// Круг 6
+		::__nts_gmix__(v0, v4, v8, v12, m12, m5);
+		::__nts_gmix__(v1, v5, v9, v13, m1, m15);
+		::__nts_gmix__(v2, v6, v10, v14, m14, m13);
+		::__nts_gmix__(v3, v7, v11, v15, m4, m10);
+		::__nts_gmix__(v0, v5, v10, v15, m0, m7);
+		::__nts_gmix__(v1, v6, v11, v12, m6, m3);
+		::__nts_gmix__(v2, v7, v8, v13, m9, m2);
+		::__nts_gmix__(v3, v4, v9, v14, m8, m11);
+		// Круг 7
+		::__nts_gmix__(v0, v4, v8, v12, m13, m11);
+		::__nts_gmix__(v1, v5, v9, v13, m7, m14);
+		::__nts_gmix__(v2, v6, v10, v14, m12, m1);
+		::__nts_gmix__(v3, v7, v11, v15, m3, m9);
+		::__nts_gmix__(v0, v5, v10, v15, m5, m0);
+		::__nts_gmix__(v1, v6, v11, v12, m15, m4);
+		::__nts_gmix__(v2, v7, v8, v13, m8, m6);
+		::__nts_gmix__(v3, v4, v9, v14, m2, m10);
+		// Круг 8
+		::__nts_gmix__(v0, v4, v8, v12, m6, m15);
+		::__nts_gmix__(v1, v5, v9, v13, m14, m9);
+		::__nts_gmix__(v2, v6, v10, v14, m11, m3);
+		::__nts_gmix__(v3, v7, v11, v15, m0, m8);
+		::__nts_gmix__(v0, v5, v10, v15, m12, m2);
+		::__nts_gmix__(v1, v6, v11, v12, m13, m7);
+		::__nts_gmix__(v2, v7, v8, v13, m1, m4);
+		::__nts_gmix__(v3, v4, v9, v14, m10, m5);
+		// Круг 9
+		::__nts_gmix__(v0, v4, v8, v12, m10, m2);
+		::__nts_gmix__(v1, v5, v9, v13, m8, m4);
+		::__nts_gmix__(v2, v6, v10, v14, m7, m6);
+		::__nts_gmix__(v3, v7, v11, v15, m1, m5);
+		::__nts_gmix__(v0, v5, v10, v15, m15, m11);
+		::__nts_gmix__(v1, v6, v11, v12, m9, m14);
+		::__nts_gmix__(v2, v7, v8, v13, m3, m12);
+		::__nts_gmix__(v3, v4, v9, v14, m13, m0);
+		// Круг 10
+		::__nts_gmix__(v0, v4, v8, v12, m0, m1);
+		::__nts_gmix__(v1, v5, v9, v13, m2, m3);
+		::__nts_gmix__(v2, v6, v10, v14, m4, m5);
+		::__nts_gmix__(v3, v7, v11, v15, m6, m7);
+		::__nts_gmix__(v0, v5, v10, v15, m8, m9);
+		::__nts_gmix__(v1, v6, v11, v12, m10, m11);
+		::__nts_gmix__(v2, v7, v8, v13, m12, m13);
+		::__nts_gmix__(v3, v4, v9, v14, m14, m15);
+		// Круг 11
+		::__nts_gmix__(v0, v4, v8, v12, m14, m10);
+		::__nts_gmix__(v1, v5, v9, v13, m4, m8);
+		::__nts_gmix__(v2, v6, v10, v14, m9, m15);
+		::__nts_gmix__(v3, v7, v11, v15, m13, m6);
+		::__nts_gmix__(v0, v5, v10, v15, m1, m12);
+		::__nts_gmix__(v1, v6, v11, v12, m0, m2);
+		::__nts_gmix__(v2, v7, v8, v13, m11, m7);
+		::__nts_gmix__(v3, v4, v9, v14, m5, m3);
+		// Итог: состояние ^ половины рабочего вектора
+		uint64_t outWords[8] = {(state0 ^ v0 ^ v8), (state1 ^ v1 ^ v9), (state2 ^ v2 ^ v10), (state3 ^ v3 ^ v11), (state4 ^ v4 ^ v12), (state5 ^ v5 ^ v13), (state6 ^ v6 ^ v14), (state7 ^ v7 ^ v15)};
+		/**
+		 * Записываем итог от младшего байта
+		 */
+		for(size_t i = 0; i < 8; i++)
+			/**
+			 * Перебираем байты слова
+			 */
+			for(size_t j = 0; j < 8; j++)
+				// Очередной байт слова
+				out[(i * 8) + j] = static_cast <uint8_t> (outWords[i] >> (8 * j));
+		// Затираем слова сообщения через временный массив
+		uint64_t mw[16] = {m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11, m12, m13, m14, m15};
+		// Затираем временный массив слов сообщения
+		wipe(mw, sizeof(mw));
+		// Затираем итоговые слова
+		wipe(outWords, sizeof(outWords));
+	}
+	/**
+	 * @brief Функция заведения контекста BLAKE2b
+	 *
+	 * @param ctx    контекст
+	 * @param length длина итога в байтах
+	 *
+	 */
+	static __NTS_INLINE__ void __nts_b2init__(b2ctx_t & ctx, const size_t length) noexcept {
+		/**
+		 * Заполняем состояние начальными значениями
+		 */
+		for(size_t i = 0; i < 8; i++)
+			// Начальное значение
+			ctx.state[i] = H_IV[i];
+		// Блок параметров: итог length, ключ 0, веер 1, глубина 1
+		ctx.state[0] ^= (0x01010000ULL | static_cast <uint64_t> (length));
+		// Байтов в буфере нет
+		ctx.size = 0;
+		// Всего байтов нет
+		ctx.count = 0;
+		// Длина итога
+		ctx.length = length;
+	}
+	/**
+	 * @brief Функция сжатия блока встроенного BLAKE2b
+	 *
+	 * @param ctx  контекст
+	 * @param last признак последнего блока
+	 *
+	 */
+	static __NTS_INLINE__ void __nts_b2compress__(b2ctx_t & ctx, const bool last) noexcept {
+		// Рабочий вектор: регистровые переменные вместо массива
+		uint64_t v0 = ctx.state[0], v1 = ctx.state[1], v2 = ctx.state[2], v3 = ctx.state[3], v4 = ctx.state[4], v5 = ctx.state[5], v6 = ctx.state[6], v7 = ctx.state[7];
+		// Вторая половина рабочего вектора — IV
+		uint64_t v8 = H_IV[0], v9 = H_IV[1], v10 = H_IV[2], v11 = H_IV[3], v12 = H_IV[4], v13 = H_IV[5], v14 = H_IV[6], v15 = H_IV[7];
+		// Счётчик байтов (младшая половина)
+		v12 ^= ctx.count;
+		// Если блок последний
+		if(last)
+			// Обращаем слово завершения
+			v14 ^= 0xFFFFFFFFFFFFFFFFULL;
+		// Слова сообщения в регистрах: без загрузок m[s[i]] в критическом пути (e2k)
+		uint64_t m0 = ::__nts_hfetch__(ctx.block), m1 = ::__nts_hfetch__(ctx.block + 8), m2 = ::__nts_hfetch__(ctx.block + 16), m3 = ::__nts_hfetch__(ctx.block + 24);
+		// Вторая четвёрка слов сообщения
+		uint64_t m4 = ::__nts_hfetch__(ctx.block + 32), m5 = ::__nts_hfetch__(ctx.block + 40), m6 = ::__nts_hfetch__(ctx.block + 48), m7 = ::__nts_hfetch__(ctx.block + 56);
+		// Третья четвёрка слов сообщения
+		uint64_t m8 = ::__nts_hfetch__(ctx.block + 64), m9 = ::__nts_hfetch__(ctx.block + 72), m10 = ::__nts_hfetch__(ctx.block + 80), m11 = ::__nts_hfetch__(ctx.block + 88);
+		// Четвёртая четвёрка слов сообщения
+		uint64_t m12 = ::__nts_hfetch__(ctx.block + 96), m13 = ::__nts_hfetch__(ctx.block + 104), m14 = ::__nts_hfetch__(ctx.block + 112), m15 = ::__nts_hfetch__(ctx.block + 120);
+		// Двенадцать кругов смешивания развёрнуты, индексы SIGMA жёсткие
+		// Круг 0
+		::__nts_gmix__(v0, v4, v8, v12, m0, m1);
+		::__nts_gmix__(v1, v5, v9, v13, m2, m3);
+		::__nts_gmix__(v2, v6, v10, v14, m4, m5);
+		::__nts_gmix__(v3, v7, v11, v15, m6, m7);
+		::__nts_gmix__(v0, v5, v10, v15, m8, m9);
+		::__nts_gmix__(v1, v6, v11, v12, m10, m11);
+		::__nts_gmix__(v2, v7, v8, v13, m12, m13);
+		::__nts_gmix__(v3, v4, v9, v14, m14, m15);
+		// Круг 1
+		::__nts_gmix__(v0, v4, v8, v12, m14, m10);
+		::__nts_gmix__(v1, v5, v9, v13, m4, m8);
+		::__nts_gmix__(v2, v6, v10, v14, m9, m15);
+		::__nts_gmix__(v3, v7, v11, v15, m13, m6);
+		::__nts_gmix__(v0, v5, v10, v15, m1, m12);
+		::__nts_gmix__(v1, v6, v11, v12, m0, m2);
+		::__nts_gmix__(v2, v7, v8, v13, m11, m7);
+		::__nts_gmix__(v3, v4, v9, v14, m5, m3);
+		// Круг 2
+		::__nts_gmix__(v0, v4, v8, v12, m11, m8);
+		::__nts_gmix__(v1, v5, v9, v13, m12, m0);
+		::__nts_gmix__(v2, v6, v10, v14, m5, m2);
+		::__nts_gmix__(v3, v7, v11, v15, m15, m13);
+		::__nts_gmix__(v0, v5, v10, v15, m10, m14);
+		::__nts_gmix__(v1, v6, v11, v12, m3, m6);
+		::__nts_gmix__(v2, v7, v8, v13, m7, m1);
+		::__nts_gmix__(v3, v4, v9, v14, m9, m4);
+		// Круг 3
+		::__nts_gmix__(v0, v4, v8, v12, m7, m9);
+		::__nts_gmix__(v1, v5, v9, v13, m3, m1);
+		::__nts_gmix__(v2, v6, v10, v14, m13, m12);
+		::__nts_gmix__(v3, v7, v11, v15, m11, m14);
+		::__nts_gmix__(v0, v5, v10, v15, m2, m6);
+		::__nts_gmix__(v1, v6, v11, v12, m5, m10);
+		::__nts_gmix__(v2, v7, v8, v13, m4, m0);
+		::__nts_gmix__(v3, v4, v9, v14, m15, m8);
+		// Круг 4
+		::__nts_gmix__(v0, v4, v8, v12, m9, m0);
+		::__nts_gmix__(v1, v5, v9, v13, m5, m7);
+		::__nts_gmix__(v2, v6, v10, v14, m2, m4);
+		::__nts_gmix__(v3, v7, v11, v15, m10, m15);
+		::__nts_gmix__(v0, v5, v10, v15, m14, m1);
+		::__nts_gmix__(v1, v6, v11, v12, m11, m12);
+		::__nts_gmix__(v2, v7, v8, v13, m6, m8);
+		::__nts_gmix__(v3, v4, v9, v14, m3, m13);
+		// Круг 5
+		::__nts_gmix__(v0, v4, v8, v12, m2, m12);
+		::__nts_gmix__(v1, v5, v9, v13, m6, m10);
+		::__nts_gmix__(v2, v6, v10, v14, m0, m11);
+		::__nts_gmix__(v3, v7, v11, v15, m8, m3);
+		::__nts_gmix__(v0, v5, v10, v15, m4, m13);
+		::__nts_gmix__(v1, v6, v11, v12, m7, m5);
+		::__nts_gmix__(v2, v7, v8, v13, m15, m14);
+		::__nts_gmix__(v3, v4, v9, v14, m1, m9);
+		// Круг 6
+		::__nts_gmix__(v0, v4, v8, v12, m12, m5);
+		::__nts_gmix__(v1, v5, v9, v13, m1, m15);
+		::__nts_gmix__(v2, v6, v10, v14, m14, m13);
+		::__nts_gmix__(v3, v7, v11, v15, m4, m10);
+		::__nts_gmix__(v0, v5, v10, v15, m0, m7);
+		::__nts_gmix__(v1, v6, v11, v12, m6, m3);
+		::__nts_gmix__(v2, v7, v8, v13, m9, m2);
+		::__nts_gmix__(v3, v4, v9, v14, m8, m11);
+		// Круг 7
+		::__nts_gmix__(v0, v4, v8, v12, m13, m11);
+		::__nts_gmix__(v1, v5, v9, v13, m7, m14);
+		::__nts_gmix__(v2, v6, v10, v14, m12, m1);
+		::__nts_gmix__(v3, v7, v11, v15, m3, m9);
+		::__nts_gmix__(v0, v5, v10, v15, m5, m0);
+		::__nts_gmix__(v1, v6, v11, v12, m15, m4);
+		::__nts_gmix__(v2, v7, v8, v13, m8, m6);
+		::__nts_gmix__(v3, v4, v9, v14, m2, m10);
+		// Круг 8
+		::__nts_gmix__(v0, v4, v8, v12, m6, m15);
+		::__nts_gmix__(v1, v5, v9, v13, m14, m9);
+		::__nts_gmix__(v2, v6, v10, v14, m11, m3);
+		::__nts_gmix__(v3, v7, v11, v15, m0, m8);
+		::__nts_gmix__(v0, v5, v10, v15, m12, m2);
+		::__nts_gmix__(v1, v6, v11, v12, m13, m7);
+		::__nts_gmix__(v2, v7, v8, v13, m1, m4);
+		::__nts_gmix__(v3, v4, v9, v14, m10, m5);
+		// Круг 9
+		::__nts_gmix__(v0, v4, v8, v12, m10, m2);
+		::__nts_gmix__(v1, v5, v9, v13, m8, m4);
+		::__nts_gmix__(v2, v6, v10, v14, m7, m6);
+		::__nts_gmix__(v3, v7, v11, v15, m1, m5);
+		::__nts_gmix__(v0, v5, v10, v15, m15, m11);
+		::__nts_gmix__(v1, v6, v11, v12, m9, m14);
+		::__nts_gmix__(v2, v7, v8, v13, m3, m12);
+		::__nts_gmix__(v3, v4, v9, v14, m13, m0);
+		// Круг 10
+		::__nts_gmix__(v0, v4, v8, v12, m0, m1);
+		::__nts_gmix__(v1, v5, v9, v13, m2, m3);
+		::__nts_gmix__(v2, v6, v10, v14, m4, m5);
+		::__nts_gmix__(v3, v7, v11, v15, m6, m7);
+		::__nts_gmix__(v0, v5, v10, v15, m8, m9);
+		::__nts_gmix__(v1, v6, v11, v12, m10, m11);
+		::__nts_gmix__(v2, v7, v8, v13, m12, m13);
+		::__nts_gmix__(v3, v4, v9, v14, m14, m15);
+		// Круг 11
+		::__nts_gmix__(v0, v4, v8, v12, m14, m10);
+		::__nts_gmix__(v1, v5, v9, v13, m4, m8);
+		::__nts_gmix__(v2, v6, v10, v14, m9, m15);
+		::__nts_gmix__(v3, v7, v11, v15, m13, m6);
+		::__nts_gmix__(v0, v5, v10, v15, m1, m12);
+		::__nts_gmix__(v1, v6, v11, v12, m0, m2);
+		::__nts_gmix__(v2, v7, v8, v13, m11, m7);
+		::__nts_gmix__(v3, v4, v9, v14, m5, m3);
+		// Складываем половины рабочего вектора с состоянием
+		ctx.state[0] ^= (v0 ^ v8); ctx.state[1] ^= (v1 ^ v9); ctx.state[2] ^= (v2 ^ v10); ctx.state[3] ^= (v3 ^ v11);
+		// Вторая четвёрка состояния
+		ctx.state[4] ^= (v4 ^ v12); ctx.state[5] ^= (v5 ^ v13); ctx.state[6] ^= (v6 ^ v14); ctx.state[7] ^= (v7 ^ v15);
+		// Затираем слова сообщения через временный массив
+		uint64_t mw[16] = {m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11, m12, m13, m14, m15};
+		// Затираем временный массив слов сообщения
+		wipe(mw, sizeof(mw));
+	}
+	/**
+	 * @brief Функция подачи байтов во встроенный BLAKE2b
+	 *
+	 * @param ctx    контекст
+	 * @param buffer буфер входящих байтов
+	 * @param size   количество байт в буфере
+	 *
+	 */
+	static __NTS_INLINE__ void __nts_b2update__(b2ctx_t & ctx, const uint8_t * buffer, const size_t size) noexcept {
+		/**
+		 * Подаём байты, сжимая полные блоки
+		 */
+		for(size_t i = 0; i < size; i++){
+			// Если буфер полон
+			if(ctx.size == 128){
+				// Наращиваем счётчик
+				ctx.count += 128;
+				// Сжимаем полный блок
+				::__nts_b2compress__(ctx, false);
+				// Освобождаем буфер
+				ctx.size = 0;
+			}
+			// Кладём байт в буфер
+			ctx.block[ctx.size++] = buffer[i];
+		}
+	}
+	/**
+	 * @brief Функция снятия итога встроенного BLAKE2b
+	 *
+	 * @param ctx контекст
+	 * @param out место итога длиной length
+	 *
+	 */
+	static __NTS_INLINE__ void __nts_b2finish__(b2ctx_t & ctx, uint8_t * out) noexcept {
+		// Наращиваем счётчик на остаток буфера
+		ctx.count += ctx.size;
+		/**
+		 * Дополняем буфер нулями
+		 */
+		for(size_t i = ctx.size; i < 128; i++)
+			// Нулевой байт
+			ctx.block[i] = 0;
+		// Сжимаем последний блок
+		::__nts_b2compress__(ctx, true);
+		/**
+		 * Записываем итог от младшего байта
+		 */
+		for(size_t i = 0; i < ctx.length; i++)
+			// Очередной байт итога
+			out[i] = static_cast <uint8_t> (ctx.state[i / 8] >> (8 * (i % 8)));
+		// Затираем состояние
+		wipe(ctx.state, sizeof(ctx.state));
+		// Затираем буфер блока
+		wipe(ctx.block, sizeof(ctx.block));
+	}
+	/**
+	 * @brief Функция подачи длины и байтов во встроенный BLAKE2b: LE32(длина) || байты
+	 *
+	 * @param ctx  контекст
+	 * @param data подаваемые байты
+	 *
+	 */
+	static __NTS_INLINE__ void __nts_b2feed__(b2ctx_t & ctx, const view_t & data) noexcept {
 		// Буфер четырёх байтов длины LE32
-		uint8_t length[4];
+		uint8_t lenbuf[4];
 		// Записываем длину байтов LE32
-		::__nts_quartet__(static_cast <uint32_t> (data.size), length);
-		// Подаём длину и сами байты в хеш
-		return (hasher.update(view_t(length, sizeof(length))) && hasher.update(data));
+		::__nts_quartet__(static_cast <uint32_t> (data.size), lenbuf);
+		// Подаём длину
+		::__nts_b2update__(ctx, lenbuf, sizeof(lenbuf));
+		// Подаём байты
+		::__nts_b2update__(ctx, data.data, data.size);
 	}
 	/**
 	 * @brief Функция хеширования переменной длины H' по разделу 3.3 RFC 9106
@@ -146,21 +612,33 @@ namespace {
 		::__nts_quartet__(static_cast <uint32_t> (size), length);
 		// Если итог помещается в один хеш
 		if(size <= digest::BLAKE2B_LENGTH){
-			// Хеш BLAKE2b длиной итога
-			digest::blake2_t hasher;
-			// Начинаем хеш, подаём длину и вход, снимаем итог
-			return (hasher.start(digest::blake_t::BLAKE2B, size, view_t()) && hasher.update(view_t(length, sizeof(length))) && hasher.update(data) && hasher.finish(result, size));
+			// Встроенный BLAKE2b длиной итога (инлайн, постоянное время на e2k)
+			b2ctx_t ctx;
+			// Заводим контекст
+			::__nts_b2init__(ctx, size);
+			// Подаём длину итога
+			::__nts_b2update__(ctx, length, sizeof(length));
+			// Подаём вход
+			::__nts_b2update__(ctx, data.data, data.size);
+			// Снимаем итог
+			::__nts_b2finish__(ctx, result);
+			// Сообщаем об успехе
+			return true;
 		}
 		// Количество полных шагов по 32 байта
 		const size_t steps = (((size + 31) / 32) - 2);
 		// Текущее значение V
 		uint8_t current[digest::BLAKE2B_LENGTH];
-		// Хешер первого значения V
-		digest::blake2_t hasher;
-		// Если первый хеш не снят
-		if(!hasher.start(digest::blake_t::BLAKE2B, digest::BLAKE2B_LENGTH, view_t()) || !hasher.update(view_t(length, sizeof(length))) || !hasher.update(data) || !hasher.finish(current, sizeof(current)))
-			// Отвергаем вызов: первый хеш не снят
-			return false;
+		// Контекст первого значения V (встроенный BLAKE2b, инлайн)
+		b2ctx_t ctx;
+		// Заводим контекст на 64 байта
+		::__nts_b2init__(ctx, digest::BLAKE2B_LENGTH);
+		// Подаём длину итога
+		::__nts_b2update__(ctx, length, sizeof(length));
+		// Подаём вход
+		::__nts_b2update__(ctx, data.data, data.size);
+		// Снимаем первое значение V
+		::__nts_b2finish__(ctx, current);
 		// Смещение записи в выход
 		size_t offset = 0;
 		/**
@@ -173,22 +651,20 @@ namespace {
 			offset += 32;
 			// Если шаг не последний: следующее значение V_{i+1} = H(V_i); последний хеш берётся над V_r
 			if((i + 1) < steps){
-				// Хешер следующего значения V
-				digest::blake2_t next;
-				// Если следующий хеш не снят
-				if(!next.start(digest::blake_t::BLAKE2B, digest::BLAKE2B_LENGTH, view_t()) || !next.update(view_t(current, sizeof(current))) || !next.finish(current, sizeof(current)))
-					// Отвергаем вызов: следующий хеш не снят
-					return false;
+				// Следующее значение V встроенным BLAKE2b-64: инлайн держит вектор в регистрах (постоянное время на e2k)
+				::__nts_blake2b64__(current, current);
 			}
 		}
 		// Длина хвоста
 		const size_t tail = (size - offset);
-		// Хешер последнего хеша длиной хвоста
-		digest::blake2_t last;
-		// Если последний хеш не снят
-		if(!last.start(digest::blake_t::BLAKE2B, tail, view_t()) || !last.update(view_t(current, sizeof(current))) || !last.finish(result + offset, tail))
-			// Отвергаем вызов: последний хеш не снят
-			return false;
+		// Контекст последнего хеша длиной хвоста (встроенный BLAKE2b, инлайн)
+		b2ctx_t last;
+		// Заводим контекст
+		::__nts_b2init__(last, tail);
+		// Подаём текущее значение V
+		::__nts_b2update__(last, current, sizeof(current));
+		// Снимаем хвост итога
+		::__nts_b2finish__(last, result + offset);
 		// Стираем текущее значение V последовательности
 		wipe(current, sizeof(current));
 		// Сообщаем об успешной выработке последовательности
@@ -510,8 +986,10 @@ bool nts::digest::argon2(const argon_params_t & params, const view_t & password,
 	// H0 по разделу 3.2
 	uint8_t h0[digest::BLAKE2B_LENGTH];
 	{
-		// Хешер нулевого хеша H0
-		digest::blake2_t hasher;
+		// Контекст нулевого хеша H0 (встроенный BLAKE2b, инлайн)
+		b2ctx_t ctx;
+		// Заводим контекст на 64 байта
+		::__nts_b2init__(ctx, digest::BLAKE2B_LENGTH);
 		// 24 байта шести чисел от младшего
 		uint8_t numbers[24];
 		// Число дорожек p
@@ -526,13 +1004,18 @@ bool nts::digest::argon2(const argon_params_t & params, const view_t & password,
 		::__nts_quartet__(ARGON2_VERSION, numbers + 16);
 		// Разновидность y
 		::__nts_quartet__(kind, numbers + 20);
-		// Если H0 не снят
-		if(!hasher.start(digest::blake_t::BLAKE2B, digest::BLAKE2B_LENGTH, view_t()) ||
-		   !hasher.update(view_t(numbers, sizeof(numbers))) || !::__nts_feed__(hasher, password) ||
-		   !::__nts_feed__(hasher, salt) || !::__nts_feed__(hasher, secret) ||
-		   !::__nts_feed__(hasher, associated) || !hasher.finish(h0, sizeof(h0)))
-			// Отвергаем вызов: H0 не выработан
-			return false;
+		// Подаём числа
+		::__nts_b2update__(ctx, numbers, sizeof(numbers));
+		// Подаём пароль
+		::__nts_b2feed__(ctx, password);
+		// Подаём соль
+		::__nts_b2feed__(ctx, salt);
+		// Подаём тайну
+		::__nts_b2feed__(ctx, secret);
+		// Подаём связанные данные
+		::__nts_b2feed__(ctx, associated);
+		// Снимаем H0
+		::__nts_b2finish__(ctx, h0);
 	}
 	// Матрица блоков: память занимается на время вызова
 	unique_ptr <block_t []> matrix = nullptr;

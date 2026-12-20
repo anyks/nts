@@ -111,7 +111,7 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!entropy::bytes(key, sizeof(key)) || !entropy::bytes(vector, protect::block(SUITE))){
 		// Выводим сообщение об отказе выработки ключевого материала
-		cout << "Выработать ключевой материал не удалось" << endl;
+		cout << "Failed to produce the keying material" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -122,22 +122,22 @@ int main(int argc, char * argv[]) noexcept {
 	// Если ключевой материал отправляющей стороны установить не удалось
 	if(!sender.start(SUITE, view_t(key, sizeof(key)), view_t(vector, protect::block(SUITE)))){
 		// Выводим сообщение об отказе установки ключевого материала
-		cout << "Установить ключевой материал не удалось" << endl;
+		cout << "Failed to set the keying material" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Устанавливаем того же ключевого материала принимающей стороне
 	receiver.start(SUITE, view_t(key, sizeof(key)), view_t(vector, protect::block(SUITE)));
 	// Выводим длину блока базового шифра набора шифрования
-	cout << "Длина блока шифра  : " << protect::block(SUITE) << " байтов" << endl;
+	cout << "Cipher block length : " << protect::block(SUITE) << " bytes" << endl;
 	// Выводим наибольший порядковый номер записи набора шифрования
-	cout << "Записей на ключе   : " << protect::limit(SUITE) << endl;
+	cout << "Records per key     : " << protect::limit(SUITE) << endl;
 	// Защищаемые сообщения образца
 	const char * messages[3] = {
 		// Тексты защищаемых сообщений
-		"Первое сообщение прикладного протокола",
-		"Второе",
-		"Третье сообщение, длиною своей отличное от первых двух"
+		"First application protocol message",
+		"Second",
+		"Third message, different in length from the first two"
 	};
 	/**
 	 * Перебираем защищаемых сообщений образца
@@ -158,14 +158,14 @@ int main(int argc, char * argv[]) noexcept {
 		// Если наложить защиту на запись не удалось
 		if(sender.seal(record::type_t::APPLICATION, view_t(reinterpret_cast <const uint8_t *> (messages[i]), length), sealed, padding) != protect::error_t::NONE){
 			// Выводим сообщение об отказе наложения защиты
-			cout << "Наложить защиту на запись не удалось" << endl;
+			cout << "Failed to protect the record" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим порядковый номер и длину защищённой записи
-		cout << endl << "Запись " << i << ": длина сообщения " << length << ", длина записи " << sealed.size() << endl;
+		cout << endl << "Record " << i << ": message length " << length << ", record length " << sealed.size() << endl;
 		// Выводим заголовок защищённой записи
-		::__nts_print__("  Заголовок        ", sealed.data(), record::RECORD_HEADER);
+		::__nts_print__("  Header           ", sealed.data(), record::RECORD_HEADER);
 		// Объект сборщика входящих записей
 		record::reader_t reader;
 		// Подаём защищённой записи сборщику
@@ -177,7 +177,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Если принятую запись собрать не удалось
 		if(reader.next(header, payload) != record::error_t::NONE){
 			// Выводим сообщение об отказе сборки принятой записи
-			cout << "Собрать принятую запись не удалось" << endl;
+			cout << "Failed to assemble the received record" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -188,19 +188,19 @@ int main(int argc, char * argv[]) noexcept {
 		// Если снять защиту с принятой записи не удалось
 		if(receiver.open(header, payload, type, opened) != protect::error_t::NONE){
 			// Выводим сообщение об отказе снятия защиты
-			cout << "Снять защиту с записи не удалось" << endl;
+			cout << "Failed to unprotect the record" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим истинный вид содержимого принятой записи
-		cout << "  Истинный вид     : " << hex << static_cast <uint32_t> (type) << dec << endl;
+		cout << "  True form        : " << hex << static_cast <uint32_t> (type) << dec << endl;
 		// Выводим открытое содержимое принятой записи
-		cout << "  Открытый текст   : " << string(reinterpret_cast <const char *> (opened.data()), opened.size()) << endl;
+		cout << "  Plaintext        : " << string(reinterpret_cast <const char *> (opened.data()), opened.size()) << endl;
 	}
 	// Накопитель, в который складывается подменяемая запись
 	std::vector <uint8_t> sealed;
 	// Накладываем защиты на подменяемую запись
-	sender.seal(record::type_t::APPLICATION, view_t(reinterpret_cast <const uint8_t *> ("Подменяемое сообщение"), 21), sealed, 0);
+	sender.seal(record::type_t::APPLICATION, view_t(reinterpret_cast <const uint8_t *> ("The message being tampered"), 21), sealed, 0);
 	// Портим один байт содержимого защищённой записи
 	sealed[record::RECORD_HEADER] = static_cast <uint8_t> (sealed[record::RECORD_HEADER] ^ 0x01);
 	// Заголовок подменённой записи
@@ -218,9 +218,9 @@ int main(int argc, char * argv[]) noexcept {
 	// Если подменённая запись отвергнута
 	if(receiver.open(header, view_t(sealed.data() + record::RECORD_HEADER, header.size), type, opened) == protect::error_t::TAG){
 		// Выводим сообщение об отвержении подменённой записи
-		cout << endl << "Подмена            : запись отвергнута, метка целостности не сошлась" << endl;
+		cout << endl << "Tampering          : record rejected, integrity tag did not match" << endl;
 		// Выводим порядковый номер очередной записи принимающей стороны
-		cout << "Номер после отказа : " << receiver.sequence() << " - отказ номера не сдвинул" << endl;
+		cout << "Number after error : " << receiver.sequence() << " - error did not advance the number" << endl;
 	}
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;

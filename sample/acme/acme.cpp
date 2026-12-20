@@ -134,12 +134,12 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(directory.parse(::__nts_text__(ANSWER)) != acme::error_t::NONE){
 		// Выводим сообщение об отказе разбора ответа
-		cout << "Разобрать ответ directory не удалось" << endl;
+		cout << "Failed to parse the directory response" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим адреса ресурсов службы
-	cout << "Каталог службы     : newNonce " << directory.newNonce << endl;
+	cout << "Service directory   : newNonce " << directory.newNonce << endl;
 	// Выводим адрес заведения учётной записи
 	cout << "                   : newAccount " << directory.newAccount << endl;
 	// Выводим адрес заведения заказов
@@ -149,7 +149,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Разбираем ключа учётной записи из записи набора
 	if(keys::decode(::__nts_corpus__("ca-ec.key"), view_t(), key) != keys::error_t::NONE){
 		// Выводим сообщение об отказе разбора ключа
-		cout << "Разобрать ключ учётной записи не удалось" << endl;
+		cout << "Failed to parse the account key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -158,7 +158,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Готовим ключа подписи из записи набора
 	if(signer.prepare(::__nts_text__(::__nts_corpus__("ca-ec.key"))) != keys::error_t::NONE){
 		// Выводим сообщение об отказе подготовки ключа
-		cout << "Подготовить ключ учётной записи не удалось" << endl;
+		cout << "Failed to prepare the account key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -169,7 +169,7 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	acme::newAccount({"mailto:admin@example.org"}, true, false, payload);
 	// Выводим собранную полезную нагрузку
-	cout << "Полезная нагрузка  : " << payload << endl;
+	cout << "Payload             : " << payload << endl;
 	// Тело запроса application/jose+json
 	string body;
 	/**
@@ -181,12 +181,12 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(acme::request(directory.newAccount, "6S8IqOGY7eL2lsGoTZYifg", "", key, ::__nts_text__(payload), signer, body) != acme::error_t::NONE){
 		// Выводим сообщение об отказе сборки запроса
-		cout << "Собрать запрос newAccount не удалось" << endl;
+		cout << "Failed to build the newAccount request" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим размер тела запроса
-	cout << "Тело запроса       : " << body.size() << " байт application/jose+json" << endl;
+	cout << "Request body        : " << body.size() << " bytes application/jose+json" << endl;
 	// Позиции членов тела запроса
 	const size_t head = body.find("\"protected\":\"");
 	// Ищем позицию полезной нагрузки
@@ -196,7 +196,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если члены тела не найдены
 	if((head == string::npos) || (middle == string::npos) || (tail == string::npos)){
 		// Выводим сообщение о чужом устройстве тела
-		cout << "Тело запроса не несёт членов JWS" << endl;
+		cout << "Request body carries no JWS members" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -216,34 +216,34 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(signature.parse(::__nts_text__(compact)) != jws::error_t::NONE){
 		// Выводим сообщение об отказе разбора записи
-		cout << "Разобрать запись JWS не удалось" << endl;
+		cout << "Failed to parse the JWS record" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим заголовок записи
-	cout << "Заголовок JWS      : " << signature.header() << endl;
+	cout << "JWS header          : " << signature.header() << endl;
 	// Проверяем подписи записи ключом учётной записи
 	if(signature.verify(key) != jws::error_t::NONE){
 		// Выводим сообщение об отказе проверки подписи
-		cout << "Подпись запроса не сошлась" << endl;
+		cout << "Request signature did not match" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим сообщение об успешной проверке подписи
-	cout << "Проверка подписи   : подпись сошлась" << endl;
+	cout << "Signature check   : signature matched" << endl;
 	// Извлечённая полезная нагрузка записи
 	vector <uint8_t> extracted;
 	// Извлекаем полезной нагрузки записи
 	if(signature.payload(extracted) != jws::error_t::NONE){
 		// Выводим сообщение об отказе извлечения нагрузки
-		cout << "Извлечь полезную нагрузку не удалось" << endl;
+		cout << "Failed to extract the payload" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Если полезная нагрузка совпала с собранной
 	if((extracted.size() == payload.size()) && (::memcmp(extracted.data(), payload.data(), payload.size()) == 0))
 		// Выводим сообщение о совпадении полезной нагрузки
-		cout << "Полезная нагрузка  : совпала с собранной" << endl;
+		cout << "Payload             : matched the built one" << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

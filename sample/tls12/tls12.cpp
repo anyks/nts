@@ -187,9 +187,9 @@ namespace {
 	 */
 	bool __nts_barter__(client::context_t & client, server::context_t & server) noexcept {
 		// Прикладные данные, отправляемые клиентом
-		const string request = "Запрос по связи издания TLS 1.2";
+		const string request = "Request over the TLS 1.2 connection";
 		// Прикладные данные, отправляемые сервером
-		const string answer = "Ответ по связи издания TLS 1.2";
+		const string answer = "Response over the TLS 1.2 connection";
 		// Если прикладные данные клиента отправить не удалось
 		if(client.write(view_t(reinterpret_cast <const uint8_t *> (request.data()), request.size())) != context::error_t::NONE)
 			// Выводим отказ обмена
@@ -207,13 +207,13 @@ namespace {
 			// Выводим отказ обмена
 			return false;
 		// Выводим принятые сервером прикладные данные
-		cout << "Сервер принял       : " << string(received.begin(), received.end()) << endl;
+		cout << "Server received     : " << string(received.begin(), received.end()) << endl;
 		// Если клиент принял не то, что послал сервер
 		if((client.read(received) != context::error_t::NONE) || (string(received.begin(), received.end()) != answer))
 			// Выводим отказ обмена
 			return false;
 		// Выводим принятые клиентом прикладные данные
-		cout << "Клиент принял       : " << string(received.begin(), received.end()) << endl;
+		cout << "Client received     : " << string(received.begin(), received.end()) << endl;
 		// Выводим успешность обмена
 		return true;
 	}
@@ -305,7 +305,7 @@ namespace {
 				return "ECDHE-ECDSA-CHACHA20-POLY1305";
 		}
 		// Выводим название неизвестного набора
-		return "иной";
+		return "different";
 	}
 	/**
 	 * @brief Функция настройки сторон под издание 1.2 с разным порядком наборов
@@ -350,12 +350,12 @@ int main(int argc, char * argv[]) noexcept {
 	// Если подлинность стороны сервера прочитать не удалось
 	if(!__nts_identity__("ec256", credential)){
 		// Выводим сообщение об отказе чтения подлинности
-		cout << "Прочитать подлинность сервера из набора ключей не удалось" << endl;
+		cout << "Failed to read the server identity from the key set" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим заголовок первого прогона
-	cout << "== Пределы изданий и порядок выбора набора ==" << endl;
+	cout << "== Version bounds and suite selection order ==" << endl;
 	/**
 	 * Перебираем порядка выбора набора: порядком сервера и порядком клиента
 	 */
@@ -367,18 +367,18 @@ int main(int argc, char * argv[]) noexcept {
 		// Если настроить стороны не удалось
 		if(!__nts_arrange__(client, server, credential)){
 			// Выводим сообщение об отказе настройки
-			cout << "Установить пределы изданий клиента не удалось" << endl;
+			cout << "Failed to set the client version bounds" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Устанавливаем порядок выбора набора: раздел 7.4.1.2 RFC 5246 отдаёт выбор серверу
 		server.preference(own == 0);
 		// Выводим пределы изданий сторон
-		cout << "Пределы клиента     : 0x" << hex << uppercase << client.lowest() << "…0x" << client.highest() << ", сервера: 0x" << server.lowest() << "…0x" << server.highest() << dec << endl;
+		cout << "Client bounds       : 0x" << hex << uppercase << client.lowest() << "…0x" << client.highest() << ", server: 0x" << server.lowest() << "…0x" << server.highest() << dec << endl;
 		// Если связь завести не удалось
 		if((server.start() != context::error_t::NONE) || (client.start() != context::error_t::NONE)){
 			// Выводим сообщение об отказе заведения связи
-			cout << "Завести связь не удалось" << endl;
+			cout << "Failed to establish the connection" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -387,39 +387,39 @@ int main(int argc, char * argv[]) noexcept {
 		// Если рукопожатие не пройдено
 		if(!client.established() || !server.established()){
 			// Выводим сообщение об отказе рукопожатия
-			cout << "Рукопожатие не прошло: отказы " << static_cast <int> (client.error()) << " и " << static_cast <int> (server.error()) << endl;
+			cout << "Handshake failed: errors " << static_cast <int> (client.error()) << " and " << static_cast <int> (server.error()) << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим согласованное издание
-		cout << "Издание связи       : 0x" << hex << uppercase << client.version() << dec << " (TLS 1.2), рукопожатие за " << rounds << " круга" << endl;
+		cout << "Connection version  : 0x" << hex << uppercase << client.version() << dec << " (TLS 1.2), handshake in " << rounds << " rounds" << endl;
 		// Выводим выбранный набор
-		cout << "Порядок выбора      : " << ((own == 0) ? "сервера" : "клиента") << ", набор " << __nts_naming__(server.suite()) << endl;
+		cout << "Selection order     : " << ((own == 0) ? "server" : "client") << ", suite " << __nts_naming__(server.suite()) << endl;
 		// Ожидаемый набор по порядку стороны, ведущей выбор
 		const protect::suite_t expected = ((own == 0) ? protect::suite_t::ECDHE_ECDSA_AES_128_GCM_SHA256 : protect::suite_t::ECDHE_ECDSA_CHACHA20_POLY1305_SHA256);
 		// Если набор выбран не порядком ведущей стороны
 		if(server.suite() != expected){
 			// Выводим сообщение о расхождении
-			cout << "Набор выбран не тем порядком" << endl;
+			cout << "Suite selected by the wrong order" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим порядок RFC 7366: у наборов AEAD он не значится
-		cout << "Порядок RFC 7366    : " << (client.etm() ? "encrypt_then_mac" : "не применим, набор AEAD") << endl;
+		cout << "RFC 7366 order      : " << (client.etm() ? "encrypt_then_mac" : "not applicable, AEAD suite") << endl;
 		// Если обмен прикладными данными не удался
 		if(!__nts_barter__(client, server)){
 			// Выводим сообщение об отказе обмена
-			cout << "Обмен прикладными данными не удался" << endl;
+			cout << "Application data exchange failed" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим счётчики записей: завершение и запрос прикладных данных
-		cout << "Записи клиента      : " << client.sequence() << " отправлено, у сервера принято " << server.sequence(true) << endl;
+		cout << "Client records      : " << client.sequence() << " sent, server received " << server.sequence(true) << endl;
 		// Выводим, чего у издания 1.2 нет
-		cout << "Смена ключей        : " << ((client.update(true) == context::error_t::STATE) ? "изданию 1.2 неведома (отказ STATE)" : "прошла") << endl;
+		cout << "Key update          : " << ((client.update(true) == context::error_t::STATE) ? "unknown to version 1.2 (STATE error)" : "passed") << endl;
 	}
 	// Выводим заголовок прогона расширенного главного секрета
-	cout << endl << "== Расширенный главный секрет RFC 7627 ==" << endl;
+	cout << endl << "== Extended master secret RFC 7627 ==" << endl;
 	/**
 	 * Перебираем приветствий чужого клиента: без расширения и с ним
 	 */
@@ -433,7 +433,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Если приветствие составить либо сервер завести не удалось
 		if(!__nts_greeting__(master == 1, wire) || (server.start() != context::error_t::NONE)){
 			// Выводим сообщение об отказе
-			cout << "Составить приветствие чужого клиента не удалось" << endl;
+			cout << "Failed to build a foreign client hello" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -444,27 +444,27 @@ int main(int argc, char * argv[]) noexcept {
 			// Если сервер связь не оборвал
 			if((server.error() != context::error_t::MASTER) || (server.alert().description != alert::description_t::HANDSHAKE)){
 				// Выводим сообщение о расхождении
-				cout << "Сервер принял приветствие без расширенного главного секрета" << endl;
+				cout << "Server accepted a hello without the extended master secret" << endl;
 				// Выходим из приложения с признаком отказа
 				return EXIT_FAILURE;
 			}
 			// Выводим итог
-			cout << "Без расширения      : отказ MASTER, извещение handshake_failure (" << static_cast <int> (server.alert().description) << ")" << endl;
+			cout << "Without extension   : MASTER error, handshake_failure alert (" << static_cast <int> (server.alert().description) << ")" << endl;
 		// Если расширение есть: сервер отвечает залпом
 		} else {
 			// Если сервер оборвал связь
 			if(server.error() != context::error_t::NONE){
 				// Выводим сообщение о расхождении
-				cout << "Сервер отверг приветствие с расширенным главным секретом" << endl;
+				cout << "Server rejected a hello with the extended master secret" << endl;
 				// Выходим из приложения с признаком отказа
 				return EXIT_FAILURE;
 			}
 			// Выводим итог
-			cout << "С расширением       : сервер ответил залпом в " << server.output().size << " байт, издание 0x" << hex << uppercase << server.version() << dec << endl;
+			cout << "With extension      : server replied with a flight of " << server.output().size << " bytes, version 0x" << hex << uppercase << server.version() << dec << endl;
 		}
 	}
 	// Выводим заголовок прогона с билетом
-	cout << endl << "== Билет сеанса RFC 5077 ==" << endl;
+	cout << endl << "== Session ticket RFC 5077 ==" << endl;
 	// Секрет ключа билетов: общий у двух серверов
 	const vector <uint8_t> vault(reinterpret_cast <const uint8_t *> ("ticket vault secret shared by the servers"), reinterpret_cast <const uint8_t *> ("ticket vault secret shared by the servers") + 41);
 	// Запись билета октетами: так он уходит в другой процесс
@@ -477,7 +477,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Если настроить стороны не удалось
 		if(!__nts_arrange__(client, server, credential)){
 			// Выводим сообщение об отказе настройки
-			cout << "Установить пределы изданий клиента не удалось" << endl;
+			cout << "Failed to set the client version bounds" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -490,7 +490,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Если связь завести не удалось
 		if((server.start() != context::error_t::NONE) || (client.start() != context::error_t::NONE)){
 			// Выводим сообщение об отказе заведения связи
-			cout << "Завести связь не удалось" << endl;
+			cout << "Failed to establish the connection" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -499,29 +499,29 @@ int main(int argc, char * argv[]) noexcept {
 		// Если рукопожатие не пройдено либо билет не выдан
 		if(!client.established() || !server.established() || client.tickets().empty()){
 			// Выводим сообщение об отказе
-			cout << "Полное рукопожатие с билетом не прошло" << endl;
+			cout << "Full handshake with the ticket failed" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Билет, принятый клиентом
 		const context::ticket_t & ticket = client.tickets()[0];
 		// Выводим сведения о билете
-		cout << "Полное рукопожатие  : сертификатов " << client.peer().size() << ", возобновление " << (client.shared() ? "да" : "нет") << endl;
+		cout << "Full handshake      : certificates " << client.peer().size() << ", resumption " << (client.shared() ? "yes" : "no") << endl;
 		// Выводим тело билета
-		cout << "Билет               : тело " << ticket.identity.size() << " байт, секрет " << ticket.secret.size() << " байт, срок " << ticket.lifetime << " с, набор 0x" << hex << uppercase << static_cast <uint16_t> (ticket.suite) << dec << endl;
+		cout << "Ticket              : body " << ticket.identity.size() << " bytes, secret " << ticket.secret.size() << " bytes, validity " << ticket.lifetime << " s, suite 0x" << hex << uppercase << static_cast <uint16_t> (ticket.suite) << dec << endl;
 		// Если билет записать октетами не удалось
 		if(context::encode(ticket, octets) != context::error_t::NONE){
 			// Выводим сообщение об отказе записи
-			cout << "Записать билет октетами не удалось" << endl;
+			cout << "Failed to write the ticket as octets" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим длину записи билета
-		cout << "Запись билета       : " << octets.size() << " байт, уходит «в другой процесс»" << endl;
+		cout << "Ticket record       : " << octets.size() << " bytes, goes to «another process»" << endl;
 		// Если обмен прикладными данными не удался
 		if(!__nts_barter__(client, server)){
 			// Выводим сообщение об отказе обмена
-			cout << "Обмен прикладными данными не удался" << endl;
+			cout << "Application data exchange failed" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -531,7 +531,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если запись билета прочитать не удалось
 	if(context::decode(view_t(octets.data(), octets.size()), ticket) != context::error_t::NONE){
 		// Выводим сообщение об отказе чтения
-		cout << "Прочитать билет из октетов не удалось" << endl;
+		cout << "Failed to read the ticket from octets" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -543,7 +543,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Если настроить стороны не удалось
 		if(!__nts_arrange__(client, server, credential)){
 			// Выводим сообщение об отказе настройки
-			cout << "Установить пределы изданий клиента не удалось" << endl;
+			cout << "Failed to set the client version bounds" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -558,7 +558,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Если связь завести не удалось
 		if((server.start() != context::error_t::NONE) || (client.start() != context::error_t::NONE)){
 			// Выводим сообщение об отказе заведения связи
-			cout << "Завести возобновляемую связь не удалось" << endl;
+			cout << "Failed to establish a resumable connection" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -567,18 +567,18 @@ int main(int argc, char * argv[]) noexcept {
 		// Если рукопожатие не пройдено либо билет не признан
 		if(!client.established() || !server.established() || !client.shared() || !server.shared()){
 			// Выводим сообщение об отказе
-			cout << "Возобновление билетом не прошло: отказы " << static_cast <int> (client.error()) << " и " << static_cast <int> (server.error()) << endl;
+			cout << "Ticket resumption failed: errors " << static_cast <int> (client.error()) << " and " << static_cast <int> (server.error()) << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим итог возобновления: сертификатов при нём не бывает
-		cout << "Возобновление       : билет признан соседним сервером за " << rounds << " круга, сертификатов " << client.peer().size() << ", набор " << __nts_naming__(client.suite()) << endl;
+		cout << "Resumption          : ticket accepted by the neighboring server in " << rounds << " rounds, certificates " << client.peer().size() << ", suite " << __nts_naming__(client.suite()) << endl;
 		// Выводим новый билет: раздел 3.3 RFC 5077 выдаёт его во всяком рукопожатии
-		cout << "Новый билет         : " << (client.tickets().empty() ? "не выдан" : "выдан заново") << endl;
+		cout << "New ticket          : " << (client.tickets().empty() ? "not issued" : "reissued") << endl;
 		// Если обмен прикладными данными не удался
 		if(!__nts_barter__(client, server)){
 			// Выводим сообщение об отказе обмена
-			cout << "Обмен прикладными данными по возобновлённой связи не удался" << endl;
+			cout << "Application data exchange over the resumed connection failed" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -587,7 +587,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Доставляем извещение о закрытии
 		__nts_converse__(client, server);
 		// Выводим состояние сервера после закрытия
-		cout << "Закрытие связи      : " << ((server.state() == context::state_t::CLOSED) ? "сервер извещён клиентом" : "извещение не дошло") << endl;
+		cout << "Connection close    : " << ((server.state() == context::state_t::CLOSED) ? "server notified by client" : "alert did not arrive") << endl;
 	}
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;

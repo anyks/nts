@@ -148,13 +148,13 @@ int main(int argc, char * argv[]) noexcept {
 	// Записываем зашифрованных половин блока байтами от старшего
 	::__nts_store__(words, result);
 	// Выводим зашифрованный блок
-	::__nts_print__("Блок зашифрованный ", result, sizeof(result));
+	::__nts_print__("Encrypted block ", result, sizeof(result));
 	// Расшифровываем того же блока
 	cipher::decrypt(&base, words, 1);
 	// Записываем расшифрованных половин блока байтами от старшего
 	::__nts_store__(words, result);
 	// Выводим расшифрованный блок
-	::__nts_print__("Блок расшифрованный", result, sizeof(result));
+	::__nts_print__("Decrypted block", result, sizeof(result));
 	/**
 	 * Описываем базовый алгоритм блочного шифрования для режимов работы
 	 *
@@ -168,13 +168,13 @@ int main(int argc, char * argv[]) noexcept {
 	// Зашифровываем блока через описатель базового шифра
 	descriptor.encrypt(descriptor.cipher, block, sealed);
 	// Выводим блок, зашифрованный через описатель
-	::__nts_print__("Блок через описатель", sealed, sizeof(sealed));
+	::__nts_print__("Block via descriptor", sealed, sizeof(sealed));
 	// Расшифровываем блока через описатель базового шифра
 	descriptor.decrypt(descriptor.cipher, sealed, result);
 	// Выводим признак схождения расшифрованного блока с исходным
-	cout << "Обращение блока    : " << ((::memcmp(result, block, sizeof(block)) == 0) ? "сошлось" : "разошлось") << endl;
+	cout << "Block reversal       : " << ((::memcmp(result, block, sizeof(block)) == 0) ? "matched" : "mismatched") << endl;
 	// Шифруемое сообщение образца
-	const char * message = "Сообщение, шифруемое Blowfish в режиме гаммирования";
+	const char * message = "Message encrypted by Blowfish in gamma mode";
 	// Получаем длину шифруемого сообщения
 	const size_t length = ::strlen(message);
 	// Место, в которое помещается зашифрованное сообщение
@@ -189,7 +189,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Запускаем режима гаммирования
 	if(!counter.start(descriptor, view_t(sync, sizeof(sync)))){
 		// Выводим сообщение об отказе запуска режима гаммирования
-		cout << "Запустить режим гаммирования не удалось" << endl;
+		cout << "Failed to start gamma mode" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -207,7 +207,7 @@ int main(int argc, char * argv[]) noexcept {
 		counter.encrypt(view_t(reinterpret_cast <const uint8_t *> (message) + offset, count), buffer + offset);
 	}
 	// Выводим зашифрованное кусками сообщение
-	::__nts_print__("Шифртекст CTR      ", buffer, length);
+	::__nts_print__("CTR ciphertext     ", buffer, length);
 	// Объект режима снятия гаммирования
 	cipher::counter_t opener;
 	// Запускаем режима снятия гаммирования на той же синхропосылке
@@ -215,7 +215,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Расшифровываем сообщения одним куском на месте
 	opener.decrypt(view_t(buffer, length), buffer);
 	// Выводим расшифрованное сообщение
-	cout << "Открытый текст     : " << string(reinterpret_cast <const char *> (buffer), length) << endl;
+	cout << "Plaintext           : " << string(reinterpret_cast <const char *> (buffer), length) << endl;
 	/**
 	 * Режим MGM на восьмибайтовом блоке: метка целостности занимает блок шифра, а
 	 * начальное заполнение счётчика обязано иметь нулевой старший разряд
@@ -230,7 +230,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Зашифровываем сообщения с выработкой метки целостности
 	galois.encrypt(view_t(sync, sizeof(sync)), view_t(reinterpret_cast <const uint8_t *> (message), length), buffer, tag);
 	// Выводим метку целостности режима MGM
-	::__nts_print__("Метка MGM          ", tag, sizeof(tag));
+	::__nts_print__("MGM tag            ", tag, sizeof(tag));
 	// Объект режима снятия шифрования с проверкой целостности
 	cipher::galois_t checker;
 	// Запускаем режима MGM на стороне проверки
@@ -238,7 +238,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Расшифровываем сообщения с проверкой метки целостности
 	const bool trusted = checker.decrypt(view_t(sync, sizeof(sync)), view_t(buffer, length), buffer, view_t(tag, sizeof(tag)));
 	// Выводим признак подлинности расшифрованного сообщения
-	cout << "Метка MGM сошлась  : " << (trusted ? "да" : "нет") << endl;
+	cout << "MGM tag matched      : " << (trusted ? "yes" : "no") << endl;
 	// Затираем контекста шифра, держащего развёрнутый ключ
 	sys::wipe(&base, sizeof(base));
 	// Затираем ключа шифрования

@@ -161,12 +161,12 @@ int main(int argc, char * argv[]) noexcept {
 	// Если приветствия сторон составить не удалось
 	if(!::__nts_greeting__(handshake::type_t::CLIENT, static_cast <uint16_t> (SUITE), client) || !::__nts_greeting__(handshake::type_t::SERVER, static_cast <uint16_t> (SUITE), server)){
 		// Выводим сообщение об отказе составления приветствий
-		cout << "Составить приветствия сторон не удалось" << endl;
+		cout << "Failed to build the parties' hellos" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим длины составленных приветствий сторон
-	cout << "Приветствия        : клиент " << client.size() << ", сервер " << server.size() << " байтов" << endl;
+	cout << "Hellos             : client " << client.size() << ", server " << server.size() << " bytes" << endl;
 	/**
 	 * Переписку рукопожатия ведут обе стороны, каждая у себя
 	 *
@@ -198,11 +198,11 @@ int main(int argc, char * argv[]) noexcept {
 	// Получаем хеша переписки принимающей стороны
 	receiving.digest(second);
 	// Выводим хеш переписки рукопожатия сторон
-	::__nts_print__("Хеш переписки      ", first, sizeof(first));
+	::__nts_print__("Transcript hash  ", first, sizeof(first));
 	// Если переписки сторон разошлись
 	if(::memcmp(first, second, sizeof(first)) != 0){
 		// Выводим сообщение о расхождении переписок сторон
-		cout << "Переписки сторон разошлись" << endl;
+		cout << "Parties' transcripts mismatched" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -223,21 +223,21 @@ int main(int argc, char * argv[]) noexcept {
 	// Заводим начальной ступени расписания обеих сторон
 	if((outgoing.start(view_t(nullptr, 0)) != session::error_t::NONE) || (incoming.start(view_t(nullptr, 0)) != session::error_t::NONE)){
 		// Выводим сообщение об отказе заведения расписания ключей
-		cout << "Завести расписание ключей не удалось" << endl;
+		cout << "Failed to set up the key schedule" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим ступени рукопожатия расписания отправляющей стороны
 	if(outgoing.handshake(view_t(shared, sizeof(shared)), view_t(first, sizeof(first))) != session::error_t::NONE){
 		// Выводим сообщение об отказе вывода ступени рукопожатия
-		cout << "Вывести ступень рукопожатия не удалось" << endl;
+		cout << "Failed to derive the handshake stage" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим ступени рукопожатия расписания принимающей стороны
 	incoming.handshake(view_t(shared, sizeof(shared)), view_t(second, sizeof(second)));
 	// Выводим пройденную ступень расписания ключей
-	cout << "Ступень расписания : рукопожатие" << endl;
+	cout << "Schedule stage : handshake" << endl;
 	// Корневой ключ направления связи от сервера
 	uint8_t key[protect::PROTECT_KEY];
 	// Вектор замены направления связи от сервера
@@ -245,14 +245,14 @@ int main(int argc, char * argv[]) noexcept {
 	// Выводим ключевого материала направления связи от сервера
 	if(outgoing.material(session::side_t::SERVER, SUITE, key, replacement) != session::error_t::NONE){
 		// Выводим сообщение об отказе вывода ключевого материала
-		cout << "Вывести ключевой материал не удалось" << endl;
+		cout << "Failed to derive the keying material" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим корневой ключ направления связи от сервера
-	::__nts_print__("Ключ сервера       ", key, sizeof(key));
+	::__nts_print__("Server key       ", key, sizeof(key));
 	// Выводим вектор замены направления связи от сервера
-	::__nts_print__("Вектор замены      ", replacement, protect::block(SUITE));
+	::__nts_print__("Replacement vector ", replacement, protect::block(SUITE));
 	// Объект защиты записей отправляющей стороны
 	protect::protection_t sender;
 	// Устанавливаем ключевого материала отправляющей стороны
@@ -268,18 +268,18 @@ int main(int argc, char * argv[]) noexcept {
 	// Устанавливаем ключевого материала принимающей стороны
 	receiver.start(SUITE, view_t(peer, sizeof(peer)), view_t(element, protect::block(SUITE)));
 	// Передаваемое сообщение рукопожатия
-	const char * text = "Защищённые расширения, отправленные ключами рукопожатия";
+	const char * text = "Protected extensions sent with the handshake keys";
 	// Накопитель, в который складывается защищённая запись
 	vector <uint8_t> sealed;
 	// Если наложить защиту на запись не удалось
 	if(sender.seal(record::type_t::HANDSHAKE, view_t(reinterpret_cast <const uint8_t *> (text), ::strlen(text)), sealed, 0) != protect::error_t::NONE){
 		// Выводим сообщение об отказе наложения защиты
-		cout << "Наложить защиту на запись не удалось" << endl;
+		cout << "Failed to protect the record" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим длину защищённой записи
-	cout << "Защищённая запись  : " << sealed.size() << " байтов" << endl;
+	cout << "Protected record    : " << sealed.size() << " bytes" << endl;
 	// Объект сборщика входящих записей
 	record::reader_t reader;
 	// Подаём защищённой записи сборщику
@@ -297,12 +297,12 @@ int main(int argc, char * argv[]) noexcept {
 	// Если снять защиту с принятой записи не удалось
 	if(receiver.open(header, payload, type, opened) != protect::error_t::NONE){
 		// Выводим сообщение об отказе снятия защиты
-		cout << "Снять защиту с записи не удалось" << endl;
+		cout << "Failed to unprotect the record" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим открытое содержимое принятой записи
-	cout << "Принято            : " << string(reinterpret_cast <const char *> (opened.data()), opened.size()) << endl;
+	cout << "Received            : " << string(reinterpret_cast <const char *> (opened.data()), opened.size()) << endl;
 	// Ключ завершения рукопожатия отправляющей стороны
 	uint8_t outgoingKey[32];
 	// Ключ завершения рукопожатия принимающей стороны
@@ -322,7 +322,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если завершения рукопожатия сторон сошлись
 	if(message::compare(view_t(outgoingFinished, sizeof(outgoingFinished)), view_t(incomingFinished, sizeof(incomingFinished))))
 		// Выводим сообщение о схождении завершений рукопожатия сторон
-		cout << "Завершение         : стороны пришли к одному ключевому материалу" << endl;
+		cout << "Finish              : parties arrived at the same keying material" << endl;
 	// Хеш переписки рукопожатия на миг перехода к прикладным данным
 	uint8_t transcript[32];
 	// Добавляем защищённое сообщение в переписку рукопожатия
@@ -332,21 +332,21 @@ int main(int argc, char * argv[]) noexcept {
 	// Если ступень прикладных данных расписания вывести не удалось
 	if(outgoing.application(view_t(transcript, sizeof(transcript))) != session::error_t::NONE){
 		// Выводим сообщение об отказе вывода ступени прикладных данных
-		cout << "Вывести ступень прикладных данных не удалось" << endl;
+		cout << "Failed to derive the application data stage" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим ключевого материала прикладных данных
 	outgoing.material(session::side_t::SERVER, SUITE, peer, element);
 	// Выводим корневой ключ направления связи на поре прикладных данных
-	::__nts_print__("Ключ прикладной    ", peer, sizeof(peer));
+	::__nts_print__("Application key  ", peer, sizeof(peer));
 	/**
 	 * Ключ прикладных данных с ключом рукопожатия не совпадает и из него не выводится
 	 * обратно: раскрытие позднего ключа раннего не выдаёт
 	 */
 	if(::memcmp(peer, key, sizeof(key)) != 0)
 		// Выводим сообщение о расхождении ключей пор связи
-		cout << "Ключи пор связи    : ключ прикладных данных с ключом рукопожатия разошёлся" << endl;
+		cout << "Connection port keys: application data key differs from the handshake key" << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

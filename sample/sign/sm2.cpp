@@ -93,7 +93,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если параметры кривой curveSM2 установить не удалось
 	if(!curve::parameters("1.2.156.10197.1.301", curve)){
 		// Выводим сообщение об отказе установки кривой
-		cout << "Установить кривую curveSM2 не удалось" << endl;
+		cout << "Failed to set the curveSM2 curve" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -102,7 +102,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Устанавливаем эллиптической кривой подписи
 	if(!sign.start(curve)){
 		// Выводим сообщение об отказе установки кривой подписи
-		cout << "Установить кривую подписи не удалось" << endl;
+		cout << "Failed to set the signature curve" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -113,7 +113,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Вырабатываем ключа подписи из источника случайности
 	if(!entropy::bytes(secret, sizeof(secret))){
 		// Выводим сообщение об отказе выработки ключа
-		cout << "Выработать ключ подписи не удалось" << endl;
+		cout << "Failed to produce the signing key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -126,7 +126,7 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!sign.secret(view_t(secret, sizeof(secret)), view_t(reinterpret_cast <const uint8_t *> (id), ::strlen(id)))){
 		// Выводим сообщение об отказе установки ключа подписи
-		cout << "Установить ключ подписи не удалось" << endl;
+		cout << "Failed to set the signing key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -135,20 +135,20 @@ int main(int argc, char * argv[]) noexcept {
 	// Получаем ключа проверки подписи
 	if(!sign.key(x, y, sizeof(x))){
 		// Выводим сообщение об отказе получения ключа проверки
-		cout << "Получить ключ проверки не удалось" << endl;
+		cout << "Failed to obtain the verification key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим первую координату ключа проверки подписи
-	::__nts_print__("Ключ проверки X    ", x, sizeof(x));
+	::__nts_print__("Verification key X    ", x, sizeof(x));
 	// Подписываемое сообщение образца
-	const char * message = "Сообщение, которое требуется подписать";
+	const char * message = "The message to be signed";
 	// Случайность выработки подписи в тридцать два байта
 	uint8_t random[32];
 	// Вырабатываем случайности подписи из источника случайности
 	if(!entropy::bytes(random, sizeof(random))){
 		// Выводим сообщение об отказе выработки случайности
-		cout << "Выработать случайность не удалось" << endl;
+		cout << "Failed to produce the randomness" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -157,21 +157,21 @@ int main(int argc, char * argv[]) noexcept {
 	// Подписываем сообщения
 	if(!sign.make(view_t(reinterpret_cast <const uint8_t *> (message), ::strlen(message)), view_t(random, sizeof(random)), signature)){
 		// Выводим сообщение об отказе подписания сообщения
-		cout << "Подписать сообщение не удалось" << endl;
+		cout << "Failed to sign the message" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим подпись сообщения
-	::__nts_print__("Подпись            ", signature, sizeof(signature));
+	::__nts_print__("Signature         ", signature, sizeof(signature));
 	// Если подпись сообщения не сошлась
 	if(!sign.check(view_t(reinterpret_cast <const uint8_t *> (message), ::strlen(message)), view_t(signature, sizeof(signature)))){
 		// Выводим сообщение об отказе проверки подписи
-		cout << "Подпись сообщения не сошлась" << endl;
+		cout << "Message signature did not match" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим сообщение об успешной проверке подписи
-	cout << "Проверка подписи   : подпись сошлась" << endl;
+	cout << "Signature check   : signature matched" << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

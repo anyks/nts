@@ -97,7 +97,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если кривую обмена мимолётными ключами завести не удалось
 	if(!curve::parameters(CURVE, curve)){
 		// Выводим сообщение об отказе заведения кривой
-		cout << "Завести кривую обмена мимолётными ключами не удалось" << endl;
+		cout << "Failed to set up the ephemeral key exchange curve" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -108,50 +108,50 @@ int main(int argc, char * argv[]) noexcept {
 	// Если мимолётную пару ключей клиента выработать не удалось
 	if(!agreement::generate(curve, secret, opened)){
 		// Выводим сообщение об отказе выработки пары ключей
-		cout << "Выработать мимолётную пару ключей клиента не удалось" << endl;
+		cout << "Failed to produce the client ephemeral key pair" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Если мимолётную пару ключей сервера выработать не удалось
 	if(!agreement::generate(curve, element, answer)){
 		// Выводим сообщение об отказе выработки пары ключей
-		cout << "Выработать мимолётную пару ключей сервера не удалось" << endl;
+		cout << "Failed to produce the server ephemeral key pair" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим открытый ключ клиента, уходящий приветствием
-	__nts_print__("Открытый ключ клиента", opened, sizeof(opened));
+	__nts_print__("Client public key", opened, sizeof(opened));
 	// Выводим открытый ключ сервера, уходящий приветствием
-	__nts_print__("Открытый ключ сервера", answer, sizeof(answer));
+	__nts_print__("Server public key", answer, sizeof(answer));
 	// Общие значения, выработанные сторонами связи
 	uint8_t client[32] = {0}, server[32] = {0};
 	// Если общее значение стороной клиента выработать не удалось
 	if(!agreement::ecdhe(curve, view_t(secret, sizeof(secret)), view_t(answer, sizeof(answer)), client)){
 		// Выводим сообщение об отказе выработки общего значения
-		cout << "Выработать общее значение стороной клиента не удалось" << endl;
+		cout << "Failed to produce the client party shared value" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Если общее значение стороной сервера выработать не удалось
 	if(!agreement::ecdhe(curve, view_t(element, sizeof(element)), view_t(opened, sizeof(opened)), server)){
 		// Выводим сообщение об отказе выработки общего значения
-		cout << "Выработать общее значение стороной сервера не удалось" << endl;
+		cout << "Failed to produce the server party shared value" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим общее значение, выработанное стороной клиента
-	__nts_print__("Значение у клиента   ", client, sizeof(client));
+	__nts_print__("Client value       ", client, sizeof(client));
 	// Выводим общее значение, выработанное стороной сервера
-	__nts_print__("Значение у сервера   ", server, sizeof(server));
+	__nts_print__("Server value       ", server, sizeof(server));
 	// Если общие значения сторон разошлись
 	if(::memcmp(client, server, sizeof(client)) != 0){
 		// Выводим сообщение о расхождении общих значений сторон
-		cout << "Общие значения сторон разошлись" << endl;
+		cout << "The parties' shared values mismatched" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим сообщение о схождении общих значений сторон
-	cout << "Стороны получили одно и то же значение, по связи его не передав" << endl;
+	cout << "The parties obtained the same value without sending it over the connection" << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

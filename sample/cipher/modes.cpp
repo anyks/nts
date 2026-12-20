@@ -70,7 +70,7 @@ namespace {
 	 */
 	void __nts_equal__(const char * title, const uint8_t * first, const uint8_t * second, const size_t size) noexcept {
 		// Выводим заголовок признака и результат сличения областей байтов
-		cout << title << ": " << ((::memcmp(first, second, size) == 0) ? "итог тот же" : "итог разошёлся") << endl;
+		cout << title << ": " << ((::memcmp(first, second, size) == 0) ? "same result" : "result mismatched") << endl;
 	}
 };
 
@@ -109,7 +109,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если ключ шифрования установить не удалось
 	if(!base.key(view_t(secret, sizeof(secret)))){
 		// Выводим сообщение об отказе установки ключа
-		cout << "Установить ключ шифрования не удалось" << endl;
+		cout << "Failed to set the encryption key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -130,7 +130,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Синхропосылка режимов с регистром сдвига: целое число блоков шифра
 	const view_t full(iv, sizeof(iv));
 	// Выводим заголовок раздела режима простой замены
-	cout << "Простая замена (ECB), куски кратны блоку" << endl;
+	cout << "Simple substitution (ECB), chunks multiple of block" << endl;
 	// Объект режима простой замены, шифрующий сообщение одним вызовом
 	cipher::codebook_t codebook;
 	// Запускаем режима простой замены
@@ -142,7 +142,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Запускаем режима простой замены на кусках
 	books.start(block);
 	// Проверяем отказ зашифрования куска длиной не в целое число блоков
-	cout << "  Кусок не в блок    : " << (books.encrypt(view_t(message, cipher::KUZNYECHIK_BLOCK - 1), pieces) ? "принят" : "отвергнут") << endl;
+	cout << "  Chunk not a block  : " << (books.encrypt(view_t(message, cipher::KUZNYECHIK_BLOCK - 1), pieces) ? "accepted" : "rejected") << endl;
 	/**
 	 * Зашифровываем сообщения кусками по два блока
 	 */
@@ -150,9 +150,9 @@ int main(int argc, char * argv[]) noexcept {
 		// Зашифровываем очередного куска сообщения
 		books.encrypt(view_t(message + offset, cipher::KUZNYECHIK_BLOCK * 2), pieces + offset);
 	// Выводим признак схождения шифртекстов обоих ходов
-	::__nts_equal__("  Целое против кусков", whole, pieces, sizeof(message));
+	::__nts_equal__("  Whole vs chunks", whole, pieces, sizeof(message));
 	// Выводим заголовок раздела режима гаммирования
-	cout << "Гаммирование (CTR), куски любой длины" << endl;
+	cout << "Gamma (CTR), chunks of any length" << endl;
 	// Объект режима гаммирования, шифрующий сообщение одним вызовом
 	cipher::counter_t counter;
 	// Запускаем режима гаммирования
@@ -174,7 +174,7 @@ int main(int argc, char * argv[]) noexcept {
 		counters.encrypt(view_t(message + offset, count), pieces + offset);
 	}
 	// Выводим признак схождения шифртекстов обоих ходов
-	::__nts_equal__("  Целое против кусков", whole, pieces, sizeof(message));
+	::__nts_equal__("  Whole vs chunks", whole, pieces, sizeof(message));
 	// Объект режима снятия гаммирования
 	cipher::counter_t opener;
 	// Запускаем режима снятия гаммирования на той же синхропосылке
@@ -189,9 +189,9 @@ int main(int argc, char * argv[]) noexcept {
 		opener.decrypt(view_t(pieces + offset, count), pieces + offset);
 	}
 	// Выводим признак схождения расшифрованного сообщения с исходным
-	::__nts_equal__("  Расшифровано кусками", message, pieces, sizeof(message));
+	::__nts_equal__("  Decrypted in chunks", message, pieces, sizeof(message));
 	// Выводим заголовок раздела режима гаммирования с обратной связью по выходу
-	cout << "Обратная связь по выходу (OFB), куски любой длины" << endl;
+	cout << "Output feedback (OFB), chunks of any length" << endl;
 	// Объект режима гаммирования с обратной связью по выходу, шифрующий одним вызовом
 	cipher::output_t output;
 	// Запускаем режима гаммирования с обратной связью по выходу
@@ -212,9 +212,9 @@ int main(int argc, char * argv[]) noexcept {
 		outputs.encrypt(view_t(message + offset, count), pieces + offset);
 	}
 	// Выводим признак схождения шифртекстов обоих ходов
-	::__nts_equal__("  Целое против кусков", whole, pieces, sizeof(message));
+	::__nts_equal__("  Whole vs chunks", whole, pieces, sizeof(message));
 	// Выводим заголовок раздела режима зацепления блоков
-	cout << "Зацепление блоков (CBC), куски кратны блоку" << endl;
+	cout << "Cipher block chaining (CBC), chunks multiple of block" << endl;
 	// Объект режима зацепления блоков, шифрующий сообщение одним вызовом
 	cipher::chaining_t chaining;
 	// Запускаем режима зацепления блоков
@@ -234,9 +234,9 @@ int main(int argc, char * argv[]) noexcept {
 		// Зашифровываем очередного блока сообщения
 		chains.encrypt(view_t(message + offset, cipher::KUZNYECHIK_BLOCK), pieces + offset);
 	// Выводим признак схождения шифртекстов обоих ходов
-	::__nts_equal__("  Целое против кусков", whole, pieces, sizeof(message));
+	::__nts_equal__("  Whole vs chunks", whole, pieces, sizeof(message));
 	// Выводим заголовок раздела режима гаммирования с обратной связью по шифртексту
-	cout << "Обратная связь по шифртексту (CFB), куски любой длины" << endl;
+	cout << "Ciphertext feedback (CFB), chunks of any length" << endl;
 	// Объект режима гаммирования с обратной связью по шифртексту, шифрующий одним вызовом
 	cipher::feedback_t feedback;
 	// Запускаем режима гаммирования с обратной связью по шифртексту
@@ -257,7 +257,7 @@ int main(int argc, char * argv[]) noexcept {
 		feedbacks.encrypt(view_t(message + offset, count), pieces + offset);
 	}
 	// Выводим признак схождения шифртекстов обоих ходов
-	::__nts_equal__("  Целое против кусков", whole, pieces, sizeof(message));
+	::__nts_equal__("  Whole vs chunks", whole, pieces, sizeof(message));
 	// Затираем ключа шифрования
 	sys::wipe(secret, sizeof(secret));
 	// Затираем синхропосылки

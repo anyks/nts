@@ -96,18 +96,18 @@ int main(int argc, char * argv[]) noexcept {
 	// Не используем параметры приложения
 	(void) argv;
 	// Хешируемое сообщение образца
-	const char * message = "Сообщение, которое требуется захешировать";
+	const char * message = "The message to be hashed";
 	// Место, в которое помещается хеш в тридцать два байта
 	uint8_t result[32];
 	// Хешируем сообщения разом
 	if(!digest::sm3(::__nts_text__(message), result, sizeof(result))){
 		// Выводим сообщение об отказе хеширования
-		cout << "Захешировать сообщение не удалось" << endl;
+		cout << "Failed to hash the message" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим хеш сообщения
-	::__nts_print__("Хеш разом ", result, sizeof(result));
+	::__nts_print__("One-shot hash ", result, sizeof(result));
 	// Объект хеширования сообщения потоком
 	digest::sm3_t hash;
 	/**
@@ -123,7 +123,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Завершаем хеширования сообщения
 	hash.finish(result, sizeof(result));
 	// Выводим хеш сообщения, захешированного потоком
-	::__nts_print__("Хеш потоком", result, sizeof(result));
+	::__nts_print__("Streaming hash", result, sizeof(result));
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

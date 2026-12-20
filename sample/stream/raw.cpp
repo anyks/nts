@@ -101,7 +101,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Не используем параметры приложения
 	(void) argv;
 	// Готовим сообщение образца
-	const view_t message = ::__nts_text__("сырой поток без имитовставки: целостность на подписи");
+	const view_t message = ::__nts_text__("raw stream without a MAC: integrity on the signature");
 	// Ключ и 24-байтовое заполнение XChaCha20: заполнение такой длины позволяет брать его случайно
 	uint8_t key[32], nonce[24];
 	// Если ключ и заполнение выработать не удалось
@@ -129,7 +129,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Выходим с отказом
 		return EXIT_FAILURE;
 	// Печатаем вскрытое
-	cout << "Верный ключ: «" << string(reinterpret_cast <const char *> (plain), message.size) << "»" << endl;
+	cout << "Correct key: «" << string(reinterpret_cast <const char *> (plain), message.size) << "»" << endl;
 	// Неверный ключ: отказа нет, выходит мусор, неотличимый от случайного - оракула у перебора нет
 	key[0] ^= 0x01;
 	// Шифр на неверном ключе
@@ -139,7 +139,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Выходим с отказом
 		return EXIT_FAILURE;
 	// Печатаем мусор
-	::__nts_print__("Неверный ключ дал", plain, message.size);
+	::__nts_print__("Wrong key gave", plain, message.size);
 	// Возвращаем ключ
 	key[0] ^= 0x01;
 	// Подключ HChaCha20 - тот, что XChaCha20 выводит из ключа и первых 16 байтов заполнения
@@ -177,7 +177,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Итог сличения
 	const bool same = (::memcmp(plain, message.data, message.size) == 0);
 	// Печатаем итог
-	cout << "AES-256-CTR обратно: " << (same ? "сошлось" : "разошлось") << endl;
+	cout << "AES-256-CTR back: " << (same ? "matched" : "mismatched") << endl;
 	// Затираем тайны
 	sys::wipe(key, sizeof(key));
 	sys::wipe(subkey, sizeof(subkey));

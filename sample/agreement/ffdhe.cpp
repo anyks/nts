@@ -102,19 +102,19 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!agreement::pairffdhe(size, secretA, keyA)){
 		// Выводим сообщение об отказе выработки пары
-		cout << "Выработать пару первой стороны не удалось" << endl;
+		cout << "Failed to produce the first party key pair" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Вырабатываем пары ключей второй стороны
 	if(!agreement::pairffdhe(size, secretB, keyB)){
 		// Выводим сообщение об отказе выработки пары
-		cout << "Выработать пару второй стороны не удалось" << endl;
+		cout << "Failed to produce the second party key pair" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим начало открытого ключа первой стороны
-	::__nts_print__("Открытый ключ A    ", keyA, 16);
+	::__nts_print__("Public key A    ", keyA, 16);
 	// Общее значение у первой и у второй стороны
 	uint8_t sharedA[256], sharedB[256];
 	/**
@@ -127,31 +127,31 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!agreement::ffdhe(size, view_t(secretA, sizeof(secretA)), view_t(keyB, sizeof(keyB)), sharedA)){
 		// Выводим сообщение об отказе выработки общего значения
-		cout << "Выработать общее значение первой стороны не удалось" << endl;
+		cout << "Failed to produce the first party's shared value" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Вырабатываем общего значения второй стороной
 	if(!agreement::ffdhe(size, view_t(secretB, sizeof(secretB)), view_t(keyA, sizeof(keyA)), sharedB)){
 		// Выводим сообщение об отказе выработки общего значения
-		cout << "Выработать общее значение второй стороны не удалось" << endl;
+		cout << "Failed to produce the second party's shared value" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим начала общих значений сторон
-	::__nts_print__("Общее значение A   ", sharedA, 16);
-	::__nts_print__("Общее значение B   ", sharedB, 16);
+	::__nts_print__("Shared value A   ", sharedA, 16);
+	::__nts_print__("Shared value B   ", sharedB, 16);
 	// Если общие значения сторон разошлись
 	if(::memcmp(sharedA, sharedB, sizeof(sharedA)) != 0){
 		// Выводим сообщение о расхождении общих значений
-		cout << "Общие значения сторон разошлись" << endl;
+		cout << "The parties' shared values mismatched" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим сообщение о совпадении общих значений
-	cout << "Общий секрет       : значения сторон сошлись" << endl;
+	cout << "Shared secret       : parties' values matched" << endl;
 	// Выводим длину модуля группы modp14 (RFC 3526) для сличения
-	cout << "Модуль modp14      : " << agreement::prime3526(14).size << " байтов у SSH" << endl;
+	cout << "modp14 modulus     : " << agreement::prime3526(14).size << " bytes for SSH" << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

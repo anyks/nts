@@ -57,22 +57,22 @@ int main(int argc, char * argv[]) noexcept {
 	// Не используем параметры приложения
 	(void) argv;
 	// Печатаем строку издания библиотеки
-	cout << "Издание библиотеки: " << sys::version() << endl;
+	cout << "Library version: " << sys::version() << endl;
 	// Печатаем номера издания по одному
-	cout << "Старший номер: " << sys::majorVersion() << ", младший: " << sys::minorVersion() << ", заплатка: " << sys::patchVersion() << endl;
+	cout << "Major number: " << sys::majorVersion() << ", minor: " << sys::minorVersion() << ", patch: " << sys::patchVersion() << endl;
 	// Печатаем сводное число издания
-	cout << "Сводное число: " << sys::number() << endl;
+	cout << "Combined number: " << sys::number() << endl;
 	/**
 	 * Ворота условной компиляции: макросы издания видны потребителю цели nts
 	 */
 #if NTS_VERSION_NUMBER >= 1000000
 	// Печатаем сведение открытых ворот издания 1.0
-	cout << "Ворота компиляции издания 1.0: открыты" << endl;
+	cout << "Version 1.0 compile gates: open" << endl;
 #endif
 	// Решение на исполнении: сводное число сравнивается одним знаком
 	if(sys::number() >= 1000000)
 		// Печатаем сведение о издании 1.0 и новее
-		cout << "Решение на исполнении: издание 1.0 и новее" << endl;
+		cout << "Runtime decision: version 1.0 and newer" << endl;
 	// Выходим с успехом
 	return EXIT_SUCCESS;
 }

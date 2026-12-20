@@ -86,18 +86,18 @@ namespace {
 		 */
 		switch(type){
 			// Если это расширение имени запрашиваемого узла
-			case static_cast <uint16_t> (extension::type_t::NAME): return "имя узла";
+			case static_cast <uint16_t> (extension::type_t::NAME): return "host name";
 			// Если это расширение поддерживаемых групп обмена ключами
-			case static_cast <uint16_t> (extension::type_t::GROUPS): return "группы обмена";
+			case static_cast <uint16_t> (extension::type_t::GROUPS): return "exchange groups";
 			// Если это расширение поддерживаемых схем подписи
-			case static_cast <uint16_t> (extension::type_t::SCHEMES): return "схемы подписи";
+			case static_cast <uint16_t> (extension::type_t::SCHEMES): return "signature schemes";
 			// Если это расширение поддерживаемых изданий протокола
-			case static_cast <uint16_t> (extension::type_t::VERSIONS): return "издания протокола";
+			case static_cast <uint16_t> (extension::type_t::VERSIONS): return "protocol versions";
 			// Если это расширение открытой части ключа обмена
-			case static_cast <uint16_t> (extension::type_t::SHARE): return "ключ обмена";
+			case static_cast <uint16_t> (extension::type_t::SHARE): return "exchange key";
 		}
 		// Выводим название неизвестного вида расширения
-		return "неизвестно";
+		return "unknown";
 	}
 };
 
@@ -192,7 +192,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если тело приветствия клиента составить не удалось
 	if(hello::build(hello, composed) != hello::error_t::NONE){
 		// Выводим сообщение об отказе составления приветствия
-		cout << "Составить приветствие клиента не удалось" << endl;
+		cout << "Failed to build the client hello" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -201,16 +201,16 @@ int main(int argc, char * argv[]) noexcept {
 	// Составляем сообщения приветствия клиента
 	if(writer.push(handshake::type_t::CLIENT, view_t(composed.data(), composed.size())) != handshake::error_t::NONE){
 		// Выводим сообщение об отказе составления сообщения
-		cout << "Составить сообщение рукопожатия не удалось" << endl;
+		cout << "Failed to build the handshake message" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Получаем составленное сообщение приветствия клиента
 	const view_t message = writer.data();
 	// Выводим длину составленного сообщения приветствия
-	cout << "Длина сообщения    : " << message.size << " байтов" << endl;
+	cout << "Message length      : " << message.size << " bytes" << endl;
 	// Выводим первые байты составленного сообщения приветствия
-	cout << "Начало сообщения   : ";
+	cout << "Message start       : ";
 	/**
 	 * Перебираем первых байтов составленного сообщения
 	 */
@@ -224,7 +224,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Разбираем обвязки сообщения рукопожатия
 	if(handshake::parse(message, header) != handshake::error_t::NONE){
 		// Выводим сообщение об отказе разбора обвязки
-		cout << "Разобрать обвязку сообщения не удалось" << endl;
+		cout << "Failed to parse the message framing" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -233,20 +233,20 @@ int main(int argc, char * argv[]) noexcept {
 	// Если тело приветствия клиента разобрать не удалось
 	if(hello::parse(view_t(message.data + handshake::HANDSHAKE_HEADER, header.size), parsed) != hello::error_t::NONE){
 		// Выводим сообщение об отказе разбора приветствия
-		cout << "Разобрать приветствие клиента не удалось" << endl;
+		cout << "Failed to parse the client hello" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим число предложенных наборов шифрования
-	cout << "Наборов шифрования : " << parsed.suites.size() << endl;
+	cout << "Cipher suites       : " << parsed.suites.size() << endl;
 	// Выводим число объявленных расширений приветствия
-	cout << "Расширений         : " << parsed.extensions.size() << endl;
+	cout << "Extensions          : " << parsed.extensions.size() << endl;
 	/**
 	 * Перебираем расширений разобранного приветствия
 	 */
 	for(auto & item : parsed.extensions)
 		// Выводим вид и длину тела очередного расширения приветствия
-		cout << "  " << ::__nts_title__(item.type) << ": " << item.data.size << " байтов" << endl;
+		cout << "  " << ::__nts_title__(item.type) << ": " << item.data.size << " bytes" << endl;
 	// Разобранное имя запрашиваемого узла
 	view_t name;
 	// Получаем расширение имени запрашиваемого узла
@@ -254,7 +254,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если расширение имени запрашиваемого узла объявлено
 	if((extension != nullptr) && (extension::name(extension->data, name) == extension::error_t::NONE))
 		// Выводим разобранное имя запрашиваемого узла
-		cout << "Имя узла           : " << string(reinterpret_cast <const char *> (name.data), name.size) << endl;
+		cout << "Host name           : " << string(reinterpret_cast <const char *> (name.data), name.size) << endl;
 	// Разобранный перечень поддерживаемых групп обмена ключами
 	vector <extension::group_t> parsedGroups;
 	// Получаем расширение поддерживаемых групп обмена ключами
@@ -266,7 +266,7 @@ int main(int argc, char * argv[]) noexcept {
 		 */
 		for(auto & item : parsedGroups)
 			// Выводим опознаватель кривой очередной группы обмена ключами
-			cout << "Группа обмена      : " << extension::curve(item) << endl;
+			cout << "Exchange group      : " << extension::curve(item) << endl;
 	}
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;

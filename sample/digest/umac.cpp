@@ -107,7 +107,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Заполняем очередной байт ключа выработки метки
 		key[i] = static_cast <uint8_t> (i);
 	// Сообщение, целостность которого заверяется меткой
-	const char * message = "Сообщение, целостность которого заверяется меткой";
+	const char * message = "The message whose integrity is certified by the tag";
 	// Одноразовое число выработки метки целостности
 	const uint8_t nonce[8] = {0x01, 0x23, 0x45, 0x67, 0x89, 0xAB, 0xCD, 0xEF};
 	// Место, в которое помещается метка целостности сообщения
@@ -121,27 +121,27 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!digest::umac(view_t(key, sizeof(key)), view_t(nonce, sizeof(nonce)), ::__nts_text__(message), tag, digest::UMAC_64)){
 		// Выводим сообщение об отказе выработки метки
-		cout << "Выработать метку UMAC-64 не удалось" << endl;
+		cout << "Failed to produce the UMAC-64 tag" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим метку целостности сообщения в шестьдесят четыре разряда
-	::__nts_print__("Метка UMAC-64 ", tag, digest::UMAC_64);
+	::__nts_print__("UMAC-64 tag ", tag, digest::UMAC_64);
 	// Вырабатываем метки целостности в сто двадцать восемь разрядов
 	if(!digest::umac(view_t(key, sizeof(key)), view_t(nonce, sizeof(nonce)), ::__nts_text__(message), tag, digest::UMAC_128)){
 		// Выводим сообщение об отказе выработки метки
-		cout << "Выработать метку UMAC-128 не удалось" << endl;
+		cout << "Failed to produce the UMAC-128 tag" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим метку целостности сообщения в сто двадцать восемь разрядов
-	::__nts_print__("Метка UMAC-128", tag, digest::UMAC_128);
+	::__nts_print__("UMAC-128 tag", tag, digest::UMAC_128);
 	// Иное одноразовое число выработки метки целостности
 	const uint8_t other[8] = {0xFE, 0xDC, 0xBA, 0x98, 0x76, 0x54, 0x32, 0x10};
 	// Вырабатываем метки того же сообщения от иного одноразового числа
 	digest::umac(view_t(key, sizeof(key)), view_t(other, sizeof(other)), ::__nts_text__(message), tag, digest::UMAC_64);
 	// Выводим метку того же сообщения от иного одноразового числа
-	::__nts_print__("Иное число    ", tag, digest::UMAC_64);
+	::__nts_print__("Different number    ", tag, digest::UMAC_64);
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

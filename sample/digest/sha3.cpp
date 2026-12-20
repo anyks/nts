@@ -98,7 +98,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Не используем параметры приложения
 	(void) argv;
 	// Сообщение, которое хешируется
-	const char * message = "Сообщение под SHA-3 и SHAKE по FIPS 202";
+	const char * message = "Message for SHA-3 and SHAKE per FIPS 202";
 	// Место под хеш наибольшей разрядности
 	uint8_t result[64];
 	// Разрядности SHA-3
@@ -114,7 +114,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Если захешировать не удалось
 		if(!digest::sha3(KINDS[i], ::__nts_text__(message), result, size)){
 			// Печатаем отказ
-			cout << "Захешировать сообщение " << TITLES[i] << " не удалось" << endl;
+			cout << "Failed to hash the message " << TITLES[i] << "" << endl;
 			// Выходим с отказом
 			return EXIT_FAILURE;
 		}
@@ -150,26 +150,26 @@ int main(int argc, char * argv[]) noexcept {
 	// Если хеш потоком разошёлся с хешем разом
 	if(!digest::sha3(digest::sha3_t::SHA3_256, ::__nts_text__(message), result, 32) || (::memcmp(result, streamed, 32) != 0)){
 		// Печатаем отказ
-		cout << "Хеш потоком разошёлся с хешем разом" << endl;
+		cout << "Streaming hash differs from one-shot hash" << endl;
 		// Выходим с отказом
 		return EXIT_FAILURE;
 	}
 	// Печатаем хеш потока
-	::__nts_print__("SHA3-256 потоком", streamed, 32);
+	::__nts_print__("SHA3-256 streaming", streamed, 32);
 	// BLAKE2b с ключом (RFC 7693): ключ до 64 байтов, выход до 64 байтов; BLAKE2s - до 32 и 32
-	const char * key = "ключ имитовставки";
+	const char * key = "MAC key";
 	// Если BLAKE2b с ключом выработать не удалось
 	if(!digest::blake2(digest::blake_t::BLAKE2B, ::__nts_text__(key), ::__nts_text__(message), result, 64))
 		// Выходим с отказом
 		return EXIT_FAILURE;
 	// Печатаем BLAKE2b
-	::__nts_print__("BLAKE2b-512 с ключом", result, 64);
+	::__nts_print__("BLAKE2b-512 keyed", result, 64);
 	// Если BLAKE2s без ключа выработать не удалось
 	if(!digest::blake2(digest::blake_t::BLAKE2S, view_t(), ::__nts_text__(message), result, 32))
 		// Выходим с отказом
 		return EXIT_FAILURE;
 	// Печатаем BLAKE2s
-	::__nts_print__("BLAKE2s-256 без ключа", result, 32);
+	::__nts_print__("BLAKE2s-256 unkeyed", result, 32);
 	// SipHash-2-4: ключевая хеш-функция коротких меток, ключ ровно 16 байтов
 	static const uint8_t SIPKEY[16] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
 	// Метка числом

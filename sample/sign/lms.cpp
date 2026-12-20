@@ -129,14 +129,14 @@ int main(int argc, char * argv[]) noexcept {
 	// Если записи контрольного примера прочитать не удалось
 	if(key.empty() || message.empty() || signature.empty()){
 		// Выводим сообщение об отказе чтения набора
-		cout << "Прочитать набор tests/corpus/lms не удалось" << endl;
+		cout << "Failed to read the tests/corpus/lms corpus" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим начало открытого ключа контрольного примера
-	::__nts_print__("Открытый ключ      ", key.data(), 16);
+	::__nts_print__("Public key        ", key.data(), 16);
 	// Выводим начало подписи контрольного примера
-	::__nts_print__("Подпись HSS        ", signature.data(), 16);
+	::__nts_print__("HSS signature    ", signature.data(), 16);
 	/**
 	 * Проверяем подписи HSS контрольного примера
 	 *
@@ -148,12 +148,12 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!sign::lms::verify(view_t(key.data(), key.size()), view_t(message.data(), message.size()), view_t(signature.data(), signature.size()))){
 		// Выводим сообщение об отказе проверки подписи
-		cout << "Подпись контрольного примера не сошлась" << endl;
+		cout << "Reference example signature did not match" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим сообщение об успешной проверке подписи
-	cout << "Проверка подписи   : подпись HSS сошлась" << endl;
+	cout << "Signature check   : HSS signature matched" << endl;
 	// Подделанное сообщение: портим один байт
 	vector <uint8_t> forged(message);
 	// Искажаем первый байт копии
@@ -161,7 +161,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если подпись подделанного сообщения отвергнута
 	if(!sign::lms::verify(view_t(key.data(), key.size()), view_t(forged.data(), forged.size()), view_t(signature.data(), signature.size())))
 		// Выводим сообщение об отвержении подписи подделанного сообщения
-		cout << "Проверка подмены   : подпись подменённого сообщения отвергнута" << endl;
+		cout << "Tamper check        : signature of the tampered message rejected" << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

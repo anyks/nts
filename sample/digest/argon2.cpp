@@ -98,7 +98,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Не используем параметры приложения
 	(void) argv;
 	// Пароль потребителя
-	const char * password = "правильная лошадь батарея скрепка";
+	const char * password = "correct horse battery staple";
 	// Соль: свежая на каждый пароль, из энтропии
 	uint8_t salt[16];
 	// Если соль выработать не удалось
@@ -112,12 +112,12 @@ int main(int argc, char * argv[]) noexcept {
 	// Если ключ выработать не удалось: память под 64 МиБ отвечает отказом, а не падением
 	if(!digest::argon2(params, ::__nts_text__(password), view_t(salt, sizeof(salt)), view_t(), view_t(), key, sizeof(key))){
 		// Печатаем отказ
-		cout << "Выработать ключ Argon2id не удалось" << endl;
+		cout << "Failed to derive the Argon2id key" << endl;
 		// Выходим с отказом
 		return EXIT_FAILURE;
 	}
 	// Печатаем ключ
-	::__nts_print__("Ключ Argon2id (64 МиБ, t=3, p=4)", key, sizeof(key));
+	::__nts_print__("Argon2id key (64 MiB, t=3, p=4)", key, sizeof(key));
 	// Запись для хранения: параметры, соль и тег - всё, что нужно для проверки
 	digest::argon_record_t record;
 	// Устанавливаем параметры записи
@@ -133,7 +133,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Выходим с отказом
 		return EXIT_FAILURE;
 	// Печатаем строку PHC
-	cout << "Строка PHC: " << stored << endl;
+	cout << "PHC string: " << stored << endl;
 	// Проверка пароля по строке: разбираем запись обратно
 	digest::argon_record_t parsed;
 	// Если строку разобрать не удалось
@@ -149,16 +149,16 @@ int main(int argc, char * argv[]) noexcept {
 	// Сличаем теги: в настоящем хранилище - за постоянное время
 	const bool same = (::memcmp(probe, parsed.tag.data(), sizeof(probe)) == 0);
 	// Печатаем итог проверки
-	cout << "Проверка верного пароля: " << (same ? "сошлось" : "разошлось") << endl;
+	cout << "Correct password check: " << (same ? "matched" : "mismatched") << endl;
 	// Если неверный пароль дал тот же тег
-	if(digest::argon2(parsed.params, ::__nts_text__("неверный пароль"), view_t(parsed.salt.data(), parsed.salt.size()), view_t(), view_t(), probe, sizeof(probe)) && (::memcmp(probe, parsed.tag.data(), sizeof(probe)) == 0)){
+	if(digest::argon2(parsed.params, ::__nts_text__("wrong password"), view_t(parsed.salt.data(), parsed.salt.size()), view_t(), view_t(), probe, sizeof(probe)) && (::memcmp(probe, parsed.tag.data(), sizeof(probe)) == 0)){
 		// Печатаем отказ
-		cout << "Неверный пароль сошёлся - так быть не должно" << endl;
+		cout << "Wrong password matched - this must not happen" << endl;
 		// Выходим с отказом
 		return EXIT_FAILURE;
 	}
 	// Печатаем итог проверки неверного пароля
-	cout << "Проверка неверного пароля: разошлось" << endl;
+	cout << "Wrong password check: mismatched" << endl;
 	// Затираем ключ и теги
 	sys::wipe(key, sizeof(key));
 	sys::wipe(probe, sizeof(probe));

@@ -100,18 +100,18 @@ int main(int argc, char * argv[]) noexcept {
 	// Не используем параметры приложения
 	(void) argv;
 	// Хешируемое сообщение образца
-	const char * message = "Сообщение, которое требуется захешировать";
+	const char * message = "The message to be hashed";
 	// Место, в которое помещается хеш
 	uint8_t result[digest::RIPEMD160];
 	// Хешируем сообщения разом
 	if(!digest::ripemd160(::__nts_text__(message), result, sizeof(result))){
 		// Выводим сообщение об отказе хеширования
-		cout << "Захешировать сообщение не удалось" << endl;
+		cout << "Failed to hash the message" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим хеш сообщения
-	::__nts_print__("Хеш разом         ", result, sizeof(result));
+	::__nts_print__("One-shot hash     ", result, sizeof(result));
 	// Объект хеширования сообщения потоком
 	digest::ripemd_t ripemd;
 	/**
@@ -127,7 +127,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Завершаем хеширования сообщения
 	ripemd.finish(result, sizeof(result));
 	// Выводим хеш сообщения, захешированного потоком
-	::__nts_print__("Хеш потоком       ", result, sizeof(result));
+	::__nts_print__("Streaming hash    ", result, sizeof(result));
 	// Объект хеширования выбором алгоритма
 	digest::hasher_t hasher(digest::hash_t::RIPEMD160);
 	// Подаём сообщения хешированию выбором алгоритма
@@ -135,18 +135,18 @@ int main(int argc, char * argv[]) noexcept {
 	// Завершаем хеширования сообщения выбором алгоритма
 	hasher.finish(result, sizeof(result));
 	// Выводим хеш сообщения, захешированного выбором алгоритма
-	::__nts_print__("Хеш выбором       ", result, sizeof(result));
+	::__nts_print__("Selective hash    ", result, sizeof(result));
 	// Ключ выработки имитовставки образца
-	const char * secret = "ключ выработки имитовставки";
+	const char * secret = "the MAC derivation key";
 	// Вырабатываем имитовставки сообщения
 	if(!digest::hmac(digest::hash_t::RIPEMD160, ::__nts_text__(secret), ::__nts_text__(message), result, sizeof(result))){
 		// Выводим сообщение об отказе выработки имитовставки
-		cout << "Выработать имитовставку не удалось" << endl;
+		cout << "Failed to produce the MAC" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим имитовставку сообщения
-	::__nts_print__("Имитовставка HMAC ", result, sizeof(result));
+	::__nts_print__("HMAC MAC ", result, sizeof(result));
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

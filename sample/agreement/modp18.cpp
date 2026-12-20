@@ -96,12 +96,12 @@ int main(int argc, char * argv[]) noexcept {
 	// Если модуль группы modp18 не найден
 	if(prime.data == nullptr){
 		// Выводим сообщение об отказе получения модуля
-		cout << "Получить модуль modp18 не удалось" << endl;
+		cout << "Failed to obtain the modp18 modulus" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим длину модуля группы modp18
-	cout << "Модуль modp18      : " << prime.size << " байтов (" << (prime.size * 8) << " разрядов)" << endl;
+	cout << "modp18 modulus     : " << prime.size << " bytes (" << (prime.size * 8) << " bits)" << endl;
 	// Длина секретного показателя группы modp18 - как у ffdhe8192
 	const size_t length = agreement::exponent3526(18);
 	// Секретные показатели и открытые ключи обеих сторон
@@ -115,19 +115,19 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!agreement::pairffdhe(prime, generator, length, secretA.data(), keyA.data())){
 		// Выводим сообщение об отказе порождения пары
-		cout << "Породить пару первой стороны не удалось" << endl;
+		cout << "Failed to generate the first party key pair" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Порождаем пары ключей второй стороны
 	if(!agreement::pairffdhe(prime, generator, length, secretB.data(), keyB.data())){
 		// Выводим сообщение об отказе порождения пары
-		cout << "Породить пару второй стороны не удалось" << endl;
+		cout << "Failed to generate the second party key pair" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим начало открытого ключа первой стороны
-	::__nts_print__("Открытый ключ A    ", keyA.data(), 16);
+	::__nts_print__("Public key A    ", keyA.data(), 16);
 	// Общие значения у первой и у второй стороны
 	vector <uint8_t> sharedA(prime.size), sharedB(prime.size);
 	/**
@@ -140,29 +140,29 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!agreement::ffdhe(prime, generator, view_t(secretA.data(), secretA.size()), view_t(keyB.data(), keyB.size()), sharedA.data())){
 		// Выводим сообщение об отказе выработки общего значения
-		cout << "Выработать общее значение первой стороны не удалось" << endl;
+		cout << "Failed to produce the first party's shared value" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Вырабатываем общего значения второй стороной
 	if(!agreement::ffdhe(prime, generator, view_t(secretB.data(), secretB.size()), view_t(keyA.data(), keyA.size()), sharedB.data())){
 		// Выводим сообщение об отказе выработки общего значения
-		cout << "Выработать общее значение второй стороны не удалось" << endl;
+		cout << "Failed to produce the second party's shared value" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим начала общих значений сторон
-	::__nts_print__("Общее значение A   ", sharedA.data(), 16);
-	::__nts_print__("Общее значение B   ", sharedB.data(), 16);
+	::__nts_print__("Shared value A   ", sharedA.data(), 16);
+	::__nts_print__("Shared value B   ", sharedB.data(), 16);
 	// Если общие значения сторон разошлись
 	if(::memcmp(sharedA.data(), sharedB.data(), sharedA.size()) != 0){
 		// Выводим сообщение о расхождении общих значений
-		cout << "Общие значения сторон разошлись" << endl;
+		cout << "The parties' shared values mismatched" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим сообщение о совпадении общих значений
-	cout << "Общий секрет       : значения сторон сошлись" << endl;
+	cout << "Shared secret       : parties' values matched" << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

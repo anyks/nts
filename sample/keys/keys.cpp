@@ -138,7 +138,7 @@ namespace {
 			// Если знак завершает строку
 			lines += ((text[i] == '\n') ? 1 : 0);
 		// Выводим первую строку, число строк тела и последнюю строку
-		cout << title << text.substr(0, first) << " … " << (lines - 2) << " строк … " << text.substr(last + 1, text.size() - last - 2) << " (" << text.size() << " байт)" << endl;
+		cout << title << text.substr(0, first) << " … " << (lines - 2) << " lines … " << text.substr(last + 1, text.size() - last - 2) << " (" << text.size() << " bytes)" << endl;
 	}
 	/**
 	 * @brief Функция подписи сообщения ключом ECDSA и проверки её открытым ключом
@@ -150,7 +150,7 @@ namespace {
 	 */
 	bool __nts_ecdsa__(const keys::key_t & secret, const keys::key_t & opened) noexcept {
 		// Подписываемое сообщение
-		const string message = "Сообщение, подписываемое разобранным ключом ECDSA";
+		const string message = "Message signed with the parsed ECDSA key";
 		// Хеш сообщения
 		uint8_t digest[32];
 		// Если хеш сообщения выработать не удалось
@@ -186,7 +186,7 @@ namespace {
 			// Выводим отрицательный результат - открытый ключ не установлен
 			return false;
 		// Выводим подпись
-		cout << "Подпись ECDSA       : " << raw.size() << " байт парой чисел, " << der.size() << " байт в кодировке DER, проверка открытым ключом " << (verifier.check(view_t(digest, sizeof(digest)), view_t(raw.data(), raw.size())) ? "сошлась" : "не сошлась") << endl;
+		cout << "ECDSA signature     : " << raw.size() << " bytes as a number pair, " << der.size() << " bytes in DER encoding, public key verification " << (verifier.check(view_t(digest, sizeof(digest)), view_t(raw.data(), raw.size())) ? "matched" : "did not match") << endl;
 		// Портим хеш
 		digest[0] ^= 0x01;
 		// Выводим итог проверки порченого хеша
@@ -208,24 +208,24 @@ int main(int argc, char * argv[]) noexcept {
 	// Не используем параметры приложения
 	(void) argv;
 	// Выводим заголовок первого прогона
-	cout << "== Ключ ECDSA на кривой P-256 ==" << endl;
+	cout << "== ECDSA key on the P-256 curve ==" << endl;
 	// Выработанный ключ
 	keys::key_t made;
 	// Если ключ выработать не удалось
 	if(!__nts_produce__(made)){
 		// Выводим сообщение об отказе выработки
-		cout << "Выработать ключ ECDSA не удалось" << endl;
+		cout << "Failed to produce the ECDSA key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим выработанный ключ
-	cout << "Выработан           : секретный скаляр " << made.d.size() << " байт, открытая точка x " << made.x.size() << " и y " << made.y.size() << " байт" << endl;
+	cout << "Produced            : secret scalar " << made.d.size() << " bytes, public point x " << made.x.size() << " and y " << made.y.size() << " bytes" << endl;
 	// Запись PrivateKeyInfo
 	vector <uint8_t> pkcs8;
 	// Если запись PrivateKeyInfo составить не удалось: точка ложится в запись по RFC 5915
 	if(keys::encodePrivateKeyInfo(made, pkcs8) != keys::error_t::NONE){
 		// Выводим сообщение об отказе записи
-		cout << "Записать PrivateKeyInfo не удалось" << endl;
+		cout << "Failed to write PrivateKeyInfo" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -234,25 +234,25 @@ int main(int argc, char * argv[]) noexcept {
 	// Если запись PrivateKeyInfo разобрать не удалось
 	if(keys::decodePrivateKeyInfo(view_t(pkcs8.data(), pkcs8.size()), secret) != keys::error_t::NONE){
 		// Выводим сообщение об отказе разбора
-		cout << "Разобрать PrivateKeyInfo не удалось" << endl;
+		cout << "Failed to parse PrivateKeyInfo" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Если разобранный ключ разошёлся с выработанным
 	if((secret.kind != keys::kind_t::EC) || (secret.oid != made.oid) || (secret.d != made.d) || (secret.x.size() != 32) || (secret.y.size() != 32)){
 		// Выводим сообщение о расхождении
-		cout << "Разобранный ключ разошёлся с выработанным" << endl;
+		cout << "Parsed key differs from the produced one" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим итог записи и разбора
-	cout << "PrivateKeyInfo      : " << pkcs8.size() << " байт DER, разобран обратно: кривая " << secret.oid << ", скаляр сошёлся, точка выведена (x " << secret.x.size() << ", y " << secret.y.size() << " байт)" << endl;
+	cout << "PrivateKeyInfo      : " << pkcs8.size() << " bytes DER, parsed back: curve " << secret.oid << ", scalar matched, point derived (x " << secret.x.size() << ", y " << secret.y.size() << " bytes)" << endl;
 	// Запись SubjectPublicKeyInfo
 	vector <uint8_t> spki;
 	// Если запись SubjectPublicKeyInfo составить не удалось
 	if(keys::encodeSubjectPublicKeyInfo(secret, spki) != keys::error_t::NONE){
 		// Выводим сообщение об отказе записи
-		cout << "Записать SubjectPublicKeyInfo не удалось" << endl;
+		cout << "Failed to write SubjectPublicKeyInfo" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -261,31 +261,31 @@ int main(int argc, char * argv[]) noexcept {
 	// Если запись SubjectPublicKeyInfo разобрать не удалось
 	if((keys::decodeSubjectPublicKeyInfo(view_t(spki.data(), spki.size()), opened) != keys::error_t::NONE) || opened.secret() || (opened.x != secret.x) || (opened.y != secret.y)){
 		// Выводим сообщение об отказе разбора
-		cout << "Разобрать SubjectPublicKeyInfo не удалось" << endl;
+		cout << "Failed to parse SubjectPublicKeyInfo" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим итог записи открытого ключа
-	cout << "SubjectPublicKeyInfo: " << spki.size() << " байт DER, секретной части нет, точка сошлась" << endl;
+	cout << "SubjectPublicKeyInfo: " << spki.size() << " bytes DER, no secret part, point matched" << endl;
 	// Запись PrivateKeyInfo из открытого ключа: секретной части нет
 	vector <uint8_t> refused;
 	// Выводим итог: запись секретного ключа из открытого отвергается
-	cout << "PKCS #8 из открытого: отказ " << keys::name(keys::encodePrivateKeyInfo(opened, refused)) << endl;
+	cout << "PKCS #8 from public: error " << keys::name(keys::encodePrivateKeyInfo(opened, refused)) << endl;
 	// Если подпись разобранным ключом не сошлась
 	if(!__nts_ecdsa__(secret, opened)){
 		// Выводим сообщение об отказе подписи
-		cout << "Подпись разобранным ключом не сошлась" << endl;
+		cout << "Signature with the parsed key did not match" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим заголовок прогона с обёрткой PEM
-	cout << endl << "== Обёртка PEM: открытая и зашифрованная паролем ==" << endl;
+	cout << endl << "== PEM wrapper: plain and password-encrypted ==" << endl;
 	// Текст записи PEM
 	string text;
 	// Если запись PEM секретного ключа составить не удалось
 	if(keys::encode(secret, keys::container_t::PRIVATE, text) != keys::error_t::NONE){
 		// Выводим сообщение об отказе записи
-		cout << "Записать ключ в PEM не удалось" << endl;
+		cout << "Failed to write the key in PEM" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -296,25 +296,25 @@ int main(int argc, char * argv[]) noexcept {
 	// Если запись PEM разобрать не удалось
 	if((keys::decode(text, view_t(), again) != keys::error_t::NONE) || (again.d != secret.d)){
 		// Выводим сообщение об отказе разбора
-		cout << "Разобрать ключ из PEM не удалось" << endl;
+		cout << "Failed to parse the key from PEM" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Если запись PEM открытого ключа составить не удалось
 	if(keys::encode(opened, keys::container_t::PUBLIC, text) != keys::error_t::NONE){
 		// Выводим сообщение об отказе записи
-		cout << "Записать открытый ключ в PEM не удалось" << endl;
+		cout << "Failed to write the public key in PEM" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим запись PEM открытого ключа
 	__nts_glance__("PUBLIC KEY          : ", text);
 	// Пароль зашифрованной записи: последовательность октетов без преобразования
-	string password = "Пароль-123";
+	string password = "Password-123";
 	// Если зашифрованную запись PEM составить не удалось: AES-256-CBC, PBKDF2 на 2048 оборотов
 	if(keys::encode(secret, keys::container_t::ENCRYPTED, text, view_t(reinterpret_cast <const uint8_t *> (password.data()), password.size())) != keys::error_t::NONE){
 		// Выводим сообщение об отказе записи
-		cout << "Записать зашифрованный ключ в PEM не удалось" << endl;
+		cout << "Failed to write the encrypted key in PEM" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -325,29 +325,29 @@ int main(int argc, char * argv[]) noexcept {
 	// Если зашифрованную запись паролем разобрать не удалось
 	if((keys::decode(text, view_t(reinterpret_cast <const uint8_t *> (password.data()), password.size()), unsealed) != keys::error_t::NONE) || (unsealed.d != secret.d)){
 		// Выводим сообщение об отказе разбора
-		cout << "Разобрать зашифрованный ключ паролем не удалось" << endl;
+		cout << "Failed to parse the encrypted key with the password" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим итог разбора паролем
-	cout << "Паролем             : разобран, скаляр сошёлся" << endl;
+	cout << "With password       : parsed, scalar matched" << endl;
 	// Неверный пароль
-	const string wrong = "Пароль-124";
+	const string wrong = "Password-124";
 	// Разбор неверным паролем
 	const keys::error_t outcome = keys::decode(text, view_t(reinterpret_cast <const uint8_t *> (wrong.data()), wrong.size()), unsealed);
 	// Если неверный пароль подошёл
 	if(outcome != keys::error_t::PASSWORD){
 		// Выводим сообщение о расхождении
-		cout << "Неверный пароль не отвергнут: " << keys::name(outcome) << endl;
+		cout << "Wrong password not rejected: " << keys::name(outcome) << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим итог разбора неверным паролем
-	cout << "Неверным паролем    : отказ " << keys::name(outcome) << " - опознан по дополнению и устройству записи" << endl;
+	cout << "With wrong password : error " << keys::name(outcome) << " - detected by padding and record structure" << endl;
 	// Затираем пароль: он больше не нужен
 	sys::wipe(password);
 	// Выводим заголовок прогона Ed25519
-	cout << endl << "== Ключ Ed25519 (RFC 8410) ==" << endl;
+	cout << endl << "== Ed25519 key (RFC 8410) ==" << endl;
 	// Примитив подписи Ed25519
 	sign::ed25519_t signer;
 	// Выработанный ключ Ed25519
@@ -357,7 +357,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если зерно выработать не удалось
 	if(!signer.generate(edwards.d.data(), edwards.d.size())){
 		// Выводим сообщение об отказе выработки
-		cout << "Выработать ключ Ed25519 не удалось" << endl;
+		cout << "Failed to produce the Ed25519 key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -370,38 +370,38 @@ int main(int argc, char * argv[]) noexcept {
 	// Если запись составить либо разобрать не удалось
 	if((keys::encodePrivateKeyInfo(edwards, seed) != keys::error_t::NONE) || (keys::decodePrivateKeyInfo(view_t(seed.data(), seed.size()), parsed) != keys::error_t::NONE) || (parsed.d != edwards.d) || (parsed.key.size() != sign::ed25519_t::KEY_SIZE)){
 		// Выводим сообщение об отказе
-		cout << "Записать и разобрать ключ Ed25519 не удалось" << endl;
+		cout << "Failed to write and parse the Ed25519 key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим итог записи: зерно в 32 байта внутри обёртки
-	cout << "PrivateKeyInfo      : " << seed.size() << " байт DER, зерно " << parsed.d.size() << " байт, открытый ключ выведен (" << parsed.key.size() << " байт)" << endl;
+	cout << "PrivateKeyInfo      : " << seed.size() << " bytes DER, seed " << parsed.d.size() << " bytes, public key derived (" << parsed.key.size() << " bytes)" << endl;
 	// Примитив проверки, заряженный разобранным ключом
 	sign::ed25519_t verifier;
 	// Если разобранный ключ в примитив установить не удалось
 	if(!parsed.load(verifier)){
 		// Выводим сообщение об отказе установки
-		cout << "Установить разобранный ключ Ed25519 не удалось" << endl;
+		cout << "Failed to set the parsed Ed25519 key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Подписываемое сообщение
-	const string message = "Сообщение, подписываемое ключом Ed25519";
+	const string message = "Message signed with the Ed25519 key";
 	// Подпись сообщения
 	uint8_t signature[sign::ed25519_t::SIGNATURE_SIZE];
 	// Если подпись выработать не удалось
 	if(!verifier.make(view_t(reinterpret_cast <const uint8_t *> (message.data()), message.size()), signature)){
 		// Выводим сообщение об отказе подписи
-		cout << "Выработать подпись Ed25519 не удалось" << endl;
+		cout << "Failed to produce the Ed25519 signature" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим итог подписи: проверяется тем же примитивом, ибо открытый ключ в нём есть
-	cout << "Подпись Ed25519     : " << sizeof(signature) << " байт, проверка " << (verifier.check(view_t(reinterpret_cast <const uint8_t *> (message.data()), message.size()), view_t(signature, sizeof(signature))) ? "сошлась" : "не сошлась") << endl;
+	cout << "Ed25519 signature   : " << sizeof(signature) << " bytes, verification " << (verifier.check(view_t(reinterpret_cast <const uint8_t *> (message.data()), message.size()), view_t(signature, sizeof(signature))) ? "matched" : "did not match") << endl;
 	// Если запись PEM ключа Ed25519 составить не удалось
 	if(keys::encode(parsed, keys::container_t::PRIVATE, text) != keys::error_t::NONE){
 		// Выводим сообщение об отказе записи
-		cout << "Записать ключ Ed25519 в PEM не удалось" << endl;
+		cout << "Failed to write the Ed25519 key in PEM" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -414,7 +414,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Сброс ключа Ed25519
 	edwards.clear();
 	// Выводим итог сброса
-	cout << "Сброс ключей        : секретные составляющие затёрты, скаляр " << secret.d.size() << " байт" << endl;
+	cout << "Key reset           : secret components wiped, scalar " << secret.d.size() << " bytes" << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

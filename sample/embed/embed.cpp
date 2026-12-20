@@ -117,14 +117,14 @@ int main(int argc, char * argv[]) noexcept {
 		// Кладём очередной байт
 		material.data()[i] = static_cast <uint8_t> (0x40 + i);
 	// Соль вывода: открытая, лежит рядом с материалом
-	const char * salt = "соль укладки";
+	const char * salt = "embedding salt";
 	/**
 	 * Связка с образом: хеш участка образа, который нельзя менять, не меняя ключа; здесь
 	 * участок условный, у настоящего приложения - код и данные носителя
 	 */
 	uint8_t context[32];
 	// Если хеш участка образа вычислить не удалось
-	if(!digest::hash(digest::hash_t::SHA256, ::__nts_text__("участок образа: код носителя"), context, sizeof(context)))
+	if(!digest::hash(digest::hash_t::SHA256, ::__nts_text__("image region: carrier code"), context, sizeof(context)))
 		// Выходим с отказом
 		return EXIT_FAILURE;
 	// Версия ключа: смена версии даёт иной ключ из того же материала
@@ -138,12 +138,12 @@ int main(int argc, char * argv[]) noexcept {
 	// Если ключ вывести не удалось
 	if(!embed::key(digest::hash_t::SHA256, view_t(material.data(), material.size()), ::__nts_text__(salt), view_t(context, sizeof(context)), version, key.data(), key.size())){
 		// Печатаем отказ
-		cout << "Вывести ключ из материала не удалось" << endl;
+		cout << "Failed to derive the key from material" << endl;
 		// Выходим с отказом
 		return EXIT_FAILURE;
 	}
 	// Печатаем ключ
-	::__nts_print__("Ключ из материала (версия 1)", key.data(), key.size());
+	::__nts_print__("Key from material (version 1)", key.data(), key.size());
 	// Ключ следующей версии из того же материала
 	uint8_t next[32];
 	// Если ключ вывести не удалось
@@ -151,11 +151,11 @@ int main(int argc, char * argv[]) noexcept {
 		// Выходим с отказом
 		return EXIT_FAILURE;
 	// Печатаем ключ
-	::__nts_print__("Ключ из материала (версия 2)", next, sizeof(next));
+	::__nts_print__("Key from material (version 2)", next, sizeof(next));
 	// Хеш подменённого участка образа
 	uint8_t tampered[32];
 	// Если хеш подменённого участка вычислить не удалось
-	if(!digest::hash(digest::hash_t::SHA256, ::__nts_text__("участок образа: код носителя, подправленный"), tampered, sizeof(tampered)))
+	if(!digest::hash(digest::hash_t::SHA256, ::__nts_text__("image region: carrier code, tampered"), tampered, sizeof(tampered)))
 		// Выходим с отказом
 		return EXIT_FAILURE;
 	// Ключ по подменённому участку
@@ -165,7 +165,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Выходим с отказом
 		return EXIT_FAILURE;
 	// Печатаем итог подмены
-	cout << "Подмена участка образа даёт иной ключ: " << ((::memcmp(foreign, key.data(), sizeof(foreign)) != 0) ? "да" : "нет") << endl;
+	cout << "Tampering with the image region yields a different key: " << ((::memcmp(foreign, key.data(), sizeof(foreign)) != 0) ? "yes" : "no") << endl;
 	/**
 	 * Второй путь: ключ из пароля растяжением Argon2id - версия и связка идут в связанные
 	 * данные; память уменьшена до 8 МиБ ради скорости образца, у приложения - 64 МиБ
@@ -174,14 +174,14 @@ int main(int argc, char * argv[]) noexcept {
 	// Ключ из пароля
 	uint8_t stretched[32];
 	// Если ключ вывести не удалось
-	if(!embed::secret(params, ::__nts_text__("правильная лошадь батарея скрепка"), ::__nts_text__(salt), view_t(context, sizeof(context)), version, stretched, sizeof(stretched))){
+	if(!embed::secret(params, ::__nts_text__("correct horse battery staple"), ::__nts_text__(salt), view_t(context, sizeof(context)), version, stretched, sizeof(stretched))){
 		// Печатаем отказ
-		cout << "Вывести ключ из пароля не удалось" << endl;
+		cout << "Failed to derive the key from the password" << endl;
 		// Выходим с отказом
 		return EXIT_FAILURE;
 	}
 	// Печатаем ключ
-	::__nts_print__("Ключ из пароля (Argon2id, 8 МиБ)", stretched, sizeof(stretched));
+	::__nts_print__("Key from password (Argon2id, 8 MiB)", stretched, sizeof(stretched));
 	// Затираем ключи, жившие на стеке
 	sys::wipe(next, sizeof(next));
 	sys::wipe(foreign, sizeof(foreign));

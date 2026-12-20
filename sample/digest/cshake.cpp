@@ -98,7 +98,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Не используем параметры приложения
 	(void) argv;
 	// Хешируемое сообщение образца
-	const char * message = "Сообщение, которое требуется захешировать";
+	const char * message = "The message to be hashed";
 	// Место, в которое помещается выход функции в тридцать два байта
 	uint8_t result[32];
 	/**
@@ -108,20 +108,20 @@ int main(int argc, char * argv[]) noexcept {
 	 *       меткой даёт иной выход, и связать их между собою нельзя
 	 *
 	 */
-	if(!digest::cshake(digest::sha3_t::SHAKE128, ::__nts_text__(message), ::__nts_text__("метка назначения"), view_t(), result, sizeof(result))){
+	if(!digest::cshake(digest::sha3_t::SHAKE128, ::__nts_text__(message), ::__nts_text__("destination tag"), view_t(), result, sizeof(result))){
 		// Выводим сообщение об отказе хеширования
-		cout << "Захешировать сообщение не удалось" << endl;
+		cout << "Failed to hash the message" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим выход функции cSHAKE128
-	::__nts_print__("cSHAKE128 метка", result, sizeof(result));
+	::__nts_print__("cSHAKE128 tag", result, sizeof(result));
 	// Хешируем того же сообщения с иной меткой назначения
-	digest::cshake(digest::sha3_t::SHAKE128, ::__nts_text__(message), ::__nts_text__("иная метка"), view_t(), result, sizeof(result));
+	digest::cshake(digest::sha3_t::SHAKE128, ::__nts_text__(message), ::__nts_text__("different tag"), view_t(), result, sizeof(result));
 	// Выводим выход функции cSHAKE128 с иной меткой
-	::__nts_print__("cSHAKE128 иная ", result, sizeof(result));
+	::__nts_print__("cSHAKE128 different ", result, sizeof(result));
 	// Ключ выработки имитовставки образца
-	const char * secret = "ключ выработки имитовставки";
+	const char * secret = "the MAC derivation key";
 	/**
 	 * Вырабатываем имитовставки сообщения функцией KMAC128
 	 *
@@ -131,12 +131,12 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!digest::kmac(digest::sha3_t::SHAKE128, ::__nts_text__(secret), ::__nts_text__(message), view_t(), result, sizeof(result))){
 		// Выводим сообщение об отказе выработки имитовставки
-		cout << "Выработать имитовставку не удалось" << endl;
+		cout << "Failed to produce the MAC" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим имитовставку сообщения
-	::__nts_print__("Имитовставка KMAC", result, sizeof(result));
+	::__nts_print__("KMAC MAC", result, sizeof(result));
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

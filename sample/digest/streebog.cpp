@@ -99,7 +99,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Не используем параметры приложения
 	(void) argv;
 	// Хешируемое сообщение образца
-	const char * message = "Сообщение, которое требуется захешировать";
+	const char * message = "The message to be hashed";
 	// Место, в которое помещается хеш длиной 256 разрядов
 	uint8_t result[64];
 	/**
@@ -112,20 +112,20 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!digest::streebog(digest::type_t::SHORT, ::__nts_text__(message), result, 32)){
 		// Выводим сообщение об отказе хеширования
-		cout << "Захешировать сообщение не удалось" << endl;
+		cout << "Failed to hash the message" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим хеш сообщения длиной 256 разрядов
-	::__nts_print__("Хеш 256 строкой байтов", result, 32);
+	::__nts_print__("Hash 256 as byte string", result, 32);
 	// Хешируем сообщения записью вектором
 	digest::streebog(digest::type_t::SHORT, ::__nts_text__(message), result, 32, digest::order_t::VECTOR);
 	// Выводим хеш сообщения записью вектором
-	::__nts_print__("Хеш 256 вектором     ", result, 32);
+	::__nts_print__("Hash 256 as vector    ", result, 32);
 	// Хешируем сообщения хешем длиной 512 разрядов
 	digest::streebog(digest::type_t::LONG, ::__nts_text__(message), result, 64);
 	// Выводим хеш сообщения длиной 512 разрядов
-	::__nts_print__("Хеш 512 строкой байтов", result, 64);
+	::__nts_print__("Hash 512 as byte string", result, 64);
 	// Объект хеширования сообщения потоком
 	digest::streebog_t hash(digest::type_t::SHORT);
 	/**
@@ -141,18 +141,18 @@ int main(int argc, char * argv[]) noexcept {
 	// Завершаем хеширования сообщения
 	hash.finish(result, 32);
 	// Выводим хеш сообщения, захешированного потоком
-	::__nts_print__("Хеш 256 потоком      ", result, 32);
+	::__nts_print__("Hash 256 streaming    ", result, 32);
 	// Ключ выработки имитовставки образца
-	const char * secret = "ключ выработки имитовставки";
+	const char * secret = "the MAC derivation key";
 	// Вырабатываем имитовставки сообщения
 	if(!digest::hmac(digest::type_t::SHORT, ::__nts_text__(secret), ::__nts_text__(message), result, 32)){
 		// Выводим сообщение об отказе выработки имитовставки
-		cout << "Выработать имитовставку не удалось" << endl;
+		cout << "Failed to produce the MAC" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим имитовставку сообщения
-	::__nts_print__("Имитовставка HMAC    ", result, 32);
+	::__nts_print__("HMAC MAC             ", result, 32);
 	/**
 	 * Вырабатываем производного ключа
 	 *
@@ -160,14 +160,14 @@ int main(int argc, char * argv[]) noexcept {
 	 *       меткой даёт иной производный ключ, и связать их между собою нельзя
 	 *
 	 */
-	if(!digest::kdf(::__nts_text__(secret), ::__nts_text__("метка назначения"), ::__nts_text__("затравка"), result)){
+	if(!digest::kdf(::__nts_text__(secret), ::__nts_text__("destination tag"), ::__nts_text__("seed"), result)){
 		// Выводим сообщение об отказе выработки производного ключа
-		cout << "Выработать производный ключ не удалось" << endl;
+		cout << "Failed to derive the key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим выработанный производный ключ
-	::__nts_print__("Производный ключ     ", result, digest::KDF_KEY);
+	::__nts_print__("Derived key          ", result, digest::KDF_KEY);
 	// Место, в которое помещается порождённая последовательность
 	uint8_t sequence[80];
 	/**
@@ -177,14 +177,14 @@ int main(int argc, char * argv[]) noexcept {
 	 *       длиной в хеш, пока не наберётся требуемого
 	 *
 	 */
-	if(!digest::prf(digest::type_t::SHORT, ::__nts_text__(secret), ::__nts_text__("метка"), ::__nts_text__("затравка"), sequence, sizeof(sequence))){
+	if(!digest::prf(digest::type_t::SHORT, ::__nts_text__(secret), ::__nts_text__("tag"), ::__nts_text__("seed"), sequence, sizeof(sequence))){
 		// Выводим сообщение об отказе выработки последовательности
-		cout << "Выработать последовательность не удалось" << endl;
+		cout << "Failed to produce the sequence" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим порождённую последовательность длиной в восемьдесят байтов
-	::__nts_print__("Последовательность   ", sequence, sizeof(sequence));
+	::__nts_print__("Sequence             ", sequence, sizeof(sequence));
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

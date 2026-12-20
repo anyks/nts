@@ -167,7 +167,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если запись сертификата не прочитана
 	if(der.empty()){
 		// Выводим сообщение об отказе чтения сертификата
-		cout << "Прочитать сертификат набора не удалось" << endl;
+		cout << "Failed to read the corpus certificate" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -176,7 +176,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Разбираем эталонного сертификата
 	if(reference.parse(view_t(der.data(), der.size())) != x509::error_t::NONE){
 		// Выводим сообщение об отказе разбора сертификата
-		cout << "Разобрать сертификат не удалось" << endl;
+		cout << "Failed to parse the certificate" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -185,7 +185,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Готовим ключа владельца из записи набора
 	if(!::__nts_signer__("leaf-rsa.key", signer)){
 		// Выводим сообщение об отказе подготовки ключа
-		cout << "Подготовить секретный ключ не удалось" << endl;
+		cout << "Failed to prepare the secret key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -213,32 +213,32 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(x509::issueSelfSigned(reference.subjects(), reference.key(), signer, digest::hash_t::SHA256, view_t(serial, sizeof(serial)), 1767225600, 1893456000, extensions, issued) != x509::error_t::NONE){
 		// Выводим сообщение об отказе выпуска сертификата
-		cout << "Выпустить самоподписанный сертификат не удалось" << endl;
+		cout << "Failed to issue a self-signed certificate" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим размер записи выпущенного сертификата
-	cout << "Самоподписанный    : " << issued.size() << " байтов" << endl;
+	cout << "Self-signed         : " << issued.size() << " bytes" << endl;
 	// Разбираемый выпущенный сертификат
 	x509::certificate_t self;
 	// Разбираем выпущенного сертификата обратно
 	if(self.parse(view_t(issued.data(), issued.size())) != x509::error_t::NONE){
 		// Выводим сообщение об отказе разбора выпущенного сертификата
-		cout << "Разобрать выпущенный сертификат не удалось" << endl;
+		cout << "Failed to parse the issued certificate" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим порядковый номер выпущенного сертификата
-	::__nts_print__("Порядковый номер   ", self.number().data, self.number().size);
+	::__nts_print__("Serial number   ", self.number().data, self.number().size);
 	// Проверяем подписи самоподписанного сертификата его же ключом
 	if(x509::verify(self, self.key()) != x509::error_t::NONE){
 		// Выводим сообщение о несошедшейся подписи
-		cout << "Проверка самоподписи: подпись не сошлась" << endl;
+		cout << "Self-signature check: signature did not match" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим сообщение об успешной проверке самоподписи
-	cout << "Проверка самоподписи: подпись сошлась" << endl;
+	cout << "Self-signature check: signature matched" << endl;
 	// Тело записи запроса владельца
 	const vector <uint8_t> requestDer = ::body(::corpus("leaf-rsa.csr"));
 	// Разбираемый запрос владельца
@@ -246,14 +246,14 @@ int main(int argc, char * argv[]) noexcept {
 	// Если запрос не прочитан либо не разобран
 	if(requestDer.empty() || (request.parse(view_t(requestDer.data(), requestDer.size())) != x509::error_t::NONE)){
 		// Выводим сообщение об отказе разбора запроса
-		cout << "Разобрать запрос набора не удалось" << endl;
+		cout << "Failed to parse the corpus request" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Проверяем подписи запроса ключом самого запроса
 	if(x509::verify(request, request.key()) != x509::error_t::NONE){
 		// Выводим сообщение о несошедшейся подписи запроса
-		cout << "Подпись запроса не сошлась" << endl;
+		cout << "Request signature did not match" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -264,7 +264,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если сертификат издателя не прочитан либо не разобран
 	if(caDer.empty() || (issuerCert.parse(view_t(caDer.data(), caDer.size())) != x509::error_t::NONE)){
 		// Выводим сообщение об отказе разбора сертификата издателя
-		cout << "Разобрать сертификат издателя не удалось" << endl;
+		cout << "Failed to parse the issuer certificate" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -273,7 +273,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Готовим ключа издателя из записи набора
 	if(!::__nts_signer__("ca-rsa.key", issuer)){
 		// Выводим сообщение об отказе подготовки ключа издателя
-		cout << "Подготовить ключ издателя не удалось" << endl;
+		cout << "Failed to prepare the issuer key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -291,18 +291,18 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(x509::issueByCA(request, issuerCert.subjects(), issuer, digest::hash_t::SHA256, view_t(number, sizeof(number)), 1767225600, 1893456000, vector <x509::extension_t> (), signed_) != x509::error_t::NONE){
 		// Выводим сообщение об отказе выпуска сертификата
-		cout << "Выпустить сертификат подписью издателя не удалось" << endl;
+		cout << "Failed to issue a certificate with the issuer signature" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим размер записи выданного издателем сертификата
-	cout << "Подписан издателем : " << signed_.size() << " байтов" << endl;
+	cout << "Signed by issuer    : " << signed_.size() << " bytes" << endl;
 	// Разбираемый выданный сертификат
 	x509::certificate_t certificate;
 	// Разбираем выданного сертификата обратно
 	if(certificate.parse(view_t(signed_.data(), signed_.size())) != x509::error_t::NONE){
 		// Выводим сообщение об отказе разбора выданного сертификата
-		cout << "Разобрать выданный сертификат не удалось" << endl;
+		cout << "Failed to parse the issued certificate" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -311,16 +311,16 @@ int main(int argc, char * argv[]) noexcept {
 	// Собираем запись имени издателя
 	if(x509::text(certificate.issuers(), name) == x509::error_t::NONE)
 		// Выводим имя издателя выданного сертификата
-		cout << "Издатель           : " << name << endl;
+		cout << "Issuer              : " << name << endl;
 	// Проверяем подписи выданного сертификата ключом издателя
 	if(x509::verify(certificate, issuerCert.key()) != x509::error_t::NONE){
 		// Выводим сообщение о несошедшейся подписи
-		cout << "Проверка издателя  : подпись не сошлась" << endl;
+		cout << "Issuer check       : signature did not match" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим сообщение об успешной проверке подписи издателя
-	cout << "Проверка издателя  : подпись сошлась" << endl;
+	cout << "Issuer check       : signature matched" << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

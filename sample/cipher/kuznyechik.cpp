@@ -101,7 +101,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если ключ шифрования установить не удалось
 	if(!cipher.key(view_t(key, sizeof(key)))){
 		// Выводим сообщение об отказе установки ключа
-		cout << "Установить ключ шифрования не удалось" << endl;
+		cout << "Failed to set the encryption key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -116,11 +116,11 @@ int main(int argc, char * argv[]) noexcept {
 	// Зашифровываем одного блока
 	cipher.encrypt(block, result);
 	// Выводим зашифрованный блок
-	::__nts_print__("Блок зашифрованный ", result, sizeof(result));
+	::__nts_print__("Encrypted block ", result, sizeof(result));
 	// Расшифровываем того же блока
 	cipher.decrypt(result, result);
 	// Выводим расшифрованный блок
-	::__nts_print__("Блок расшифрованный", result, sizeof(result));
+	::__nts_print__("Decrypted block", result, sizeof(result));
 	/**
 	 * Описываем базовый алгоритм блочного шифрования для режимов работы
 	 *
@@ -130,7 +130,7 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	const cipher::block_t base(cipher);
 	// Шифруемое сообщение образца
-	const char * message = "Сообщение длиной не в целое число блоков шифра";
+	const char * message = "Message whose length is not a whole number of cipher blocks";
 	// Получаем длину шифруемого сообщения
 	const size_t length = ::strlen(message);
 	// Место, в которое помещается зашифрованное сообщение
@@ -148,14 +148,14 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!counter.start(base, view_t(nonce, sizeof(nonce)))){
 		// Выводим сообщение об отказе запуска режима гаммирования
-		cout << "Запустить режим гаммирования не удалось" << endl;
+		cout << "Failed to start gamma mode" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Зашифровываем сообщения гаммированием
 	counter.encrypt(view_t(reinterpret_cast <const uint8_t *> (message), length), buffer);
 	// Выводим зашифрованное гаммированием сообщение
-	::__nts_print__("Гаммирование       ", buffer, length);
+	::__nts_print__("Gamma              ", buffer, length);
 	// Объект выработки имитовставки сообщения
 	cipher::imitation_t imitation;
 	// Запускаем выработки имитовставки сообщения
@@ -165,7 +165,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Завершаем выработки имитовставки сообщения
 	imitation.finish(result, sizeof(result));
 	// Выводим имитовставку сообщения
-	::__nts_print__("Имитовставка OMAC1 ", result, sizeof(result));
+	::__nts_print__("OMAC1 MAC ", result, sizeof(result));
 	// Одноразовое значение режима шифрования с проверкой целостности
 	uint8_t single[cipher::KUZNYECHIK_BLOCK];
 	/**
@@ -179,7 +179,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Заполняем очередной байт одноразового значения
 		single[i] = static_cast <uint8_t> (i);
 	// Связанные данные, целостность которых проверяется без их шифрования
-	const char * associated = "заголовок, который шифровать не нужно";
+	const char * associated = "header that must not be encrypted";
 	// Место, в которое помещается метка целостности сообщения
 	uint8_t tag[cipher::KUZNYECHIK_BLOCK];
 	// Объект режима шифрования с проверкой целостности
@@ -187,16 +187,16 @@ int main(int argc, char * argv[]) noexcept {
 	// Если режим шифрования с проверкой целостности запустить не удалось
 	if(!galois.start(base, view_t(single, sizeof(single)))){
 		// Выводим сообщение об отказе запуска режима
-		cout << "Запустить режим MGM не удалось" << endl;
+		cout << "Failed to start MGM mode" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Зашифровываем сообщения с выработкой метки целостности
 	galois.encrypt(view_t(reinterpret_cast <const uint8_t *> (associated), ::strlen(associated)), view_t(reinterpret_cast <const uint8_t *> (message), length), buffer, tag);
 	// Выводим зашифрованное режимом MGM сообщение
-	::__nts_print__("Шифртекст MGM      ", buffer, length);
+	::__nts_print__("MGM ciphertext     ", buffer, length);
 	// Выводим метку целостности сообщения
-	::__nts_print__("Метка целостности  ", tag, sizeof(tag));
+	::__nts_print__("Integrity tag  ", tag, sizeof(tag));
 	// Объект режима снятия шифрования с проверкой целостности
 	cipher::galois_t opener;
 	// Запускаем режима снятия шифрования
@@ -210,12 +210,12 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!opener.decrypt(view_t(reinterpret_cast <const uint8_t *> (associated), ::strlen(associated)), view_t(buffer, length), buffer, view_t(tag, sizeof(tag)))){
 		// Выводим сообщение об отказе проверки метки целостности
-		cout << "Метка целостности сообщения не сошлась" << endl;
+		cout << "Message integrity tag did not match" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим расшифрованное режимом MGM сообщение
-	cout << "Открытый текст     : " << string(reinterpret_cast <const char *> (buffer), length) << endl;
+	cout << "Plaintext           : " << string(reinterpret_cast <const char *> (buffer), length) << endl;
 	// Портим один байт метки целостности сообщения
 	tag[0] = static_cast <uint8_t> (tag[0] ^ 0x01);
 	// Объект режима снятия шифрования с испорченной меткой
@@ -225,7 +225,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если испорченная метка целостности отвергнута
 	if(!broken.decrypt(view_t(reinterpret_cast <const uint8_t *> (associated), ::strlen(associated)), view_t(buffer, length), buffer, view_t(tag, sizeof(tag))))
 		// Выводим сообщение об отвержении испорченной метки
-		cout << "Испорченная метка целостности отвергнута" << endl;
+		cout << "Corrupted integrity tag rejected" << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

@@ -199,7 +199,7 @@ namespace {
 		// Снимаем отправленные сообщения с накопителя уровня
 		from.consume(level, buffer.size());
 		// Выводим ход переноса
-		cout << "  " << name << " → " << __nts_naming__(level) << " : " << setw(5) << buffer.size() << " байт данных CRYPTO" << endl;
+		cout << "  " << name << " → " << __nts_naming__(level) << " : " << setw(5) << buffer.size() << " bytes of CRYPTO data" << endl;
 		// Подаём сообщений принимающей стороне на том же уровне
 		to.push(level, view_t(buffer.data(), buffer.size()));
 		// Выводим признак того, что сообщения переносились
@@ -221,13 +221,13 @@ namespace {
 		 */
 		for(size_t i = 0; i < (sizeof(LEVELS) / sizeof(LEVELS[0])); i++)
 			// Переносим сообщения уровня от клиента к серверу
-			moved = (__nts_carry__(client, server, LEVELS[i], "клиент") || moved);
+			moved = (__nts_carry__(client, server, LEVELS[i], "client") || moved);
 		/**
 		 * Перебираем уровней защиты в порядке их следования
 		 */
 		for(size_t i = 0; i < (sizeof(LEVELS) / sizeof(LEVELS[0])); i++)
 			// Переносим сообщения уровня от сервера к клиенту
-			moved = (__nts_carry__(server, client, LEVELS[i], "сервер") || moved);
+			moved = (__nts_carry__(server, client, LEVELS[i], "server") || moved);
 		// Выводим признак того, что сообщения между сторонами передавались
 		return moved;
 	}
@@ -250,12 +250,12 @@ namespace {
 		// Если секрет уровня ещё не выведен
 		if(!context.secret(level, direction, buffer, size)){
 			// Выводим отсутствие секрета
-			cout << "  " << name << " " << __nts_naming__(level) << " : не выведен" << endl;
+			cout << "  " << name << " " << __nts_naming__(level) << " : not derived" << endl;
 			// Выводим отсутствие секрета
 			return false;
 		}
 		// Выводим усечённый секрет уровня
-		cout << "  " << name << " " << __nts_naming__(level) << " : " << size << " байт, " << __nts_glimpse__(buffer, size) << endl;
+		cout << "  " << name << " " << __nts_naming__(level) << " : " << size << " bytes, " << __nts_glimpse__(buffer, size) << endl;
 		// Выводим наличие секрета
 		return true;
 	}
@@ -287,12 +287,12 @@ int main(int argc, char * argv[]) noexcept {
 	// Если подлинность стороны сервера прочитать не удалось
 	if(!__nts_identity__("ec256", credential)){
 		// Выводим сообщение об отказе чтения подлинности
-		cout << "Прочитать подлинность сервера из набора ключей не удалось" << endl;
+		cout << "Failed to read the server identity from the key set" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим заголовок прогона без обязательных настроек
-	cout << "== Перенос по уровням без прикладного протокола и параметров ==" << endl;
+	cout << "== Level transport without application protocol and parameters ==" << endl;
 	{
 		// Связь стороны клиента
 		client::context_t client;
@@ -303,15 +303,15 @@ int main(int argc, char * argv[]) noexcept {
 		// Если заведение прошло
 		if(outcome != context::error_t::SETTINGS){
 			// Выводим сообщение о расхождении
-			cout << "Связь по уровням завелась без обязательных настроек" << endl;
+			cout << "Level connection established without mandatory settings" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим итог
-		cout << "Отказ SETTINGS      : под QUIC прикладной протокол и параметры переноса обязательны" << endl;
+		cout << "SETTINGS error      : under QUIC the application protocol and transport parameters are mandatory" << endl;
 	}
 	// Выводим заголовок прогона рукопожатия
-	cout << endl << "== Рукопожатие по уровням ==" << endl;
+	cout << endl << "== Level handshake ==" << endl;
 	// Связь стороны клиента
 	client::context_t client;
 	// Связь стороны сервера
@@ -339,12 +339,12 @@ int main(int argc, char * argv[]) noexcept {
 	// Если связь завести не удалось
 	if((server.start() != context::error_t::NONE) || (client.start() != context::error_t::NONE)){
 		// Выводим сообщение об отказе заведения связи
-		cout << "Завести связь по уровням не удалось" << endl;
+		cout << "Failed to establish the level connection" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим уровни ключей до рукопожатия
-	cout << "Ключи клиента       : запись " << __nts_naming__(client.level(context::direction_t::WRITE)) << ", чтение " << __nts_naming__(client.level(context::direction_t::READ)) << endl;
+	cout << "Client keys         : record " << __nts_naming__(client.level(context::direction_t::WRITE)) << ", read " << __nts_naming__(client.level(context::direction_t::READ)) << endl;
 	// Число кругов передачи сообщений между сторонами
 	size_t rounds = 0;
 	/**
@@ -356,27 +356,27 @@ int main(int argc, char * argv[]) noexcept {
 	// Если рукопожатие не пройдено
 	if(!client.established() || !server.established()){
 		// Выводим сообщение об отказе рукопожатия
-		cout << "Рукопожатие по уровням не прошло: отказы " << static_cast <int> (client.error()) << " и " << static_cast <int> (server.error()) << endl;
+		cout << "Level handshake failed: errors " << static_cast <int> (client.error()) << " and " << static_cast <int> (server.error()) << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим итог рукопожатия
-	cout << "Рукопожатие         : пройдено за " << rounds << " круга, прикладной протокол «" << client.protocol() << "»" << endl;
+	cout << "Handshake           : completed in " << rounds << " rounds, application protocol «" << client.protocol() << "»" << endl;
 	// Выводим уровни ключей после рукопожатия
-	cout << "Ключи клиента       : запись " << __nts_naming__(client.level(context::direction_t::WRITE)) << ", чтение " << __nts_naming__(client.level(context::direction_t::READ)) << endl;
+	cout << "Client keys         : record " << __nts_naming__(client.level(context::direction_t::WRITE)) << ", read " << __nts_naming__(client.level(context::direction_t::READ)) << endl;
 	// Если параметры переноса собеседника не приняты
 	if(!client.acquired() || !server.acquired() || (client.parameters() != SERVER_PARAMETERS) || (server.parameters() != CLIENT_PARAMETERS)){
 		// Выводим сообщение о расхождении
-		cout << "Параметры переноса собеседника не дошли как есть" << endl;
+		cout << "Peer transport parameters did not arrive intact" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим параметры переноса собеседника
-	cout << "Параметры сервера   : у клиента " << client.parameters().size() << " байт, " << __nts_glimpse__(client.parameters().data(), client.parameters().size()) << endl;
+	cout << "Server parameters   : client has " << client.parameters().size() << " bytes, " << __nts_glimpse__(client.parameters().data(), client.parameters().size()) << endl;
 	// Выводим параметры переноса клиента
-	cout << "Параметры клиента   : у сервера " << server.parameters().size() << " байт, " << __nts_glimpse__(server.parameters().data(), server.parameters().size()) << endl;
+	cout << "Client parameters   : server has " << server.parameters().size() << " bytes, " << __nts_glimpse__(server.parameters().data(), server.parameters().size()) << endl;
 	// Выводим заголовок секретов уровней
-	cout << endl << "== Секреты уровней (раздел 7.1 RFC 8446, из них выводятся ключи пакетов QUIC) ==" << endl;
+	cout << endl << "== Level secrets (section 7.1 RFC 8446, QUIC packet keys are derived from them) ==" << endl;
 	// Уровни, секреты которых выдаются
 	static const context::level_t SECRETS[] = {context::level_t::HANDSHAKE, context::level_t::APPLICATION};
 	/**
@@ -384,30 +384,30 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	for(size_t i = 0; i < (sizeof(SECRETS) / sizeof(SECRETS[0])); i++){
 		// Если секрет записи клиента не выведен
-		if(!__nts_reveal__(client, SECRETS[i], context::direction_t::WRITE, "клиент, запись ")){
+		if(!__nts_reveal__(client, SECRETS[i], context::direction_t::WRITE, "client, write ")){
 			// Выводим сообщение о расхождении
-			cout << "Секрет уровня записи клиента не выведен" << endl;
+			cout << "Client record level secret not derived" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим секрет чтения сервера: он же секрет записи клиента
-		__nts_reveal__(server, SECRETS[i], context::direction_t::READ, "сервер, чтение ");
+		__nts_reveal__(server, SECRETS[i], context::direction_t::READ, "server, read ");
 		// Выводим секрет записи сервера
-		__nts_reveal__(server, SECRETS[i], context::direction_t::WRITE, "сервер, запись ");
+		__nts_reveal__(server, SECRETS[i], context::direction_t::WRITE, "server, write ");
 		// Выводим секрет чтения клиента: он же секрет записи сервера
-		__nts_reveal__(client, SECRETS[i], context::direction_t::READ, "клиент, чтение ");
+		__nts_reveal__(client, SECRETS[i], context::direction_t::READ, "client, read ");
 	}
 	// Секрет упреждающих данных: билета не было, потому его нет
-	__nts_reveal__(client, context::level_t::EARLY, context::direction_t::WRITE, "клиент, запись ");
+	__nts_reveal__(client, context::level_t::EARLY, context::direction_t::WRITE, "client, write ");
 	// Выводим заголовок прогона подачи не на своём уровне
-	cout << endl << "== Подача не тем способом переноса ==" << endl;
+	cout << endl << "== Feeding via the wrong transport method ==" << endl;
 	{
 		// Связь записями
 		client::context_t streamed;
 		// Подлинность здесь не нужна: связь заводится приветствием клиента
 		if(streamed.start() != context::error_t::NONE){
 			// Выводим сообщение об отказе заведения связи
-			cout << "Завести связь записями не удалось" << endl;
+			cout << "Failed to establish the record connection" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -418,12 +418,12 @@ int main(int argc, char * argv[]) noexcept {
 		// Если отказ не тот либо связь оборвана
 		if((outcome != context::error_t::LEVEL) || (streamed.state() == context::state_t::FAILED)){
 			// Выводим сообщение о расхождении
-			cout << "Подача уровня связи записями отвечена не отказом LEVEL" << endl;
+			cout << "Feeding the record connection level answered not with a LEVEL error" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим итог
-		cout << "Связь записями      : push(level) отвечает отказом LEVEL, связь не оборвана" << endl;
+		cout << "Record connection   : push(level) answers with a LEVEL error, connection not torn down" << endl;
 	}
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;

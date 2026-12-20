@@ -277,7 +277,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если подлинность стороны сервера прочитать не удалось
 	if(!__nts_chained__(credential)){
 		// Выводим сообщение об отказе чтения подлинности
-		cout << "Прочитать цепочку сервера из набора ключей не удалось" << endl;
+		cout << "Failed to read the server chain from the key set" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -290,9 +290,9 @@ int main(int argc, char * argv[]) noexcept {
 		// Прибавляем длину очередного сертификата
 		total += credential.chain[i].size();
 	// Выводим состав цепочки
-	cout << "Цепочка сервера     : " << credential.chain.size() << " сертификата, " << total << " байт в кодировке DER" << endl;
+	cout << "Server chain        : " << credential.chain.size() << " certificates, " << total << " bytes in DER encoding" << endl;
 	// Выводим заголовок первого прогона
-	cout << endl << "== Кодек сам по себе: сжатие цепочки повторами ==" << endl;
+	cout << endl << "== Codec standalone: chain compression with repeats ==" << endl;
 	{
 		// Тело цепочки одним куском
 		vector <uint8_t> body;
@@ -309,21 +309,21 @@ int main(int argc, char * argv[]) noexcept {
 		// Если сжатие либо распаковка не сошлись
 		if(!__nts_lz77_compress__(view_t(body.data(), body.size()), packed, nullptr) || !__nts_lz77_decompress__(view_t(packed.data(), packed.size()), body.size(), unpacked, nullptr) || (unpacked != body)){
 			// Выводим сообщение об отказе кодека
-			cout << "Кодек не сошёлся сам с собой" << endl;
+			cout << "Codec did not match itself" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим итог работы кодека
-		cout << "LZ77 (16384)        : " << body.size() << " → " << packed.size() << " байт (" << ((packed.size() * 100) / body.size()) << " %), распаковка сошлась байт в байт" << endl;
+		cout << "LZ77 (16384)        : " << body.size() << " → " << packed.size() << " bytes (" << ((packed.size() * 100) / body.size()) << " %), decompression matched byte for byte" << endl;
 		// Порченый поток: усечённый на байт
 		const vector <uint8_t> truncated(packed.begin(), packed.end() - 1);
 		// Распаковка порченого потока
 		vector <uint8_t> spoiled;
 		// Выводим итог распаковки усечённого потока: длина не сошлась - отказ
-		cout << "Усечённый поток     : распаковка " << (__nts_lz77_decompress__(view_t(truncated.data(), truncated.size()), body.size(), spoiled, nullptr) ? "прошла" : "отказала - длина не сошлась с ожидаемой") << endl;
+		cout << "Truncated stream    : decompression " << (__nts_lz77_decompress__(view_t(truncated.data(), truncated.size()), body.size(), spoiled, nullptr) ? "passed" : "failed - length did not match the expected") << endl;
 	}
 	// Выводим заголовок прогона со сжатием в рукопожатии
-	cout << endl << "== Сжатие цепочки в рукопожатии ==" << endl;
+	cout << endl << "== Chain compression in the handshake ==" << endl;
 	// Счётчики работы кодека у клиента и у сервера
 	tally_t ours, theirs;
 	// Число байтов залпа сервера без сжатия и со сжатием
@@ -363,7 +363,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Если связь завести не удалось
 		if((server.start() != context::error_t::NONE) || (client.start() != context::error_t::NONE)){
 			// Выводим сообщение об отказе заведения связи
-			cout << "Завести связь не удалось" << endl;
+			cout << "Failed to establish the connection" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -372,7 +372,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Если рукопожатие не пройдено
 		if(!client.established() || !server.established()){
 			// Выводим сообщение об отказе рукопожатия
-			cout << "Рукопожатие не прошло: отказы " << static_cast <int> (client.error()) << " и " << static_cast <int> (server.error()) << endl;
+			cout << "Handshake failed: errors " << static_cast <int> (client.error()) << " and " << static_cast <int> (server.error()) << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -381,7 +381,7 @@ int main(int argc, char * argv[]) noexcept {
 			// Запоминаем байты залпа без сжатия
 			plain = sent;
 			// Выводим итог: цепочка пришла обычным сообщением Certificate
-			cout << "Без кодеков         : залп сервера " << sent << " байт, compression(READ) у клиента = " << client.compression(context::direction_t::READ) << " (сообщение Certificate)" << endl;
+			cout << "Without codecs      : server flight " << sent << " bytes, client compression(READ) = " << client.compression(context::direction_t::READ) << " (Certificate message)" << endl;
 		// Если кодеки поданы
 		} else {
 			// Запоминаем байты залпа со сжатием
@@ -389,28 +389,28 @@ int main(int argc, char * argv[]) noexcept {
 			// Если сжатие не состоялось
 			if((client.compression(context::direction_t::READ) != LZ77_ALGORITHM) || (server.compression(context::direction_t::WRITE) != LZ77_ALGORITHM) || (theirs.compressions != 1) || (ours.decompressions != 1)){
 				// Выводим сообщение о расхождении
-				cout << "Цепочка ушла несжатой: алгоритм " << client.compression(context::direction_t::READ) << endl;
+				cout << "Chain sent uncompressed: algorithm " << client.compression(context::direction_t::READ) << endl;
 				// Выходим из приложения с признаком отказа
 				return EXIT_FAILURE;
 			}
 			// Выводим итог: цепочка пришла сообщением CompressedCertificate
-			cout << "С кодеками          : залп сервера " << sent << " байт, compression(READ) у клиента = " << client.compression(context::direction_t::READ) << ", compression(WRITE) у сервера = " << server.compression(context::direction_t::WRITE) << endl;
+			cout << "With codecs         : server flight " << sent << " bytes, client compression(READ) = " << client.compression(context::direction_t::READ) << ", server compression(WRITE) = " << server.compression(context::direction_t::WRITE) << endl;
 			// Выводим работу кодека сервера
-			cout << "Кодек сервера       : сжатий " << theirs.compressions << ", тело цепочки " << theirs.source << " → " << theirs.packed << " байт" << endl;
+			cout << "Server codec        : compressions " << theirs.compressions << ", chain body " << theirs.source << " → " << theirs.packed << " bytes" << endl;
 			// Выводим работу кодека клиента
-			cout << "Кодек клиента       : распаковок " << ours.decompressions << ", сжатий " << ours.compressions << " (подлинности клиента сервер не просил)" << endl;
+			cout << "Client codec        : decompressions " << ours.decompressions << ", compressions " << ours.compressions << " (server did not request client identity)" << endl;
 			// Выводим прикладной итог: у клиента цепочка та же
-			cout << "Цепочка у клиента   : " << client.peer().size() << " сертификата, " << ((client.peer() == credential.chain) ? "байт в байт" : "расходится") << endl;
+			cout << "Client chain        : " << client.peer().size() << " certificates, " << ((client.peer() == credential.chain) ? "byte for byte" : "mismatched") << endl;
 		}
 	}
 	// Выводим сбережение залпа
-	cout << "Сбережение          : " << ((plain > squeezed) ? (plain - squeezed) : 0) << " байт залпа сервера" << endl;
+	cout << "Savings             : " << ((plain > squeezed) ? (plain - squeezed) : 0) << " bytes of server flight" << endl;
 	/**
 	 * Если системный zlib найден сборкой: сличаем с настоящим zlib
 	 */
 	#ifdef NTS_SAMPLE_ZLIB
 		// Выводим заголовок прогона с zlib
-		cout << endl << "== Системный zlib (опознаватель 1 реестра RFC 8879) ==" << endl;
+		cout << endl << "== System zlib (identifier 1 of the RFC 8879 registry) ==" << endl;
 		{
 			// Связь стороны клиента
 			client::context_t client;
@@ -427,7 +427,7 @@ int main(int argc, char * argv[]) noexcept {
 			// Если связь завести не удалось
 			if((server.start() != context::error_t::NONE) || (client.start() != context::error_t::NONE)){
 				// Выводим сообщение об отказе заведения связи
-				cout << "Завести связь с zlib не удалось" << endl;
+				cout << "Failed to establish the connection with zlib" << endl;
 				// Выходим из приложения с признаком отказа
 				return EXIT_FAILURE;
 			}
@@ -436,12 +436,12 @@ int main(int argc, char * argv[]) noexcept {
 			// Если рукопожатие не пройдено либо сжатие не zlib
 			if(!client.established() || (client.compression(context::direction_t::READ) != static_cast <uint16_t> (extension::compression_t::ZLIB))){
 				// Выводим сообщение об отказе
-				cout << "Рукопожатие с zlib не прошло: отказ " << static_cast <int> (client.error()) << endl;
+				cout << "Handshake with zlib failed: error " << static_cast <int> (client.error()) << endl;
 				// Выходим из приложения с признаком отказа
 				return EXIT_FAILURE;
 			}
 			// Выводим итог сжатия zlib
-			cout << "zlib                : тело цепочки " << zipped.source << " → " << zipped.packed << " байт, залп сервера " << sent << " байт, распаковок у клиента " << unzipped.decompressions << endl;
+			cout << "zlib                : chain body " << zipped.source << " → " << zipped.packed << " bytes, server flight " << sent << " bytes, client decompressions " << unzipped.decompressions << endl;
 		}
 	#endif
 	// Выходим из приложения с признаком успеха

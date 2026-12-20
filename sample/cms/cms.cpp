@@ -173,7 +173,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если сертификат набора не разобран
 	if(!::__nts_certified__("leaf-rsa.crt", der, certificate)){
 		// Выводим сообщение об отказе разбора сертификата
-		cout << "Разобрать сертификат набора не удалось" << endl;
+		cout << "Failed to parse the corpus certificate" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -182,12 +182,12 @@ int main(int argc, char * argv[]) noexcept {
 	// Готовим ключа подписи из записи набора
 	if(signer.prepare(::__nts_text__(::__nts_corpus__("leaf-rsa.key"))) != keys::error_t::NONE){
 		// Выводим сообщение об отказе подготовки ключа
-		cout << "Подготовить ключ подписи не удалось" << endl;
+		cout << "Failed to prepare the signing key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Подписываемое содержимое образца
-	const string content = "Содержимое, подписываемое записью CMS";
+	const string content = "Content signed by the CMS record";
 	// Место, в которое помещается запись ContentInfo
 	vector <uint8_t> record;
 	/**
@@ -201,16 +201,16 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(cms::sign({::__nts_view__(der)}, certificate.issuers().element, certificate.number(), ::__nts_text__(content), signer, digest::hash_t::SHA256, record) != cms::error_t::NONE){
 		// Выводим сообщение об отказе сборки подписанного сообщения
-		cout << "Собрать подписанное сообщение не удалось" << endl;
+		cout << "Failed to build the signed message" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим начало записи ContentInfo
-	::__nts_print__("Запись SignedData  ", record.data(), (record.size() < 32) ? record.size() : 32);
+	::__nts_print__("SignedData record  ", record.data(), (record.size() < 32) ? record.size() : 32);
 	// Если вид записи не id-signedData
 	if(cms::content(::__nts_view__(record)) != cms::content_t::SIGNED){
 		// Выводим сообщение о чужом виде записи
-		cout << "Вид записи не id-signedData" << endl;
+		cout << "Record type is not id-signedData" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -219,14 +219,14 @@ int main(int argc, char * argv[]) noexcept {
 	// Разбираем записи
 	if(parsed.parse(::__nts_view__(record)) != cms::error_t::NONE){
 		// Выводим сообщение об отказе разбора записи
-		cout << "Разобрать подписанное сообщение не удалось" << endl;
+		cout << "Failed to parse the signed message" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим число сертификатов и подписывающих записи
-	cout << "Разбор             : сертификатов " << parsed.certificates().size() << ", подписывающих " << parsed.signers().size() << endl;
+	cout << "Parse              : certificates " << parsed.certificates().size() << ", signers " << parsed.signers().size() << endl;
 	// Выводим алгоритмы подписывающего
-	cout << "Подписывающий      : хеш " << parsed.signers()[0].digest << ", подпись " << parsed.signers()[0].algorithm << endl;
+	cout << "Signer             : hash " << parsed.signers()[0].digest << ", signature " << parsed.signers()[0].algorithm << endl;
 	/**
 	 * Проверяем подписи записи
 	 *
@@ -237,16 +237,16 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(cms::verify(parsed, parsed.signers()[0], view_t(), certificate.key()) != cms::error_t::NONE){
 		// Выводим сообщение об отказе проверки подписи
-		cout << "Подпись сообщения не сошлась" << endl;
+		cout << "Message signature did not match" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим сообщение об успешной проверке подписи
-	cout << "Проверка подписи   : подпись сошлась" << endl;
+	cout << "Signature check   : signature matched" << endl;
 	// Если содержимое записи совпало с подписанным
 	if((parsed.content().size == content.size()) && (::memcmp(parsed.content().data, content.data(), content.size()) == 0))
 		// Выводим сообщение о совпадении содержимого
-		cout << "Содержимое         : совпало с подписанным" << endl;
+		cout << "Content            : matched the signed one" << endl;
 	// Место, в которое помещается зашифрованная запись ContentInfo
 	vector <uint8_t> enveloped;
 	/**
@@ -259,29 +259,29 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(cms::envelop(::__nts_text__(content), certificate.issuers().element, certificate.number(), certificate.key(), enveloped) != cms::error_t::NONE){
 		// Выводим сообщение об отказе сборки зашифрованного сообщения
-		cout << "Собрать зашифрованное сообщение не удалось" << endl;
+		cout << "Failed to build the encrypted message" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим начало зашифрованной записи ContentInfo
-	::__nts_print__("Запись Enveloped   ", enveloped.data(), (enveloped.size() < 32) ? enveloped.size() : 32);
+	::__nts_print__("Enveloped record   ", enveloped.data(), (enveloped.size() < 32) ? enveloped.size() : 32);
 	// Разбираемое зашифрованное сообщение
 	cms::enveloped_t sealed;
 	// Разбираем записи
 	if(sealed.parse(::__nts_view__(enveloped)) != cms::error_t::NONE){
 		// Выводим сообщение об отказе разбора записи
-		cout << "Разобрать зашифрованное сообщение не удалось" << endl;
+		cout << "Failed to parse the encrypted message" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим шифр содержимого и число получателей записи
-	cout << "Разбор             : шифр содержимого " << sealed.algorithm() << ", получателей " << sealed.recipients().size() << endl;
+	cout << "Parse              : content cipher " << sealed.algorithm() << ", recipients " << sealed.recipients().size() << endl;
 	// Секретный ключ получателя
 	keys::key_t key;
 	// Разбираем ключа получателя из записи набора
 	if(keys::decode(::__nts_corpus__("leaf-rsa.key"), view_t(), key) != keys::error_t::NONE){
 		// Выводим сообщение об отказе разбора ключа
-		cout << "Разобрать ключ получателя не удалось" << endl;
+		cout << "Failed to parse the recipient key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -290,14 +290,14 @@ int main(int argc, char * argv[]) noexcept {
 	// Расшифровываем содержимого ключом получателя
 	if(cms::unenvelop(sealed, key, opened) != cms::error_t::NONE){
 		// Выводим сообщение об отказе расшифрования
-		cout << "Расшифровать сообщение не удалось" << endl;
+		cout << "Failed to decrypt the message" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Если расшифрованное содержимое совпало с исходным
 	if((opened.size() == content.size()) && (::memcmp(opened.data(), content.data(), opened.size()) == 0))
 		// Выводим сообщение о совпадении содержимого
-		cout << "Расшифрование      : содержимое совпало с исходным" << endl;
+		cout << "Decryption         : content matched the original" << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

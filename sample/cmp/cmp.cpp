@@ -188,7 +188,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если запись PEM сертификата не разобрана
 	if(pem::decode(::__nts_corpus__("leaf-rsa.crt"), blocks) != pem::error_t::NONE){
 		// Выводим сообщение об отказе разбора записи
-		cout << "Разобрать запись сертификата не удалось" << endl;
+		cout << "Failed to parse the certificate record" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -197,7 +197,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Разбираем сертификата владельца
 	if(certificate.parse(::__nts_view__(blocks[0].data)) != x509::error_t::NONE){
 		// Выводим сообщение об отказе разбора сертификата
-		cout << "Разобрать сертификат набора не удалось" << endl;
+		cout << "Failed to parse the corpus certificate" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -206,7 +206,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Готовим ключа подписи из записи набора
 	if(signer.prepare(::__nts_text__(::__nts_corpus__("leaf-rsa.key"))) != keys::error_t::NONE){
 		// Выводим сообщение об отказе подготовки ключа
-		cout << "Подготовить ключ подписи не удалось" << endl;
+		cout << "Failed to prepare the signing key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -215,7 +215,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Собираем имён отправителя и получателя
 	if(!::__nts_name_of__("cmp-client", sender) || !::__nts_name_of__("cmp-ca", recipient)){
 		// Выводим сообщение об отказе сборки имён
-		cout << "Собрать имена сторон не удалось" << endl;
+		cout << "Failed to build the party names" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -230,7 +230,7 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(cmp::certTemplate(certificate.subjects().element, certificate.key().element, certTemplate) != cmp::error_t::NONE){
 		// Выводим сообщение об отказе сборки шаблона
-		cout << "Собрать шаблон сертификата не удалось" << endl;
+		cout << "Failed to build the certificate template" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -246,43 +246,43 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(cmp::request(cmp::body_t::IR, ::__nts_view__(sender), ::__nts_view__(recipient), {::__nts_view__(certTemplate)}, signer, digest::hash_t::SHA256, record) != cmp::error_t::NONE){
 		// Выводим сообщение об отказе сборки запроса
-		cout << "Собрать запрос ir не удалось" << endl;
+		cout << "Failed to build the ir request" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим начало записи PKIMessage
-	::__nts_print__("Запрос ir          ", record.data(), (record.size() < 32) ? record.size() : 32);
+	::__nts_print__("ir request          ", record.data(), (record.size() < 32) ? record.size() : 32);
 	// Разбираемое сообщение
 	cmp::message_t parsed;
 	// Разбираем записи сообщения
 	if(parsed.parse(::__nts_view__(record)) != cmp::error_t::NONE){
 		// Выводим сообщение об отказе разбора записи
-		cout << "Разобрать запрос ir не удалось" << endl;
+		cout << "Failed to parse the ir request" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим издание протокола и алгоритм защиты заголовка
-	cout << "Заголовок          : издание cmp" << (parsed.header().pvno == 2 ? "2000" : "?") << ", защита " << parsed.header().protection << endl;
+	cout << "Header             : cmp version" << (parsed.header().pvno == 2 ? "2000" : "?") << ", protection " << parsed.header().protection << endl;
 	// Запросы сертификатов тела
 	vector <cmp::request_t> requests;
 	// Разбираем запросов тела
 	if(cmp::requests(parsed.body(), requests) != cmp::error_t::NONE){
 		// Выводим сообщение об отказе разбора тела
-		cout << "Разобрать тело запроса не удалось" << endl;
+		cout << "Failed to parse the request body" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим число запросов и опознаватель первого
-	cout << "Тело               : запросов " << requests.size() << ", опознаватель первого " << requests[0].id << endl;
+	cout << "Body               : requests " << requests.size() << ", first identifier " << requests[0].id << endl;
 	// Проверяем защиты сообщения ключом владельца
 	if(cmp::verify(parsed, certificate.key()) != cmp::error_t::NONE){
 		// Выводим сообщение об отказе проверки защиты
-		cout << "Защита подписью не сошлась" << endl;
+		cout << "Signature protection did not match" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим сообщение об успешной проверке защиты
-	cout << "Проверка защиты    : подпись сошлась" << endl;
+	cout << "Protection check   : signature matched" << endl;
 	// Пароль общего секрета
 	const string password = "cmp-shared-secret";
 	// Опознаватель ключа отправителя
@@ -299,7 +299,7 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(cmp::request(cmp::body_t::CR, ::__nts_view__(sender), ::__nts_view__(recipient), {::__nts_view__(certTemplate)}, ::__nts_text__(kid), ::__nts_text__(password), digest::hash_t::SHA256, pbm) != cmp::error_t::NONE){
 		// Выводим сообщение об отказе сборки запроса
-		cout << "Собрать запрос cr не удалось" << endl;
+		cout << "Failed to build the cr request" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -308,25 +308,25 @@ int main(int argc, char * argv[]) noexcept {
 	// Разбираем записи сообщения
 	if(parsedPbm.parse(::__nts_view__(pbm)) != cmp::error_t::NONE){
 		// Выводим сообщение об отказе разбора записи
-		cout << "Разобрать запрос cr не удалось" << endl;
+		cout << "Failed to parse the cr request" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим алгоритм защиты заголовка
-	cout << "Защита PBM         : " << parsedPbm.header().protection << endl;
+	cout << "PBM protection     : " << parsedPbm.header().protection << endl;
 	// Проверяем защиты паролем общего секрета
 	if(cmp::verify(parsedPbm, ::__nts_text__(password)) != cmp::error_t::NONE){
 		// Выводим сообщение об отказе проверки защиты
-		cout << "Защита PBM не сошлась" << endl;
+		cout << "PBM protection did not match" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим сообщение об успешной проверке защиты
-	cout << "Проверка защиты    : имитовставка PBM сошлась" << endl;
+	cout << "Protection check   : PBM MAC matched" << endl;
 	// Если проверка чужим паролем отвергнута
 	if(cmp::verify(parsedPbm, ::__nts_text__("foreign-secret")) == cmp::error_t::PROTECTION)
 		// Выводим сообщение об отвержении чужого пароля
-		cout << "Проверка подмены   : чужой пароль отвергнут" << endl;
+		cout << "Tamper check        : wrong password rejected" << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

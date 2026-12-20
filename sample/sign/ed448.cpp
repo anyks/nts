@@ -102,25 +102,25 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!sign.generate(secret, sizeof(secret))){
 		// Выводим сообщение об отказе порождения ключа
-		cout << "Породить ключ подписи не удалось" << endl;
+		cout << "Failed to generate the signing key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим зерно ключа подписи
-	::__nts_print__("Зерно ключа        ", secret, sizeof(secret));
+	::__nts_print__("Key seed         ", secret, sizeof(secret));
 	// Открытый ключ проверки подписи — пятьдесят семь байтов сжатой точки
 	uint8_t key[sign::ed448_t::KEY_SIZE];
 	// Получаем открытого ключа проверки подписи
 	if(!sign.key(key, sizeof(key))){
 		// Выводим сообщение об отказе получения ключа
-		cout << "Получить ключ проверки не удалось" << endl;
+		cout << "Failed to obtain the verification key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим открытый ключ проверки подписи
-	::__nts_print__("Открытый ключ      ", key, sizeof(key));
+	::__nts_print__("Public key        ", key, sizeof(key));
 	// Подписываемое сообщение образца
-	const char * message = "Сообщение, которое требуется подписать";
+	const char * message = "The message to be signed";
 	// Место, в которое помещается подпись сообщения — сто четырнадцать байтов
 	uint8_t signature[sign::ed448_t::SIGNATURE_SIZE];
 	/**
@@ -134,27 +134,27 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!sign.make(view_t(reinterpret_cast <const uint8_t *> (message), ::strlen(message)), signature)){
 		// Выводим сообщение об отказе подписания сообщения
-		cout << "Подписать сообщение не удалось" << endl;
+		cout << "Failed to sign the message" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим подпись сообщения
-	::__nts_print__("Подпись            ", signature, sizeof(signature));
+	::__nts_print__("Signature         ", signature, sizeof(signature));
 	// Если подпись сообщения не сошлась
 	if(!sign.check(view_t(reinterpret_cast <const uint8_t *> (message), ::strlen(message)), view_t(signature, sizeof(signature)))){
 		// Выводим сообщение об отказе проверки подписи
-		cout << "Подпись сообщения не сошлась" << endl;
+		cout << "Message signature did not match" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим сообщение об успешной проверке подписи
-	cout << "Проверка подписи   : подпись сошлась" << endl;
+	cout << "Signature check   : signature matched" << endl;
 	// Портим один байт подписанного сообщения
-	const char * forged = "Сообщение, которое требуется подписать!";
+	const char * forged = "The message to be signed!";
 	// Если подпись испорченного сообщения отвергнута
 	if(!sign.check(view_t(reinterpret_cast <const uint8_t *> (forged), ::strlen(forged)), view_t(signature, sizeof(signature))))
 		// Выводим сообщение об отвержении подписи испорченного сообщения
-		cout << "Проверка подмены   : подпись подменённого сообщения отвергнута" << endl;
+		cout << "Tamper check        : signature of the tampered message rejected" << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

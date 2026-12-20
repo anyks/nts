@@ -457,7 +457,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если подлинность стороны сервера выработать не удалось
 	if(!__nts_identity__("anyks.com", credentials)){
 		// Выводим сообщение об отказе выработки подлинности
-		cout << "Выработать подлинность стороны сервера не удалось" << endl;
+		cout << "Failed to produce the server identity" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -468,7 +468,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если обёртку секретного ключа составить не удалось
 	if(!__nts_wrap__(credentials.secret, blocks[0].data)){
 		// Выводим сообщение об отказе составления обёртки ключа
-		cout << "Составить обёртку секретного ключа не удалось" << endl;
+		cout << "Failed to build the secret key wrapper" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -477,11 +477,11 @@ int main(int argc, char * argv[]) noexcept {
 	// Устанавливаем тело записи сертификата
 	blocks[1].data = credentials.chain[0];
 	// Текст, в который откладывается подлинность стороны сервера
-	string text = "# Подлинность стороны сервера\n";
+	string text = "# Server party identity\n";
 	// Если отложить подлинность в текст не удалось
 	if(pem::encode(blocks, text) != pem::error_t::NONE){
 		// Выводим сообщение об отказе записи подлинности
-		cout << "Отложить подлинность стороны сервера в текст не удалось" << endl;
+		cout << "Failed to encode the server identity into text" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -496,16 +496,16 @@ int main(int argc, char * argv[]) noexcept {
 	// Если поднять подлинность из текста не удалось
 	if((secret != pem::error_t::NONE) || (chain != pem::error_t::NONE)){
 		// Выводим сообщение об отказе подъёма подлинности
-		cout << "Поднять подлинность из текста не удалось: " << pem::name(secret) << " и " << pem::name(chain) << endl;
+		cout << "Failed to decode the identity from text: " << pem::name(secret) << " and " << pem::name(chain) << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим итог сличения поднятого секретного ключа с отложенным
-	cout << "Секретный ключ  : " << ((restored.secret == credentials.secret) ? "поднят тем же числом, каким и отложен" : "поднят иным числом") << endl;
+	cout << "Secret key  : " << ((restored.secret == credentials.secret) ? "decoded to the same number as encoded" : "decoded to a different number") << endl;
 	// Выводим итог сличения поднятой цепочки сертификатов с отложенной
-	cout << "Цепочка         : " << ((restored.chain == credentials.chain) ? "поднята теми же байтами, какими и отложена" : "поднята иными байтами") << endl;
+	cout << "Chain         : " << ((restored.chain == credentials.chain) ? "decoded to the same bytes as encoded" : "decoded to different bytes") << endl;
 	// Выводим итог подъёма зашифрованного секретного ключа
-	cout << "Ключ под замком : " << pem::name(pem::secret("-----BEGIN ENCRYPTED PRIVATE KEY-----\nQU5ZS1M=\n-----END ENCRYPTED PRIVATE KEY-----\n", restored.secret)) << endl;
+	cout << "Locked key : " << pem::name(pem::secret("-----BEGIN ENCRYPTED PRIVATE KEY-----\nQU5ZS1M=\n-----END ENCRYPTED PRIVATE KEY-----\n", restored.secret)) << endl;
 	// Связь стороны клиента
 	client::context_t client;
 	// Связь стороны сервера
@@ -539,7 +539,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если связь сторон завести не удалось
 	if((server.start() != context::error_t::NONE) || (client.start() != context::error_t::NONE)){
 		// Выводим сообщение об отказе заведения связи
-		cout << "Завести связь сторон не удалось" << endl;
+		cout << "Failed to establish the parties' connection" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -552,7 +552,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Считаем круги передачи байтов между сторонами
 		rounds++;
 	// Выводим итог рукопожатия связи с подлинностью, поднятой из текста
-	cout << "Рукопожатие     : " << (client.established() ? "пройдено поднятой из текста подлинностью" : "не прошло") << endl;
+	cout << "Handshake     : " << (client.established() ? "completed with the identity decoded from text" : "failed") << endl;
 	// Выходим из приложения с признаком успеха
 	return (client.established() ? EXIT_SUCCESS : EXIT_FAILURE);
 }

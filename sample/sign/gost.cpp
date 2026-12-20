@@ -103,20 +103,20 @@ int main(int argc, char * argv[]) noexcept {
 	// Если кривую набора параметров завести не удалось
 	if(!curve::parameters(CURVE, curve)){
 		// Выводим сообщение об отказе заведения кривой
-		cout << "Набор параметров кривой неизвестен" << endl;
+		cout << "Curve parameter set unknown" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим опознаватель набора параметров кривой
-	cout << "Кривая             : " << CURVE << endl;
+	cout << "Curve               : " << CURVE << endl;
 	// Выводим длину порядка группы точек кривой
-	cout << "Длина порядка      : " << curve.size() << " байтов" << endl;
+	cout << "Order length        : " << curve.size() << " bytes" << endl;
 	// Объект электронной подписи
 	sign::gost_t sign;
 	// Если объект подписи на кривой завести не удалось
 	if(!sign.start(curve)){
 		// Выводим сообщение об отказе заведения подписи
-		cout << "Завести подпись на кривой не удалось" << endl;
+		cout << "Failed to set up the curve signature" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -138,7 +138,7 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!entropy::number(curve.order(), number)){
 		// Выводим сообщение об отказе выработки закрытого ключа
-		cout << "Выработать закрытый ключ не удалось" << endl;
+		cout << "Failed to produce the private key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -147,7 +147,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если закрытый ключ подписи установить не удалось
 	if(!sign.secret(view_t(secret, curve.size()))){
 		// Выводим сообщение об отказе установки закрытого ключа
-		cout << "Установить закрытый ключ не удалось" << endl;
+		cout << "Failed to set the private key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -158,11 +158,11 @@ int main(int argc, char * argv[]) noexcept {
 	// Получаем открытой части ключа подписи
 	sign.key(x, y, curve.size());
 	// Выводим открытую часть ключа подписи по первой оси
-	::__nts_print__("Открытый ключ, x   ", x, curve.size());
+	::__nts_print__("Public key, x   ", x, curve.size());
 	// Выводим открытую часть ключа подписи по второй оси
-	::__nts_print__("Открытый ключ, y   ", y, curve.size());
+	::__nts_print__("Public key, y   ", y, curve.size());
 	// Подписываемое сообщение образца
-	const char * message = "Сообщение, которое требуется подписать";
+	const char * message = "The message to be signed";
 	// Место, в которое помещается хеш подписываемого сообщения
 	uint8_t digest[32];
 	/**
@@ -174,12 +174,12 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!digest::streebog(digest::type_t::SHORT, view_t(reinterpret_cast <const uint8_t *> (message), ::strlen(message)), digest, sizeof(digest), digest::order_t::VECTOR)){
 		// Выводим сообщение об отказе хеширования сообщения
-		cout << "Захешировать сообщение не удалось" << endl;
+		cout << "Failed to hash the message" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим хеш подписываемого сообщения
-	::__nts_print__("Хеш сообщения      ", digest, sizeof(digest));
+	::__nts_print__("Message hash     ", digest, sizeof(digest));
 	// Место, в которое помещается подпись сообщения
 	uint8_t signature[128];
 	/**
@@ -191,27 +191,27 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!sign.make(view_t(digest, sizeof(digest)), signature)){
 		// Выводим сообщение об отказе подписания сообщения
-		cout << "Подписать сообщение не удалось" << endl;
+		cout << "Failed to sign the message" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим подпись сообщения
-	::__nts_print__("Подпись            ", signature, (curve.size() * 2));
+	::__nts_print__("Signature         ", signature, (curve.size() * 2));
 	// Если подпись сообщения не сошлась
 	if(!sign.check(view_t(digest, sizeof(digest)), view_t(signature, (curve.size() * 2)))){
 		// Выводим сообщение об отказе проверки подписи
-		cout << "Подпись сообщения не сошлась" << endl;
+		cout << "Message signature did not match" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим сообщение об успешной проверке подписи
-	cout << "Проверка подписи   : подпись сошлась" << endl;
+	cout << "Signature check   : signature matched" << endl;
 	// Портим один байт хеша подписанного сообщения
 	digest[0] = static_cast <uint8_t> (digest[0] ^ 0x01);
 	// Если подпись испорченного сообщения отвергнута
 	if(!sign.check(view_t(digest, sizeof(digest)), view_t(signature, (curve.size() * 2))))
 		// Выводим сообщение об отвержении подписи испорченного сообщения
-		cout << "Проверка подмены   : подпись подменённого сообщения отвергнута" << endl;
+		cout << "Tamper check        : signature of the tampered message rejected" << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

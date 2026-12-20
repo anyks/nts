@@ -266,9 +266,9 @@ namespace {
 	 */
 	bool __nts_barter__(client::context_t & client, server::context_t & server) noexcept {
 		// Прикладные данные, отправляемые клиентом
-		const string request = "Запрос по связи заранее разделённым ключом";
+		const string request = "Request over the pre-shared key connection";
 		// Прикладные данные, отправляемые сервером
-		const string answer = "Ответ по связи заранее разделённым ключом";
+		const string answer = "Response over the pre-shared key connection";
 		// Если прикладные данные сторон отправить не удалось
 		if((client.write(view_t(reinterpret_cast <const uint8_t *> (request.data()), request.size())) != context::error_t::NONE) || (server.write(view_t(reinterpret_cast <const uint8_t *> (answer.data()), answer.size())) != context::error_t::NONE))
 			// Выводим отказ обмена
@@ -282,13 +282,13 @@ namespace {
 			// Выводим отказ обмена
 			return false;
 		// Выводим принятые сервером прикладные данные
-		cout << "Сервер принял       : " << string(received.begin(), received.end()) << endl;
+		cout << "Server received     : " << string(received.begin(), received.end()) << endl;
 		// Если клиент принял не то, что послал сервер
 		if((client.read(received) != context::error_t::NONE) || (string(received.begin(), received.end()) != answer))
 			// Выводим отказ обмена
 			return false;
 		// Выводим принятые клиентом прикладные данные
-		cout << "Клиент принял       : " << string(received.begin(), received.end()) << endl;
+		cout << "Client received     : " << string(received.begin(), received.end()) << endl;
 		// Выводим успешность обмена
 		return true;
 	}
@@ -318,7 +318,7 @@ namespace {
 				return "ECDHE-PSK-AES128-CBC-SHA";
 		}
 		// Выводим название неизвестного набора
-		return "иной";
+		return "different";
 	}
 };
 
@@ -342,7 +342,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Наборы перебора: чистый PSK без кривой и два набора ECDHE_PSK
 	static const protect::suite_t SUITES[] = {protect::suite_t::PSK_AES_128_CBC_SHA, protect::suite_t::ECDHE_PSK_CHACHA20_POLY1305_SHA256, protect::suite_t::ECDHE_PSK_AES_128_CBC_SHA};
 	// Выводим заголовок первого прогона
-	cout << "== Связь заранее разделённым ключом ==" << endl;
+	cout << "== Pre-shared key connection ==" << endl;
 	/**
 	 * Перебираем наборов шифрования
 	 */
@@ -366,14 +366,14 @@ int main(int argc, char * argv[]) noexcept {
 		// Если настроить стороны не удалось
 		if(!__nts_presharing__(client, server, SUITES[s], theirs, ours, "anyks realm", false)){
 			// Выводим сообщение об отказе настройки
-			cout << "Настроить стороны не удалось" << endl;
+			cout << "Failed to configure the parties" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Если связь завести не удалось: сервер без сертификата, но с вызовом respond заводится
 		if((server.start() != context::error_t::NONE) || (client.start() != context::error_t::NONE)){
 			// Выводим сообщение об отказе заведения связи
-			cout << "Завести связь не удалось" << endl;
+			cout << "Failed to establish the connection" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -382,28 +382,28 @@ int main(int argc, char * argv[]) noexcept {
 		// Если рукопожатие не пройдено
 		if(!client.established() || !server.established()){
 			// Выводим сообщение об отказе рукопожатия
-			cout << "Рукопожатие " << __nts_naming__(SUITES[s]) << " не прошло: отказы " << static_cast <int> (client.error()) << " и " << static_cast <int> (server.error()) << endl;
+			cout << "Handshake " << __nts_naming__(SUITES[s]) << " failed: errors " << static_cast <int> (client.error()) << " and " << static_cast <int> (server.error()) << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим набор и отсутствие сертификатов
-		cout << "Набор               : " << __nts_naming__(client.suite()) << ", сертификатов у клиента " << client.peer().size() << ", издание 0x" << hex << uppercase << client.version() << dec << endl;
+		cout << "Suite               : " << __nts_naming__(client.suite()) << ", client certificates " << client.peer().size() << ", version 0x" << hex << uppercase << client.version() << dec << endl;
 		// Выводим опознаватель, увиденный сервером
-		cout << "Сервер увидел       : «" << string(theirs.seen.begin(), theirs.seen.end()) << "»" << endl;
+		cout << "Server saw          : «" << string(theirs.seen.begin(), theirs.seen.end()) << "»" << endl;
 		// Выводим подсказку, увиденную клиентом
-		cout << "Клиент увидел       : подсказку «" << string(ours.hint.begin(), ours.hint.end()) << "»" << endl;
+		cout << "Client saw          : hint «" << string(ours.hint.begin(), ours.hint.end()) << "»" << endl;
 		// Выводим порядок RFC 7366 у наборов CBC
-		cout << "Порядок RFC 7366    : " << (client.etm() ? "encrypt_then_mac" : "не применим, набор AEAD") << endl;
+		cout << "RFC 7366 order      : " << (client.etm() ? "encrypt_then_mac" : "not applicable, AEAD suite") << endl;
 		// Если обмен прикладными данными не удался
 		if(!__nts_barter__(client, server)){
 			// Выводим сообщение об отказе обмена
-			cout << "Обмен прикладными данными не удался" << endl;
+			cout << "Application data exchange failed" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 	}
 	// Выводим заголовок прогона с выбором по подсказке
-	cout << endl << "== Выбор опознавателя по подсказке сервера ==" << endl;
+	cout << endl << "== Identity selection by server hint ==" << endl;
 	{
 		// Связка сервера
 		keyring_t theirs;
@@ -432,7 +432,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Если настроить стороны не удалось: подсказка велит взять запасную пару
 		if(!__nts_presharing__(client, server, protect::suite_t::ECDHE_PSK_CHACHA20_POLY1305_SHA256, theirs, ours, "use-spare", false) || (server.start() != context::error_t::NONE) || (client.start() != context::error_t::NONE)){
 			// Выводим сообщение об отказе настройки
-			cout << "Настроить стороны не удалось" << endl;
+			cout << "Failed to configure the parties" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -441,15 +441,15 @@ int main(int argc, char * argv[]) noexcept {
 		// Если рукопожатие не пройдено либо сервер увидел не запасной опознаватель
 		if(!client.established() || !server.established() || (theirs.seen != ours.alternative)){
 			// Выводим сообщение об отказе
-			cout << "Выбор по подсказке не сработал: сервер увидел «" << string(theirs.seen.begin(), theirs.seen.end()) << "»" << endl;
+			cout << "Hint selection failed: server saw «" << string(theirs.seen.begin(), theirs.seen.end()) << "»" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим итог выбора по подсказке
-		cout << "Подсказка «" << string(ours.hint.begin(), ours.hint.end()) << "»: клиент предъявил «" << string(theirs.seen.begin(), theirs.seen.end()) << "», связь установлена" << endl;
+		cout << "Hint «" << string(ours.hint.begin(), ours.hint.end()) << "»: client presented «" << string(theirs.seen.begin(), theirs.seen.end()) << "», connection established" << endl;
 	}
 	// Выводим заголовок прогона с неизвестным опознавателем
-	cout << endl << "== Неизвестный опознаватель: ручка disclose ==" << endl;
+	cout << endl << "== Unknown identity: the disclose knob ==" << endl;
 	/**
 	 * Перебираем ручки disclose: без раскрытия и с раскрытием
 	 */
@@ -473,7 +473,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Если настроить стороны не удалось
 		if(!__nts_presharing__(client, server, protect::suite_t::PSK_AES_128_CBC_SHA, theirs, ours, "", disclose == 1) || (server.start() != context::error_t::NONE) || (client.start() != context::error_t::NONE)){
 			// Выводим сообщение об отказе настройки
-			cout << "Настроить стороны не удалось" << endl;
+			cout << "Failed to configure the parties" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -482,7 +482,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Если связь установилась: опознаватель неизвестен, этого быть не должно
 		if(client.established() || server.established()){
 			// Выводим сообщение о расхождении
-			cout << "Связь с неизвестным опознавателем установилась" << endl;
+			cout << "Connection with unknown identity established" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -491,27 +491,27 @@ int main(int argc, char * argv[]) noexcept {
 			// Если сервер ответил не отказом IDENTITY с извещением unknown_psk_identity
 			if((server.error() != context::error_t::IDENTITY) || (server.alert().description != alert::description_t::PSK) || (client.alert().description != alert::description_t::PSK)){
 				// Выводим сообщение о расхождении
-				cout << "Раскрытие неизвестного опознавателя не сработало" << endl;
+				cout << "Disclosing the unknown identity failed" << endl;
 				// Выходим из приложения с признаком отказа
 				return EXIT_FAILURE;
 			}
 			// Выводим итог
-			cout << "disclose = true     : отказ IDENTITY, извещение unknown_psk_identity (" << static_cast <int> (client.alert().description) << ") дошло клиенту" << endl;
+			cout << "disclose = true     : IDENTITY error, unknown_psk_identity alert (" << static_cast <int> (client.alert().description) << ") reached the client" << endl;
 		// Если не раскрывается: случайный ключ и обрыв на завершении
 		} else {
 			// Если сервер оборвался не на завершении извещением bad_record_mac
 			if((server.error() != context::error_t::PROTECTION) || (server.alert().description != alert::description_t::MAC)){
 				// Выводим сообщение о расхождении
-				cout << "Сокрытие неизвестного опознавателя не сработало: отказ " << static_cast <int> (server.error()) << endl;
+				cout << "Hiding the unknown identity failed: error " << static_cast <int> (server.error()) << endl;
 				// Выходим из приложения с признаком отказа
 				return EXIT_FAILURE;
 			}
 			// Выводим итог
-			cout << "disclose = false    : сервер продолжил случайным ключом и оборвался на завершении, извещение bad_record_mac (" << static_cast <int> (server.alert().description) << ")" << endl;
+			cout << "disclose = false    : server continued with a random key and aborted on finish, bad_record_mac alert (" << static_cast <int> (server.alert().description) << ")" << endl;
 		}
 	}
 	// Выводим заголовок прогона с неверным ключом
-	cout << endl << "== Неверный ключ ==" << endl;
+	cout << endl << "== Wrong key ==" << endl;
 	{
 		// Связка сервера
 		keyring_t theirs;
@@ -532,7 +532,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Если настроить стороны не удалось
 		if(!__nts_presharing__(client, server, protect::suite_t::ECDHE_PSK_CHACHA20_POLY1305_SHA256, theirs, ours, "", true) || (server.start() != context::error_t::NONE) || (client.start() != context::error_t::NONE)){
 			// Выводим сообщение об отказе настройки
-			cout << "Настроить стороны не удалось" << endl;
+			cout << "Failed to configure the parties" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -541,15 +541,15 @@ int main(int argc, char * argv[]) noexcept {
 		// Если связь установилась либо оборвана не на завершении
 		if(client.established() || (server.error() != context::error_t::PROTECTION) || (client.error() != context::error_t::ALERT)){
 			// Выводим сообщение о расхождении
-			cout << "Неверный ключ не отвергнут: отказы " << static_cast <int> (client.error()) << " и " << static_cast <int> (server.error()) << endl;
+			cout << "Wrong key not rejected: errors " << static_cast <int> (client.error()) << " and " << static_cast <int> (server.error()) << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим итог: опознаватель известен, потому раскрытие ни при чём - ключи разошлись на завершении
-		cout << "Неверный ключ       : опознаватель известен, завершение клиента не расшифровано, извещение " << static_cast <int> (server.alert().description) << " дошло клиенту (отказ ALERT)" << endl;
+		cout << "Wrong key           : identity known, client finish not decrypted, alert " << static_cast <int> (server.alert().description) << " reached the client (ALERT error)" << endl;
 	}
 	// Выводим заголовок прогона пределов настроек
-	cout << endl << "== Пределы раздела 5.3 RFC 4279 ==" << endl;
+	cout << endl << "== Section 5.3 RFC 4279 limits ==" << endl;
 	{
 		// Связь стороны клиента
 		client::context_t client;
@@ -566,12 +566,12 @@ int main(int argc, char * argv[]) noexcept {
 		// Если заведение прошло
 		if(outcome != context::error_t::SETTINGS){
 			// Выводим сообщение о расхождении
-			cout << "Опознаватель длиннее 128 байтов принят" << endl;
+			cout << "Identity longer than 128 bytes accepted" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим итог
-		cout << "Опознаватель 129 байт: отказ SETTINGS при заведении связи" << endl;
+		cout << "129-byte identity: SETTINGS error on connection setup" << endl;
 	}
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;

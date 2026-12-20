@@ -99,7 +99,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если ключ шифрования установить не удалось
 	if(!cipher.key(view_t(key, sizeof(key)))){
 		// Выводим сообщение об отказе установки ключа
-		cout << "Установить ключ шифрования не удалось" << endl;
+		cout << "Failed to set the encryption key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -110,11 +110,11 @@ int main(int argc, char * argv[]) noexcept {
 	// Зашифровываем одного блока
 	cipher.encrypt(block, result);
 	// Выводим зашифрованный блок
-	::__nts_print__("Блок зашифрованный ", result, sizeof(result));
+	::__nts_print__("Encrypted block ", result, sizeof(result));
 	// Расшифровываем того же блока
 	cipher.decrypt(result, result);
 	// Выводим расшифрованный блок
-	::__nts_print__("Блок расшифрованный", result, sizeof(result));
+	::__nts_print__("Decrypted block", result, sizeof(result));
 	/**
 	 * Описываем базовый алгоритм блочного шифрования для режимов работы
 	 *
@@ -142,14 +142,14 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!chaining.start(base, view_t(iv, sizeof(iv)))){
 		// Выводим сообщение об отказе запуска режима зацепления
-		cout << "Запустить режим зацепления не удалось" << endl;
+		cout << "Failed to start chaining mode" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Зашифровываем сообщения зацеплением блоков
 	chaining.encrypt(view_t(reinterpret_cast <const uint8_t *> (message), length), buffer);
 	// Выводим зашифрованное зацеплением блоков сообщение
-	::__nts_print__("Шифртекст CBC      ", buffer, length);
+	::__nts_print__("CBC ciphertext     ", buffer, length);
 	// Объект режима снятия шифрования зацеплением блоков
 	cipher::chaining_t opener;
 	// Запускаем режима снятия шифрования
@@ -157,7 +157,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Расшифровываем сообщения зацеплением блоков
 	opener.decrypt(view_t(buffer, length), buffer);
 	// Выводим расшифрованное зацеплением блоков сообщение
-	cout << "Открытый текст     : " << string(reinterpret_cast <const char *> (buffer), length) << endl;
+	cout << "Plaintext           : " << string(reinterpret_cast <const char *> (buffer), length) << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

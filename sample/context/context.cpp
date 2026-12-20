@@ -396,7 +396,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если подлинность стороны сервера выработать не удалось
 	if(!__nts_identity__("anyks.com", credentials)){
 		// Выводим сообщение об отказе выработки подлинности
-		cout << "Выработать подлинность стороны сервера не удалось" << endl;
+		cout << "Failed to produce the server identity" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -459,19 +459,19 @@ int main(int argc, char * argv[]) noexcept {
 	// Если связь стороны сервера завести не удалось
 	if(server.start() != context::error_t::NONE){
 		// Выводим сообщение об отказе заведения связи
-		cout << "Завести связь стороны сервера не удалось" << endl;
+		cout << "Failed to establish the server party connection" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Если связь стороны клиента завести не удалось
 	if(client.start() != context::error_t::NONE){
 		// Выводим сообщение об отказе заведения связи
-		cout << "Завести связь стороны клиента не удалось" << endl;
+		cout << "Failed to establish the client party connection" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим размер приветствия, сложенного клиентом в накопитель
-	cout << "Приветствие клиента: " << client.output().size << " байт" << endl;
+	cout << "ClientHello: " << client.output().size << " bytes" << endl;
 	// Число кругов передачи байтов между сторонами связи
 	size_t rounds = 0;
 	/**
@@ -483,22 +483,22 @@ int main(int argc, char * argv[]) noexcept {
 	// Если рукопожатие сторонами связи не пройдено
 	if(!client.established() || !server.established()){
 		// Выводим сообщение об отказе рукопожатия
-		cout << "Рукопожатие сторон связи не прошло: " << static_cast <uint16_t> (client.error()) << endl;
+		cout << "Parties' handshake failed: " << static_cast <uint16_t> (client.error()) << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим число кругов передачи байтов, за которое прошло рукопожатие
-	cout << "Рукопожатие       : пройдено за " << rounds << " круга передачи" << endl;
+	cout << "Handshake         : completed in " << rounds << " transfer rounds" << endl;
 	// Выводим набор шифрования, согласованный сторонами связи
-	cout << "Набор шифрования  : 0x" << hex << uppercase << static_cast <uint16_t> (client.suite()) << dec << endl;
+	cout << "Cipher suite      : 0x" << hex << uppercase << static_cast <uint16_t> (client.suite()) << dec << endl;
 	// Выводим число сертификатов, предъявленных сервером клиенту
-	cout << "Цепочка сервера   : " << client.peer().size() << " сертификат" << endl;
+	cout << "Server chain      : " << client.peer().size() << " certificate" << endl;
 	// Прикладные данные, отправляемые клиентом серверу
-	const string request = "Запрос, отправленный по установленной связи";
+	const string request = "Request sent over the established connection";
 	// Если прикладные данные клиента отправить не удалось
 	if(client.write(view_t(reinterpret_cast <const uint8_t *> (request.data()), request.size())) != context::error_t::NONE){
 		// Выводим сообщение об отказе отправки прикладных данных
-		cout << "Отправить прикладные данные клиента не удалось" << endl;
+		cout << "Failed to send client application data" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -509,13 +509,13 @@ int main(int argc, char * argv[]) noexcept {
 	// Получаем принятых сервером прикладных данных
 	server.read(received);
 	// Выводим принятые сервером прикладные данные
-	cout << "Сервер принял     : " << string(received.begin(), received.end()) << endl;
+	cout << "Server received   : " << string(received.begin(), received.end()) << endl;
 	// Прикладные данные, отправляемые сервером клиенту
-	const string answer = "Ответ, отправленный по установленной связи";
+	const string answer = "Response sent over the established connection";
 	// Если прикладные данные сервера отправить не удалось
 	if(server.write(view_t(reinterpret_cast <const uint8_t *> (answer.data()), answer.size())) != context::error_t::NONE){
 		// Выводим сообщение об отказе отправки прикладных данных
-		cout << "Отправить прикладные данные сервера не удалось" << endl;
+		cout << "Failed to send server application data" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -524,7 +524,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Получаем принятых клиентом прикладных данных
 	client.read(received);
 	// Выводим принятые клиентом прикладные данные
-	cout << "Клиент принял     : " << string(received.begin(), received.end()) << endl;
+	cout << "Client received   : " << string(received.begin(), received.end()) << endl;
 	// Копия принятых данных - потребителя: разобрав, он затирает её сам
 	sys::wipe(received);
 	/**
@@ -533,7 +533,7 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(server.update(true) != context::error_t::NONE){
 		// Выводим сообщение об отказе смены ключевого материала
-		cout << "Сменить ключевой материал сервера не удалось" << endl;
+		cout << "Failed to update the server keying material" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -542,11 +542,11 @@ int main(int argc, char * argv[]) noexcept {
 	// Передаём встречной смены ключей серверу
 	__nts_pump__(client, server);
 	// Прикладные данные, отправляемые клиентом новыми ключами
-	const string renewed = "Данные, отправленные новыми ключами";
+	const string renewed = "Data sent with the new keys";
 	// Если прикладные данные клиента отправить не удалось
 	if(client.write(view_t(reinterpret_cast <const uint8_t *> (renewed.data()), renewed.size())) != context::error_t::NONE){
 		// Выводим сообщение об отказе отправки прикладных данных
-		cout << "Отправить прикладные данные новыми ключами не удалось" << endl;
+		cout << "Failed to send application data with new keys" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -555,14 +555,14 @@ int main(int argc, char * argv[]) noexcept {
 	// Получаем принятых сервером прикладных данных
 	server.read(received);
 	// Выводим принятые сервером прикладные данные
-	cout << "Смена ключей      : " << string(received.begin(), received.end()) << endl;
+	cout << "Key update        : " << string(received.begin(), received.end()) << endl;
 	/**
 	 * Выдаём билет возобновления связи: клиент предъявит его будущей
 	 * связи вместо полного обмена ключами
 	 */
 	if(server.issue() != context::error_t::NONE){
 		// Выводим сообщение об отказе выдачи билета
-		cout << "Выдать билет возобновления связи не удалось" << endl;
+		cout << "Failed to issue a session resumption ticket" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -571,7 +571,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если билет возобновления связи клиентом принят
 	if(!client.tickets().empty())
 		// Выводим сведения о принятом билете возобновления связи
-		cout << "Билет возобновления: тело " << client.tickets()[0].identity.size() << " байт, ключ " << client.tickets()[0].secret.size() << " байт, срок " << client.tickets()[0].lifetime << " секунд, упреждение до " << client.tickets()[0].advance << " байт" << endl;
+		cout << "Resumption ticket: body " << client.tickets()[0].identity.size() << " bytes, key " << client.tickets()[0].secret.size() << " bytes, validity " << client.tickets()[0].lifetime << " seconds, lead time up to " << client.tickets()[0].advance << " bytes" << endl;
 	/**
 	 * Ключ билета живёт между вызовами, потому лежит не в обычной куче, а в укрытом
 	 * хранилище (sys::Vault): подкачка запрещена, снимки памяти его не содержат, потомку
@@ -582,13 +582,13 @@ int main(int argc, char * argv[]) noexcept {
 		// Сведения об укрытии хранилища: что состоялось на деле
 		const sys::shelter_t shelter = sys::Vault::instance().shelter();
 		// Печатаем, где лежит ключ билета и как он укрыт
-		cout << "Ключ билета в укрытом хранилище: " << (sys::Vault::instance().owns(client.tickets()[0].secret.data()) ? "да" : "нет")
+		cout << "Ticket key in the vault: " << (sys::Vault::instance().owns(client.tickets()[0].secret.data()) ? "yes" : "no")
 		     // Продолжаем сведения об укрытии хранилища: подкачка
-		     << " (подкачка запрещена - " << (shelter.wired ? "да" : "нет")
+		     << " (swapping disabled - " << (shelter.wired ? "yes" : "no")
 		     // Продолжаем сведения об укрытии хранилища: снимки памяти
-		     << ", вне снимков памяти - " << (shelter.hidden ? "да" : "нет")
+		     << ", outside memory snapshots - " << (shelter.hidden ? "yes" : "no")
 		     // Продолжаем сведения об укрытии хранилища: наследник после fork
-		     << ", потомку затёрто - " << (shelter.forked ? "да" : "нет") << ")" << endl;
+		     << ", wiped for the child - " << (shelter.forked ? "yes" : "no") << ")" << endl;
 		// Своя копия билета у потребителя: ключ копируется в хранилище вместе с билетом
 		context::ticket_t kept = client.tickets()[0];
 		// Байты ключа из своего источника кладутся через assign: обычный vector сюда не присваивается
@@ -596,14 +596,14 @@ int main(int argc, char * argv[]) noexcept {
 		// Кладём байты ключа в хранилище через assign
 		kept.secret.assign(raw.begin(), raw.end());
 		// Печатаем итог
-		cout << "Копия билета у потребителя: ключ в хранилище - " << (sys::Vault::instance().owns(kept.secret.data()) ? "да" : "нет") << endl;
+		cout << "Consumer ticket copy: key in the vault - " << (sys::Vault::instance().owns(kept.secret.data()) ? "yes" : "no") << endl;
 	}
 	// Закрываем связь стороной клиента
 	client.close();
 	// Передаём байтов между сторонами связи
 	__nts_pump__(client, server);
 	// Выводим состояние связи стороны сервера после закрытия
-	cout << "Закрытие связи    : " << ((server.state() == context::state_t::CLOSED) ? "сервер извещён клиентом" : "извещение не дошло") << endl;
+	cout << "Connection close  : " << ((server.state() == context::state_t::CLOSED) ? "server notified by client" : "alert did not arrive") << endl;
 	// Если билета возобновления связи первая связь не выдала
 	if(client.tickets().empty())
 		// Выходим из приложения с признаком успеха
@@ -637,16 +637,16 @@ int main(int argc, char * argv[]) noexcept {
 	// Если связь стороны сервера завести не удалось
 	if((answered.start() != context::error_t::NONE) || (resumed.start() != context::error_t::NONE)){
 		// Выводим сообщение об отказе заведения связи
-		cout << "Завести возобновляемую связь не удалось" << endl;
+		cout << "Failed to establish a resumable connection" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Прикладные данные, отправляемые вместе с приветствием клиента
-	const string early = "Упреждающие данные, посланные до ответа сервера";
+	const string early = "Early data sent before the server response";
 	// Если упреждающие данные отправить не удалось
 	if(resumed.write(view_t(reinterpret_cast <const uint8_t *> (early.data()), early.size())) != context::error_t::NONE){
 		// Выводим сообщение об отказе отправки упреждающих данных
-		cout << "Отправить упреждающие данные не удалось" << endl;
+		cout << "Failed to send early data" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -661,7 +661,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если рукопожатие возобновляемой связи не прошло
 	if(!resumed.established() || !answered.established()){
 		// Выводим сообщение об отказе рукопожатия
-		cout << "Рукопожатие возобновляемой связи не прошло" << endl;
+		cout << "Resumable connection handshake failed" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -669,11 +669,11 @@ int main(int argc, char * argv[]) noexcept {
 	 * Выводим итог возобновления связи: сертификатов при возобновлении не бывает
 	 * вовсе, а подлинность сторон подтверждена билетом
 	 */
-	cout << "Возобновление     : " << (resumed.shared() ? "билет признан, сертификаты не понадобились" : "билет не признан, прошло полное рукопожатие") << endl;
+	cout << "Resumption        : " << (resumed.shared() ? "ticket accepted, certificates not needed" : "ticket not accepted, full handshake completed") << endl;
 	// Получаем упреждающих данных, принятых сервером
 	answered.read(received);
 	// Выводим итог передачи упреждающих данных
-	cout << "Упреждающие данные: " << (resumed.accepted() ? string(received.begin(), received.end()) : string("сервером отвергнуты")) << endl;
+	cout << "Early data: " << (resumed.accepted() ? string(received.begin(), received.end()) : string("rejected by server")) << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

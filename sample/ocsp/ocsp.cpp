@@ -275,7 +275,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если подлинность стороны сервера прочитать не удалось
 	if(!__nts_identity__("ec256", credential)){
 		// Выводим сообщение об отказе чтения подлинности
-		cout << "Прочитать подлинность сервера из набора ключей не удалось" << endl;
+		cout << "Failed to read the server identity from the key set" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -286,12 +286,12 @@ int main(int argc, char * argv[]) noexcept {
 	// Если ответы не прочитаны
 	if(good.empty() || revoked.empty()){
 		// Выводим сообщение об отказе чтения ответов
-		cout << "Прочитать ответы ответчика из набора не удалось" << endl;
+		cout << "Failed to read the responder responses from the corpus" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим заголовок первого прогона
-	cout << "== Сшивка ответа о неотозванном сертификате ==" << endl;
+	cout << "== Stapling a good certificate response ==" << endl;
 	{
 		// Связь стороны клиента
 		client::context_t client;
@@ -300,38 +300,38 @@ int main(int argc, char * argv[]) noexcept {
 		// Если связь провести не удалось
 		if(!__nts_stapled__(credential, good, client, server) || !client.established() || !server.established()){
 			// Выводим сообщение об отказе
-			cout << "Рукопожатие со сшитым ответом не прошло: отказы " << static_cast <int> (client.error()) << " и " << static_cast <int> (server.error()) << endl;
+			cout << "Handshake with the stapled response failed: errors " << static_cast <int> (client.error()) << " and " << static_cast <int> (server.error()) << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Если ответ дошёл не байт в байт либо состояние не проверено
 		if((client.status() != good) || (client.certified() != ocsp::status_t::GOOD)){
 			// Выводим сообщение о расхождении
-			cout << "Ответ дошёл не байт в байт либо состояние не GOOD: " << __nts_naming__(client.certified()) << endl;
+			cout << "Response did not arrive byte for byte or status not GOOD: " << __nts_naming__(client.certified()) << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим итог сшивки
-		cout << "Ответ у клиента     : " << client.status().size() << " байт, дошёл байт в байт, состояние по проверке " << __nts_naming__(client.certified()) << endl;
+		cout << "Client response     : " << client.status().size() << " bytes, arrived byte for byte, status by check " << __nts_naming__(client.certified()) << endl;
 		// Разобранный ответ: потребитель волен разобрать его сам
 		ocsp::response_t response;
 		// Если ответ разобрать не удалось
 		if((response.parse(view_t(client.status().data(), client.status().size())) != ocsp::error_t::NONE) || response.responses().empty()){
 			// Выводим сообщение об отказе разбора
-			cout << "Разобрать принятый ответ не удалось" << endl;
+			cout << "Failed to parse the received response" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Ответ по сертификату
 		const ocsp::single_t & single = response.responses()[0];
 		// Выводим сведения разобранного ответа
-		cout << "Разбор ответа       : составлен " << response.produced() << ", состояние " << __nts_naming__(single.status) << ", верно с " << single.updated << " до " << single.next << ", алгоритм подписи " << response.algorithms() << endl;
+		cout << "Response parse      : produced " << response.produced() << ", state " << __nts_naming__(single.status) << ", valid from " << single.updated << " to " << single.next << ", signature algorithm " << response.algorithms() << endl;
 		// Прикладные данные, отправляемые клиентом
-		const string request = "Запрос по связи со сшитым ответом";
+		const string request = "Request over the connection with the stapled response";
 		// Если прикладные данные отправить не удалось
 		if(client.write(view_t(reinterpret_cast <const uint8_t *> (request.data()), request.size())) != context::error_t::NONE){
 			// Выводим сообщение об отказе отправки
-			cout << "Отправить прикладные данные не удалось" << endl;
+			cout << "Failed to send application data" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -342,10 +342,10 @@ int main(int argc, char * argv[]) noexcept {
 		// Получаем принятых сервером прикладных данных
 		server.read(received);
 		// Выводим принятые сервером прикладные данные
-		cout << "Сервер принял       : " << string(received.begin(), received.end()) << endl;
+		cout << "Server received     : " << string(received.begin(), received.end()) << endl;
 	}
 	// Выводим заголовок прогона с отозванным сертификатом
-	cout << endl << "== Сшивка ответа об отозванном сертификате ==" << endl;
+	cout << endl << "== Stapling a revoked certificate response ==" << endl;
 	{
 		// Связь стороны клиента
 		client::context_t client;
@@ -354,24 +354,24 @@ int main(int argc, char * argv[]) noexcept {
 		// Если связь провести не удалось
 		if(!__nts_stapled__(credential, revoked, client, server)){
 			// Выводим сообщение об отказе
-			cout << "Завести стороны не удалось" << endl;
+			cout << "Failed to establish the parties" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Если связь установилась либо оборвана не тем
 		if(client.established() || (client.error() != context::error_t::STATUS) || (client.alert().description != alert::description_t::STATUS) || (client.certified() != ocsp::status_t::REVOKED)){
 			// Выводим сообщение о расхождении
-			cout << "Отозванный сертификат не отвергнут: отказ " << static_cast <int> (client.error()) << ", состояние " << __nts_naming__(client.certified()) << endl;
+			cout << "Revoked certificate not rejected: error " << static_cast <int> (client.error()) << ", state " << __nts_naming__(client.certified()) << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим итог: ответ проверен успешно, состояние REVOKED, связь оборвана
-		cout << "Клиент              : отказ STATUS, состояние " << __nts_naming__(client.certified()) << ", извещение bad_certificate_status_response (" << static_cast <int> (client.alert().description) << ")" << endl;
+		cout << "Client              : STATUS error, status " << __nts_naming__(client.certified()) << ", bad_certificate_status_response alert (" << static_cast <int> (client.alert().description) << ")" << endl;
 		// Выводим итог у сервера
-		cout << "Сервер              : " << ((server.error() == context::error_t::ALERT) ? "принял извещение клиента" : "извещения не получил") << ", описание " << static_cast <int> (server.alert().description) << endl;
+		cout << "Server              : " << ((server.error() == context::error_t::ALERT) ? "accepted the client alert" : "did not receive the alert") << ", description " << static_cast <int> (server.alert().description) << endl;
 	}
 	// Выводим заголовок прогона без проверки
-	cout << endl << "== Ответ без проверки: отдаётся как принят ==" << endl;
+	cout << endl << "== Response without verification: passed as received ==" << endl;
 	{
 		// Связь стороны клиента
 		client::context_t client;
@@ -386,7 +386,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Если связь завести не удалось
 		if((server.start() != context::error_t::NONE) || (client.start() != context::error_t::NONE)){
 			// Выводим сообщение об отказе заведения связи
-			cout << "Завести стороны не удалось" << endl;
+			cout << "Failed to establish the parties" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -395,12 +395,12 @@ int main(int argc, char * argv[]) noexcept {
 		// Если связь не установилась либо ответ не отдан
 		if(!client.established() || (client.status() != revoked) || (client.certified() != ocsp::status_t::NONE)){
 			// Выводим сообщение о расхождении
-			cout << "Без проверки связь не установилась либо ответ не отдан" << endl;
+			cout << "Without verification the connection failed or the response not passed" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим итог: суждение об ответе остаётся за потребителем
-		cout << "Связь установлена   : ответ в " << client.status().size() << " байт отдан как принят, состояние по проверке " << __nts_naming__(client.certified()) << " - судить о нём потребителю" << endl;
+		cout << "Connection established: response of " << client.status().size() << " bytes passed as received, status by check " << __nts_naming__(client.certified()) << " - for the consumer to judge" << endl;
 		// Разобранный ответ
 		ocsp::response_t response;
 		// Состояние сертификата по своей проверке
@@ -410,15 +410,15 @@ int main(int argc, char * argv[]) noexcept {
 		// Если ответ разобрать либо проверить не удалось
 		if((response.parse(view_t(client.status().data(), client.status().size())) != ocsp::error_t::NONE) || (ocsp::verify(response, leaf, leaf, MOMENT, 0, view_t(), status) != ocsp::error_t::NONE)){
 			// Выводим сообщение об отказе проверки
-			cout << "Проверить ответ модулем ocsp не удалось" << endl;
+			cout << "Failed to verify the response with the ocsp module" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим итог своей проверки
-		cout << "Своя проверка       : ocsp::verify отвечает NONE, состояние " << __nts_naming__(status) << ", отозван с " << response.responses()[0].revocation << endl;
+		cout << "Own check           : ocsp::verify returns NONE, status " << __nts_naming__(status) << ", revoked since " << response.responses()[0].revocation << endl;
 	}
 	// Выводим заголовок прогона составления запроса
-	cout << endl << "== Запрос ответчику и его адрес ==" << endl;
+	cout << endl << "== Request to the responder and its address ==" << endl;
 	{
 		// Лист цепочки набора и его издатель
 		const vector <uint8_t> leaf = certified("leaf-ec.crt"), issuer = certified("mid-ec.crt");
@@ -429,7 +429,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Если сертификаты набора не прочитаны
 		if(leaf.empty() || issuer.empty() || aia.empty() || reference.empty()){
 			// Выводим сообщение об отказе чтения
-			cout << "Прочитать сертификаты набора не удалось" << endl;
+			cout << "Failed to read the corpus certificates" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -438,40 +438,40 @@ int main(int argc, char * argv[]) noexcept {
 		// Если запрос составить не удалось: опознаватель сертификата хешем SHA-1, как у openssl по умолчанию
 		if(ocsp::request(view_t(leaf.data(), leaf.size()), view_t(issuer.data(), issuer.size()), digest::hash_t::SHA1, view_t(), request) != ocsp::error_t::NONE){
 			// Выводим сообщение об отказе составления
-			cout << "Составить запрос ответчику не удалось" << endl;
+			cout << "Failed to build the request to the responder" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим итог составления запроса
-		cout << "Запрос состояния    : " << request.size() << " байт, " << ((request == reference) ? "сходится байт в байт с запросом openssl" : "с запросом openssl расходится") << endl;
+		cout << "Status request      : " << request.size() << " bytes, " << ((request == reference) ? "matches the openssl request byte for byte" : "differs from the openssl request") << endl;
 		// Неповторимое значение запроса по RFC 8954
 		static const uint8_t NONCE[16] = {0x87, 0x7D, 0x8E, 0xA1, 0x97, 0x62, 0x89, 0xF0, 0x8D, 0xDE, 0x91, 0x09, 0xE4, 0x79, 0xCC, 0x21};
 		// Если запрос с неповторимым значением составить не удалось
 		if(ocsp::request(view_t(leaf.data(), leaf.size()), view_t(issuer.data(), issuer.size()), digest::hash_t::SHA256, view_t(NONCE, sizeof(NONCE)), request) != ocsp::error_t::NONE){
 			// Выводим сообщение об отказе составления
-			cout << "Составить запрос с неповторимым значением не удалось" << endl;
+			cout << "Failed to build the request with a nonce" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим итог составления запроса с неповторимым значением
-		cout << "Запрос с nonce      : " << request.size() << " байт, опознаватель хешем SHA-256, неповторимое значение 16 байт" << endl;
+		cout << "Request with nonce  : " << request.size() << " bytes, identifier by SHA-256 hash, nonce 16 bytes" << endl;
 		// Адрес ответчика из сертификата
 		string address;
 		// Если адрес ответчика извлечь не удалось
 		if((ocsp::responder(view_t(aia.data(), aia.size()), address) != ocsp::error_t::NONE) || address.empty()){
 			// Выводим сообщение об отказе извлечения
-			cout << "Извлечь адрес ответчика из сертификата не удалось" << endl;
+			cout << "Failed to extract the responder address from the certificate" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим адрес ответчика
-		cout << "Адрес ответчика     : " << address << " (расширение сведений о доступе к издателю, раздел 4.2.2.1 RFC 5280)" << endl;
+		cout << "Responder address   : " << address << " (authority information access extension, section 4.2.2.1 RFC 5280)" << endl;
 		// Адрес ответчика из листа без расширения
 		string missing;
 		// Извлекаем адрес из листа без расширения: отсутствие адреса отказом не считается
 		const ocsp::error_t outcome = ocsp::responder(view_t(leaf.data(), leaf.size()), missing);
 		// Выводим итог извлечения
-		cout << "Лист без расширения : отказ " << static_cast <int> (outcome) << ", адрес " << (missing.empty() ? "пуст" : missing) << endl;
+		cout << "Leaf without extension: error " << static_cast <int> (outcome) << ", address " << (missing.empty() ? "empty" : missing) << endl;
 	}
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;

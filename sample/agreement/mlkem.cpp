@@ -96,12 +96,12 @@ int main(int argc, char * argv[]) noexcept {
 	// Если пару получателя породить не удалось
 	if(!agreement::generate(kem, key, secret)){
 		// Печатаем отказ
-		cout << "Породить пару ML-KEM-768 не удалось" << endl;
+		cout << "Failed to generate the ML-KEM-768 key pair" << endl;
 		// Выходим с отказом
 		return EXIT_FAILURE;
 	}
 	// Печатаем начало ключа упаковки
-	::__nts_print__("Ключ упаковки (начало)", key, 16);
+	::__nts_print__("Encapsulation key (start)", key, 16);
 	// Шифртекст упаковки: 1088 байтов
 	uint8_t cipher[1088];
 	// Общий секрет у отправителя и у получателя
@@ -115,8 +115,8 @@ int main(int argc, char * argv[]) noexcept {
 		// Выходим с отказом
 		return EXIT_FAILURE;
 	// Печатаем секреты сторон
-	::__nts_print__("Секрет отправителя", mine, sizeof(mine));
-	::__nts_print__("Секрет получателя ", theirs, sizeof(theirs));
+	::__nts_print__("Sender secret", mine, sizeof(mine));
+	::__nts_print__("Recipient secret ", theirs, sizeof(theirs));
 	// Если секреты разошлись
 	if(::memcmp(mine, theirs, sizeof(mine)) != 0)
 		// Выходим с отказом
@@ -130,7 +130,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Выходим с отказом
 		return EXIT_FAILURE;
 	// Печатаем итог неявного отклонения
-	cout << "Испорченный шифртекст: секрет " << ((::memcmp(spoiled, theirs, sizeof(spoiled)) != 0) ? "иной, отказа нет - как велит FIPS 203" : "тот же (так быть не должно)") << endl;
+	cout << "Corrupted ciphertext: secret " << ((::memcmp(spoiled, theirs, sizeof(spoiled)) != 0) ? "different, no error - as FIPS 203 mandates" : "the same (this must not happen)") << endl;
 	// Гибрид X25519MLKEM768 как в TLS (RFC 10024): пары обоих механизмов, секреты подряд ss_mlkem ‖ ss_x25519
 	uint8_t curveSecret[32], curvePublic[32], peerSecret[32], peerPublic[32];
 	// Если пары X25519 породить не удалось
@@ -150,11 +150,11 @@ int main(int argc, char * argv[]) noexcept {
 		// Выходим с отказом
 		return EXIT_FAILURE;
 	// Печатаем гибридный секрет
-	::__nts_print__("Гибрид X25519MLKEM768", hybrid, sizeof(hybrid));
+	::__nts_print__("X25519MLKEM768 hybrid", hybrid, sizeof(hybrid));
 	// Итог сличения гибридных секретов
 	const bool same = (::memcmp(hybrid, mirror, sizeof(hybrid)) == 0);
 	// Печатаем итог
-	cout << "Гибридные секреты сторон " << (same ? "сошлись" : "разошлись") << endl;
+	cout << "Parties' hybrid secrets " << (same ? "matched" : "mismatched") << endl;
 	// Затираем тайны
 	sys::wipe(secret, sizeof(secret));
 	sys::wipe(mine, sizeof(mine));

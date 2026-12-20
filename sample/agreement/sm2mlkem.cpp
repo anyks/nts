@@ -95,7 +95,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если параметры кривой curveSM2 установить не удалось
 	if(!curve::parameters("1.2.156.10197.1.301", curve)){
 		// Выводим сообщение об отказе установки кривой
-		cout << "Установить кривую curveSM2 не удалось" << endl;
+		cout << "Failed to set the curveSM2 curve" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -112,14 +112,14 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!agreement::generate(curve, secretA, pointA)){
 		// Выводим сообщение об отказе выработки пары клиента
-		cout << "Выработать пару кривой клиента не удалось" << endl;
+		cout << "Failed to produce the client curve key pair" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Вырабатываем мимолётной пары ключей кривой сервера
 	if(!agreement::generate(curve, secretB, pointB)){
 		// Выводим сообщение об отказе выработки пары сервера
-		cout << "Выработать пару кривой сервера не удалось" << endl;
+		cout << "Failed to produce the server curve key pair" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -128,26 +128,26 @@ int main(int argc, char * argv[]) noexcept {
 	// Вырабатываем общего значения кривой стороной клиента
 	if(!agreement::ecdhe(curve, view_t(secretA, sizeof(secretA)), view_t(pointB, sizeof(pointB)), curveA)){
 		// Выводим сообщение об отказе выработки общего значения
-		cout << "Выработать общее значение кривой клиента не удалось" << endl;
+		cout << "Failed to produce the client curve shared value" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Вырабатываем общего значения кривой стороной сервера
 	if(!agreement::ecdhe(curve, view_t(secretB, sizeof(secretB)), view_t(pointA, sizeof(pointA)), curveB)){
 		// Выводим сообщение об отказе выработки общего значения
-		cout << "Выработать общее значение кривой сервера не удалось" << endl;
+		cout << "Failed to produce the server curve shared value" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Если общие значения кривой разошлись
 	if(::memcmp(curveA, curveB, sizeof(curveA)) != 0){
 		// Выводим сообщение о расхождении общих значений
-		cout << "Общие значения кривой разошлись" << endl;
+		cout << "Curve shared values mismatched" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим начало общего значения кривой
-	::__nts_print__("Половина кривой    ", curveA, 16);
+	::__nts_print__("Curve half         ", curveA, 16);
 	// Длины ключа инкапсуляции, ключа декапсуляции и шифртекста ML-KEM-768
 	const size_t opened = agreement::encapsulation(agreement::kem_t::MLKEM768);
 	// Запоминаем длину ключа декапсуляции ML-KEM-768
@@ -165,7 +165,7 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!agreement::generate(agreement::kem_t::MLKEM768, kemKey.data(), kemSecret.data())){
 		// Выводим сообщение об отказе выработки пары ML-KEM
-		cout << "Выработать пару ML-KEM не удалось" << endl;
+		cout << "Failed to produce the ML-KEM key pair" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -176,26 +176,26 @@ int main(int argc, char * argv[]) noexcept {
 	// Инкапсулируем секрета сервером на ключе клиента
 	if(!agreement::encapsulate(agreement::kem_t::MLKEM768, view_t(kemKey.data(), kemKey.size()), kemCipher.data(), kemServer)){
 		// Выводим сообщение об отказе инкапсуляции
-		cout << "Выработать инкапсуляцию ML-KEM не удалось" << endl;
+		cout << "Failed to produce the ML-KEM encapsulation" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Декапсулируем секрет клиентом своим ключом
 	if(!agreement::decapsulate(agreement::kem_t::MLKEM768, view_t(kemSecret.data(), kemSecret.size()), view_t(kemCipher.data(), kemCipher.size()), kemClient)){
 		// Выводим сообщение об отказе декапсуляции
-		cout << "Выработать декапсуляцию ML-KEM не удалось" << endl;
+		cout << "Failed to produce the ML-KEM decapsulation" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Если общие секреты ML-KEM разошлись
 	if(::memcmp(kemServer, kemClient, sizeof(kemServer)) != 0){
 		// Выводим сообщение о расхождении общих секретов
-		cout << "Общие секреты ML-KEM разошлись" << endl;
+		cout << "ML-KEM shared secrets mismatched" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим начало общего секрета ML-KEM
-	::__nts_print__("Половина ML-KEM    ", kemServer, 16);
+	::__nts_print__("ML-KEM half        ", kemServer, 16);
 	// Общий секрет гибрида у обеих сторон: сложение половин, кривая впереди
 	uint8_t sharedA[64], sharedB[64];
 	// Складываем общий секрет гибрида стороны A: кривая впереди
@@ -204,16 +204,16 @@ int main(int argc, char * argv[]) noexcept {
 	::memcpy(sharedB, curveB, sizeof(curveB));
 	::memcpy(sharedB + sizeof(curveB), kemServer, sizeof(kemServer));
 	// Выводим начало общего секрета гибрида
-	::__nts_print__("Гибрид общий       ", sharedA, 16);
+	::__nts_print__("Hybrid shared      ", sharedA, 16);
 	// Если общие секреты гибрида разошлись
 	if(::memcmp(sharedA, sharedB, sizeof(sharedA)) != 0){
 		// Выводим сообщение о расхождении общих секретов гибрида
-		cout << "Общие секреты гибрида разошлись" << endl;
+		cout << "Hybrid shared secrets mismatched" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим сообщение о совпадении общих секретов гибрида
-	cout << "Общий секрет       : секреты сторон сошлись" << endl;
+	cout << "Shared secret       : parties' secrets matched" << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

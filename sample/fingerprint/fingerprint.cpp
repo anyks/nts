@@ -198,7 +198,7 @@ namespace {
 		// Печатаем random
 		cout << "  random:    " << imprint.random.substr(0, 16) << "…" << endl;
 		// Печатаем сходство с обозревателем
-		cout << "  browser:   " << (fingerprint::browser(imprint) ? "похоже на обозреватель" : "не похоже на обозреватель") << endl;
+		cout << "  browser:   " << (fingerprint::browser(imprint) ? "looks like a browser" : "does not look like a browser") << endl;
 		// Сообщаем об успешном отчёте
 		return true;
 	}
@@ -262,7 +262,7 @@ int main(const int argc, const char * argv[]){
 	// Если снимка нет: складываем приветствие, похожее на приветствие Chrome
 	if(capture.empty() && !__nts_chromelike__(capture)){
 		// Сообщаем об отказе
-		cerr << "Приветствие составить не удалось" << endl;
+		cerr << "Failed to build the hello" << endl;
 		// Выходим с отказом
 		return 1;
 	}
@@ -271,7 +271,7 @@ int main(const int argc, const char * argv[]){
 	// Разбираем снимок: сперва как запись рукопожатия, затем как снимок профиля
 	if((fingerprint::parse(view_t(capture.data(), capture.size()), source) != fingerprint::error_t::NONE) && (fingerprint::load(view_t(capture.data(), capture.size()), source) != fingerprint::error_t::NONE)){
 		// Сообщаем об отказе
-		cerr << "Снимок не разобран" << endl;
+		cerr << "Snapshot not parsed" << endl;
 		// Выходим с отказом
 		return 1;
 	}
@@ -282,7 +282,7 @@ int main(const int argc, const char * argv[]){
 		// Выводим печать
 		cout << text << endl;
 	// Печатаем отпечатки снимка
-	if(!__nts_report__("Снимок:", source))
+	if(!__nts_report__("Snapshot:", source))
 		// Выходим с отказом
 		return 1;
 	// Переносимый снимок профиля
@@ -290,7 +290,7 @@ int main(const int argc, const char * argv[]){
 	// Составляем снимок
 	if(fingerprint::dump(source, snapshot) == fingerprint::error_t::NONE)
 		// Печатаем размер снимка
-		cout << "Снимок профиля: " << snapshot.size() << " байтов" << endl;
+		cout << "Profile snapshot: " << snapshot.size() << " bytes" << endl;
 	// Подлинность сервера
 	context::credential_t credential;
 	// Читаем ключ сервера
@@ -300,7 +300,7 @@ int main(const int argc, const char * argv[]){
 	// Если цепочку разобрать не удалось
 	if(credential.secret.empty() || (pem::certificates(string(certificate.begin(), certificate.end()), credential.chain) != pem::error_t::NONE)){
 		// Сообщаем об отказе
-		cerr << "Подлинность сервера не прочитана" << endl;
+		cerr << "Server identity not read" << endl;
 		// Выходим с отказом
 		return 1;
 	}
@@ -313,7 +313,7 @@ int main(const int argc, const char * argv[]){
 	// Профиль ставится до заведения связи
 	if(client.profile(source) != context::error_t::NONE){
 		// Сообщаем об отказе
-		cerr << "Профиль не принят: нет ни одного ведомого набора либо группы" << endl;
+		cerr << "Profile not accepted: no known suite or group" << endl;
 		// Выходим с отказом
 		return 1;
 	}
@@ -324,7 +324,7 @@ int main(const int argc, const char * argv[]){
 	// Заводим стороны
 	if((server.start() != context::error_t::NONE) || (client.start() != context::error_t::NONE)){
 		// Сообщаем об отказе
-		cerr << "Стороны не заведены" << endl;
+		cerr << "Parties not established" << endl;
 		// Выходим с отказом
 		return 1;
 	}
@@ -333,7 +333,7 @@ int main(const int argc, const char * argv[]){
 	// Снимаем сложенное приветствие до отправки
 	if(fingerprint::parse(client.output(), made) == fingerprint::error_t::NONE)
 		// Печатаем отпечатки сложенного приветствия
-		__nts_report__("Приветствие, сложенное по профилю:", made);
+		__nts_report__("Hello built from profile:", made);
 	/**
 	 * Проводим рукопожатие
 	 */
@@ -343,7 +343,7 @@ int main(const int argc, const char * argv[]){
 	// Если связь не установилась
 	if(!client.established() || !server.established()){
 		// Сообщаем об отказе
-		cerr << "Связь не установилась: отказ клиента " << static_cast <int> (client.error()) << ", сервера " << static_cast <int> (server.error()) << endl;
+		cerr << "Connection not established: client error " << static_cast <int> (client.error()) << ", server " << static_cast <int> (server.error()) << endl;
 		// Выходим с отказом
 		return 1;
 	}
@@ -352,9 +352,9 @@ int main(const int argc, const char * argv[]){
 	// Снимаем профиль на сервере
 	if(server.profile(seen) == context::error_t::NONE)
 		// Печатаем отпечатки, увиденные сервером
-		__nts_report__("Приветствие, принятое сервером:", seen);
+		__nts_report__("Hello accepted by server:", seen);
 	// Печатаем итог связи
-	cout << "Связь установлена: набор 0x" << hex << static_cast <int> (client.suite()) << dec << ", протокол " << client.protocol() << endl;
+	cout << "Connection established: suite 0x" << hex << static_cast <int> (client.suite()) << dec << ", protocol " << client.protocol() << endl;
 	// Выходим успешно
 	return 0;
 }

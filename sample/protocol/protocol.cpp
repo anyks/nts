@@ -413,7 +413,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если подлинность стороны сервера выработать не удалось
 	if(!__nts_identity__("anyks.com", credentials)){
 		// Выводим сообщение об отказе выработки подлинности
-		cout << "Выработать подлинность стороны сервера не удалось" << endl;
+		cout << "Failed to produce the server identity" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -461,22 +461,22 @@ int main(int argc, char * argv[]) noexcept {
 		// Если связь сторон завести не удалось
 		if((server.start() != context::error_t::NONE) || (client.start() != context::error_t::NONE)){
 			// Выводим сообщение об отказе заведения связи
-			cout << "Завести связь сторон не удалось" << endl;
+			cout << "Failed to establish the parties' connection" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Проводим рукопожатия сторон связи
 		__nts_converse__(client, server);
 		// Выводим перечень протоколов, предложенных клиентом
-		cout << "Предложено клиентом : http/1.1, h2" << endl;
+		cout << "Offered by client   : http/1.1, h2" << endl;
 		// Выводим перечень протоколов, признаваемых сервером
-		cout << "Признано сервером   : h2, http/1.1" << endl;
+		cout << "Accepted by server  : h2, http/1.1" << endl;
 		// Выводим протокол, выбранный сторонами связи
-		cout << "Выбрано связью      : " << client.protocol() << " (порядком сервера)" << endl;
+		cout << "Selected by conn    : " << client.protocol() << " (server order)" << endl;
 		// Выводим имя узла, принятое сервером от клиента
-		cout << "Имя узла у сервера  : " << server.name() << endl;
+		cout << "Server host name    : " << server.name() << endl;
 		// Выводим состояние рукопожатия сторон связи
-		cout << "Рукопожатие         : " << (client.established() ? "пройдено" : "не прошло") << endl;
+		cout << "Handshake           : " << (client.established() ? "completed" : "failed") << endl;
 	}
 	/**
 	 * Связь, у которой общего протокола нет
@@ -517,18 +517,18 @@ int main(int argc, char * argv[]) noexcept {
 		// Если связь сторон завести не удалось
 		if((server.start() != context::error_t::NONE) || (client.start() != context::error_t::NONE)){
 			// Выводим сообщение об отказе заведения связи
-			cout << "Завести связь сторон не удалось" << endl;
+			cout << "Failed to establish the parties' connection" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Проводим рукопожатия сторон связи
 		__nts_converse__(client, server);
 		// Выводим сообщение о расхождении перечней сторон связи
-		cout << endl << "Расхождение         : клиент просит http/1.1, сервер знает лишь h2" << endl;
+		cout << endl << "Mismatch            : client asks http/1.1, server knows only h2" << endl;
 		// Выводим извещение, которым связь оборвана сервером
-		cout << "Извещение сервера   : " << alert::name(server.alert().description) << endl;
+		cout << "Server alert        : " << alert::name(server.alert().description) << endl;
 		// Выводим состояние рукопожатия сторон связи
-		cout << "Рукопожатие         : " << (client.established() ? "пройдено" : "не прошло, и это верно") << endl;
+		cout << "Handshake           : " << (client.established() ? "completed" : "failed, and that is correct") << endl;
 	}
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;

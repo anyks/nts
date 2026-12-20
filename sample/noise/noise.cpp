@@ -92,7 +92,7 @@ namespace {
 			// Длина сообщения
 			size_t size = sizeof(message);
 			// Нагрузка сообщения: номер шага
-			const string note = "шаг " + to_string(round + 1);
+			const string note = "step " + to_string(round + 1);
 			// Если сообщение записать не удалось
 			if(!writer.write(view_t(reinterpret_cast <const uint8_t *> (note.data()), note.size()), message, size))
 				// Выводим отрицательный результат - сообщение не записано
@@ -104,7 +104,7 @@ namespace {
 				// Выводим отрицательный результат - сообщение не прочитано
 				return false;
 			// Печатаем шаг
-			cout << "  сообщение " << (round + 1) << ": " << size << " байтов, нагрузка «" << string(reinterpret_cast <const char *> (payload), length) << "»" << endl;
+			cout << "  message " << (round + 1) << ": " << size << " bytes, payload «" << string(reinterpret_cast <const char *> (payload), length) << "»" << endl;
 		}
 		// Выводим итог
 		return ((initiator.step() == noise::step_t::DONE) && (responder.step() == noise::step_t::DONE));
@@ -125,7 +125,7 @@ namespace {
 			// Выводим отрицательный результат - раскол не удался
 			return false;
 		// Сообщение, шифртекст, метка и вскрытое
-		const view_t message = ::__nts_text__("данные после рукопожатия");
+		const view_t message = ::__nts_text__("data after the handshake");
 		// Места шифртекста, метки и вскрытого текста
 		uint8_t cipher[64], tag[noise::TAG], plain[64];
 		// Если инициатор зашифровать не смог
@@ -137,9 +137,9 @@ namespace {
 			// Выводим отрицательный результат - отвечающий не расшифровал
 			return false;
 		// Печатаем переданное
-		cout << "  перенос: «" << string(reinterpret_cast <const char *> (plain), message.size) << "»" << endl;
+		cout << "  transport: «" << string(reinterpret_cast <const char *> (plain), message.size) << "»" << endl;
 		// Ответ отвечающего инициатору
-		const view_t answer = ::__nts_text__("ответ в обратную сторону");
+		const view_t answer = ::__nts_text__("response in the reverse direction");
 		// Если отвечающий зашифровать не смог
 		if(!sendB.encrypt(view_t(), answer, cipher, tag))
 			// Выводим отрицательный результат - отвечающий не зашифровал
@@ -149,7 +149,7 @@ namespace {
 			// Выводим отрицательный результат - инициатор не расшифровал
 			return false;
 		// Печатаем ответ
-		cout << "  ответ: «" << string(reinterpret_cast <const char *> (plain), answer.size) << "»" << endl;
+		cout << "  response: «" << string(reinterpret_cast <const char *> (plain), answer.size) << "»" << endl;
 		// Сообщаем об успешном обмене после рукопожатия
 		return true;
 	}
@@ -169,7 +169,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Не используем доводы приложения
 	(void) argv;
 	// Пролог, известный обеим сторонам
-	const view_t prologue = ::__nts_text__("образец Noise A-NTS");
+	const view_t prologue = ::__nts_text__("Noise A-NTS sample");
 	// Статические ключи сторон X25519
 	uint8_t secretA[32], publicA[32], secretB[32], publicB[32];
 	// Если ключи породить не удалось
@@ -199,7 +199,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Выходим с отказом
 		return EXIT_FAILURE;
 	// Печатаем сличение
-	cout << "  хеши рукопожатия сторон сошлись" << endl;
+	cout << "  parties' handshake hashes matched" << endl;
 	// Постквантовый узор pqXX на составном KEM X25519MLKEM768 (Angel и др., CCS 2022)
 	cout << "PQNoise_pqXX_X25519MLKEM768_ChaChaPoly_SHA256" << endl;
 	// Длина зерна пары KEM: у составного механизма 96 байтов (d ‖ z ‖ секрет X25519)

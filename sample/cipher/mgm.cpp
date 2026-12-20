@@ -116,7 +116,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если ключ шифрования установить не удалось
 	if(!base.key(view_t(secret, sizeof(secret)))){
 		// Выводим сообщение об отказе установки ключа
-		cout << "Установить ключ шифрования не удалось" << endl;
+		cout << "Failed to set the encryption key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -129,9 +129,9 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	const cipher::block_t block(base);
 	// Защищаемые лишь меткой связанные данные
-	const char * header = "Заголовок записи";
+	const char * header = "Record header";
 	// Шифруемое сообщение образца
-	const char * message = "Сообщение, защищаемое режимом MGM целиком";
+	const char * message = "Message protected by MGM mode as a whole";
 	// Получаем длину связанных данных без завершающего нуля
 	const size_t headlen = ::strlen(header);
 	// Получаем длину шифруемого сообщения
@@ -151,7 +151,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Запускаем режима работы
 	if(!mode.start(block, view_t(nonce, sizeof(nonce)))){
 		// Выводим сообщение об отказе запуска режима
-		cout << "Запустить режим MGM не удалось" << endl;
+		cout << "Failed to start MGM mode" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -159,14 +159,14 @@ int main(int argc, char * argv[]) noexcept {
 	if(!mode.encrypt(view_t(reinterpret_cast <const uint8_t *> (header), headlen),
 		view_t(reinterpret_cast <const uint8_t *> (message), length), whole, tag)){
 		// Выводим сообщение об отказе зашифрования
-		cout << "Зашифровать сообщение разом не удалось" << endl;
+		cout << "Failed to encrypt the message one-shot" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим шифртекст разового хода
-	::__nts_print__("Шифртекст разовый  ", whole, length);
+	::__nts_print__("One-shot ciphertext  ", whole, length);
 	// Выводим метку целостности разового хода
-	::__nts_print__("Метка разовая      ", tag, sizeof(tag));
+	::__nts_print__("One-shot tag         ", tag, sizeof(tag));
 	/**
 	 * Поточное наложение защиты на той же паре: связанные данные подаются двумя кусками,
 	 * сообщение — кусками по семь байтов, то есть длина куска не кратна блоку шифра
@@ -190,14 +190,14 @@ int main(int argc, char * argv[]) noexcept {
 	// Завершаем поточного зашифрования выработкой метки целостности
 	sender.finish(flow);
 	// Выводим метку целостности поточного хода
-	::__nts_print__("Метка поточная     ", flow, sizeof(flow));
+	::__nts_print__("Streaming tag        ", flow, sizeof(flow));
 	/**
 	 * Нарезка на итог не влияет: разовые зашифрование и расшифрование выражены тем же
 	 * потоком, оттого метки и шифртексты обоих ходов обязаны совпасть байт в байт
 	 */
-	cout << "Метки ходов равны  : " << ((::memcmp(tag, flow, sizeof(tag)) == 0) ? "да" : "нет") << endl;
+	cout << "Run tags equal       : " << ((::memcmp(tag, flow, sizeof(tag)) == 0) ? "yes" : "no") << endl;
 	// Выводим признак равенства шифртекстов обоих ходов
-	cout << "Шифртексты равны   : " << ((::memcmp(whole, stream, length) == 0) ? "да" : "нет") << endl;
+	cout << "Ciphertexts equal    : " << ((::memcmp(whole, stream, length) == 0) ? "yes" : "no") << endl;
 	/**
 	 * Поточное снятие защиты: шифртекст подаётся кусками по пять байтов, метка сличается
 	 * на завершении
@@ -219,11 +219,11 @@ int main(int argc, char * argv[]) noexcept {
 	// Сличаем метки целостности, которым поток закрывается
 	if(receiver.verify(view_t(tag, sizeof(tag)))){
 		// Выводим расшифрованное поточным ходом сообщение
-		cout << "Открытый текст     : " << string(reinterpret_cast <const char *> (back), length) << endl;
+		cout << "Plaintext           : " << string(reinterpret_cast <const char *> (back), length) << endl;
 	// Если метка целостности не сошлась
 	} else
 		// Выводим сообщение о расхождении метки целостности
-		cout << "Метка целостности не сошлась, открытый текст не подлинен" << endl;
+		cout << "Integrity tag did not match, plaintext not authentic" << endl;
 	/**
 	 * Порча последнего байта шифртекста: метка обязана не сойтись, а расшифрованный
 	 * поток не вправе считаться подлинным
@@ -238,7 +238,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Расшифровываем порченого шифртекста одним куском
 	broken.decrypt(view_t(whole, length), back);
 	// Выводим признак схождения метки на порченом шифртексте
-	cout << "Метка на порче     : " << (broken.verify(view_t(tag, sizeof(tag))) ? "сошлась" : "не сошлась") << endl;
+	cout << "Tag on corruption    : " << (broken.verify(view_t(tag, sizeof(tag))) ? "matched" : "did not match") << endl;
 	/**
 	 * Начальное заполнение счётчика годится на одно зашифрование: повтор на том же
 	 * заполнении раскрывает сумму открытых текстов, оттого следующее зашифрование
@@ -252,15 +252,15 @@ int main(int argc, char * argv[]) noexcept {
 	// Снимаем метки целостности первого зашифрования
 	spent.finish(flow);
 	// Выводим признак отказа повторного зашифрования на том же заполнении
-	cout << "Повтор отвергнут   : " << (spent.encrypt(view_t(reinterpret_cast <const uint8_t *> (message), length), stream) ? "нет" : "да") << endl;
+	cout << "Repeat rejected      : " << (spent.encrypt(view_t(reinterpret_cast <const uint8_t *> (message), length), stream) ? "no" : "yes") << endl;
 	// Сменяем начальное заполнение счётчика без смены шифра
 	nonce[sizeof(nonce) - 1] = static_cast <uint8_t> (nonce[sizeof(nonce) - 1] ^ 0x01);
 	// Выводим признак успешности смены начального заполнения счётчика
-	cout << "Заполнение сменено : " << (spent.restart(view_t(nonce, sizeof(nonce))) ? "да" : "нет") << endl;
+	cout << "Nonce changed        : " << (spent.restart(view_t(nonce, sizeof(nonce))) ? "yes" : "no") << endl;
 	// Зашифровываем сообщения на новом начальном заполнении счётчика
 	spent.encrypt(view_t(reinterpret_cast <const uint8_t *> (message), length), stream);
 	// Выводим признак успешности завершения зашифрования на новом заполнении
-	cout << "Шифрование после   : " << (spent.finish(flow) ? "да" : "нет") << endl;
+	cout << "Encryption after     : " << (spent.finish(flow) ? "yes" : "no") << endl;
 	// Затираем ключа шифрования
 	sys::wipe(secret, sizeof(secret));
 	// Затираем начального заполнения счётчика

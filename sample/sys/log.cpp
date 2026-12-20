@@ -75,9 +75,9 @@ namespace journal {
 	 */
 	static void print(const flag_t flag, string_view text) noexcept {
 		// Подпись вида сообщения
-		const char * kind = ((flag == flag_t::CRITICAL) ? "ОТКАЗ" : ((flag == flag_t::WARNING) ? "ПРЕДУПРЕЖДЕНИЕ" : "СВЕДЕНИЕ"));
+		const char * kind = ((flag == flag_t::CRITICAL) ? "FAILURE" : ((flag == flag_t::WARNING) ? "WARNING" : "INFO"));
 		// Печатаем сообщение журнала
-		cout << "[журнал потребителя] " << kind << ": " << text << endl;
+		cout << "[consumer log] " << kind << ": " << text << endl;
 	}
 };
 
@@ -179,14 +179,14 @@ int main(int argc, char * argv[]) noexcept {
 	/**
 	 * Без стока: библиотека молчит, строки не собираются вовсе - цена одного сравнения
 	 */
-	cout << "Сток не поставлен: " << (sys::log::enabled() ? "поставлен" : "библиотека молчит") << endl;
+	cout << "Sink not set: " << (sys::log::enabled() ? "set" : "library silent") << endl;
 	/**
 	 * Ставим сток переходником на журнал потребителя: с этого мига отказы библиотеки
 	 * видны в её журнале. У AWH эта строка стоит при старте приложения
 	 */
 	sys::log::sink(&bridge);
 	// Печатаем состояние стока
-	cout << "Сток поставлен: " << (sys::log::enabled() ? "да" : "нет") << endl;
+	cout << "Sink set: " << (sys::log::enabled() ? "yes" : "no") << endl;
 	/**
 	 * Связь, обречённая на обрыв: ответ сервера портится по дороге на один байт, защита
 	 * записи у клиента не сходится, и клиент обрывает связь извещением - обрыв уходит в
@@ -200,7 +200,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если подлинность выработать не удалось
 	if(!::forge(credentials)){
 		// Печатаем отказ
-		cout << "Выработать подлинность стороны сервера не удалось" << endl;
+		cout << "Failed to produce the server identity" << endl;
 		// Выходим с отказом
 		return EXIT_FAILURE;
 	}
@@ -229,11 +229,11 @@ int main(int argc, char * argv[]) noexcept {
 	// Передаём испорченный ответ клиенту
 	client.push(view_t(buffer.data(), buffer.size()));
 	// Печатаем состояние клиента
-	cout << "Состояние клиента: " << ((client.state() == context::state_t::FAILED) ? "обрыв" : "иное") << ", отказ " << static_cast <unsigned> (client.error()) << ", извещение " << alert::name(client.alert().description) << endl;
+	cout << "Client state: " << ((client.state() == context::state_t::FAILED) ? "abort" : "other") << ", error " << static_cast <unsigned> (client.error()) << ", alert " << alert::name(client.alert().description) << endl;
 	// Снимаем сток: дальше библиотека снова молчит
 	sys::log::sink(nullptr);
 	// Печатаем состояние стока
-	cout << "Сток снят: " << (sys::log::enabled() ? "поставлен" : "библиотека молчит") << endl;
+	cout << "Sink removed: " << (sys::log::enabled() ? "set" : "library silent") << endl;
 	// Выходим с успехом
 	return EXIT_SUCCESS;
 }

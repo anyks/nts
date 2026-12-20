@@ -62,54 +62,54 @@ int main(int argc, char * argv[]) noexcept {
 	// Кодируем данные алфавитом раздела 4 RFC 4648
 	if(!codec::encode(view_t(data, sizeof(data) - 1), standard)){
 		// Сообщаем об отказе кодирования
-		cout << "Кодирование не удалось" << endl;
+		cout << "Encoding failed" << endl;
 		// Выходим с отказом
 		return EXIT_FAILURE;
 	}
 	// Печатаем запись с заполнением
-	cout << "Запись: " << standard << endl;
+	cout << "Record: " << standard << endl;
 	// Запись без заполнения
 	string stripped;
 	// Кодируем данные без заполнения хвоста
 	if(!codec::encode(view_t(data, sizeof(data) - 1), stripped, false)){
 		// Сообщаем об отказе кодирования
-		cout << "Кодирование без заполнения не удалось" << endl;
+		cout << "Encoding without padding failed" << endl;
 		// Выходим с отказом
 		return EXIT_FAILURE;
 	}
 	// Печатаем запись без заполнения
-	cout << "Без заполнения: " << stripped << endl;
+	cout << "Without padding: " << stripped << endl;
 	// Запись основания URL
 	string url;
 	// Кодируем данные алфавитом раздела 5 RFC 4648
 	if(!codec::encode(view_t(data, sizeof(data) - 1), url, false, codec::alphabet_t::URL)){
 		// Сообщаем об отказе кодирования
-		cout << "Кодирование URL не удалось" << endl;
+		cout << "URL encoding failed" << endl;
 		// Выходим с отказом
 		return EXIT_FAILURE;
 	}
 	// Печатаем запись основания URL
-	cout << "Основание URL: " << url << endl;
+	cout << "URL base: " << url << endl;
 	// Разобранные байты
 	vector <uint8_t> bytes;
 	// Разбираем запись с пробельными знаками
 	if(!codec::decode(view_t(reinterpret_cast <const uint8_t *> ("Zm9v YmFy"), 9), bytes, codec::alphabet_t::STANDARD, true)){
 		// Сообщаем об отказе разбора
-		cout << "Разбор не удался" << endl;
+		cout << "Parsing failed" << endl;
 		// Выходим с отказом
 		return EXIT_FAILURE;
 	}
 	// Печатаем разобранные байты
-	cout << "Разбор с пробелом: " << string(bytes.begin(), bytes.end()) << endl;
+	cout << "Parse with whitespace: " << string(bytes.begin(), bytes.end()) << endl;
 	// Отказ разбора постороннего знака
 	if(codec::decode(view_t(reinterpret_cast <const uint8_t *> ("Zm9v?"), 5), bytes)){
 		// Сообщаем о неверном принятии записи
-		cout << "Посторонний знак принят" << endl;
+		cout << "Foreign character accepted" << endl;
 		// Выходим с отказом
 		return EXIT_FAILURE;
 	}
 	// Печатаем отказ постороннего знака
-	cout << "Посторонний знак отвергнут" << endl;
+	cout << "Foreign character rejected" << endl;
 	// Выходим с успехом
 	return EXIT_SUCCESS;
 }

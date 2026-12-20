@@ -126,7 +126,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если файл ключа не прочитан
 	if(pem.empty()){
 		// Выводим сообщение об отказе чтения файла ключа
-		cout << "Файл rsapss.key не прочитан" << endl;
+		cout << "File rsapss.key not read" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -135,12 +135,12 @@ int main(int argc, char * argv[]) noexcept {
 	// Если ключ из записи PEM не разобран
 	if(keys::decode(pem, view_t(), key) != keys::error_t::NONE){
 		// Выводим сообщение об отказе разбора ключа
-		cout << "Разобрать ключ id-RSASSA-PSS не удалось" << endl;
+		cout << "Failed to parse the id-RSASSA-PSS key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим вид разобранного ключа
-	cout << "Вид ключа          : ";
+	cout << "Key type            : ";
 	// Если ключ RSA
 	if(key.kind == keys::kind_t::RSA)
 		// Выводим признак ключа RSA
@@ -148,34 +148,34 @@ int main(int argc, char * argv[]) noexcept {
 	// Если ключ не RSA
 	else {
 		// Выводим сообщение о неожиданном виде ключа
-		cout << "неожиданный (" << static_cast <uint32_t> (key.kind) << ")" << endl;
+		cout << "unexpected (" << static_cast <uint32_t> (key.kind) << ")" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим размер модуля ключа
-	cout << "Размер модуля      : " << key.n.size() << " байтов" << endl;
+	cout << "Modulus size        : " << key.n.size() << " bytes" << endl;
 	// Объект подписи RSA
 	sign::rsa_t sign;
 	// Если ключ подписи установить не удалось
 	if(!sign.key(view_t(key.n.data(), key.n.size()), view_t(key.e.data(), key.e.size()), view_t(key.d.data(), key.d.size()), view_t(key.p.data(), key.p.size()), view_t(key.q.data(), key.q.size()), view_t(key.dP.data(), key.dP.size()), view_t(key.dQ.data(), key.dQ.size()), view_t(key.qInv.data(), key.qInv.size()))){
 		// Выводим сообщение об отказе установки ключа
-		cout << "Установить ключ подписи не удалось" << endl;
+		cout << "Failed to set the signing key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Подписываемое сообщение образца
-	const char * message = "Сообщение, которое требуется подписать";
+	const char * message = "The message to be signed";
 	// Место, в которое помещается хеш подписываемого сообщения
 	uint8_t digest[32];
 	// Хешируем подписываемого сообщения SHA-256
 	if(!digest::sha2(digest::sha_t::SHA256, view_t(reinterpret_cast <const uint8_t *> (message), ::strlen(message)), digest, sizeof(digest))){
 		// Выводим сообщение об отказе хеширования сообщения
-		cout << "Захешировать сообщение не удалось" << endl;
+		cout << "Failed to hash the message" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим хеш подписываемого сообщения
-	::__nts_print__("Хеш сообщения      ", digest, sizeof(digest));
+	::__nts_print__("Message hash     ", digest, sizeof(digest));
 	// Место, в которое помещается подпись сообщения
 	uint8_t signature[256];
 	/**
@@ -188,27 +188,27 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!sign.make(sign::scheme_t::PSS, digest::hash_t::SHA256, view_t(digest, sizeof(digest)), signature, 32)){
 		// Выводим сообщение об отказе подписания сообщения
-		cout << "Подписать сообщение не удалось" << endl;
+		cout << "Failed to sign the message" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим подпись сообщения
-	::__nts_print__("Подпись            ", signature, sign.size());
+	::__nts_print__("Signature         ", signature, sign.size());
 	// Если подпись сообщения не сошлась
 	if(!sign.check(sign::scheme_t::PSS, digest::hash_t::SHA256, view_t(digest, sizeof(digest)), view_t(signature, sign.size()), 32)){
 		// Выводим сообщение об отказе проверки подписи
-		cout << "Подпись сообщения не сошлась" << endl;
+		cout << "Message signature did not match" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим сообщение об успешной проверке подписи
-	cout << "Проверка подписи   : подпись сошлась" << endl;
+	cout << "Signature check   : signature matched" << endl;
 	// Портим один байт хеша подписанного сообщения
 	digest[0] = static_cast <uint8_t> (digest[0] ^ 0x01);
 	// Если подпись испорченного сообщения отвергнута
 	if(!sign.check(sign::scheme_t::PSS, digest::hash_t::SHA256, view_t(digest, sizeof(digest)), view_t(signature, sign.size()), 32))
 		// Выводим сообщение об отвержении подписи испорченного сообщения
-		cout << "Проверка подмены   : подпись подменённого сообщения отвергнута" << endl;
+		cout << "Tamper check        : signature of the tampered message rejected" << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

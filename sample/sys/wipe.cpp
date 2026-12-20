@@ -113,13 +113,13 @@ namespace {
 		// Если классов нет
 		if(classes.empty())
 			// Печатаем отсутствие затираний
-			cout << "ничего";
+			cout << "nothing";
 		/**
 		 * Перебираем классов
 		 */
 		for(size_t i = 0; i < classes.size(); i++)
 			// Печатаем класс
-			cout << (i > 0 ? ", " : "") << ((classes[i] == context::wiping_t::SECRETS) ? "секреты" : "открытый текст записей");
+			cout << (i > 0 ? ", " : "") << ((classes[i] == context::wiping_t::SECRETS) ? "secrets" : "record plaintext");
 		// Завершаем строку
 		cout << endl;
 	}
@@ -153,11 +153,11 @@ int main(int argc, char * argv[]) noexcept {
 		// Выходим с отказом
 		return EXIT_FAILURE;
 	// Печатаем ключ
-	::__nts_print__("Ключ до затирания   ", key, 32);
+	::__nts_print__("Key before wipe   ", key, 32);
 	// Затираем ключ: ровно тридцать два байта, сторожевые остаются
 	sys::wipe(key, 32);
 	// Печатаем итог затирания
-	cout << "Ключ затёрт         : " << (::__nts_blank__(key, 32) ? "да" : "нет") << ", сторожевые байты целы: " << (((area[7] == 0xA5) && (area[40] == 0xA5)) ? "да" : "нет") << endl;
+	cout << "Key wiped           : " << (::__nts_blank__(key, 32) ? "yes" : "no") << ", guard bytes intact: " << (((area[7] == 0xA5) && (area[40] == 0xA5)) ? "yes" : "no") << endl;
 	/**
 	 * Набор байтов и строка затираются с опустошением: буфер остаётся у контейнера
 	 * нулевым, а ёмкость не меняется - следующая тайна ляжет в тот же буфер
@@ -170,13 +170,13 @@ int main(int argc, char * argv[]) noexcept {
 	// Затираем набор
 	sys::wipe(secret);
 	// Печатаем итог: буфер за размером читать дозволено лишь образцу без ограждения адресов
-	cout << "Набор после затирания: длина " << secret.size() << ", ёмкость прежняя - " << ((secret.capacity() == capacity) ? "да" : "нет") << ", буфер тот же - " << ((secret.data() == buffer) ? "да" : "нет") << endl;
+	cout << "Array after wipe: length " << secret.size() << ", capacity unchanged - " << ((secret.capacity() == capacity) ? "yes" : "no") << ", same buffer - " << ((secret.data() == buffer) ? "yes" : "no") << endl;
 	// Пароль в строке
-	string password = "пароль, который не должен пережить проверку";
+	string password = "a password that must not survive the check";
 	// Затираем строку
 	sys::wipe(password);
 	// Печатаем итог
-	cout << "Строка после затирания: длина " << password.size() << endl;
+	cout << "String after wipe: length " << password.size() << endl;
 	/**
 	 * Цена затирания: столько же, сколько у memset - способ через изменчивый указатель
 	 * на функцию скорости не отнимает. Замер на 16 КиБ, каким идёт запись TLS
@@ -198,7 +198,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Длительность замера в секундах
 	const double seconds = chrono::duration <double> (chrono::steady_clock::now() - started).count();
 	// Печатаем полосу затирания
-	cout << "Полоса затирания    : " << fixed << setprecision(1) << ((static_cast <double> (record.size()) * rounds) / seconds / 1e9) << " ГБ/с, на запись 16 КиБ " << setprecision(0) << ((seconds * 1e9) / rounds) << " нс" << endl;
+	cout << "Wipe bandwidth      : " << fixed << setprecision(1) << ((static_cast <double> (record.size()) * rounds) / seconds / 1e9) << " GB/s, per 16 KiB write " << setprecision(0) << ((seconds * 1e9) / rounds) << " ns" << endl;
 	/**
 	 * Классы затирания памяти связи: что связь затирает сама, выбирает потребитель.
 	 * Умолчание - только секреты: их затирание одноразово и дёшево. Открытый текст
@@ -207,17 +207,17 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	client::context_t client;
 	// Печатаем умолчание
-	::classes("Умолчание связи     ", client.wiping());
+	::classes("Connection default  ", client.wiping());
 	// Кому принятые данные - тайна, тот добавляет открытый текст записей
 	client.wiping({context::wiping_t::SECRETS, context::wiping_t::PLAINTEXT});
 	// Печатаем классы
-	::classes("С открытым текстом  ", client.wiping());
+	::classes("With plaintext      ", client.wiping());
 	// Кому тайн в связи нет вовсе (замеры, открытые данные), тот выключает всё
 	server::context_t server;
 	// Выключаем затирания связи
 	server.wiping({});
 	// Печатаем классы
-	::classes("Без затираний       ", server.wiping());
+	::classes("Without wipes       ", server.wiping());
 	/**
 	 * Копия принятых данных, выданная вызовом read, принадлежит потребителю: связь
 	 * своего накопителя касается, а его - нет. Затирание копии за потребителем
@@ -228,7 +228,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Затираем копию
 	sys::wipe(received);
 	// Печатаем итог
-	cout << "Копия потребителя   : затёрта и опустошена, длина " << received.size() << endl;
+	cout << "Consumer copy       : wiped and emptied, length " << received.size() << endl;
 	// Выходим с успехом
 	return EXIT_SUCCESS;
 }

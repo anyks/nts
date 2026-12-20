@@ -141,7 +141,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если запись не прочитана
 	if(der.empty()){
 		// Выводим сообщение об отказе чтения записи
-		cout << "Прочитать запись набора не удалось" << endl;
+		cout << "Failed to read the corpus record" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -158,20 +158,20 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(keys::decodePkcs12(view_t(der.data(), der.size()), ::__nts_text__("secret"), key, chain) != keys::error_t::NONE){
 		// Выводим сообщение об отказе разбора записи
-		cout << "Разобрать запись PKCS #12 не удалось" << endl;
+		cout << "Failed to parse the PKCS #12 record" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим вид разобранного ключа
-	cout << "Вид ключа          : " << static_cast <uint32_t> (key.kind) << endl;
+	cout << "Key type            : " << static_cast <uint32_t> (key.kind) << endl;
 	// Выводим опознаватель кривой ключа
-	cout << "Кривая ключа       : " << key.oid << endl;
+	cout << "Key curve           : " << key.oid << endl;
 	// Выводим признак наличия секретной части ключа
-	cout << "Секретная часть    : " << (key.secret() ? "есть" : "нет") << endl;
+	cout << "Secret part         : " << (key.secret() ? "present" : "no") << endl;
 	// Выводим первую координату открытого ключа
-	::__nts_print__("Открытый ключ x    ", key.x.data(), key.x.size());
+	::__nts_print__("Public key x    ", key.x.data(), key.x.size());
 	// Выводим число сертификатов цепочки
-	cout << "Сертификатов       : " << chain.size() << endl;
+	cout << "Certificates        : " << chain.size() << endl;
 	// Если цепочка не пуста
 	if(!chain.empty()){
 		// Разбираемый сертификат цепочки
@@ -183,9 +183,9 @@ int main(int argc, char * argv[]) noexcept {
 			// Собираем запись имени владельца
 			if(x509::text(certificate.subjects(), subject) == x509::error_t::NONE)
 				// Выводим имя владельца сертификата цепочки
-				cout << "Владелец           : " << subject << endl;
+				cout << "Subject             : " << subject << endl;
 			// Выводим порядковый номер сертификата цепочки
-			::__nts_print__("Порядковый номер   ", certificate.number().data, certificate.number().size);
+			::__nts_print__("Serial number   ", certificate.number().data, certificate.number().size);
 		}
 	}
 	// Ключ чужого пароля
@@ -195,9 +195,9 @@ int main(int argc, char * argv[]) noexcept {
 	/**
 	 * Разбираем записи чужим паролем: имитовставка записи не сходится
 	 */
-	if(keys::decodePkcs12(view_t(der.data(), der.size()), ::__nts_text__("другой"), foreign, foreignChain) == keys::error_t::PASSWORD)
+	if(keys::decodePkcs12(view_t(der.data(), der.size()), ::__nts_text__("different"), foreign, foreignChain) == keys::error_t::PASSWORD)
 		// Выводим сообщение об отвержении чужого пароля
-		cout << "Чужой пароль       : отвергнут имитовставкой" << endl;
+		cout << "Wrong password      : rejected by the MAC" << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

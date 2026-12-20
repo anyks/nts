@@ -137,7 +137,7 @@ namespace {
 		// Профиль внешнего приветствия, как оно идёт на провод
 		fingerprint::profile_t outer;
 		// Имя на проводе
-		string named = "(нет)";
+		string named = "(none)";
 		// Если приветствие разобрано
 		if(fingerprint::parse(client.output(), outer) == fingerprint::error_t::NONE){
 			/**
@@ -159,21 +159,21 @@ namespace {
 		// Печатаем итог случая
 		cout << title << endl;
 		// Печатаем имя на проводе
-		cout << "  имя на проводе:       " << named << endl;
+		cout << "  name on wire:         " << named << endl;
 		// Печатаем признак принятия ECH клиентом
-		cout << "  ECH принят клиентом:  " << (client.shrouded() ? "да" : "нет") << endl;
+		cout << "  ECH accepted by client: " << (client.shrouded() ? "yes" : "no") << endl;
 		// Печатаем признак принятия ECH сервером
-		cout << "  ECH принят сервером:  " << (server.shrouded() ? "да" : "нет") << endl;
+		cout << "  ECH accepted by server: " << (server.shrouded() ? "yes" : "no") << endl;
 		// Печатаем имя, увиденное сервером
-		cout << "  имя, увиденное сервером: " << server.name() << endl;
+		cout << "  name seen by server:  " << server.name() << endl;
 		// Печатаем признак установленной связи
-		cout << "  связь установлена:    " << ((client.established() && server.established()) ? "да" : "нет") << endl;
+		cout << "  connection established: " << ((client.established() && server.established()) ? "yes" : "no") << endl;
 		// Печатаем отказ клиента и его извещение
-		cout << "  отказ клиента:        " << static_cast <int> (client.error()) << " (извещение " << static_cast <int> (client.alert().description) << ")" << endl;
+		cout << "  client error:         " << static_cast <int> (client.error()) << " (alert " << static_cast <int> (client.alert().description) << ")" << endl;
 		// Печатаем имя для удостоверения
-		cout << "  имя для удостоверения: " << (client.shrouded() ? string("name() = secret.example") : (string("visible() = ") + client.visible())) << endl;
+		cout << "  name for certification: " << (client.shrouded() ? string("name() = secret.example") : (string("visible() = ") + client.visible())) << endl;
 		// Печатаем размер запасных конфигураций
-		cout << "  запасных конфигураций: " << client.retry().size() << " байтов" << endl;
+		cout << "  backup configurations: " << client.retry().size() << " bytes" << endl;
 		// Сообщаем об успешном показе обмена
 		return true;
 	}
@@ -195,7 +195,7 @@ int main(){
 	// Если цепочку разобрать не удалось
 	if(credential.secret.empty() || (pem::certificates(string(certificate.begin(), certificate.end()), credential.chain) != pem::error_t::NONE)){
 		// Сообщаем об отказе
-		cerr << "Подлинность сервера не прочитана" << endl;
+		cerr << "Server identity not read" << endl;
 		// Выходим с отказом
 		return 1;
 	}
@@ -204,7 +204,7 @@ int main(){
 	// Ставим ключ ECH
 	if(served.ech(vector <uint8_t> (), "public.example", 7, 64) != context::error_t::NONE){
 		// Сообщаем об отказе
-		cerr << "Ключ ECH серверу не поставлен" << endl;
+		cerr << "ECH key not set on the server" << endl;
 		// Выходим с отказом
 		return 1;
 	}
@@ -215,24 +215,24 @@ int main(){
 	// Разбираем перечень
 	if(ech::parse(view_t(published.data(), published.size()), configs) != ech::error_t::NONE){
 		// Сообщаем об отказе
-		cerr << "Перечень конфигураций не разобран" << endl;
+		cerr << "Configuration list not parsed" << endl;
 		// Выходим с отказом
 		return 1;
 	}
 	// Печатаем конфигурацию
-	cout << "Конфигурация ECH для DNS: " << published.size() << " байтов, config_id " << static_cast <int> (configs[0].id) << ", публичное имя " << configs[0].name << ", наборов HPKE " << configs[0].suites.size() << endl;
+	cout << "ECH configuration for DNS: " << published.size() << " bytes, config_id " << static_cast <int> (configs[0].id) << ", public name " << configs[0].name << ", HPKE suites " << configs[0].suites.size() << endl;
 	{
 		// Клиент с конфигурациями сервера
 		client::context_t client;
 		// Ставим конфигурации
 		if(client.ech(published) != context::error_t::NONE){
 			// Сообщаем об отказе
-			cerr << "Конфигурации клиенту не поставлены" << endl;
+			cerr << "Configurations not set on the client" << endl;
 			// Выходим с отказом
 			return 1;
 		}
 		// Проводим связь: ECH принимается
-		if(!__nts_converse__("Случай 1: сервер с тем же ключом - ECH принят", client, served, credential))
+		if(!__nts_converse__("Case 1: server with the same key - ECH accepted", client, served, credential))
 			// Выходим с отказом
 			return 1;
 	}
@@ -250,7 +250,7 @@ int main(){
 			// Выходим с отказом
 			return 1;
 		// Проводим связь: ECH отвергается, приходят запасные конфигурации, связь обрывается ech_required
-		if(!__nts_converse__("Случай 2: сервер с чужим ключом - ECH отвергнут, retry_configs", client, foreign, credential))
+		if(!__nts_converse__("Case 2: server with a foreign key - ECH rejected, retry_configs", client, foreign, credential))
 			// Выходим с отказом
 			return 1;
 		// Повтор с запасными конфигурациями
@@ -264,7 +264,7 @@ int main(){
 		// Сервер с ключом, отвечающим присланным конфигурациям: тот же сервер после сброса
 		foreign.clear();
 		// Проводим связь заново с тем же сервером
-		if(!__nts_converse__("Случай 3: повтор с присланными конфигурациями - ECH принят", again, foreign, credential))
+		if(!__nts_converse__("Case 3: retry with sent configurations - ECH accepted", again, foreign, credential))
 			// Выходим с отказом
 			return 1;
 	}
@@ -276,7 +276,7 @@ int main(){
 		// Включаем GREASE
 		client.grease(true);
 		// Проводим связь: на проводе значение GREASE ECH, связь обычная
-		if(!__nts_converse__("Случай 4: клиент без конфигураций с GREASE ECH, сервер без ECH", client, plain, credential))
+		if(!__nts_converse__("Case 4: client without configurations with GREASE ECH, server without ECH", client, plain, credential))
 			// Выходим с отказом
 			return 1;
 	}

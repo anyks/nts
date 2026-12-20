@@ -106,7 +106,7 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!sign.generate(key.d.data(), key.d.size())){
 		// Выводим сообщение об отказе порождения ключа
-		cout << "Породить ключ подписи не удалось" << endl;
+		cout << "Failed to generate the signing key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -115,12 +115,12 @@ int main(int argc, char * argv[]) noexcept {
 	// Если открытый ключ проверки получить не удалось
 	if(!sign.key(key.key.data(), key.key.size())){
 		// Выводим сообщение об отказе получения ключа
-		cout << "Получить ключ проверки не удалось" << endl;
+		cout << "Failed to obtain the verification key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим открытый ключ проверки подписи
-	::__nts_print__("Открытый ключ      ", key.key.data(), key.key.size());
+	::__nts_print__("Public key        ", key.key.data(), key.key.size());
 	// Место, в которое помещается запись ключа openssh-key-v1
 	vector <uint8_t> record;
 	/**
@@ -130,14 +130,14 @@ int main(int argc, char * argv[]) noexcept {
 	 *          ключей идёт открытым текстом
 	 *
 	 */
-	if(!keys::ssh::encode(key, "образец@ants", view_t(), record)){
+	if(!keys::ssh::encode(key, "sample@ants", view_t(), record)){
 		// Выводим сообщение об отказе записи ключа
-		cout << "Записать ключ openssh-key-v1 не удалось" << endl;
+		cout << "Failed to write the openssh-key-v1 key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим начало записи ключа openssh-key-v1
-	::__nts_print__("Запись ключа       ", record.data(), 16);
+	::__nts_print__("Key record         ", record.data(), 16);
 	// Разобранный ключ и его комментарий
 	keys::key_t parsed;
 	// Комментарий записи ключа
@@ -145,23 +145,23 @@ int main(int argc, char * argv[]) noexcept {
 	// Разбираем записи ключа openssh-key-v1
 	if(!keys::ssh::decode(view_t(record.data(), record.size()), view_t(), parsed, comment)){
 		// Выводим сообщение об отказе разбора ключа
-		cout << "Разобрать ключ openssh-key-v1 не удалось" << endl;
+		cout << "Failed to parse the openssh-key-v1 key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим комментарий разобранного ключа
-	cout << "Комментарий ключа  : " << comment << endl;
+	cout << "Key comment         : " << comment << endl;
 	// Если разобранный ключ разошёлся с записанным
 	if((parsed.kind != key.kind) || (parsed.d != key.d) || (parsed.key != key.key)){
 		// Выводим сообщение о расхождении ключа
-		cout << "Разобранный ключ разошёлся с записанным" << endl;
+		cout << "Parsed key differs from the written one" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим строку authorized_keys открытого ключа
-	cout << "authorized_keys    : " << keys::ssh::publish(key, "образец@ants") << endl;
+	cout << "authorized_keys    : " << keys::ssh::publish(key, "sample@ants") << endl;
 	// Выводим отпечаток ключа SHA256
-	cout << "Отпечаток ключа    : " << keys::ssh::fingerprint(key) << endl;
+	cout << "Key fingerprint     : " << keys::ssh::fingerprint(key) << endl;
 	// Место, в которое помещается строка known_hosts
 	string line;
 	/**
@@ -171,27 +171,27 @@ int main(int argc, char * argv[]) noexcept {
 	 *          открытым текстом, как у всякой записи до OpenSSH 4.0
 	 *
 	 */
-	if(!keys::ssh::knownHosts("example.com", key, "узел образца", false, line)){
+	if(!keys::ssh::knownHosts("example.com", key, "sample host", false, line)){
 		// Выводим сообщение об отказе сборки записи
-		cout << "Собрать запись known_hosts не удалось" << endl;
+		cout << "Failed to build the known_hosts record" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим открытую запись known_hosts
-	cout << "known_hosts открытая  : " << line << endl;
+	cout << "known_hosts plain     : " << line << endl;
 	// Сведения о разобранной записи known_hosts
 	keys::ssh::known_host_t host;
 	// Разбираем открытой записи known_hosts
 	if(!keys::ssh::knownHosts(line, host)){
 		// Выводим сообщение об отказе разбора записи
-		cout << "Разобрать запись known_hosts не удалось" << endl;
+		cout << "Failed to parse the known_hosts record" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Если хозяин записи не свёлся с собою
 	if(!keys::ssh::knownHostsMatch(host, "example.com")){
 		// Выводим сообщение о расхождении хозяина
-		cout << "Хозяин открытой записи не свёлся" << endl;
+		cout << "Plain record host did not match" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -205,39 +205,39 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!keys::ssh::knownHosts("example.com", key, "", true, line)){
 		// Выводим сообщение об отказе сборки записи
-		cout << "Собрать хешированную запись не удалось" << endl;
+		cout << "Failed to build the hashed record" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим хешированную запись known_hosts
-	cout << "known_hosts хешем     : " << line << endl;
+	cout << "known_hosts hashed    : " << line << endl;
 	// Сведения о разобранной хешированной записи
 	keys::ssh::known_host_t hashed;
 	// Разбираем хешированной записи known_hosts
 	if(!keys::ssh::knownHosts(line, hashed)){
 		// Выводим сообщение об отказе разбора записи
-		cout << "Разобрать хешированную запись не удалось" << endl;
+		cout << "Failed to parse the hashed record" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Если хозяин хешированной записи не свёлся с собою
 	if(!keys::ssh::knownHostsMatch(hashed, "example.com")){
 		// Выводим сообщение о расхождении хозяина
-		cout << "Хозяин хешированной записи не свёлся" << endl;
+		cout << "Hashed record host did not match" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим сообщение о сверке хозяина хешированной записи
-	cout << "Сверка хозяина     : хозяин свёлся под хешем HMAC-SHA1" << endl;
+	cout << "Host check         : host matched under HMAC-SHA1 hash" << endl;
 	// Если чужой хозяин не отвергнут
 	if(keys::ssh::knownHostsMatch(hashed, "other.com")){
 		// Выводим сообщение о неотвержении чужого хозяина
-		cout << "Чужой хозяин не отвергнут" << endl;
+		cout << "Foreign host not rejected" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим сообщение об отвержении чужого хозяина
-	cout << "Сверка подмены     : чужой хозяин отвергнут" << endl;
+	cout << "Tamper check       : foreign host rejected" << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

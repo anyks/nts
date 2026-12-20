@@ -150,7 +150,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если запись запроса не прочитана
 	if(der.empty()){
 		// Выводим сообщение об отказе чтения запроса
-		cout << "Прочитать запрос набора не удалось" << endl;
+		cout << "Failed to read the corpus request" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -159,7 +159,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Разбираем записи эталонного запроса
 	if(reference.parse(view_t(der.data(), der.size())) != x509::error_t::NONE){
 		// Выводим сообщение об отказе разбора запроса
-		cout << "Разобрать запрос не удалось: причина " << static_cast <uint32_t> (reference.err()) << endl;
+		cout << "Failed to parse the request: reason " << static_cast <uint32_t> (reference.err()) << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -168,11 +168,11 @@ int main(int argc, char * argv[]) noexcept {
 	// Собираем запись имени владельца
 	if(x509::text(reference.subjects(), subject) == x509::error_t::NONE)
 		// Выводим имя владельца запроса
-		cout << "Владелец           : " << subject << endl;
+		cout << "Subject             : " << subject << endl;
 	// Выводим опознаватель алгоритма открытого ключа запроса
-	cout << "Алгоритм ключа     : " << reference.key().algorithm << endl;
+	cout << "Key algorithm       : " << reference.key().algorithm << endl;
 	// Выводим опознаватель алгоритма подписи запроса
-	cout << "Алгоритм подписи   : " << reference.algorithms() << endl;
+	cout << "Signature algorithm : " << reference.algorithms() << endl;
 	/**
 	 * Проверяем подписи эталонного запроса
 	 *
@@ -182,12 +182,12 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(x509::verify(reference, reference.key()) != x509::error_t::NONE){
 		// Выводим сообщение о несошедшейся подписи
-		cout << "Проверка подписи   : подпись не сошлась" << endl;
+		cout << "Signature check   : signature did not match" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим сообщение об успешной проверке подписи
-	cout << "Проверка подписи   : подпись сошлась" << endl;
+	cout << "Signature check   : signature matched" << endl;
 	// Подготовленный секретный ключ владельца запроса
 	keys::signer_t signer;
 	// Секретный ключ владельца запроса
@@ -195,7 +195,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если ключ не прочитан либо не подготовлен
 	if(secret.empty() || (signer.prepare(view_t(secret.data(), secret.size())) != keys::error_t::NONE)){
 		// Выводим сообщение об отказе подготовки ключа
-		cout << "Подготовить секретный ключ не удалось" << endl;
+		cout << "Failed to prepare the secret key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -222,38 +222,38 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(x509::encode(reference.subjects(), reference.key(), extensions, signer, digest::hash_t::SHA256, encoded) != x509::error_t::NONE){
 		// Выводим сообщение об отказе записи запроса
-		cout << "Записать запрос не удалось" << endl;
+		cout << "Failed to write the request" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим размер записанного запроса
-	cout << "Записан запрос     : " << encoded.size() << " байтов" << endl;
+	cout << "Request written     : " << encoded.size() << " bytes" << endl;
 	// Разбираемый записанный запрос
 	x509::request_t request;
 	// Разбираем записанного запроса обратно
 	if(request.parse(view_t(encoded.data(), encoded.size())) != x509::error_t::NONE){
 		// Выводим сообщение об отказе разбора записанного запроса
-		cout << "Разобрать записанный запрос не удалось" << endl;
+		cout << "Failed to parse the written request" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим число запрошенных расширений записанного запроса
-	cout << "Расширений запрошено: " << request.extension().size() << endl;
+	cout << "Extensions requested: " << request.extension().size() << endl;
 	// Число неиспользуемых разрядов последнего байта подписи
 	uint8_t unused = 0;
 	// Извлекаем подпись записанного запроса
 	const view_t & signature = request.sign(unused);
 	// Выводим подпись записанного запроса
-	::__nts_print__("Подпись запроса    ", signature.data, signature.size);
+	::__nts_print__("Request signature  ", signature.data, signature.size);
 	// Проверяем подписи записанного запроса
 	if(x509::verify(request, request.key()) != x509::error_t::NONE){
 		// Выводим сообщение о несошедшейся подписи
-		cout << "Проверка записи    : подпись записанного запроса не сошлась" << endl;
+		cout << "Record check       : written request signature did not match" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим сообщение об успешной проверке записанного запроса
-	cout << "Проверка записи    : подпись записанного запроса сошлась" << endl;
+	cout << "Record check       : written request signature matched" << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

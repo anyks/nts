@@ -105,9 +105,9 @@ namespace {
 		// Если описание извещения протоколом не определено
 		if(!alert::known(alert.description))
 			// Сообщаем о том, что описание извещения неизвестно
-			cout << " (" << static_cast <uint16_t> (alert.description) << ", описание неизвестно)";
+			cout << " (" << static_cast <uint16_t> (alert.description) << ", description unknown)";
 		// Выводим решение, принятое по полученному извещению
-		cout << (alert::fatal(alert) ? ", связь разорвана" : ", связь продолжена") << endl;
+		cout << (alert::fatal(alert) ? ", connection torn down" : ", connection continued") << endl;
 	}
 };
 
@@ -129,41 +129,41 @@ int main(int argc, char * argv[]) noexcept {
 	// Передаём извещения о завершении передачи данных
 	if(!__nts_transfer__(alert::alert_t(alert::level_t::WARNING, alert::description_t::CLOSE), result)){
 		// Выводим сообщение об ошибке
-		cout << "Передать извещение о завершении передачи данных не удалось" << endl;
+		cout << "Failed to send the close_notify alert" << endl;
 		// Выходим из приложения
 		return EXIT_FAILURE;
 	}
 	// Выводим решение по извещению о завершении передачи данных
-	__nts_decide__("Завершение передачи   ", result);
+	__nts_decide__("Close notify         ", result);
 	// Передаём извещения об отказе проверки целостности записи
 	if(!__nts_transfer__(alert::alert_t(alert::level_t::FATAL, alert::description_t::MAC), result)){
 		// Выводим сообщение об ошибке
-		cout << "Передать извещение об отказе целостности не удалось" << endl;
+		cout << "Failed to send the integrity failure alert" << endl;
 		// Выходим из приложения
 		return EXIT_FAILURE;
 	}
 	// Выводим решение по извещению об отказе проверки целостности записи
-	__nts_decide__("Целостность записи    ", result);
+	__nts_decide__("Record integrity     ", result);
 	// Передаём смертельного отказа под уровнем предупреждения
 	if(!__nts_transfer__(alert::alert_t(alert::level_t::WARNING, alert::description_t::PARAMETER), result)){
 		// Выводим сообщение об ошибке
-		cout << "Передать извещение о недозволенном значении поля не удалось" << endl;
+		cout << "Failed to send the illegal field value alert" << endl;
 		// Выходим из приложения
 		return EXIT_FAILURE;
 	}
 	// Выводим решение по извещению о недозволенном значении поля
-	__nts_decide__("Значение поля         ", result);
+	__nts_decide__("Field value          ", result);
 	// Извещение с описанием, протоколом не определённым
 	const uint8_t unknown[alert::ALERT_LENGTH] = {0x02, 0xFF};
 	// Разбираем извещения с неизвестным описанием
 	if(alert::parse(view_t(unknown, sizeof(unknown)), result) != alert::error_t::NONE){
 		// Выводим сообщение об ошибке
-		cout << "Разобрать извещение с неизвестным описанием не удалось" << endl;
+		cout << "Failed to parse an alert with unknown description" << endl;
 		// Выходим из приложения
 		return EXIT_FAILURE;
 	}
 	// Выводим решение по извещению с неизвестным описанием
-	__nts_decide__("Неизвестное извещение ", result);
+	__nts_decide__("Unknown alert ", result);
 	// Выводим результат
 	return EXIT_SUCCESS;
 }

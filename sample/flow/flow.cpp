@@ -92,14 +92,14 @@ namespace {
 		 */
 		switch(static_cast <uint8_t> (epoch)){
 			// Если записи идут без защиты
-			case static_cast <uint8_t> (flow::epoch_t::PLAIN): return "без защиты";
+			case static_cast <uint8_t> (flow::epoch_t::PLAIN): return "no protection";
 			// Если записи защищены ключами рукопожатия
-			case static_cast <uint8_t> (flow::epoch_t::HANDSHAKE): return "ключи рукопожатия";
+			case static_cast <uint8_t> (flow::epoch_t::HANDSHAKE): return "handshake keys";
 			// Если записи защищены ключами прикладных данных
-			case static_cast <uint8_t> (flow::epoch_t::APPLICATION): return "ключи прикладных данных";
+			case static_cast <uint8_t> (flow::epoch_t::APPLICATION): return "application data keys";
 		}
 		// Выводим название неизвестной поры ключей
-		return "неизвестно";
+		return "unknown";
 	}
 	/**
 	 * @brief Функция установки ключевого материала стороны связи
@@ -247,12 +247,12 @@ int main(int argc, char * argv[]) noexcept {
 	// Если приветствие клиента передать не удалось
 	if(!::__nts_transfer__(handshake::type_t::CLIENT, view_t(body.data(), body.size()), session::side_t::CLIENT)){
 		// Выводим сообщение об отказе передачи приветствия
-		cout << "Передать приветствие клиента не удалось" << endl;
+		cout << "Failed to send the client hello" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим пору ключей записей клиента после приветствия
-	cout << "Приветствие клиента: " << ::__nts_title__(CLIENT.machine.epoch(session::side_t::CLIENT)) << endl;
+	cout << "ClientHello: " << ::__nts_title__(CLIENT.machine.epoch(session::side_t::CLIENT)) << endl;
 	// Составляемое приветствие сервера
 	hello::server_t answer;
 	// Устанавливаем версию протокола приветствия сервера
@@ -268,12 +268,12 @@ int main(int argc, char * argv[]) noexcept {
 	// Если приветствие сервера передать не удалось
 	if(!::__nts_transfer__(handshake::type_t::SERVER, view_t(body.data(), body.size()), session::side_t::SERVER)){
 		// Выводим сообщение об отказе передачи приветствия
-		cout << "Передать приветствие сервера не удалось" << endl;
+		cout << "Failed to send the server hello" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим пору ключей записей сторон после приветствия сервера
-	cout << "Приветствие сервера: " << ::__nts_title__(CLIENT.machine.epoch(session::side_t::SERVER)) << endl;
+	cout << "ServerHello: " << ::__nts_title__(CLIENT.machine.epoch(session::side_t::SERVER)) << endl;
 	// Общее значение обмена ключами
 	uint8_t shared[64];
 	/**
@@ -299,7 +299,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если ключевой материал рукопожатия установить не удалось
 	if(!::__nts_install__(CLIENT, session::side_t::CLIENT) || !::__nts_install__(CLIENT, session::side_t::SERVER) || !::__nts_install__(SERVER, session::side_t::CLIENT) || !::__nts_install__(SERVER, session::side_t::SERVER)){
 		// Выводим сообщение об отказе установки ключевого материала
-		cout << "Установить ключевой материал рукопожатия не удалось" << endl;
+		cout << "Failed to set the handshake keying material" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -308,18 +308,18 @@ int main(int argc, char * argv[]) noexcept {
 	// Если защищённые расширения передать не удалось
 	if(!::__nts_transfer__(handshake::type_t::EXTENSIONS, view_t(extensions, sizeof(extensions)), session::side_t::SERVER)){
 		// Выводим сообщение об отказе передачи расширений
-		cout << "Передать защищённые расширения не удалось" << endl;
+		cout << "Failed to send the protected extensions" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим сообщение о передаче защищённых расширений
-	cout << "Расширения         : переданы под защитой" << endl;
+	cout << "Extensions         : sent under protection" << endl;
 	// Тело сообщения цепочки сертификатов сервера
 	const uint8_t certificate[8] = {0x00, 0x00, 0x00, 0x00, 0x03, 0x30, 0x00, 0x00};
 	// Если цепочку сертификатов сервера передать не удалось
 	if(!::__nts_transfer__(handshake::type_t::CERTIFICATE, view_t(certificate, sizeof(certificate)), session::side_t::SERVER)){
 		// Выводим сообщение об отказе передачи цепочки сертификатов
-		cout << "Передать цепочку сертификатов не удалось" << endl;
+		cout << "Failed to send the certificate chain" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -328,12 +328,12 @@ int main(int argc, char * argv[]) noexcept {
 	// Если подпись владения ключом передать не удалось
 	if(!::__nts_transfer__(handshake::type_t::VERIFY, view_t(verify, sizeof(verify)), session::side_t::SERVER)){
 		// Выводим сообщение об отказе передачи подписи владения ключом
-		cout << "Передать подпись владения ключом не удалось" << endl;
+		cout << "Failed to send the key possession signature" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим сообщение о передаче подтверждения подлинности сервера
-	cout << "Подлинность сервера: цепочка и подпись переданы" << endl;
+	cout << "Server identity: chain and signature sent" << endl;
 	// Ключ завершения рукопожатия сервером
 	uint8_t key[32];
 	// Выводим ключа завершения рукопожатия сервером
@@ -347,14 +347,14 @@ int main(int argc, char * argv[]) noexcept {
 	// Если завершение рукопожатия сервером передать не удалось
 	if(!::__nts_transfer__(handshake::type_t::FINISHED, view_t(completion, sizeof(completion)), session::side_t::SERVER)){
 		// Выводим сообщение об отказе передачи завершения
-		cout << "Передать завершение рукопожатия сервером не удалось" << endl;
+		cout << "Failed to send the server handshake finish" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим пору ключей записей сервера после его завершения
-	cout << "Завершение сервера : " << ::__nts_title__(CLIENT.machine.epoch(session::side_t::SERVER)) << endl;
+	cout << "Server finish       : " << ::__nts_title__(CLIENT.machine.epoch(session::side_t::SERVER)) << endl;
 	// Выводим пору ключей записей клиента на тот же миг
-	cout << "Записи клиента     : " << ::__nts_title__(CLIENT.machine.epoch(session::side_t::CLIENT)) << endl;
+	cout << "Client records      : " << ::__nts_title__(CLIENT.machine.epoch(session::side_t::CLIENT)) << endl;
 	// Ключ завершения рукопожатия клиентом
 	uint8_t element[32];
 	// Выводим ключа завершения рукопожатия клиентом
@@ -366,16 +366,16 @@ int main(int argc, char * argv[]) noexcept {
 	// Если завершение рукопожатия клиентом передать не удалось
 	if(!::__nts_transfer__(handshake::type_t::FINISHED, view_t(completion, sizeof(completion)), session::side_t::CLIENT)){
 		// Выводим сообщение об отказе передачи завершения
-		cout << "Передать завершение рукопожатия клиентом не удалось" << endl;
+		cout << "Failed to send the client handshake finish" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Если рукопожатие завершено обеими сторонами
 	if(CLIENT.machine.established() && SERVER.machine.established())
 		// Выводим сообщение о завершении рукопожатия
-		cout << "Рукопожатие        : связь установлена обеими сторонами" << endl;
+		cout << "Handshake           : connection established by both parties" << endl;
 	// Выводим пору ключей записей клиента после его завершения
-	cout << "Завершение клиента : " << ::__nts_title__(CLIENT.machine.epoch(session::side_t::CLIENT)) << endl;
+	cout << "Client finish       : " << ::__nts_title__(CLIENT.machine.epoch(session::side_t::CLIENT)) << endl;
 	// Получаем хеша переписки на миг перехода к прикладным данным
 	CLIENT.transcript.digest(transcript);
 	// Выводим ступени прикладных данных расписания ключей клиента
@@ -385,12 +385,12 @@ int main(int argc, char * argv[]) noexcept {
 	// Если ключевой материал прикладных данных установить не удалось
 	if(!::__nts_install__(CLIENT, session::side_t::SERVER) || !::__nts_install__(SERVER, session::side_t::SERVER)){
 		// Выводим сообщение об отказе установки ключевого материала
-		cout << "Установить ключевой материал прикладных данных не удалось" << endl;
+		cout << "Failed to set the application data keying material" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Передаваемые сервером прикладные данные
-	const char * text = "Прикладные данные, отправленные по установленной связи";
+	const char * text = "Application data sent over the established connection";
 	// Накопитель, в который складывается защищённая запись
 	vector <uint8_t> sealed;
 	// Накладываем защиты на запись прикладных данных
@@ -412,12 +412,12 @@ int main(int argc, char * argv[]) noexcept {
 	// Если снять защиту с принятой записи не удалось
 	if(SERVER.server.open(header, payload, type, opened) != protect::error_t::NONE){
 		// Выводим сообщение об отказе снятия защиты
-		cout << "Снять защиту с прикладных данных не удалось" << endl;
+		cout << "Failed to unprotect the application data" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим принятые прикладные данные
-	cout << "Прикладные данные  : " << string(reinterpret_cast <const char *> (opened.data()), opened.size()) << endl;
+	cout << "Application data    : " << string(reinterpret_cast <const char *> (opened.data()), opened.size()) << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

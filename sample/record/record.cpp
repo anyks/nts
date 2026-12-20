@@ -63,16 +63,16 @@ namespace {
 		 */
 		switch(static_cast <uint8_t> (type)){
 			// Если это извещение о смене набора шифрования
-			case static_cast <uint8_t> (record::type_t::CHANGE): return "смена набора";
+			case static_cast <uint8_t> (record::type_t::CHANGE): return "suite change";
 			// Если это извещение о событии либо об отказе
-			case static_cast <uint8_t> (record::type_t::ALERT): return "извещение";
+			case static_cast <uint8_t> (record::type_t::ALERT): return "alert";
 			// Если это сообщение рукопожатия
-			case static_cast <uint8_t> (record::type_t::HANDSHAKE): return "рукопожатие";
+			case static_cast <uint8_t> (record::type_t::HANDSHAKE): return "handshake";
 			// Если это данные прикладного протокола
-			case static_cast <uint8_t> (record::type_t::APPLICATION): return "прикладные данные";
+			case static_cast <uint8_t> (record::type_t::APPLICATION): return "application data";
 		}
 		// Выводим название неизвестного вида содержимого записи
-		return "неизвестно";
+		return "unknown";
 	}
 };
 
@@ -100,16 +100,16 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!writer.limit(24)){
 		// Выводим сообщение об отказе установки предела
-		cout << "Установить предел длины записи не удалось" << endl;
+		cout << "Failed to set the record length limit" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Нарезаемое на записи сообщение рукопожатия
-	const char * message = "Сообщение рукопожатия, которое в одну запись не помещается";
+	const char * message = "A handshake message that does not fit in one record";
 	// Нарезаем сообщения рукопожатия на записи
 	if(writer.push(record::type_t::HANDSHAKE, record::version_t::TLS12, view_t(reinterpret_cast <const uint8_t *> (message), ::strlen(message))) != record::error_t::NONE){
 		// Выводим сообщение об отказе нарезки сообщения
-		cout << "Нарезать сообщение на записи не удалось" << endl;
+		cout << "Failed to split the message into records" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -118,7 +118,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Получаем готовый поток нарезанных записей
 	const view_t data = writer.data();
 	// Выводим объём готового потока нарезанных записей
-	cout << "Нарезано байтов    : " << data.size << endl;
+	cout << "Bytes split         : " << data.size << endl;
 	// Поток байтов, подаваемый сборщику входящих записей
 	const vector <uint8_t> stream(data.data, data.data + data.size);
 	// Объект сборщика входящих записей
@@ -144,7 +144,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Подаём очередного куска потока байтов
 		if(reader.push(view_t(stream.data() + offset, size)) != record::error_t::NONE){
 			// Выводим сообщение об отказе подачи куска потока
-			cout << "Подать кусок потока сборщику не удалось" << endl;
+			cout << "Failed to feed a stream chunk to the assembler" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -163,7 +163,7 @@ int main(int argc, char * argv[]) noexcept {
 			// Увеличиваем число уже собранных записей
 			count++;
 			// Выводим вид содержимого и длину очередной собранной записи
-			cout << "Запись " << count << ": " << ::__nts_title__(header.type) << ", длина " << header.size << endl;
+			cout << "Record " << count << ": " << ::__nts_title__(header.type) << ", length " << header.size << endl;
 			/**
 			 * Склеиваем содержимого собранной записи рукопожатия
 			 *
@@ -178,11 +178,11 @@ int main(int argc, char * argv[]) noexcept {
 		}
 	}
 	// Выводим число собранных записей
-	cout << "Собрано записей    : " << count << endl;
+	cout << "Records assembled   : " << count << endl;
 	// Выводим объём неразобранного остатка накопителя сборщика
-	cout << "Осталось в разборе : " << reader.pending() << endl;
+	cout << "Left in parse       : " << reader.pending() << endl;
 	// Выводим склеенное обратно содержимое записей рукопожатия
-	cout << "Склеено обратно    : " << string(reinterpret_cast <const char *> (assembled.data()), assembled.size()) << endl;
+	cout << "Reassembled         : " << string(reinterpret_cast <const char *> (assembled.data()), assembled.size()) << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

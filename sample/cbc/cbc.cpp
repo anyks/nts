@@ -279,12 +279,12 @@ int main(int argc, char * argv[]) noexcept {
 	// Если подлинность стороны сервера прочитать не удалось
 	if(!__nts_identity__("ec256", credential)){
 		// Выводим сообщение об отказе чтения подлинности
-		cout << "Прочитать подлинность сервера из набора ключей не удалось" << endl;
+		cout << "Failed to read the server identity from the key set" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим заголовок первого прогона
-	cout << "== Набор CBC: порядок RFC 7366 согласован сторонами ==" << endl;
+	cout << "== CBC suite: RFC 7366 order negotiated by parties ==" << endl;
 	{
 		// Связь стороны клиента
 		client::context_t client;
@@ -293,34 +293,34 @@ int main(int argc, char * argv[]) noexcept {
 		// Если настроить стороны под набор CBC не удалось
 		if(!__nts_arrange__(client, server, protect::suite_t::ECDHE_ECDSA_AES_128_CBC_SHA256, credential) || (server.start() != context::error_t::NONE) || (client.start() != context::error_t::NONE)){
 			// Выводим сообщение об отказе настройки
-			cout << "Настроить и завести стороны не удалось" << endl;
+			cout << "Failed to configure and establish the parties" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим порядок до согласования: признак ложен
-		cout << "До рукопожатия      : etm() = " << (client.etm() ? "истина" : "ложь") << endl;
+		cout << "Before handshake    : etm() = " << (client.etm() ? "true" : "false") << endl;
 		// Проводим рукопожатие
 		__nts_converse__(client, server);
 		// Если рукопожатие не пройдено либо порядок не согласован
 		if(!client.established() || !server.established() || !client.etm() || !server.etm()){
 			// Выводим сообщение об отказе
-			cout << "Рукопожатие набором CBC не прошло либо порядок RFC 7366 не согласован: отказы " << static_cast <int> (client.error()) << " и " << static_cast <int> (server.error()) << endl;
+			cout << "CBC suite handshake failed or RFC 7366 order not negotiated: errors " << static_cast <int> (client.error()) << " and " << static_cast <int> (server.error()) << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим согласованный порядок
-		cout << "После рукопожатия   : набор 0x" << hex << uppercase << static_cast <uint16_t> (client.suite()) << dec << " (ECDHE-ECDSA-AES128-CBC-SHA256), etm() у клиента и сервера = истина" << endl;
+		cout << "After handshake     : suite 0x" << hex << uppercase << static_cast <uint16_t> (client.suite()) << dec << " (ECDHE-ECDSA-AES128-CBC-SHA256), client and server etm() = true" << endl;
 		// Прикладные данные, отправляемые клиентом
-		const string request = "Запись CBC в порядке encrypt_then_mac";
+		const string request = "CBC record in encrypt_then_mac order";
 		// Если прикладные данные клиента отправить не удалось
 		if(client.write(view_t(reinterpret_cast <const uint8_t *> (request.data()), request.size())) != context::error_t::NONE){
 			// Выводим сообщение об отказе отправки
-			cout << "Отправить прикладные данные не удалось" << endl;
+			cout << "Failed to send application data" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Запись на проводе: заголовок, явный вектор замены, шифртекст с дополнением, имитовставка поверх
-		cout << "Запись на проводе   : " << client.output().size << " байт под " << request.size() << " байт данных (заголовок 5, вектор 16, шифртекст с дополнением до блока, имитовставка 32)" << endl;
+		cout << "Record on wire      : " << client.output().size << " bytes under " << request.size() << " bytes of data (header 5, vector 16, ciphertext padded to block, MAC 32)" << endl;
 		// Передаём запись серверу
 		__nts_pump__(client, server);
 		// Накопитель, в который помещаются принятые прикладные данные
@@ -328,15 +328,15 @@ int main(int argc, char * argv[]) noexcept {
 		// Если сервер принял не то, что послал клиент
 		if((server.read(received) != context::error_t::NONE) || (string(received.begin(), received.end()) != request)){
 			// Выводим сообщение об отказе
-			cout << "Сервер принял не то, что послал клиент" << endl;
+			cout << "Server received not what the client sent" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим принятые сервером прикладные данные
-		cout << "Сервер принял       : " << string(received.begin(), received.end()) << endl;
+		cout << "Server received     : " << string(received.begin(), received.end()) << endl;
 	}
 	// Выводим заголовок прогона с требованием порядка
-	cout << endl << "== Чужой клиент без расширения encrypt_then_mac ==" << endl;
+	cout << endl << "== Foreign client without encrypt_then_mac extension ==" << endl;
 	/**
 	 * Перебираем требования порядка у сервера: без требования и с ним
 	 */
@@ -352,7 +352,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Если приветствие составить либо сервер завести не удалось
 		if(!__nts_greeting__(protect::suite_t::ECDHE_ECDSA_AES_128_CBC_SHA256, wire) || (server.start() != context::error_t::NONE)){
 			// Выводим сообщение об отказе
-			cout << "Составить приветствие чужого клиента не удалось" << endl;
+			cout << "Failed to build a foreign client hello" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -363,27 +363,27 @@ int main(int argc, char * argv[]) noexcept {
 			// Если сервер связь не оборвал
 			if((outcome != context::error_t::ETM) || (server.alert().description != alert::description_t::HANDSHAKE)){
 				// Выводим сообщение о расхождении
-				cout << "Сервер с требованием принял клиента без расширения" << endl;
+				cout << "Requiring server accepted a client without the extension" << endl;
 				// Выходим из приложения с признаком отказа
 				return EXIT_FAILURE;
 			}
 			// Выводим итог
-			cout << "etm(true)           : отказ ETM, извещение handshake_failure (" << static_cast <int> (server.alert().description) << ") сложено в накопитель" << endl;
+			cout << "etm(true)           : ETM error, handshake_failure alert (" << static_cast <int> (server.alert().description) << ") placed in the buffer" << endl;
 		// Если порядок не требуется: рукопожатие идёт в порядке MAC-then-encrypt
 		} else {
 			// Если сервер оборвал связь либо порядок объявлен
 			if((outcome != context::error_t::NONE) || (server.suite() != protect::suite_t::ECDHE_ECDSA_AES_128_CBC_SHA256) || server.etm()){
 				// Выводим сообщение о расхождении
-				cout << "Сервер без требования отверг клиента без расширения: отказ " << static_cast <int> (outcome) << endl;
+				cout << "Non-requiring server rejected a client without the extension: error " << static_cast <int> (outcome) << endl;
 				// Выходим из приложения с признаком отказа
 				return EXIT_FAILURE;
 			}
 			// Выводим итог
-			cout << "etm(false)          : набор CBC выбран, etm() = ложь - записи пойдут в порядке MAC-then-encrypt раздела 6.2.3.2 RFC 5246, залп сервера " << server.output().size << " байт" << endl;
+			cout << "etm(false)          : CBC suite selected, etm() = false - records go in MAC-then-encrypt order of section 6.2.3.2 RFC 5246, server flight " << server.output().size << " bytes" << endl;
 		}
 	}
 	// Выводим заголовок прогона с набором AEAD
-	cout << endl << "== Требование порядка наборов AEAD не касается ==" << endl;
+	cout << endl << "== The order requirement does not apply to AEAD suites ==" << endl;
 	{
 		// Связь стороны клиента
 		client::context_t client;
@@ -392,7 +392,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Если настроить стороны под набор AEAD не удалось
 		if(!__nts_arrange__(client, server, protect::suite_t::ECDHE_ECDSA_AES_128_GCM_SHA256, credential)){
 			// Выводим сообщение об отказе настройки
-			cout << "Настроить стороны не удалось" << endl;
+			cout << "Failed to configure the parties" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -403,7 +403,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Если связь завести не удалось
 		if((server.start() != context::error_t::NONE) || (client.start() != context::error_t::NONE)){
 			// Выводим сообщение об отказе заведения связи
-			cout << "Завести связь не удалось" << endl;
+			cout << "Failed to establish the connection" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -412,12 +412,12 @@ int main(int argc, char * argv[]) noexcept {
 		// Если рукопожатие не пройдено либо порядок объявлен
 		if(!client.established() || !server.established() || client.etm() || server.etm()){
 			// Выводим сообщение об отказе
-			cout << "Рукопожатие набором AEAD с требованием порядка не прошло" << endl;
+			cout << "AEAD suite handshake with order requirement failed" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим итог
-		cout << "AES-128-GCM         : связь установлена при etm(true) у обеих сторон, etm() = ложь - у AEAD порядка RFC 7366 нет" << endl;
+		cout << "AES-128-GCM         : connection established with etm(true) on both sides, etm() = false - AEAD has no RFC 7366 order" << endl;
 	}
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;

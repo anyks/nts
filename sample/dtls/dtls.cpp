@@ -315,9 +315,9 @@ namespace {
 	 */
 	bool __nts_exchange__(client::context_t & client, server::context_t & server, path_t & path) noexcept {
 		// Прикладные данные, отправляемые клиентом
-		const string request = "Запрос по дейтаграммам";
+		const string request = "Request over datagrams";
 		// Прикладные данные, отправляемые сервером
-		const string answer = "Ответ по дейтаграммам";
+		const string answer = "Response over datagrams";
 		// Если прикладные данные сторон отправить не удалось
 		if((client.write(view_t(reinterpret_cast <const uint8_t *> (request.data()), request.size())) != context::error_t::NONE) || (server.write(view_t(reinterpret_cast <const uint8_t *> (answer.data()), answer.size())) != context::error_t::NONE))
 			// Выводим отказ обмена
@@ -331,13 +331,13 @@ namespace {
 			// Выводим отказ обмена
 			return false;
 		// Выводим принятые сервером прикладные данные
-		cout << "Сервер принял       : " << string(received.begin(), received.end()) << endl;
+		cout << "Server received     : " << string(received.begin(), received.end()) << endl;
 		// Если клиент принял не то, что послал сервер
 		if((client.read(received) != context::error_t::NONE) || (string(received.begin(), received.end()) != answer))
 			// Выводим отказ обмена
 			return false;
 		// Выводим принятые клиентом прикладные данные
-		cout << "Клиент принял       : " << string(received.begin(), received.end()) << endl;
+		cout << "Client received     : " << string(received.begin(), received.end()) << endl;
 		// Выводим успешность обмена
 		return true;
 	}
@@ -377,12 +377,12 @@ int main(int argc, char * argv[]) noexcept {
 	// Если подлинность стороны сервера прочитать не удалось
 	if(!__nts_identity__("ec256", credential)){
 		// Выводим сообщение об отказе чтения подлинности
-		cout << "Прочитать подлинность сервера из набора ключей не удалось" << endl;
+		cout << "Failed to read the server identity from the key set" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим заголовок первого прогона
-	cout << "== DTLS 1.3: просьба о повторе с меткой и рукопожатие ==" << endl;
+	cout << "== DTLS 1.3: cookie retry request and handshake ==" << endl;
 	{
 		// Связь стороны клиента
 		client::context_t client;
@@ -391,12 +391,12 @@ int main(int argc, char * argv[]) noexcept {
 		// Если настроить и завести стороны не удалось
 		if(!__nts_arrange__(client, server, protect::suite_t::AES_128_GCM_SHA256, credential, false) || (server.start() != context::error_t::NONE) || (client.start() != context::error_t::NONE)){
 			// Выводим сообщение об отказе
-			cout << "Настроить и завести стороны не удалось" << endl;
+			cout << "Failed to configure and establish the parties" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим размер дейтаграммы и срок ожидания
-		cout << "Размер дейтаграммы  : " << client.mtu() << " байт, приветствие клиента ждёт ответа " << client.timeout() << " мс" << endl;
+		cout << "Datagram size       : " << client.mtu() << " bytes, client hello awaits response " << client.timeout() << " ms" << endl;
 		// Путь между сторонами
 		path_t path;
 		// Переносим приветствие клиента серверу
@@ -412,7 +412,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Если ответ сервера не одна дейтаграмма с приветствием сервера
 		if((answer.size() != 1) || !__nts_heading__(answer[0], fragment) || (fragment.type != handshake::type_t::SERVER) || (hello::parse(view_t(answer[0].data() + datagram::DATAGRAM_PLAIN_HEADER + datagram::DATAGRAM_FRAGMENT_HEADER, fragment.length), reply) != hello::error_t::NONE)){
 			// Выводим сообщение о расхождении
-			cout << "Первый ответ сервера разобрать не удалось" << endl;
+			cout << "Failed to parse the first server response" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -421,12 +421,12 @@ int main(int argc, char * argv[]) noexcept {
 		// Если ответ не просьба о повторе с меткой
 		if(!hello::retry(reply) || (cookie == nullptr)){
 			// Выводим сообщение о расхождении
-			cout << "Первый ответ сервера не просьба о повторе с меткой" << endl;
+			cout << "First server response is not a cookie retry request" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим сведения о просьбе: раздел 5.1 RFC 9147
-		cout << "Первый ответ        : HelloRetryRequest с меткой в " << cookie->data.size << " байт, сервер состояния не держит (ждёт " << server.timeout() << " мс)" << endl;
+		cout << "First response      : HelloRetryRequest with cookie of " << cookie->data.size << " bytes, server keeps no state (waits " << server.timeout() << " ms)" << endl;
 		// Сменяем поколение секрета метки: живы два, и метка прежнего поколения ещё признаётся
 		server.restamp();
 		// Подаём просьбу клиенту
@@ -436,27 +436,27 @@ int main(int argc, char * argv[]) noexcept {
 		// Если рукопожатие не пройдено
 		if(!client.established() || !server.established()){
 			// Выводим сообщение об отказе
-			cout << "Рукопожатие DTLS 1.3 не прошло: отказы " << static_cast <int> (client.error()) << " и " << static_cast <int> (server.error()) << endl;
+			cout << "DTLS 1.3 handshake failed: errors " << static_cast <int> (client.error()) << " and " << static_cast <int> (server.error()) << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим итог рукопожатия
-		cout << "Рукопожатие         : пройдено за " << rounds << " круга, издание 0x" << hex << uppercase << client.version() << dec << " (DTLS 1.3), дейтаграмм " << path.moved << ", наибольшая " << path.largest << " байт" << endl;
+		cout << "Handshake           : completed in " << rounds << " rounds, version 0x" << hex << uppercase << client.version() << dec << " (DTLS 1.3), datagrams " << path.moved << ", largest " << path.largest << " bytes" << endl;
 		// Выводим часы после рукопожатия
-		cout << "Часы                : клиент " << client.timeout() << " мс, сервер " << server.timeout() << " мс - залпы подтверждены" << endl;
+		cout << "Clocks              : client " << client.timeout() << " ms, server " << server.timeout() << " ms - flights acknowledged" << endl;
 		// Если обмен прикладными данными не удался
 		if(!__nts_exchange__(client, server, path)){
 			// Выводим сообщение об отказе обмена
-			cout << "Обмен прикладными данными не удался" << endl;
+			cout << "Application data exchange failed" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Прикладные данные для повторной подачи
-		const string again = "Дейтаграмма, поданная дважды";
+		const string again = "Datagram fed twice";
 		// Если прикладные данные отправить не удалось
 		if(client.write(view_t(reinterpret_cast <const uint8_t *> (again.data()), again.size())) != context::error_t::NONE){
 			// Выводим сообщение об отказе отправки
-			cout << "Отправить прикладные данные не удалось" << endl;
+			cout << "Failed to send application data" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -471,17 +471,17 @@ int main(int argc, char * argv[]) noexcept {
 		// Повторная подача
 		server.push(view_t(twice.data(), twice.size()));
 		// Выводим счётчики отброшенного: раздел 4.5.2 RFC 9147
-		cout << "Отброшено сервером  : всего " << server.discarded() << ", повторов " << server.discarded(datagram::reason_t::REPLAY) << ", порчи " << server.discarded(datagram::reason_t::DAMAGE) << endl;
+		cout << "Dropped by server   : total " << server.discarded() << ", repeats " << server.discarded(datagram::reason_t::REPLAY) << ", corruptions " << server.discarded(datagram::reason_t::DAMAGE) << endl;
 		// Если повтор не отброшен
 		if(server.discarded(datagram::reason_t::REPLAY) != 1){
 			// Выводим сообщение о расхождении
-			cout << "Повтор дейтаграммы не отброшен" << endl;
+			cout << "Datagram repeat not dropped" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 	}
 	// Выводим заголовок прогона с потерей
-	cout << endl << "== DTLS 1.3: потеря дейтаграммы и повторная передача ==" << endl;
+	cout << endl << "== DTLS 1.3: datagram loss and retransmission ==" << endl;
 	{
 		// Связь стороны клиента
 		client::context_t client;
@@ -490,7 +490,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Если настроить и завести стороны не удалось
 		if(!__nts_arrange__(client, server, protect::suite_t::CHACHA20_POLY1305_SHA256, credential, false) || (server.start() != context::error_t::NONE) || (client.start() != context::error_t::NONE)){
 			// Выводим сообщение об отказе
-			cout << "Настроить и завести стороны не удалось" << endl;
+			cout << "Failed to configure and establish the parties" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -501,35 +501,35 @@ int main(int argc, char * argv[]) noexcept {
 		// Переносим приветствие: оно теряется, сервер молчит
 		__nts_carry__(client, server, path, true);
 		// Выводим итог потери
-		cout << "Потеря              : приветствие клиента потеряно, сервер молчит, клиент ждёт " << client.timeout() << " мс" << endl;
+		cout << "Loss                : client hello lost, server silent, client waits " << client.timeout() << " ms" << endl;
 		// Извещаем клиента об истечении срока: раздел 5.8.2 RFC 9147
 		const context::error_t outcome = client.elapsed();
 		// Если повторная передача не прошла
 		if((outcome != context::error_t::NONE) || (client.output().size == 0)){
 			// Выводим сообщение о расхождении
-			cout << "Повторная передача не прошла: отказ " << static_cast <int> (outcome) << endl;
+			cout << "Retransmission failed: error " << static_cast <int> (outcome) << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим итог повторной передачи: срок удвоен
-		cout << "Срок истёк          : приветствие повторено новым номером записи, следующий срок " << client.timeout() << " мс" << endl;
+		cout << "Timeout             : hello repeated with a new record number, next timeout " << client.timeout() << " ms" << endl;
 		// Доводим рукопожатие до тишины
 		const size_t rounds = __nts_converse__(client, server, path);
 		// Если рукопожатие не пройдено
 		if(!client.established() || !server.established()){
 			// Выводим сообщение об отказе
-			cout << "Рукопожатие после потери не прошло: отказы " << static_cast <int> (client.error()) << " и " << static_cast <int> (server.error()) << endl;
+			cout << "Handshake after loss failed: errors " << static_cast <int> (client.error()) << " and " << static_cast <int> (server.error()) << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим итог рукопожатия
-		cout << "Рукопожатие         : пройдено за " << rounds << " круга, потеряно " << path.dropped << ", доставлено " << path.moved << ", отброшено сервером " << server.discarded() << ", клиентом " << client.discarded() << endl;
+		cout << "Handshake           : completed in " << rounds << " rounds, lost " << path.dropped << ", delivered " << path.moved << ", dropped by server " << server.discarded() << ", by client " << client.discarded() << endl;
 		// Путь без потерь
 		path_t clean;
 		// Если обмен прикладными данными не удался
 		if(!__nts_exchange__(client, server, clean)){
 			// Выводим сообщение об отказе обмена
-			cout << "Обмен прикладными данными не удался" << endl;
+			cout << "Application data exchange failed" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -538,19 +538,19 @@ int main(int argc, char * argv[]) noexcept {
 		// Если билет выдать не удалось
 		if(server.issue() != context::error_t::NONE){
 			// Выводим сообщение об отказе выдачи билета
-			cout << "Выдать билет не удалось" << endl;
+			cout << "Failed to issue the ticket" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим часы билета
-		cout << "Билет               : сервер ждёт подтверждения " << server.timeout() << " мс" << endl;
+		cout << "Ticket              : server awaits confirmation " << server.timeout() << " ms" << endl;
 		// Доставляем билет и подтверждение
 		__nts_converse__(client, server, clean);
 		// Выводим итог доставки билета
-		cout << "Билет доставлен     : у клиента " << client.tickets().size() << ", сервер ждёт " << server.timeout() << " мс" << endl;
+		cout << "Ticket delivered    : client has " << client.tickets().size() << ", server waits " << server.timeout() << " ms" << endl;
 	}
 	// Выводим заголовок прогона DTLS 1.2
-	cout << endl << "== DTLS 1.2: просьба подтвердить адрес и рукопожатие ==" << endl;
+	cout << endl << "== DTLS 1.2: address verification request and handshake ==" << endl;
 	{
 		// Связь стороны клиента
 		client::context_t client;
@@ -559,7 +559,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Если настроить и завести стороны не удалось: наборы издания 1.2 и пределы 0x0303
 		if(!__nts_arrange__(client, server, protect::suite_t::ECDHE_ECDSA_AES_128_GCM_SHA256, credential, true) || (server.start() != context::error_t::NONE) || (client.start() != context::error_t::NONE)){
 			// Выводим сообщение об отказе
-			cout << "Настроить и завести стороны не удалось" << endl;
+			cout << "Failed to configure and establish the parties" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -576,12 +576,12 @@ int main(int argc, char * argv[]) noexcept {
 		// Если ответ сервера не просьба подтвердить адрес
 		if((answer.size() != 1) || !__nts_heading__(answer[0], fragment) || (fragment.type != handshake::type_t::VERIFY_REQUEST)){
 			// Выводим сообщение о расхождении
-			cout << "Первый ответ сервера не HelloVerifyRequest" << endl;
+			cout << "First server response is not HelloVerifyRequest" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим сведения о просьбе: раздел 4.2.1 RFC 6347
-		cout << "Первый ответ        : HelloVerifyRequest в " << answer[0].size() << " байт, сервер состояния не держит (ждёт " << server.timeout() << " мс)" << endl;
+		cout << "First response      : HelloVerifyRequest in " << answer[0].size() << " bytes, server keeps no state (waits " << server.timeout() << " ms)" << endl;
 		// Подаём просьбу клиенту
 		client.push(view_t(answer[0].data(), answer[0].size()));
 		// Доводим рукопожатие до тишины
@@ -589,16 +589,16 @@ int main(int argc, char * argv[]) noexcept {
 		// Если рукопожатие не пройдено
 		if(!client.established() || !server.established() || (client.version() != 0x0303)){
 			// Выводим сообщение об отказе
-			cout << "Рукопожатие DTLS 1.2 не прошло: отказы " << static_cast <int> (client.error()) << " и " << static_cast <int> (server.error()) << endl;
+			cout << "DTLS 1.2 handshake failed: errors " << static_cast <int> (client.error()) << " and " << static_cast <int> (server.error()) << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим итог рукопожатия
-		cout << "Рукопожатие         : пройдено за " << rounds << " круга, издание 0x" << hex << uppercase << client.version() << dec << " (DTLS 1.2), набор 0x" << hex << uppercase << static_cast <uint16_t> (client.suite()) << dec << ", дейтаграмм " << path.moved << endl;
+		cout << "Handshake           : completed in " << rounds << " rounds, version 0x" << hex << uppercase << client.version() << dec << " (DTLS 1.2), suite 0x" << hex << uppercase << static_cast <uint16_t> (client.suite()) << dec << ", datagrams " << path.moved << endl;
 		// Если обмен прикладными данными не удался
 		if(!__nts_exchange__(client, server, path)){
 			// Выводим сообщение об отказе обмена
-			cout << "Обмен прикладными данными не удался" << endl;
+			cout << "Application data exchange failed" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -607,10 +607,10 @@ int main(int argc, char * argv[]) noexcept {
 		// Доставляем извещение о закрытии
 		__nts_converse__(client, server, path);
 		// Выводим состояние сервера после закрытия
-		cout << "Закрытие связи      : " << ((server.state() == context::state_t::CLOSED) ? "сервер извещён клиентом" : "извещение не дошло") << endl;
+		cout << "Connection close    : " << ((server.state() == context::state_t::CLOSED) ? "server notified by client" : "alert did not arrive") << endl;
 	}
 	// Выводим заголовок прогона расхождения изданий
-	cout << endl << "== Расхождение пределов издания ==" << endl;
+	cout << endl << "== Version bounds mismatch ==" << endl;
 	{
 		// Связь стороны клиента
 		client::context_t client;
@@ -619,7 +619,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Если настроить стороны не удалось
 		if(!__nts_arrange__(client, server, protect::suite_t::ECDHE_ECDSA_AES_128_GCM_SHA256, credential, true)){
 			// Выводим сообщение об отказе
-			cout << "Настроить стороны не удалось" << endl;
+			cout << "Failed to configure the parties" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -628,7 +628,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Если пределы сервера установить либо стороны завести не удалось
 		if((server.versions(0x0304, 0x0304) != context::error_t::NONE) || (server.start() != context::error_t::NONE) || (client.start() != context::error_t::NONE)){
 			// Выводим сообщение об отказе
-			cout << "Завести стороны не удалось" << endl;
+			cout << "Failed to establish the parties" << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
@@ -639,12 +639,12 @@ int main(int argc, char * argv[]) noexcept {
 		// Если сервер не оборвал связь изданием
 		if((server.error() != context::error_t::VERSION) || (server.alert().description != alert::description_t::VERSION)){
 			// Выводим сообщение о расхождении
-			cout << "Расхождение изданий не отвергнуто: отказ " << static_cast <int> (server.error()) << endl;
+			cout << "Version mismatch not rejected: error " << static_cast <int> (server.error()) << endl;
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
 		// Выводим итог
-		cout << "Клиент 1.2, сервер 1.3: отказ VERSION, извещение protocol_version (" << static_cast <int> (server.alert().description) << ") дошло клиенту (отказ " << static_cast <int> (client.error()) << ")" << endl;
+		cout << "Client 1.2, server 1.3: VERSION error, protocol_version alert (" << static_cast <int> (server.alert().description) << ") reached the client (error " << static_cast <int> (client.error()) << ")" << endl;
 	}
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;

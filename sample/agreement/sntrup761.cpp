@@ -101,12 +101,12 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!agreement::pair(key, secret)){
 		// Выводим сообщение об отказе выработки пары
-		cout << "Выработать пару sntrup761 не удалось" << endl;
+		cout << "Failed to produce the sntrup761 key pair" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим начало открытого ключа получателя
-	::__nts_print__("Открытый ключ      ", key, 16);
+	::__nts_print__("Public key        ", key, 16);
 	// Шифртекст инкапсуляции отправителя
 	uint8_t cipher[agreement::SNTRUP761_CIPHERTEXT];
 	// Общий секрет у отправителя и у получателя
@@ -114,29 +114,29 @@ int main(int argc, char * argv[]) noexcept {
 	// Инкапсулируем свежего секрета на открытом ключе получателя
 	if(!agreement::encaps(view_t(key, sizeof(key)), cipher, mine)){
 		// Выводим сообщение об отказе инкапсуляции
-		cout << "Выработать инкапсуляцию не удалось" << endl;
+		cout << "Failed to produce the encapsulation" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Декапсулируем секрет своим секретным ключом
 	if(!agreement::decaps(view_t(cipher, sizeof(cipher)), view_t(secret, sizeof(secret)), theirs)){
 		// Выводим сообщение об отказе декапсуляции
-		cout << "Выработать декапсуляцию не удалось" << endl;
+		cout << "Failed to produce the decapsulation" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим общие секреты сторон
-	::__nts_print__("Секрет отправителя ", mine, sizeof(mine));
-	::__nts_print__("Секрет получателя  ", theirs, sizeof(theirs));
+	::__nts_print__("Sender secret ", mine, sizeof(mine));
+	::__nts_print__("Recipient secret  ", theirs, sizeof(theirs));
 	// Если общие секреты сторон разошлись
 	if(::memcmp(mine, theirs, sizeof(mine)) != 0){
 		// Выводим сообщение о расхождении общих секретов
-		cout << "Общие секреты сторон разошлись" << endl;
+		cout << "Parties' shared secrets mismatched" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим сообщение о совпадении общих секретов
-	cout << "Общий секрет       : секреты сторон сошлись" << endl;
+	cout << "Shared secret       : parties' secrets matched" << endl;
 	/**
 	 * Ведём гибридный обмен sntrup761x25519 как у SSH
 	 *
@@ -149,7 +149,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Вырабатываем открытого значения клиента гибрида
 	if(!agreement::pairSntrup761x25519(clientKey, clientSecret)){
 		// Выводим сообщение об отказе выработки клиента
-		cout << "Выработать клиента гибрида не удалось" << endl;
+		cout << "Failed to produce the hybrid client" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -158,7 +158,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Отвечаем сервером гибридного обмена
 	if(!agreement::encapsSntrup761x25519(view_t(clientKey, sizeof(clientKey)), serverKey, serverSecret, serverShared)){
 		// Выводим сообщение об отказе ответа сервера
-		cout << "Выработать ответ сервера не удалось" << endl;
+		cout << "Failed to produce the server response" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -167,23 +167,23 @@ int main(int argc, char * argv[]) noexcept {
 	// Завершаем гибридного обмена клиентом
 	if(!agreement::decapsSntrup761x25519(view_t(serverKey, sizeof(serverKey)), view_t(clientSecret, sizeof(clientSecret)), clientShared)){
 		// Выводим сообщение об отказе завершения клиента
-		cout << "Завершить обмен клиента не удалось" << endl;
+		cout << "Failed to finish the client exchange" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим начало общего секрета гибрида у сервера
-	::__nts_print__("Гибрид сервера     ", serverShared, 16);
+	::__nts_print__("Server hybrid      ", serverShared, 16);
 	// Выводим начало общего секрета гибрида у клиента
-	::__nts_print__("Гибрид клиента     ", clientShared, 16);
+	::__nts_print__("Client hybrid      ", clientShared, 16);
 	// Если общие секреты гибрида разошлись
 	if(::memcmp(serverShared, clientShared, sizeof(serverShared)) != 0){
 		// Выводим сообщение о расхождении общих секретов гибрида
-		cout << "Общие секреты гибрида разошлись" << endl;
+		cout << "Hybrid shared secrets mismatched" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим сообщение о совпадении общих секретов гибрида
-	cout << "Гибрид             : секреты сторон сошлись" << endl;
+	cout << "Hybrid              : parties' secrets matched" << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

@@ -150,7 +150,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если запись сертификата не прочитана
 	if(der.empty()){
 		// Выводим сообщение об отказе чтения сертификата
-		cout << "Прочитать сертификат набора не удалось" << endl;
+		cout << "Failed to read the corpus certificate" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -165,38 +165,38 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(certificate.parse(view_t(der.data(), der.size())) != x509::error_t::NONE){
 		// Выводим сообщение об отказе разбора сертификата
-		cout << "Разобрать сертификат не удалось: причина " << static_cast <uint32_t> (certificate.err()) << endl;
+		cout << "Failed to parse the certificate: reason " << static_cast <uint32_t> (certificate.err()) << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим издание сертификата: нулём записано третье
-	cout << "Издание            : v" << (static_cast <uint32_t> (certificate.release()) + 1) << endl;
+	cout << "Version             : v" << (static_cast <uint32_t> (certificate.release()) + 1) << endl;
 	// Выводим порядковый номер сертификата
-	::__nts_print__("Порядковый номер   ", certificate.number().data, certificate.number().size);
+	::__nts_print__("Serial number   ", certificate.number().data, certificate.number().size);
 	// Запись имени издателя строкой по RFC 4514
 	string issuer;
 	// Собираем запись имени издателя
 	if(x509::text(certificate.issuers(), issuer) == x509::error_t::NONE)
 		// Выводим имя издателя сертификата
-		cout << "Издатель           : " << issuer << endl;
+		cout << "Issuer              : " << issuer << endl;
 	// Запись имени владельца строкой по RFC 4514
 	string subject;
 	// Собираем запись имени владельца
 	if(x509::text(certificate.subjects(), subject) == x509::error_t::NONE)
 		// Выводим имя владельца сертификата
-		cout << "Владелец           : " << subject << endl;
+		cout << "Subject             : " << subject << endl;
 	// Срок действия сертификата в секундах от начала эпохи
 	int64_t before = 0, after = 0;
 	// Извлекаем срок действия сертификата
 	certificate.validity(before, after);
 	// Выводим срок действия сертификата
-	cout << "Срок действия      : с " << before << " по " << after << endl;
+	cout << "Validity            : from " << before << " to " << after << endl;
 	// Выводим опознаватель алгоритма подписи сертификата
-	cout << "Алгоритм подписи   : " << certificate.algorithms() << endl;
+	cout << "Signature algorithm : " << certificate.algorithms() << endl;
 	// Выводим опознаватель алгоритма открытого ключа
-	cout << "Алгоритм ключа     : " << certificate.key().algorithm << endl;
+	cout << "Key algorithm       : " << certificate.key().algorithm << endl;
 	// Выводим запись открытого ключа
-	::__nts_print__("Открытый ключ      ", certificate.key().key.data, certificate.key().key.size);
+	::__nts_print__("Public key        ", certificate.key().key.data, certificate.key().key.size);
 	/**
 	 * Перебираем расширений сертификата
 	 */
@@ -204,7 +204,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Расширение сертификата
 		const x509::extension_t & extension = certificate.extension()[i];
 		// Выводим опознаватель расширения и признак его обязательности
-		cout << "Расширение         : " << extension.oid << (extension.critical ? " (обязательное)" : "") << endl;
+		cout << "Extension           : " << extension.oid << (extension.critical ? " (critical)" : "") << endl;
 	}
 	// Расширение основных ограничений
 	const x509::extension_t * constraints = certificate.extension("2.5.29.19");
@@ -217,7 +217,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Извлекаем основные ограничения сертификата
 		if(x509::constraints(*constraints, authority, depth) == x509::error_t::NONE)
 			// Выводим основные ограничения сертификата
-			cout << "Основные ограничения: издатель " << (authority ? "да" : "нет") << ", глубина " << depth << endl;
+			cout << "Basic constraints: issuer " << (authority ? "yes" : "no") << ", depth " << depth << endl;
 	}
 	/**
 	 * Проверяем подписи сертификата
@@ -228,12 +228,12 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(x509::verify(certificate, certificate.key()) != x509::error_t::NONE){
 		// Выводим сообщение о несошедшейся подписи
-		cout << "Проверка подписи   : подпись не сошлась" << endl;
+		cout << "Signature check   : signature did not match" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим сообщение об успешной проверке подписи
-	cout << "Проверка подписи   : подпись сошлась" << endl;
+	cout << "Signature check   : signature matched" << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

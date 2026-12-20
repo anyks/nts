@@ -148,7 +148,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если запись списка не прочитана
 	if(der.empty()){
 		// Выводим сообщение об отказе чтения списка
-		cout << "Прочитать список набора не удалось" << endl;
+		cout << "Failed to read the corpus list" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -157,7 +157,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Разбираем записи списка отзыва
 	if(crl.parse(view_t(der.data(), der.size())) != x509::error_t::NONE){
 		// Выводим сообщение об отказе разбора списка
-		cout << "Разобрать список не удалось: причина " << static_cast <uint32_t> (crl.err()) << endl;
+		cout << "Failed to parse the list: reason " << static_cast <uint32_t> (crl.err()) << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -166,19 +166,19 @@ int main(int argc, char * argv[]) noexcept {
 	// Собираем запись имени издателя
 	if(x509::text(crl.issuers(), issuer) == x509::error_t::NONE)
 		// Выводим имя издателя списка
-		cout << "Издатель           : " << issuer << endl;
+		cout << "Issuer              : " << issuer << endl;
 	// Даты списка в секундах от начала эпохи
 	int64_t thisUpdate = 0, nextUpdate = 0;
 	// Извлекаем даты списка
 	crl.updates(thisUpdate, nextUpdate);
 	// Выводим дату выдачи списка
-	cout << "Выдан              : " << thisUpdate << endl;
+	cout << "Issued              : " << thisUpdate << endl;
 	// Выводим дату следующего списка
-	cout << "Следующий          : " << nextUpdate << endl;
+	cout << "Next                : " << nextUpdate << endl;
 	// Выводим опознаватель алгоритма подписи списка
-	cout << "Алгоритм подписи   : " << crl.algorithms() << endl;
+	cout << "Signature algorithm : " << crl.algorithms() << endl;
 	// Выводим число записей отозванных сертификатов
-	cout << "Отозвано           : " << crl.revoked().size() << endl;
+	cout << "Revoked             : " << crl.revoked().size() << endl;
 	/**
 	 * Перебираем записей отозванных сертификатов
 	 */
@@ -186,9 +186,9 @@ int main(int argc, char * argv[]) noexcept {
 		// Запись отозванного сертификата
 		const x509::revoked_t & revoked = crl.revoked()[i];
 		// Выводим порядковый номер отозванного сертификата
-		::__nts_print__("  Серийник         ", revoked.serial.data, revoked.serial.size);
+		::__nts_print__("  Serial           ", revoked.serial.data, revoked.serial.size);
 		// Выводим дату отзыва сертификата
-		cout << "  Дата отзыва      : " << revoked.date << endl;
+		cout << "  Revocation date  : " << revoked.date << endl;
 	}
 	// Порядковый номер разыскиваемого сертификата
 	const uint8_t sought[] = {0x03};
@@ -204,7 +204,7 @@ int main(int argc, char * argv[]) noexcept {
 			found = true;
 	}
 	// Выводим итог розыска отозванного сертификата
-	cout << "Розыск серийника 03: " << (found ? "отозван" : "не найден") << endl;
+	cout << "Serial 03 lookup: " << (found ? "revoked" : "not found") << endl;
 	// Тело записи сертификата издателя
 	const vector <uint8_t> caDer = ::body(::corpus("ca-rsa.crt"));
 	// Сертификат издателя списка
@@ -212,7 +212,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если сертификат издателя не прочитан либо не разобран
 	if(caDer.empty() || (issuerCert.parse(view_t(caDer.data(), caDer.size())) != x509::error_t::NONE)){
 		// Выводим сообщение об отказе разбора сертификата издателя
-		cout << "Разобрать сертификат издателя не удалось" << endl;
+		cout << "Failed to parse the issuer certificate" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -225,12 +225,12 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(x509::verify(crl, issuerCert.key()) != x509::error_t::NONE){
 		// Выводим сообщение о несошедшейся подписи
-		cout << "Проверка подписи   : подпись не сошлась" << endl;
+		cout << "Signature check   : signature did not match" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим сообщение об успешной проверке подписи
-	cout << "Проверка подписи   : подпись сошлась" << endl;
+	cout << "Signature check   : signature matched" << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

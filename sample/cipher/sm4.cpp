@@ -100,7 +100,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если ключ шифрования установить не удалось
 	if(!cipher.key(view_t(key, sizeof(key)))){
 		// Выводим сообщение об отказе установки ключа
-		cout << "Установить ключ шифрования не удалось" << endl;
+		cout << "Failed to set the encryption key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -115,15 +115,15 @@ int main(int argc, char * argv[]) noexcept {
 	// Зашифровываем одного блока
 	cipher.encrypt(block, result);
 	// Выводим зашифрованный блок
-	::__nts_print__("Блок зашифрованный ", result, sizeof(result));
+	::__nts_print__("Encrypted block ", result, sizeof(result));
 	// Расшифровываем того же блока
 	cipher.decrypt(result, result);
 	// Выводим расшифрованный блок
-	::__nts_print__("Блок расшифрованный", result, sizeof(result));
+	::__nts_print__("Decrypted block", result, sizeof(result));
 	// Описываем базовый алгоритм блочного шифрования для режимов работы
 	const cipher::block_t base(cipher);
 	// Шифруемое сообщение образца
-	const char * message = "Сообщение, которое требуется зашифровать";
+	const char * message = "The message to be encrypted";
 	// Получаем длину шифруемого сообщения
 	const size_t length = ::strlen(message);
 	// Место, в которое помещается зашифрованное сообщение
@@ -131,7 +131,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Одноразовое значение режима GCM в двенадцать байтов
 	const uint8_t nonce[12] = {0x01, 0x23, 0x45, 0x67, 0x89, 0xAB, 0xCD, 0xEF, 0xFE, 0xDC, 0xBA, 0x98};
 	// Связанные данные, целостность которых проверяется без их шифрования
-	const char * associated = "заголовок, который шифровать не нужно";
+	const char * associated = "header that must not be encrypted";
 	// Место, в которое помещается метка целостности сообщения
 	uint8_t tag[cipher::SM4_BLOCK];
 	// Объект режима шифрования с проверкой целостности
@@ -145,16 +145,16 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!galois.start(base, view_t(nonce, sizeof(nonce)))){
 		// Выводим сообщение об отказе запуска режима
-		cout << "Запустить режим GCM не удалось" << endl;
+		cout << "Failed to start GCM mode" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Зашифровываем сообщения с выработкой метки целостности
 	galois.encrypt(view_t(reinterpret_cast <const uint8_t *> (associated), ::strlen(associated)), view_t(reinterpret_cast <const uint8_t *> (message), length), buffer, tag);
 	// Выводим зашифрованное режимом GCM сообщение
-	::__nts_print__("Шифртекст GCM      ", buffer, length);
+	::__nts_print__("GCM ciphertext     ", buffer, length);
 	// Выводим метку целостности сообщения
-	::__nts_print__("Метка целостности  ", tag, sizeof(tag));
+	::__nts_print__("Integrity tag  ", tag, sizeof(tag));
 	// Объект режима снятия шифрования с проверкой целостности
 	cipher::gcm_t opener;
 	// Запускаем режима снятия шифрования
@@ -168,12 +168,12 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!opener.decrypt(view_t(reinterpret_cast <const uint8_t *> (associated), ::strlen(associated)), view_t(buffer, length), buffer, view_t(tag, sizeof(tag)))){
 		// Выводим сообщение об отказе проверки метки целостности
-		cout << "Метка целостности сообщения не сошлась" << endl;
+		cout << "Message integrity tag did not match" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим расшифрованное режимом GCM сообщение
-	cout << "Открытый текст     : " << string(reinterpret_cast <const char *> (buffer), length) << endl;
+	cout << "Plaintext           : " << string(reinterpret_cast <const char *> (buffer), length) << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

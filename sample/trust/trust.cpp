@@ -395,7 +395,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если подлинность стороны сервера выработать не удалось
 	if(!__nts_identity__("anyks.com", credentials)){
 		// Выводим сообщение об отказе выработки подлинности
-		cout << "Выработать подлинность стороны сервера не удалось" << endl;
+		cout << "Failed to produce the server identity" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -432,7 +432,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если связь сторон завести не удалось
 	if((server.start() != context::error_t::NONE) || (client.start() != context::error_t::NONE)){
 		// Выводим сообщение об отказе заведения связи
-		cout << "Завести связь сторон не удалось" << endl;
+		cout << "Failed to establish the parties' connection" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -447,12 +447,12 @@ int main(int argc, char * argv[]) noexcept {
 	// Если рукопожатие сторонами связи не пройдено
 	if(!client.established()){
 		// Выводим сообщение об отказе рукопожатия
-		cout << "Рукопожатие сторон связи не прошло" << endl;
+		cout << "Parties' handshake failed" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим число сертификатов, предъявленных сервером клиенту
-	cout << "Цепочка сервера     : " << client.peer().size() << " сертификат" << endl;
+	cout << "Server chain        : " << client.peer().size() << " certificate" << endl;
 	// Миг проверки цепочки сертификатов
 	const int64_t moment = 1800000000;
 	// Пустой запас доверенных сертификатов
@@ -461,24 +461,24 @@ int main(int argc, char * argv[]) noexcept {
 	 * Проверяем цепочку пустым запасом: связь установлена, подпись владения ключом
 	 * сошлась, а вот доверять этому сертификату не с чего
 	 */
-	cout << "Пустой запас        : " << ((trust::verify(client.peer(), store, moment) == trust::error_t::NONE) ? "цепочка доверена" : "издателя цепочки в запасе нет") << endl;
+	cout << "Empty store         : " << ((trust::verify(client.peer(), store, moment) == trust::error_t::NONE) ? "chain trusted" : "chain issuer not in the store") << endl;
 	// Добавляем сертификата сервера в запас доверенных
 	if(!store.add(view_t(credentials.chain[0].data(), credentials.chain[0].size()))){
 		// Выводим сообщение об отказе добавления сертификата
-		cout << "Добавить сертификат в запас доверенных не удалось" << endl;
+		cout << "Failed to add the certificate to the trust store" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Проверяем цепочку запасом, в котором лежит сертификат сервера
-	cout << "Запас с сертификатом: " << ((trust::verify(client.peer(), store, moment) == trust::error_t::NONE) ? "цепочка доверена" : "цепочке отказано") << endl;
+	cout << "Store with certificate: " << ((trust::verify(client.peer(), store, moment) == trust::error_t::NONE) ? "chain trusted" : "chain rejected") << endl;
 	// Получаем запись сертификата, предъявленного сервером
 	const view_t certificate(client.peer()[0].data(), client.peer()[0].size());
 	// Проверяем сличение имени узла, за которым пришёл клиент
-	cout << "Имя узла            : " << ((trust::belongs(certificate, "anyks.com") == trust::error_t::NONE) ? "сертификат этому узлу и принадлежит" : "имя узла сертификату не отвечает") << endl;
+	cout << "Host name           : " << ((trust::belongs(certificate, "anyks.com") == trust::error_t::NONE) ? "the certificate belongs to this host" : "the host name does not match the certificate") << endl;
 	// Проверяем сличение чужого имени узла
-	cout << "Чужое имя узла      : " << ((trust::belongs(certificate, "example.com") == trust::error_t::NONE) ? "сертификат отвечает и чужому имени" : "чужому имени сертификат не отвечает") << endl;
+	cout << "Foreign host name   : " << ((trust::belongs(certificate, "example.com") == trust::error_t::NONE) ? "the certificate matches the foreign name too" : "the certificate does not match the foreign name") << endl;
 	// Миг проверки, на который срок действия сертификата ещё не наступил
-	cout << "Миг до срока        : " << ((trust::verify(client.peer(), store, 1000000000) == trust::error_t::NONE) ? "цепочка доверена" : "срок действия сертификата на этот миг не идёт") << endl;
+	cout << "Moment before expiry: " << ((trust::verify(client.peer(), store, 1000000000) == trust::error_t::NONE) ? "chain trusted" : "the certificate validity does not cover this moment") << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

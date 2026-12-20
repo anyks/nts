@@ -108,12 +108,12 @@ int main(int argc, char * argv[]) noexcept {
 	// Если кривую схемы подписи завести не удалось
 	if(!curve::parameters(extension::curve(SCHEME), curve)){
 		// Выводим сообщение об отказе заведения кривой
-		cout << "Завести кривую схемы подписи не удалось" << endl;
+		cout << "Failed to set up the signature scheme curve" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим опознаватель кривой схемы подписи
-	cout << "Кривая схемы       : " << extension::curve(SCHEME) << endl;
+	cout << "Scheme curve        : " << extension::curve(SCHEME) << endl;
 	// Объект электронной подписи владения ключом
 	sign::gost_t sign;
 	// Заводим подписи на кривой схемы
@@ -125,7 +125,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если закрытый ключ подписи выработать не удалось
 	if(!entropy::number(curve.order(), number)){
 		// Выводим сообщение об отказе выработки закрытого ключа
-		cout << "Выработать закрытый ключ не удалось" << endl;
+		cout << "Failed to produce the private key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -142,9 +142,9 @@ int main(int argc, char * argv[]) noexcept {
 	 *       он взят от строки лишь затем, чтобы образец обошёлся без рукопожатия
 	 *
 	 */
-	digest::streebog(digest::type_t::SHORT, view_t(reinterpret_cast <const uint8_t *> ("переписка рукопожатия"), 40), transcript, sizeof(transcript));
+	digest::streebog(digest::type_t::SHORT, view_t(reinterpret_cast <const uint8_t *> ("handshake transcript"), 40), transcript, sizeof(transcript));
 	// Выводим хеш переписки рукопожатия
-	::__nts_print__("Хеш переписки      ", transcript, sizeof(transcript));
+	::__nts_print__("Transcript hash  ", transcript, sizeof(transcript));
 	// Накопитель, в который складывается подписываемое содержимое
 	vector <uint8_t> content;
 	/**
@@ -157,12 +157,12 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(message::content(view_t(transcript, sizeof(transcript)), true, content) != message::error_t::NONE){
 		// Выводим сообщение об отказе составления содержимого
-		cout << "Составить подписываемое содержимое не удалось" << endl;
+		cout << "Failed to build the content to sign" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим длину подписываемого содержимого
-	cout << "Подписывается      : " << content.size() << " байтов" << endl;
+	cout << "To be signed        : " << content.size() << " bytes" << endl;
 	// Место, в которое помещается хеш подписываемого содержимого
 	uint8_t digest[32];
 	/**
@@ -177,14 +177,14 @@ int main(int argc, char * argv[]) noexcept {
 	// Если подписать владение ключом сертификата не удалось
 	if(!sign.make(view_t(digest, sizeof(digest)), signature)){
 		// Выводим сообщение об отказе подписания владения ключом
-		cout << "Подписать владение ключом не удалось" << endl;
+		cout << "Failed to sign the key possession" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Определяем длину подписи владения ключом сертификата
 	const size_t length = (curve.size() * 2);
 	// Выводим подпись владения ключом в записи модуля подписи
-	::__nts_print__("Подпись, числами   ", signature, length);
+	::__nts_print__("Signature, numbers  ", signature, length);
 	// Место, в которое помещается подпись в записи протокола
 	uint8_t wire[128];
 	/**
@@ -197,12 +197,12 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(message::reverse(view_t(signature, length), wire) != message::error_t::NONE){
 		// Выводим сообщение об отказе обращения записи подписи
-		cout << "Обратить запись подписи не удалось" << endl;
+		cout << "Failed to reverse the signature record" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим подпись владения ключом в записи протокола
-	::__nts_print__("Подпись, протокол  ", wire, length);
+	::__nts_print__("Signature, protocol ", wire, length);
 	// Составляемое сообщение подписи владения ключом
 	message::verify_t verify;
 	// Устанавливаем схему подписи владения ключом сертификата
@@ -220,7 +220,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Получаем составленное сообщение подписи владения ключом
 	const view_t sample = writer.data();
 	// Выводим длину составленного сообщения подписи
-	cout << "Длина сообщения    : " << sample.size << " байтов" << endl;
+	cout << "Message length      : " << sample.size << " bytes" << endl;
 	// Обвязка принятого сообщения подписи владения ключом
 	handshake::header_t header;
 	// Разбираем обвязки принятого сообщения
@@ -230,7 +230,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если тело принятого сообщения разобрать не удалось
 	if(message::parse(view_t(sample.data + handshake::HANDSHAKE_HEADER, header.size), parsed) != message::error_t::NONE){
 		// Выводим сообщение об отказе разбора сообщения
-		cout << "Разобрать сообщение подписи не удалось" << endl;
+		cout << "Failed to parse the signature message" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -241,12 +241,12 @@ int main(int argc, char * argv[]) noexcept {
 	// Если подпись владения ключом сертификата не сошлась
 	if(!sign.check(view_t(digest, sizeof(digest)), view_t(restored, parsed.signature.size))){
 		// Выводим сообщение об отказе проверки подписи
-		cout << "Подпись владения ключом не сошлась" << endl;
+		cout << "Key possession signature did not match" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим сообщение об успешной проверке подписи владения ключом
-	cout << "Проверка подписи   : подпись сошлась" << endl;
+	cout << "Signature check   : signature matched" << endl;
 	// Ключ выработки завершения рукопожатия
 	uint8_t key[schedule::SCHEDULE_SECRET];
 	// Значение направления связи, из которого выводится ключ завершения
@@ -262,7 +262,7 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!schedule::derive(view_t(traffic, sizeof(traffic)), view_t(reinterpret_cast <const uint8_t *> ("finished"), 8), view_t(nullptr, 0), key, sizeof(key))){
 		// Выводим сообщение об отказе вывода ключа завершения
-		cout << "Вывести ключ завершения не удалось" << endl;
+		cout << "Failed to derive the finish key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
@@ -271,12 +271,12 @@ int main(int argc, char * argv[]) noexcept {
 	// Вырабатываем тела сообщения завершения рукопожатия
 	if(message::finished(view_t(key, sizeof(key)), view_t(transcript, sizeof(transcript)), finished) != message::error_t::NONE){
 		// Выводим сообщение об отказе выработки завершения
-		cout << "Выработать завершение рукопожатия не удалось" << endl;
+		cout << "Failed to produce the handshake finish" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим тело сообщения завершения рукопожатия
-	::__nts_print__("Завершение         ", finished, sizeof(finished));
+	::__nts_print__("Finish             ", finished, sizeof(finished));
 	// Место, в которое помещается завершение встречной стороны
 	uint8_t incoming[32];
 	// Вырабатываем завершения рукопожатия встречной стороной
@@ -290,7 +290,7 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(message::compare(view_t(finished, sizeof(finished)), view_t(incoming, sizeof(incoming))))
 		// Выводим сообщение о схождении завершений рукопожатия сторон
-		cout << "Сличение           : стороны видели одну переписку" << endl;
+		cout << "Comparison          : parties saw the same transcript" << endl;
 	// Портим один байт хеша переписки рукопожатия
 	transcript[0] = static_cast <uint8_t> (transcript[0] ^ 0x01);
 	// Вырабатываем завершения на подменённой переписке
@@ -298,7 +298,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Если завершение на подменённой переписке разошлось
 	if(!message::compare(view_t(finished, sizeof(finished)), view_t(incoming, sizeof(incoming))))
 		// Выводим сообщение о расхождении завершений на подменённой переписке
-		cout << "Подмена переписки  : завершения разошлись" << endl;
+		cout << "Transcript tampering: finishes mismatched" << endl;
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }

@@ -103,12 +103,12 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!digest::snmpv3(digest::hash_t::SHA1, view_t(password, sizeof(password)), view_t(engine, sizeof(engine)), localized)){
 		// Выводим сообщение об отказе выработки ключа
-		cout << "Выработать ключ SNMPv3 не удалось" << endl;
+		cout << "Failed to derive the SNMPv3 key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим локализованный ключ пользователя SNMPv3 на хеше SHA-1
-	::__nts_print__("Ключ SNMPv3 SHA-1  ", localized, 20);
+	::__nts_print__("SNMPv3 SHA-1 key  ", localized, 20);
 	/**
 	 * Вырабатываем локализованного ключа пользователя SNMPv3 на хеше MD5
 	 *
@@ -118,12 +118,12 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!digest::snmpv3(digest::hash_t::MD5, view_t(password, sizeof(password)), view_t(engine, sizeof(engine)), localized)){
 		// Выводим сообщение об отказе выработки ключа
-		cout << "Выработать ключ SNMPv3 не удалось" << endl;
+		cout << "Failed to derive the SNMPv3 key" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим локализованный ключ пользователя SNMPv3 на хеше MD5
-	::__nts_print__("Ключ SNMPv3 MD5    ", localized, 16);
+	::__nts_print__("SNMPv3 MD5 key    ", localized, 16);
 	// Ключ псевдослучайной функции протокола IKEv2
 	const uint8_t key[] = {0x01, 0x02, 0x03, 0x04};
 	// Затравка выработки ключевого материала
@@ -140,12 +140,12 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(!digest::prfplus(digest::hash_t::SHA256, view_t(key, sizeof(key)), view_t(seed, sizeof(seed)), material, sizeof(material))){
 		// Выводим сообщение об отказе выработки материала
-		cout << "Выработать материал prf+ не удалось" << endl;
+		cout << "Failed to produce the prf+ material" << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
 	// Выводим ключевой материал prf+ протокола IKEv2
-	::__nts_print__("Материал prf+ IKEv2", material, sizeof(material));
+	::__nts_print__("prf+ IKEv2 material", material, sizeof(material));
 	// Выходим из приложения с признаком успеха
 	return EXIT_SUCCESS;
 }
