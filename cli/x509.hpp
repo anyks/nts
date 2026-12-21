@@ -16,7 +16,7 @@
  *
  * @details Команды повторяют устройство openssl: req, x509, ca, crl и pkcs12.
  *          Запрос PKCS #10, выпуск самоподписанного сертификата и подпись ЦС,
- *          просмотр сертификата и списка отзыва, разбор контейнера PKCS #12
+ *          просмотр сертификата и списка отзыва, разбор контейнера PKCS #12.
  *
  * @copyright Copyright © 2026
  *
@@ -25,12 +25,12 @@
 #pragma once
 
 /**
- * Стандартные модули
+ * Стандартный заголовочный файл
  */
 #include <cstdint>
 
 /**
- * Подключаем заголовочные файлы проекта
+ * Подключаем заголовочный файл проекта
  */
 #include "sys/global.hpp"
 
@@ -50,7 +50,16 @@ namespace nts {
 		 * @return     код выхода из команды
 		 *
 		 */
-		int req(const int argc, const char * const argv[]) noexcept;
+		int32_t req(const int32_t argc, const char * const argv[]) noexcept;
+			/**
+		 * @brief Функция действий над списком отзыва
+		 *
+		 * @param argc длина списка параметров
+		 * @param argv список параметров
+		 * @return     код выхода из команды
+		 *
+		 */
+		int32_t crl(const int32_t argc, const char * const argv[]) noexcept;
 		/**
 		 * @brief Функция действий над сертификатом
 		 *
@@ -59,7 +68,7 @@ namespace nts {
 		 * @return     код выхода из команды
 		 *
 		 */
-		int x509(const int argc, const char * const argv[]) noexcept;
+		int32_t x509(const int32_t argc, const char * const argv[]) noexcept;
 		/**
 		 * @brief Функция выпуска сертификата удостоверяющим центром
 		 *
@@ -68,16 +77,7 @@ namespace nts {
 		 * @return     код выхода из команды
 		 *
 		 */
-		int issueCa(const int argc, const char * const argv[]) noexcept;
-		/**
-		 * @brief Функция действий над списком отзыва
-		 *
-		 * @param argc длина списка параметров
-		 * @param argv список параметров
-		 * @return     код выхода из команды
-		 *
-		 */
-		int crl(const int argc, const char * const argv[]) noexcept;
+		int32_t issueCa(const int32_t argc, const char * const argv[]) noexcept;
 		/**
 		 * @brief Функция действий над контейнером PKCS #12
 		 *
@@ -86,6 +86,6 @@ namespace nts {
 		 * @return     код выхода из команды
 		 *
 		 */
-		int pkcs12(const int argc, const char * const argv[]) noexcept;
-	}
-}
+		int32_t pkcs12(const int32_t argc, const char * const argv[]) noexcept;
+	};
+};

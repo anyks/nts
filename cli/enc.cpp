@@ -18,14 +18,14 @@
  *          вида aes-256-cbc, дальше флаги. Ключ и синхропосылка задаются шестнадцатерично
  *          флагами -K и -iv либо выводятся из пароля флагами -k/-pass через EVP_BytesToKey
  *          с солью и заголовком Salted__. Вывод ключа из пароля повторяет openssl байт в
- *          байт: он живёт здесь, в утилите, а не в библиотеке, чей договор остаётся PBES2
+ *          байт: он живёт здесь, в утилите, а не в библиотеке, чей договор остаётся PBES2.
  *
  * @copyright Copyright © 2026
  *
  */
 
 /**
- * Стандартные модули
+ * Стандартные заголовочные файлы
  */
 #include <cstdlib>
 #include <cstring>
@@ -37,11 +37,11 @@
 #include "common.hpp"
 #include "enc.hpp"
 #include "sys/wipe.hpp"
+#include "cipher/mode.hpp"
 #include "digest/hash.hpp"
 #include "digest/pbkdf2.hpp"
-#include "entropy/entropy.hpp"
 #include "codec/base64.hpp"
-#include "cipher/mode.hpp"
+#include "entropy/entropy.hpp"
 
 /**
  * Используем стандартное пространство имён
@@ -64,13 +64,13 @@ namespace {
 	 */
 	enum class cipher_kind_t : uint8_t {
 		// Шифр не установлен
-		NONE      = 0x00,
+		NONE = 0x00,
 		// Шифр AES по FIPS 197
-		AES       = 0x01,
+		AES = 0x01,
 		// Шифр SM4 по GB/T 32907-2016
-		SM4       = 0x02,
+		SM4 = 0x02,
 		// Шифр DES и 3DES
-		DES       = 0x03
+		DES = 0x03
 	};
 	/**
 	 * @brief Режим работы блочного шифра
@@ -80,35 +80,39 @@ namespace {
 		// Режим не установлен
 		NONE = 0x00,
 		// Режим простой замены (ECB)
-		ECB  = 0x01,
+		ECB = 0x01,
 		// Режим сцепления блоков (CBC)
-		CBC  = 0x02,
+		CBC = 0x02,
 		// Режим счётчика (CTR)
-		CTR  = 0x03,
+		CTR = 0x03,
 		// Режим обратной связи по шифртексту (CFB)
-		CFB  = 0x04,
+		CFB = 0x04,
 		// Режим обратной связи по выходу (OFB)
-		OFB  = 0x05
+		OFB = 0x05
 	};
+
 	/**
 	 * @brief Описание выбранного шифра
 	 *
 	 */
-	struct spec_t {
-		// Вид блочного шифра
-		cipher_kind_t kind;
-		// Режим работы блочного шифра
-		cipher_mode_t mode;
+	typedef struct Specification {
 		// Длина ключа шифрования в байтах
 		size_t keySize;
 		// Длина блока шифра в байтах
 		size_t blockSize;
+		// Вид блочного шифра
+		cipher_kind_t kind;
+		// Режим работы блочного шифра
+		cipher_mode_t mode;
 		/**
 		 * @brief Конструктор
 		 *
 		 */
-		spec_t() noexcept : kind(cipher_kind_t::NONE), mode(cipher_mode_t::NONE), keySize(0), blockSize(0) {}
-	};
+		explicit Specification() noexcept :
+		 keySize(0), blockSize(0),
+		 kind(cipher_kind_t::NONE),
+		 mode(cipher_mode_t::NONE) {}
+	} spec_t;
 
 	/**
 	 * @brief Функция разбора имени шифра командной строки
@@ -118,7 +122,7 @@ namespace {
 	 * @return       признак успешности разбора
 	 *
 	 */
-	bool __nts_cipher_spec__(const char * name, spec_t & result) noexcept {
+	static __NTS_INLINE__ bool __nts_cipher_spec__(const char * name, spec_t & result) noexcept {
 		// Если имя шифра не передано
 		if(name == nullptr)
 			// Сообщаем об отказе разбора
@@ -148,7 +152,7 @@ namespace {
 			// Иначе задан ключ в 256 разрядов
 			else result.keySize = 32;
 		// Иначе разбираем шифр SM4 по имени
-		} else if(::strncmp(label, "sm4", 3) == 0){
+		} else if(::strncmp(label, "sm4", 3) == 0) {
 			// Шифр SM4 выбран
 			result.kind = cipher_kind_t::SM4;
 			// Размер блока SM4
@@ -156,7 +160,7 @@ namespace {
 			// Длина ключа SM4
 			result.keySize = cipher::SM4_KEY;
 		// Иначе разбираем шифр DES по имени
-		} else if(::strncmp(label, "des", 3) == 0){
+		} else if(::strncmp(label, "des", 3) == 0) {
 			// Шифр DES выбран
 			result.kind = cipher_kind_t::DES;
 			// Размер блока DES
@@ -194,7 +198,6 @@ namespace {
 		// Сообщаем об успешности разбора
 		return true;
 	}
-
 	/**
 	 * @brief Функция подбора алгоритма хеширования по имени
 	 *
@@ -202,7 +205,7 @@ namespace {
 	 * @return     алгоритм хеширования
 	 *
 	 */
-	digest::hash_t __nts_md_kind__(const char * name) noexcept {
+	static __NTS_INLINE__ digest::hash_t __nts_md_kind__(const char * name) noexcept {
 		// Если имя алгоритма не задано
 		if((name == nullptr) || (name[0] == '\0'))
 			// Выводим алгоритм по умолчанию SHA-256
@@ -238,7 +241,6 @@ namespace {
 		// Выводим алгоритм по умолчанию SHA-256
 		return digest::hash_t::SHA256;
 	}
-
 	/**
 	 * @brief Функция вывода ключа и синхропосылки из пароля по EVP_BytesToKey
 	 *
@@ -252,7 +254,7 @@ namespace {
 	 * @return          признак успешности вывода
 	 *
 	 */
-	bool __nts_bytes_to_key__(const digest::hash_t algorithm, const string & password, const vector <uint8_t> & salt, const size_t keySize, const size_t ivSize, uint8_t * key, uint8_t * iv) noexcept {
+	static __NTS_INLINE__ bool __nts_bytes_to_key__(const digest::hash_t algorithm, const string & password, const vector <uint8_t> & salt, const size_t keySize, const size_t ivSize, uint8_t * key, uint8_t * iv) noexcept {
 		// Длина хеша алгоритма
 		const size_t hashSize = digest::length(algorithm);
 		// Если длина хеша не задана
@@ -295,7 +297,6 @@ namespace {
 		// Сообщаем об успешности вывода
 		return true;
 	}
-
 	/**
 	 * @brief Функция дополнения сообщения по PKCS#7
 	 *
@@ -304,7 +305,7 @@ namespace {
 	 * @return      признак успешности дополнения
 	 *
 	 */
-	bool __nts_pad__(vector <uint8_t> & data, const size_t block) noexcept {
+	static __NTS_INLINE__ bool __nts_pad__(vector <uint8_t> & data, const size_t block) noexcept {
 		// Длина дополнения до целого блока
 		const size_t padSize = (block - (data.size() % block));
 		// Если блок нулевой
@@ -320,7 +321,6 @@ namespace {
 		// Сообщаем об успешности дополнения
 		return true;
 	}
-
 	/**
 	 * @brief Функция снятия дополнения PKCS#7
 	 *
@@ -329,7 +329,7 @@ namespace {
 	 * @return      признак успешности снятия дополнения
 	 *
 	 */
-	bool __nts_unpad__(vector <uint8_t> & data, const size_t block) noexcept {
+	static __NTS_INLINE__ bool __nts_unpad__(vector <uint8_t> & data, const size_t block) noexcept {
 		// Если сообщение пусто либо не кратно блоку
 		if(data.empty() || (block == 0) || ((data.size() % block) != 0))
 			// Сообщаем об отказе снятия дополнения
@@ -354,7 +354,6 @@ namespace {
 		// Сообщаем об успешности снятия дополнения
 		return true;
 	}
-
 	/**
 	 * @brief Функция приращения счётчика CTR от старшего байта
 	 *
@@ -362,7 +361,7 @@ namespace {
 	 * @param size    длина счётчика в байтах
 	 *
 	 */
-	void __nts_counter_inc__(uint8_t * counter, const size_t size) noexcept {
+	static __NTS_INLINE__ void __nts_counter_inc__(uint8_t * counter, const size_t size) noexcept {
 		/**
 		 * Приращиваем счётчик от младшего байта к старшему
 		 */
@@ -375,7 +374,6 @@ namespace {
 				break;
 		}
 	}
-
 	/**
 	 * @brief Функция выполнения шифрования либо расшифрования выбранным режимом
 	 *
@@ -388,7 +386,7 @@ namespace {
 	 * @return        признак успешности преобразования
 	 *
 	 */
-	bool __nts_run_mode__(const cipher::block_t & block, const cipher_mode_t mode, const vector <uint8_t> & iv, const bool decrypt, const vector <uint8_t> & source, vector <uint8_t> & result) noexcept {
+	static __NTS_INLINE__ bool __nts_run_mode__(const cipher::block_t & block, const cipher_mode_t mode, const vector <uint8_t> & iv, const bool decrypt, const vector <uint8_t> & source, vector <uint8_t> & result) noexcept {
 		// Если сообщение пустое
 		if(source.empty()){
 			// Очищаем место итога
@@ -400,9 +398,9 @@ namespace {
 		 * Выбираем режим работы
 		 */
 		switch(static_cast <uint8_t> (mode)){
-			// Режим простой замены
+			// Если выбран режим простой замены
 			case static_cast <uint8_t> (cipher_mode_t::ECB): {
-				// Режим простой замены
+				// Заводим режим простой замены
 				cipher::codebook_t codebook;
 				// Если режим запустить не удалось
 				if(!codebook.start(block)){
@@ -418,9 +416,9 @@ namespace {
 				// Зашифровываем сообщение
 				return codebook.encrypt(view_t(source.data(), source.size()), result.data());
 			}
-			// Режим сцепления блоков
+			// Если выбран режим сцепления блоков
 			case static_cast <uint8_t> (cipher_mode_t::CBC): {
-				// Режим сцепления блоков
+				// Заводим режим сцепления блоков
 				cipher::chaining_t chaining;
 				// Если режим запустить не удалось
 				if(!chaining.start(block, view_t(iv.data(), iv.size()))){
@@ -436,9 +434,9 @@ namespace {
 				// Зашифровываем сообщение
 				return chaining.encrypt(view_t(source.data(), source.size()), result.data());
 			}
-			// Режим обратной связи по выходу
+			// Если выбран режим обратной связи по выходу
 			case static_cast <uint8_t> (cipher_mode_t::OFB): {
-				// Режим обратной связи по выходу
+				// Заводим режим обратной связи по выходу
 				cipher::output_t output;
 				// Если режим запустить не удалось
 				if(!output.start(block, view_t(iv.data(), iv.size()))){
@@ -450,9 +448,9 @@ namespace {
 				// Преобразуем сообщение гаммой
 				return output.encrypt(view_t(source.data(), source.size()), result.data());
 			}
-			// Режим обратной связи по шифртексту
+			// Если выбран режим обратной связи по шифртексту
 			case static_cast <uint8_t> (cipher_mode_t::CFB): {
-				// Режим обратной связи по шифртексту
+				// Заводим режим обратной связи по шифртексту
 				cipher::feedback_t feedback;
 				// Если режим запустить не удалось
 				if(!feedback.start(block, view_t(iv.data(), iv.size()))){
@@ -468,9 +466,9 @@ namespace {
 				// Зашифровываем сообщение
 				return feedback.encrypt(view_t(source.data(), source.size()), result.data());
 			}
-			// Режим счётчика
+			// Если выбран режим счётчика
 			case static_cast <uint8_t> (cipher_mode_t::CTR): {
-				// Счётчик режима CTR
+				// Заводим счётчик режима из синхропосылки
 				vector <uint8_t> counter(iv);
 				// Область итога преобразования
 				result.resize(source.size());
@@ -485,7 +483,7 @@ namespace {
 						// Сообщаем об отказе выработки гаммы
 						return false;
 					// Приращиваем счётчик
-					__nts_counter_inc__(counter.data(), counter.size());
+					::__nts_counter_inc__(counter.data(), counter.size());
 					// Длина текущего куска сообщения
 					const size_t piece = ((source.size() - offset) < block.size ? (source.size() - offset) : block.size);
 					/**
@@ -498,13 +496,12 @@ namespace {
 				// Сообщаем об успешности преобразования
 				return true;
 			}
-			// Прочие режимы
+			// Если режим не опознан
 			default:
 				// Сообщаем об отказе преобразования
 				return false;
 		}
 	}
-
 	/**
 	 * @brief Функция построения базового алгоритма AES и запуска режима
 	 *
@@ -517,7 +514,7 @@ namespace {
 	 * @return        признак успешности преобразования
 	 *
 	 */
-	bool __nts_run_aes__(const spec_t & spec, const vector <uint8_t> & key, const vector <uint8_t> & iv, const bool decrypt, const vector <uint8_t> & source, vector <uint8_t> & result) noexcept {
+	static __NTS_INLINE__ bool __nts_run_aes__(const spec_t & spec, const vector <uint8_t> & key, const vector <uint8_t> & iv, const bool decrypt, const vector <uint8_t> & source, vector <uint8_t> & result) noexcept {
 		// Объект блочного шифра AES
 		cipher::aes_t aes;
 		// Если ключ шифрования установить не удалось
@@ -527,9 +524,8 @@ namespace {
 		// Описатель базового алгоритма блочного шифрования
 		const cipher::block_t block(aes);
 		// Преобразуем сообщение выбранным режимом
-		return __nts_run_mode__(block, spec.mode, iv, decrypt, source, result);
+		return ::__nts_run_mode__(block, spec.mode, iv, decrypt, source, result);
 	}
-
 	/**
 	 * @brief Функция построения базового алгоритма SM4 и запуска режима
 	 *
@@ -542,7 +538,7 @@ namespace {
 	 * @return        признак успешности преобразования
 	 *
 	 */
-	bool __nts_run_sm4__(const spec_t & spec, const vector <uint8_t> & key, const vector <uint8_t> & iv, const bool decrypt, const vector <uint8_t> & source, vector <uint8_t> & result) noexcept {
+	static __NTS_INLINE__ bool __nts_run_sm4__(const spec_t & spec, const vector <uint8_t> & key, const vector <uint8_t> & iv, const bool decrypt, const vector <uint8_t> & source, vector <uint8_t> & result) noexcept {
 		// Объект блочного шифра SM4
 		cipher::sm4_t base;
 		// Если ключ шифрования установить не удалось
@@ -552,9 +548,8 @@ namespace {
 		// Описатель базового алгоритма блочного шифрования
 		const cipher::block_t block(base);
 		// Преобразуем сообщение выбранным режимом
-		return __nts_run_mode__(block, spec.mode, iv, decrypt, source, result);
+		return ::__nts_run_mode__(block, spec.mode, iv, decrypt, source, result);
 	}
-
 	/**
 	 * @brief Функция построения базового алгоритма DES и запуска режима
 	 *
@@ -567,7 +562,7 @@ namespace {
 	 * @return        признак успешности преобразования
 	 *
 	 */
-	bool __nts_run_des__(const spec_t & spec, const vector <uint8_t> & key, const vector <uint8_t> & iv, const bool decrypt, const vector <uint8_t> & source, vector <uint8_t> & result) noexcept {
+	static __NTS_INLINE__ bool __nts_run_des__(const spec_t & spec, const vector <uint8_t> & key, const vector <uint8_t> & iv, const bool decrypt, const vector <uint8_t> & source, vector <uint8_t> & result) noexcept {
 		// Объект блочного шифра DES
 		cipher::des_t base;
 		// Если ключ шифрования установить не удалось
@@ -577,9 +572,8 @@ namespace {
 		// Описатель базового алгоритма блочного шифрования
 		const cipher::block_t block(base);
 		// Преобразуем сообщение выбранным режимом
-		return __nts_run_mode__(block, spec.mode, iv, decrypt, source, result);
+		return ::__nts_run_mode__(block, spec.mode, iv, decrypt, source, result);
 	}
-
 	/**
 	 * @brief Функция вывода ключа и синхропосылки из пароля с солью
 	 *
@@ -593,7 +587,7 @@ namespace {
 	 * @return         признак успешности вывода
 	 *
 	 */
-	bool __nts_derive__(const spec_t & spec, const string & password, const bool pbkdf2, const digest::hash_t md, const vector <uint8_t> & salt, vector <uint8_t> & key, vector <uint8_t> & iv) noexcept {
+	static __NTS_INLINE__ bool __nts_derive__(const spec_t & spec, const string & password, const bool pbkdf2, const digest::hash_t md, const vector <uint8_t> & salt, vector <uint8_t> & key, vector <uint8_t> & iv) noexcept {
 		// Длина синхропосылки режима
 		const size_t ivSize = (spec.mode == cipher_mode_t::ECB ? 0 : spec.blockSize);
 		// Отводим место под ключ
@@ -613,13 +607,12 @@ namespace {
 			// Копируем синхропосылку из выведенных байтов
 			::memcpy(iv.data(), derived.data() + key.size(), iv.size());
 		// Иначе выводим через EVP_BytesToKey
-		} else if(!__nts_bytes_to_key__(md, password, salt, key.size(), iv.size(), key.data(), iv.data()))
+		} else if(!::__nts_bytes_to_key__(md, password, salt, key.size(), iv.size(), key.data(), iv.data()))
 			// Сообщаем об отказе вывода
 			return false;
 		// Сообщаем об успешности вывода
 		return true;
 	}
-
 	/**
 	 * @brief Функция запуска преобразования выбранным шифром
 	 *
@@ -632,24 +625,24 @@ namespace {
 	 * @return        признак успешности преобразования
 	 *
 	 */
-	bool __nts_run__(const spec_t & spec, const vector <uint8_t> & key, const vector <uint8_t> & iv, const bool decrypt, const vector <uint8_t> & source, vector <uint8_t> & result) noexcept {
+	static __NTS_INLINE__ bool __nts_run__(const spec_t & spec, const vector <uint8_t> & key, const vector <uint8_t> & iv, const bool decrypt, const vector <uint8_t> & source, vector <uint8_t> & result) noexcept {
 		/**
 		 * Выбираем вид шифра
 		 */
 		switch(static_cast <uint8_t> (spec.kind)){
-			// Шифр AES
+			// Если выбран шифр AES
 			case static_cast <uint8_t> (cipher_kind_t::AES):
 				// Преобразуем сообщение шифром AES
-				return __nts_run_aes__(spec, key, iv, decrypt, source, result);
-			// Шифр SM4
+				return ::__nts_run_aes__(spec, key, iv, decrypt, source, result);
+			// Если выбран шифр SM4
 			case static_cast <uint8_t> (cipher_kind_t::SM4):
 				// Преобразуем сообщение шифром SM4
-				return __nts_run_sm4__(spec, key, iv, decrypt, source, result);
-			// Шифр DES
+				return ::__nts_run_sm4__(spec, key, iv, decrypt, source, result);
+			// Если выбран шифр DES
 			case static_cast <uint8_t> (cipher_kind_t::DES):
 				// Преобразуем сообщение шифром DES
-				return __nts_run_des__(spec, key, iv, decrypt, source, result);
-			// Прочие шифры
+				return ::__nts_run_des__(spec, key, iv, decrypt, source, result);
+			// Если шифр не опознан
 			default:
 				// Сообщаем об отказе преобразования
 				return false;
@@ -665,7 +658,7 @@ namespace {
  * @return     код выхода из команды
  *
  */
-int nts::cli::enc(const int argc, const char * const argv[]) noexcept {
+int32_t nts::cli::enc(const int32_t argc, const char * const argv[]) noexcept {
 	// Описание выбранного шифра
 	spec_t spec;
 	// Имя выбранного шифра
@@ -673,9 +666,9 @@ int nts::cli::enc(const int argc, const char * const argv[]) noexcept {
 	/**
 	 * Перебираем параметры команды в поисках имени шифра
 	 */
-	for(int i = 2; i < argc; i++){
+	for(int32_t i = 2; i < argc; i++){
 		// Пробуем разобрать очередной параметр как имя шифра
-		if(__nts_cipher_spec__(argv[i], spec)){
+		if(::__nts_cipher_spec__(argv[i], spec)){
 			// Запоминаем имя шифра
 			cipherName = argv[i];
 			// Прерываем перебор
@@ -683,63 +676,63 @@ int nts::cli::enc(const int argc, const char * const argv[]) noexcept {
 		}
 	}
 	// Если имя шифра разобрать не удалось
-	if(!__nts_cipher_spec__(cipherName, spec)){
+	if(!::__nts_cipher_spec__(cipherName, spec)){
 		// Печатаем подсказку команды
-		cout << "применение: a-nts enc -aes-256-cbc [-d] [-K ключ] [-iv синхропосылка] [-k пароль] [-salt|-nosalt] [-pbkdf2] [-a] [-p] [-in файл] [-out файл]" << endl;
+		cout << "usage: a-nts enc -aes-256-cbc [-d] [-K key] [-iv iv] [-k password] [-salt|-nosalt] [-pbkdf2] [-a] [-p] [-in file] [-out file]" << endl;
 		// Сообщаем об отказе команды
 		return EXIT_FAILURE;
 	}
-	// Признак расшифрования
-	const bool decrypt = cli::flag(argc, argv, "-d");
-	// Признак вывода через PBKDF2
-	const bool pbkdf2 = cli::flag(argc, argv, "-pbkdf2");
-	// Признак отказа от соли
-	const bool noSalt = cli::flag(argc, argv, "-nosalt");
 	// Признак кодирования base64
 	const bool base64 = cli::flag(argc, argv, "-a");
-	// Признак печати ключа и синхропосылки
-	const bool printKey = cli::flag(argc, argv, "-p");
 	// Признак вывода base64 одной строкой
 	const bool single = cli::flag(argc, argv, "-A");
-	// Признак отказа от дополнения
-	const bool noPad = cli::flag(argc, argv, "-nopad");
+	// Признак расшифрования
+	const bool decrypt = cli::flag(argc, argv, "-d");
 	// Имя файла ввода
 	const char * in = cli::value(argc, argv, "-in");
 	// Имя файла вывода
 	const char * out = cli::value(argc, argv, "-out");
-	// Ключ шифрования
-	vector <uint8_t> key;
-	// Синхропосылка режима
-	vector <uint8_t> iv;
-	// Соль вывода ключа
-	vector <uint8_t> salt;
+	// Признак печати ключа и синхропосылки
+	const bool printKey = cli::flag(argc, argv, "-p");
 	// Шестнадцатеричный ключ командной строки
 	const char * keyHex = cli::value(argc, argv, "-K");
 	// Шестнадцатеричная синхропосылка командной строки
 	const char * ivHex = cli::value(argc, argv, "-iv");
-	// Пароль вывода ключа
-	const char * password = cli::value(argc, argv, "-k");
+	// Признак отказа от дополнения
+	const bool noPad = cli::flag(argc, argv, "-nopad");
 	// Шестнадцатеричная соль командной строки
 	const char * saltHex = cli::value(argc, argv, "-S");
+	// Пароль вывода ключа
+	const char * password = cli::value(argc, argv, "-k");
+	// Признак вывода через PBKDF2
+	const bool pbkdf2 = cli::flag(argc, argv, "-pbkdf2");
+	// Признак отказа от соли
+	const bool noSalt = cli::flag(argc, argv, "-nosalt");
 	// Алгоритм хеширования вывода ключа
-	const digest::hash_t digestKind = __nts_md_kind__(cli::value(argc, argv, "-md"));
+	const digest::hash_t digestKind = ::__nts_md_kind__(cli::value(argc, argv, "-md"));
 	// Признак вывода ключа из пароля
 	const bool byPassword = ((keyHex == nullptr) || (keyHex[0] == '\0'));
 	// Признак явно заданной соли
 	const bool explicitSalt = ((saltHex != nullptr) && (saltHex[0] != '\0'));
+	// Синхропосылка режима
+	vector <uint8_t> iv;
+	// Ключ шифрования
+	vector <uint8_t> key;
+	// Соль вывода ключа
+	vector <uint8_t> salt;
 	// Если задан шестнадцатеричный ключ
 	if(!byPassword){
 		// Если ключ перевести не удалось
 		if(!cli::unhex(keyHex, key)){
 			// Печатаем сообщение об отказе перевода ключа
-			cout << "Перевести ключ из шестнадцатеричной записи не удалось" << endl;
+			cout << "Failed to convert the key from hex" << endl;
 			// Сообщаем об отказе команды
 			return EXIT_FAILURE;
 		}
 		// Если длина ключа не совпадает с требуемой шифром
 		if(key.size() != spec.keySize){
 			// Печатаем сообщение о неверной длине ключа
-			cout << "Длина ключа не совпадает с требуемой шифром" << endl;
+			cout << "Key length does not match the cipher requirement" << endl;
 			// Сообщаем об отказе команды
 			return EXIT_FAILURE;
 		}
@@ -748,7 +741,7 @@ int nts::cli::enc(const int argc, const char * const argv[]) noexcept {
 			// Если синхропосылку перевести не удалось
 			if(!cli::unhex(ivHex, iv)){
 				// Печатаем сообщение об отказе перевода синхропосылки
-				cout << "Перевести синхропосылку из шестнадцатеричной записи не удалось" << endl;
+				cout << "Failed to convert the IV from hex" << endl;
 				// Сообщаем об отказе команды
 				return EXIT_FAILURE;
 			}
@@ -759,7 +752,7 @@ int nts::cli::enc(const int argc, const char * const argv[]) noexcept {
 		// Если пароль не задан
 		if((password == nullptr) || (password[0] == '\0')){
 			// Печатаем сообщение об отсутствии ключа
-			cout << "Задайте ключ флагом -K либо пароль флагом -k" << endl;
+			cout << "Specify the key with -K or the password with -k" << endl;
 			// Сообщаем об отказе команды
 			return EXIT_FAILURE;
 		}
@@ -768,7 +761,7 @@ int nts::cli::enc(const int argc, const char * const argv[]) noexcept {
 			// Если соль перевести из шестнадцатеричной записи не удалось
 			if(!cli::unhex(saltHex, salt)){
 				// Печатаем сообщение об отказе перевода соли
-				cout << "Перевести соль из шестнадцатеричной записи не удалось" << endl;
+				cout << "Failed to convert the salt from hex" << endl;
 				// Сообщаем об отказе команды
 				return EXIT_FAILURE;
 			}
@@ -783,15 +776,15 @@ int nts::cli::enc(const int argc, const char * const argv[]) noexcept {
 			// Если случайные байты выработать не удалось
 			if(!entropy::bytes(salt.data(), salt.size())){
 				// Печатаем сообщение об отказе выработки соли
-				cout << "Выработать соль не удалось" << endl;
+				cout << "Failed to generate the salt" << endl;
 				// Сообщаем об отказе команды
 				return EXIT_FAILURE;
 			}
 		}
 		// Если вывод ключа не удался
-		if(!__nts_derive__(spec, string(password), pbkdf2, digestKind, noSalt ? vector <uint8_t> () : salt, key, iv)){
+		if(!::__nts_derive__(spec, string(password), pbkdf2, digestKind, noSalt ? vector <uint8_t> () : salt, key, iv)){
 			// Печатаем сообщение об отказе вывода ключа
-			cout << "Вывести ключ из пароля не удалось" << endl;
+			cout << "Failed to derive the key from the password" << endl;
 			// Сообщаем об отказе команды
 			return EXIT_FAILURE;
 		}
@@ -808,7 +801,7 @@ int nts::cli::enc(const int argc, const char * const argv[]) noexcept {
 	// Если ввод прочитать не удалось
 	if(!cli::readBytes(in, message)){
 		// Печатаем сообщение об отказе чтения
-		cout << "Прочитать ввод не удалось" << endl;
+		cout << "Failed to read the input" << endl;
 		// Сообщаем об отказе команды
 		return EXIT_FAILURE;
 	}
@@ -819,7 +812,7 @@ int nts::cli::enc(const int argc, const char * const argv[]) noexcept {
 		// Если сообщение раскодировать не удалось
 		if(!codec::decode(view_t(message.data(), message.size()), plain, codec::alphabet_t::STANDARD, true)){
 			// Печатаем сообщение об отказе раскодирования
-			cout << "Раскодировать base64 не удалось" << endl;
+			cout << "Failed to decode base64" << endl;
 			// Сообщаем об отказе команды
 			return EXIT_FAILURE;
 		}
@@ -831,14 +824,14 @@ int nts::cli::enc(const int argc, const char * const argv[]) noexcept {
 		// Если сообщение короче заголовка с солью
 		if(message.size() < 16){
 			// Печатаем сообщение об отказе разбора заголовка
-			cout << "Разобрать заголовок соли не удалось" << endl;
+			cout << "Failed to parse the salt header" << endl;
 			// Сообщаем об отказе команды
 			return EXIT_FAILURE;
 		}
 		// Если заголовок не совпадает
 		if(::memcmp(message.data(), "Salted__", 8) != 0){
 			// Печатаем сообщение об отказе разбора заголовка
-			cout << "Разобрать заголовок соли не удалось" << endl;
+			cout << "Failed to parse the salt header" << endl;
 			// Сообщаем об отказе команды
 			return EXIT_FAILURE;
 		}
@@ -847,9 +840,9 @@ int nts::cli::enc(const int argc, const char * const argv[]) noexcept {
 		// Убираем заголовок с солью из сообщения
 		message.erase(message.begin(), message.begin() + 16);
 		// Если вывод ключа из соли не удался
-		if(!__nts_derive__(spec, string(password), pbkdf2, digestKind, salt, key, iv)){
+		if(!::__nts_derive__(spec, string(password), pbkdf2, digestKind, salt, key, iv)){
 			// Печатаем сообщение об отказе вывода ключа
-			cout << "Вывести ключ из пароля не удалось" << endl;
+			cout << "Failed to derive the key from the password" << endl;
 			// Сообщаем об отказе команды
 			return EXIT_FAILURE;
 		}
@@ -859,9 +852,9 @@ int nts::cli::enc(const int argc, const char * const argv[]) noexcept {
 	// Если запрошено зашифрование, режим не потоковый и дополнение не запрещено
 	if(!decrypt && !streaming && !noPad){
 		// Если дополнить сообщение не удалось
-		if(!__nts_pad__(message, spec.blockSize)){
+		if(!::__nts_pad__(message, spec.blockSize)){
 			// Печатаем сообщение об отказе дополнения
-			cout << "Дополнить сообщение не удалось" << endl;
+			cout << "Failed to pad the message" << endl;
 			// Сообщаем об отказе команды
 			return EXIT_FAILURE;
 		}
@@ -869,18 +862,18 @@ int nts::cli::enc(const int argc, const char * const argv[]) noexcept {
 	// Область преобразованного сообщения
 	vector <uint8_t> ciphertext;
 	// Если преобразование не удалось
-	if(!__nts_run__(spec, key, iv, decrypt, message, ciphertext)){
+	if(!::__nts_run__(spec, key, iv, decrypt, message, ciphertext)){
 		// Печатаем сообщение об отказе преобразования
-		cout << "Преобразовать сообщение не удалось" << endl;
+		cout << "Failed to transform the message" << endl;
 		// Сообщаем об отказе команды
 		return EXIT_FAILURE;
 	}
 	// Если запрошено расшифрование, режим не потоковый и дополнение не запрещено
 	if(decrypt && !streaming && !noPad){
 		// Если снять дополнение не удалось
-		if(!__nts_unpad__(ciphertext, spec.blockSize)){
+		if(!::__nts_unpad__(ciphertext, spec.blockSize)){
 			// Печатаем сообщение об отказе снятия дополнения
-			cout << "Снять дополнение сообщения не удалось" << endl;
+			cout << "Failed to unpad the message" << endl;
 			// Сообщаем об отказе команды
 			return EXIT_FAILURE;
 		}
@@ -903,18 +896,18 @@ int nts::cli::enc(const int argc, const char * const argv[]) noexcept {
 	// Если запрошено кодирование base64 и зашифрование
 	if(base64 && !decrypt){
 		// Строка кодирования
-		string text;
+		string text = "";
 		// Если сообщение закодировать не удалось
 		if(!codec::encode(view_t(ciphertext.data(), ciphertext.size()), text)){
 			// Печатаем сообщение об отказе кодирования
-			cout << "Закодировать в base64 не удалось" << endl;
+			cout << "Failed to encode to base64" << endl;
 			// Сообщаем об отказе команды
 			return EXIT_FAILURE;
 		}
 		// Если вывод одной строкой не требуется
 		if(!single){
 			// Строка с разбиением на строки
-			string wrapped;
+			string wrapped = "";
 			/**
 			 * Разбиваем кодированный текст на строки
 			 */
@@ -930,14 +923,14 @@ int nts::cli::enc(const int argc, const char * const argv[]) noexcept {
 		// Если итог записать не удалось
 		if(!cli::writeBytes(out, reinterpret_cast <const uint8_t *> (text.data()), text.size())){
 			// Печатаем сообщение об отказе записи
-			cout << "Записать итог не удалось" << endl;
+			cout << "Failed to write the result" << endl;
 			// Сообщаем об отказе команды
 			return EXIT_FAILURE;
 		}
 	// Иначе выводим сообщение как есть
-	} else if(!cli::writeBytes(out, ciphertext.data(), ciphertext.size())){
+	} else if(!cli::writeBytes(out, ciphertext.data(), ciphertext.size())) {
 		// Печатаем сообщение об отказе записи
-		cout << "Записать итог не удалось" << endl;
+		cout << "Failed to write the result" << endl;
 		// Сообщаем об отказе команды
 		return EXIT_FAILURE;
 	}

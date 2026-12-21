@@ -19,21 +19,21 @@
  *          и связью; s_server принимает соединение на порту, предъявляет подлинность
  *          сертификатом и ретранслирует данные между связью и стандартным вводом.
  *          Сеть утилита ведёт сама сокетами системы, а рукопожатие и защиту записей
- *          отдаёт фасадам связи библиотеки
+ *          отдаёт фасадам связи библиотеки.
  *
  * @copyright Copyright © 2026
  *
  */
 
 /**
- * Стандартные модули
+ * Стандартные заголовочные файлы
  */
+#include <ctime>
 #include <string>
 #include <vector>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <cstdio>
-#include <ctime>
 #include <iostream>
 
 /**
@@ -59,6 +59,10 @@
 		 */
 		#define NOMINMAX
 	#endif
+
+	/**
+	 * Системные заголовочные файлы
+	 */
 	#include <winsock2.h>
 	#include <ws2tcpip.h>
 	#include <windows.h>
@@ -68,12 +72,15 @@
  * Прочие системы: POSIX-заголовки сокетов
  */
 #else
-	#include <unistd.h>
+	/**
+	 * Системные заголовочные файлы
+	 */
 	#include <poll.h>
+	#include <netdb.h>
+	#include <unistd.h>
+	#include <arpa/inet.h>
 	#include <sys/socket.h>
 	#include <netinet/in.h>
-	#include <arpa/inet.h>
-	#include <netdb.h>
 #endif
 
 /**
@@ -82,8 +89,8 @@
 #include "common.hpp"
 #include "tls.hpp"
 #include "pem/pem.hpp"
-#include "trust/trust.hpp"
 #include "x509/x509.hpp"
+#include "trust/trust.hpp"
 #include "client/client.hpp"
 #include "server/server.hpp"
 
@@ -103,46 +110,72 @@ using namespace nts;
  */
 namespace {
 	/**
-	 * Вид описателя сокета: у Windows — SOCKET, у прочих — int
+	 * Вид описателя сокета: у Windows — SOCKET, у прочих — int32_t
 	 */
 	#if defined(_WIN32)
-		// Описатель сокета Winsock
-		typedef SOCKET __nts_socket_t__;
 		/**
-		 * @brief Функция получения негодного описателя сокета
-		 *
-		 * @return негодный описатель сокета
+		 * @brief Создаём тип сокета системы
 		 *
 		 */
-		static inline __nts_socket_t__ __nts_socket_invalid__() noexcept {
-			// Выводим негодный описатель сокета Winsock
-			return INVALID_SOCKET;
-		}
+		using socket_t = SOCKET;
+
 		/**
 		 * @brief Подъём Winsock один раз на процесс: сокеты без него не заводятся
 		 *
 		 */
-		struct __nts_winsock__ {
-			// Подъём Winsock версии 2.2 при создании объекта
-			__nts_winsock__() noexcept { WSADATA data; (void) ::WSAStartup(MAKEWORD(2, 2), &data); }
-			// Опускание Winsock при уничтожении объекта
-			~__nts_winsock__() noexcept { ::WSACleanup(); }
-		};
-		// Единственный экземпляр поднимает Winsock при загрузке утилиты
-		static const __nts_winsock__ __nts_socket_lift__;
-	/**
-	 * Описатель сокета POSIX
-	 */
-	#else
-		// Описатель сокета системы
-		typedef int __nts_socket_t__;
+		typedef struct Windows_Socket {
+			/**
+			 * @brief Конструктор
+			 *
+			 */
+			explicit Windows_Socket() noexcept {
+				// Блок данных для инициализации
+				WSADATA data;
+				// Поднимаем Winsock версии 2.2 при создании объекта
+				[[maybe_unused]] auto result = ::WSAStartup(MAKEWORD(2, 2), &data);
+			}
+			/**
+			 * @brief Деструктор
+			 *
+			 */
+			~Windows_Socket() noexcept {
+				// Опускание Winsock при уничтожении объекта
+				::WSACleanup();
+			}
+		} win_sock_t;
+		/**
+		 * @brief Единственный экземпляр поднимает Winsock при загрузке утилиты
+		 *
+		 */
+		static const win_sock_t __nts_socket_lift__;
+
 		/**
 		 * @brief Функция получения негодного описателя сокета
 		 *
 		 * @return негодный описатель сокета
 		 *
 		 */
-		static inline __nts_socket_t__ __nts_socket_invalid__() noexcept {
+		static constexpr socket_t __nts_socket_invalid__() noexcept {
+			// Выводим негодный описатель сокета Winsock
+			return INVALID_SOCKET;
+		}
+	/**
+	 * Описатель сокета POSIX
+	 */
+	#else
+		/**
+		 * @brief Создаём тип сокета системы
+		 *
+		 */
+		using socket_t = int32_t;
+
+		/**
+		 * @brief Функция получения негодного описателя сокета
+		 *
+		 * @return негодный описатель сокета
+		 *
+		 */
+		static constexpr socket_t __nts_socket_invalid__() noexcept {
 			// Выводим негодный описатель сокета системы
 			return -1;
 		}
@@ -154,7 +187,7 @@ namespace {
 	 * @param peer описатель сокета
 	 *
 	 */
-	static void __nts_close__(const __nts_socket_t__ peer) noexcept {
+	static __NTS_INLINE__ void __nts_close__(const socket_t peer) noexcept {
 		/**
 		 * У Windows сокет закрывается своим вызовом
 		 */
@@ -178,13 +211,13 @@ namespace {
 	 * @return     число отправленных байтов, отрицательное при отказе
 	 *
 	 */
-	static long __nts_send__(const __nts_socket_t__ peer, const void * data, const size_t size) noexcept {
+	static __NTS_INLINE__ long __nts_send__(const socket_t peer, const void * data, const size_t size) noexcept {
 		/**
-		 * У Windows буфер send() — const char *, длина — int
+		 * У Windows буфер send() — const char *, длина — int32_t
 		 */
 		#if defined(_WIN32)
 			// Отправляем байты собеседнику
-			return ::send(peer, static_cast <const char *> (data), static_cast <int> (size), 0);
+			return ::send(peer, static_cast <const char *> (data), static_cast <int32_t> (size), 0);
 		/**
 		 * У POSIX отправка без сигнала о разорванном канале
 		 */
@@ -202,13 +235,13 @@ namespace {
 	 * @return     число принятых байтов, ноль при закрытии, отрицательное при отказе
 	 *
 	 */
-	static long __nts_recv__(const __nts_socket_t__ peer, void * data, const size_t size) noexcept {
+	static __NTS_INLINE__ long __nts_recv__(const socket_t peer, void * data, const size_t size) noexcept {
 		/**
-		 * У Windows буфер recv() — char *, длина — int
+		 * У Windows буфер recv() — char *, длина — int32_t
 		 */
 		#if defined(_WIN32)
 			// Принимаем байты от собеседника
-			return ::recv(peer, static_cast <char *> (data), static_cast <int> (size), 0);
+			return ::recv(peer, static_cast <char *> (data), static_cast <int32_t> (size), 0);
 		/**
 		 * У POSIX приём обычным recv
 		 */
@@ -225,7 +258,7 @@ namespace {
 	 * @return     число прочитанных байтов, ноль в конце ввода, отрицательное при отказе
 	 *
 	 */
-	static long __nts_input__(void * data, const size_t size) noexcept {
+	static __NTS_INLINE__ long __nts_input__(void * data, const size_t size) noexcept {
 		/**
 		 * У Windows ввод читается вызовом _read по описателю ноль
 		 */
@@ -247,19 +280,19 @@ namespace {
 	 * @param size размер записываемых байтов
 	 *
 	 */
-	static void __nts_output__(const void * data, const size_t size) noexcept {
+	static __NTS_INLINE__ void __nts_output__(const void * data, const size_t size) noexcept {
 		/**
 		 * У Windows вывод пишется вызовом _write по описателю один
 		 */
 		#if defined(_WIN32)
 			// Пишем на стандартный вывод
-			(void) ::_write(1, data, static_cast <unsigned int> (size));
+			[[maybe_unused]] auto result = ::_write(1, data, static_cast <unsigned int> (size));
 		/**
 		 * У POSIX вывод пишется обычным write
 		 */
 		#else
 			// Пишем на стандартный вывод
-			(void) ::write(STDOUT_FILENO, data, size);
+			[[maybe_unused]] auto result = ::write(STDOUT_FILENO, data, size);
 		#endif
 	}
 	/**
@@ -267,21 +300,15 @@ namespace {
 	 *        строки искажает передаваемые байты
 	 *
 	 */
-	static void __nts_binary__() noexcept {
+	static __NTS_INLINE__ void __nts_binary__() noexcept {
 		/**
 		 * Перевод в двоичный вид нужен лишь Windows
 		 */
 		#if defined(_WIN32)
 			// Переводим стандартный ввод в двоичный вид
-			(void) ::_setmode(::_fileno(stdin), _O_BINARY);
+			[[maybe_unused]] auto result = ::_setmode(::_fileno(stdin), _O_BINARY);
 			// Переводим стандартный вывод в двоичный вид
-			(void) ::_setmode(::_fileno(stdout), _O_BINARY);
-		/**
-		 * Прочим системам перевод не нужен
-		 */
-		#else
-			// Перевода не требуется
-			return;
+			[[maybe_unused]] auto result = ::_setmode(::_fileno(stdout), _O_BINARY);
 		#endif
 	}
 	/**
@@ -294,11 +321,11 @@ namespace {
 	 * @return            признак успешности ожидания
 	 *
 	 */
-	bool __nts_wait__(const __nts_socket_t__ peer, const bool stdinOpen, bool & socketReady, bool & stdinReady) noexcept {
-		// Сбрасываем признак готовности сокета
-		socketReady = false;
+	static __NTS_INLINE__ bool __nts_wait__(const socket_t peer, const bool stdinOpen, bool & socketReady, bool & stdinReady) noexcept {
 		// Сбрасываем признак готовности ввода
 		stdinReady = false;
+		// Сбрасываем признак готовности сокета
+		socketReady = false;
 		/**
 		 * Ожидание у Windows: сокет через WSAPoll, ввод — ожиданием описателя
 		 */
@@ -311,19 +338,16 @@ namespace {
 				WSAPOLLFD pfd;
 				// Описатель опрашиваемого сокета
 				pfd.fd = peer;
-				// Интересует готовность приёма
-				pfd.events = POLLRDNORM;
 				// Сбрасываем итог опроса
 				pfd.revents = 0;
+				// Интересует готовность приёма
+				pfd.events = POLLRDNORM;
 				// Ожидаем готовность сокета пятьюдесятью миллисекундами
-				const int ready = ::WSAPoll(&pfd, 1, 50);
+				const int32_t ready = ::WSAPoll(&pfd, 1, 50);
 				// Если сокет готов к приёму либо оборван
-				if((ready > 0) && ((pfd.revents & (POLLRDNORM | POLLERR | POLLHUP)) != 0)){
-					// Отмечаем готовность сокета
-					socketReady = true;
+				if((socketReady = ((ready > 0) && ((pfd.revents & (POLLRDNORM | POLLERR | POLLHUP)) != 0))))
 					// Выходим из ожидания
 					break;
-				}
 				// Если опрос отказал
 				if(ready < 0)
 					// Сообщаем об отказе ожидания
@@ -333,12 +357,9 @@ namespace {
 					// Описатель стандартного ввода
 					const HANDLE input = ::GetStdHandle(STD_INPUT_HANDLE);
 					// Если ввод готов
-					if((input != nullptr) && (input != INVALID_HANDLE_VALUE) && (::WaitForSingleObject(input, 0) == WAIT_OBJECT_0)){
-						// Отмечаем готовность ввода
-						stdinReady = true;
+					if((stdinReady = ((input != nullptr) && (input != INVALID_HANDLE_VALUE) && (::WaitForSingleObject(input, 0) == WAIT_OBJECT_0))))
 						// Выходим из ожидания
 						break;
-					}
 				}
 			}
 		/**
@@ -355,15 +376,15 @@ namespace {
 			nfds_t count = 1;
 			// Если ввод ведётся
 			if(stdinOpen){
-				// Описатель стандартного ввода
-				fds[1].fd = STDIN_FILENO;
-				// Интересует готовность приёма
-				fds[1].events = POLLIN;
 				// Опрашиваем оба описателя
 				count = 2;
+				// Интересует готовность приёма
+				fds[1].events = POLLIN;
+				// Описатель стандартного ввода
+				fds[1].fd = STDIN_FILENO;
 			}
 			// Ожидаем готовности описателей
-			const int ready = ::poll(fds, count, -1);
+			const int32_t ready = ::poll(fds, count, -1);
 			// Если ожидание отказало
 			if(ready < 0)
 				// Сообщаем об отказе ожидания
@@ -387,7 +408,7 @@ namespace {
 	 * @return       признак успешности составления подлинности
 	 *
 	 */
-	bool __nts_identity__(const char * cert, const char * key, context::credential_t & result) noexcept {
+	static __NTS_INLINE__ bool __nts_identity__(const char * cert, const char * key, context::credential_t & result) noexcept {
 		// Если путей не задано
 		if((cert == nullptr) || (key == nullptr))
 			// Сообщаем об отказе составления подлинности
@@ -428,17 +449,17 @@ namespace {
 	 * @return      признак успешности наполнения запаса
 	 *
 	 */
-	bool __nts_store__(const char * path, trust::store_t & store) noexcept {
+	static __NTS_INLINE__ bool __nts_store__(const char * path, trust::store_t & store) noexcept {
 		// Область прочитанного файла
 		vector <uint8_t> text;
 		// Если файл прочитать не удалось
 		if(!cli::readBytes(path, text))
 			// Сообщаем об отказе наполнения запаса
 			return false;
-		// Текст записи файла
-		const string pemText(reinterpret_cast <const char *> (text.data()), text.size());
 		// Цепочка доверенных сертификатов
 		vector <vector <uint8_t>> chain;
+		// Текст записи файла
+		const string pemText(reinterpret_cast <const char *> (text.data()), text.size());
 		// Если цепочку из записи PEM разобрать удалось
 		if(pem::certificates(pemText, chain) == pem::error_t::NONE){
 			/**
@@ -456,6 +477,13 @@ namespace {
 		return store.add(view_t(text.data(), text.size()));
 	}
 	/**
+	 * @brief Прототип функции проведения рукопожатия через сокет
+	 *
+	 * @tparam Context тип данных связи стороны
+	 *
+	 */
+	template <typename Context>
+	/**
 	 * @brief Функция проведения рукопожатия через сокет
 	 *
 	 * @param context связь стороны
@@ -463,8 +491,7 @@ namespace {
 	 * @return        признак того, что рукопожатие пройдено
 	 *
 	 */
-	template <typename Context>
-	bool __nts_handshake__(Context & context, const __nts_socket_t__ peer) noexcept {
+	static __NTS_INLINE__ bool __nts_handshake__(Context & context, const socket_t peer) noexcept {
 		// Если связь завести не удалось
 		if(context.start() != context::error_t::NONE)
 			// Сообщаем об отказе рукопожатия
@@ -486,7 +513,7 @@ namespace {
 					// Прерываем вывод
 					break;
 				// Если байты отправить не удалось
-				if(__nts_send__(peer, data.data, data.size) <= 0)
+				if(::__nts_send__(peer, data.data, data.size) <= 0)
 					// Сообщаем об отказе рукопожатия
 					return false;
 				// Снимаем отправленные байты с накопителя связи
@@ -501,7 +528,7 @@ namespace {
 				// Сообщаем об отказе рукопожатия
 				return false;
 			// Принятые байты
-			const long received = __nts_recv__(peer, buffer, sizeof(buffer));
+			const long received = ::__nts_recv__(peer, buffer, sizeof(buffer));
 			// Если байты принять не удалось
 			if(received <= 0)
 				// Сообщаем об отказе рукопожатия
@@ -515,6 +542,13 @@ namespace {
 		return false;
 	}
 	/**
+	 * @brief Прототип функции ретрансляции данных между стандартным вводом и связью
+	 *
+	 * @tparam Context тип данных связи стороны
+	 *
+	 */
+	template <typename Context>
+	/**
 	 * @brief Функция ретрансляции данных между стандартным вводом и связью
 	 *
 	 * @param context связь стороны
@@ -523,8 +557,7 @@ namespace {
 	 * @return        код выхода из команды
 	 *
 	 */
-	template <typename Context>
-	int __nts_relay__(Context & context, const __nts_socket_t__ peer, const bool ignEof) noexcept {
+	static __NTS_INLINE__ int32_t __nts_relay__(Context & context, const socket_t peer, const bool ignEof) noexcept {
 		// Область передаваемых байтов
 		uint8_t buffer[16384];
 		// Признак того, что ввод ещё ведётся
@@ -544,7 +577,7 @@ namespace {
 					// Прерываем вывод
 					break;
 				// Если байты отправить не удалось
-				if(__nts_send__(peer, data.data, data.size) <= 0)
+				if(::__nts_send__(peer, data.data, data.size) <= 0)
 					// Сообщаем об отказе ретрансляции
 					return EXIT_FAILURE;
 				// Снимаем отправленные байты с накопителя связи
@@ -554,23 +587,25 @@ namespace {
 			if(context.error() != context::error_t::NONE)
 				// Сообщаем об отказе ретрансляции
 				return EXIT_FAILURE;
-			// Если собеседник завершил передачу извещением close_notify: приём окончен,
-			// своё извещение (прямое либо ответное) уже выведено выше, связь завершена
+			/**
+			 * Если собеседник завершил передачу извещением close_notify: приём окончен,
+			 * своё извещение (прямое либо ответное) уже выведено выше, связь завершена
+			 */
 			if(context.alert().description == alert::description_t::CLOSE)
 				// Завершаем ретрансляцию
 				return EXIT_SUCCESS;
-			// Признак готовности сокета
-			bool socketReady = false;
 			// Признак готовности ввода
 			bool stdinReady = false;
+			// Признак готовности сокета
+			bool socketReady = false;
 			// Если готовности дождаться не удалось
-			if(!__nts_wait__(peer, stdinOpen, socketReady, stdinReady))
+			if(!::__nts_wait__(peer, stdinOpen, socketReady, stdinReady))
 				// Сообщаем об отказе ретрансляции
 				return EXIT_FAILURE;
 			// Если сокет готов к приёму
 			if(socketReady){
 				// Принятые байты
-				const long received = __nts_recv__(peer, buffer, sizeof(buffer));
+				const long received = ::__nts_recv__(peer, buffer, sizeof(buffer));
 				// Если байты принять не удалось либо собеседник закрыл связь
 				if(received <= 0)
 					// Завершаем ретрансляцию
@@ -584,12 +619,12 @@ namespace {
 				// Если прикладные данные получены
 				if((context.read(plain) == context::error_t::NONE) && !plain.empty())
 					// Выводим прикладные данные на стандартный вывод
-					__nts_output__(plain.data(), plain.size());
+					::__nts_output__(plain.data(), plain.size());
 			}
 			// Если ввод ведётся и готов
 			if(stdinOpen && stdinReady){
 				// Число прочитанных байтов ввода
-				const long got = __nts_input__(buffer, sizeof(buffer));
+				const long got = ::__nts_input__(buffer, sizeof(buffer));
 				// Если ввод прочитать не удалось
 				if(got < 0)
 					// Сообщаем об отказе ретрансляции
@@ -601,7 +636,7 @@ namespace {
 					// Если связь по концу ввода не удерживается
 					if(!ignEof)
 						// Завершаем свою передачу извещением close_notify
-						(void) context.close();
+						[[maybe_unused]] auto result = context.close();
 				// Иначе передаём прочитанные байты собеседнику
 				} else if(context.write(view_t(buffer, static_cast <size_t> (got))) != context::error_t::NONE)
 					// Сообщаем об отказе ретрансляции
@@ -616,87 +651,163 @@ namespace {
 	 * @return      название набора шифрования
 	 *
 	 */
-	const char * __nts_suite_name__(const protect::suite_t suite) noexcept {
+	static constexpr const char * __nts_suite_name__(const protect::suite_t suite) noexcept {
 		/**
 		 * Подбираем название по значению набора
 		 */
 		switch(static_cast <uint16_t> (suite)){
-			// Набор не установлен
-			case static_cast <uint16_t> (protect::suite_t::NONE): return "-";
-			// «Кузнечик» в MGM с редкой сменой ключа
-			case static_cast <uint16_t> (protect::suite_t::KUZNYECHIK_MGM_L): return "GOST-KUZNYECHIK-MGM-L";
-			// «Магма» в MGM с редкой сменой ключа
-			case static_cast <uint16_t> (protect::suite_t::MAGMA_MGM_L): return "GOST-MAGMA-MGM-L";
-			// «Кузнечик» в MGM с частой сменой ключа
-			case static_cast <uint16_t> (protect::suite_t::KUZNYECHIK_MGM_S): return "GOST-KUZNYECHIK-MGM-S";
-			// «Магма» в MGM с частой сменой ключа
-			case static_cast <uint16_t> (protect::suite_t::MAGMA_MGM_S): return "GOST-MAGMA-MGM-S";
-			// SM4-GCM со SM3
-			case static_cast <uint16_t> (protect::suite_t::SM4_GCM_SM3): return "SM4-GCM-SM3";
-			// SM4-CCM со SM3
-			case static_cast <uint16_t> (protect::suite_t::SM4_CCM_SM3): return "SM4-CCM-SM3";
-			// TLS 1.3: AES-128-GCM
-			case static_cast <uint16_t> (protect::suite_t::AES_128_GCM_SHA256): return "TLS_AES_128_GCM_SHA256";
-			// TLS 1.3: AES-256-GCM
-			case static_cast <uint16_t> (protect::suite_t::AES_256_GCM_SHA384): return "TLS_AES_256_GCM_SHA384";
-			// TLS 1.3: ChaCha20-Poly1305
-			case static_cast <uint16_t> (protect::suite_t::CHACHA20_POLY1305_SHA256): return "TLS_CHACHA20_POLY1305_SHA256";
-			// ECDHE-ECDSA-AES128-GCM
-			case static_cast <uint16_t> (protect::suite_t::ECDHE_ECDSA_AES_128_GCM_SHA256): return "ECDHE-ECDSA-AES128-GCM-SHA256";
-			// ECDHE-ECDSA-AES256-GCM
-			case static_cast <uint16_t> (protect::suite_t::ECDHE_ECDSA_AES_256_GCM_SHA384): return "ECDHE-ECDSA-AES256-GCM-SHA384";
-			// ECDHE-RSA-AES128-GCM
-			case static_cast <uint16_t> (protect::suite_t::ECDHE_RSA_AES_128_GCM_SHA256): return "ECDHE-RSA-AES128-GCM-SHA256";
-			// ECDHE-RSA-AES256-GCM
-			case static_cast <uint16_t> (protect::suite_t::ECDHE_RSA_AES_256_GCM_SHA384): return "ECDHE-RSA-AES256-GCM-SHA384";
-			// ECDHE-RSA-ChaCha20-Poly1305
-			case static_cast <uint16_t> (protect::suite_t::ECDHE_RSA_CHACHA20_POLY1305_SHA256): return "ECDHE-RSA-CHACHA20-POLY1305";
-			// ECDHE-ECDSA-ChaCha20-Poly1305
-			case static_cast <uint16_t> (protect::suite_t::ECDHE_ECDSA_CHACHA20_POLY1305_SHA256): return "ECDHE-ECDSA-CHACHA20-POLY1305";
-			// ECDHE-ECDSA-AES128-SHA256
-			case static_cast <uint16_t> (protect::suite_t::ECDHE_ECDSA_AES_128_CBC_SHA256): return "ECDHE-ECDSA-AES128-SHA256";
-			// ECDHE-RSA-AES128-SHA256
-			case static_cast <uint16_t> (protect::suite_t::ECDHE_RSA_AES_128_CBC_SHA256): return "ECDHE-RSA-AES128-SHA256";
-			// ECDHE-ECDSA-AES128-SHA
-			case static_cast <uint16_t> (protect::suite_t::ECDHE_ECDSA_AES_128_CBC_SHA): return "ECDHE-ECDSA-AES128-SHA";
-			// ECDHE-ECDSA-AES256-SHA
-			case static_cast <uint16_t> (protect::suite_t::ECDHE_ECDSA_AES_256_CBC_SHA): return "ECDHE-ECDSA-AES256-SHA";
-			// ECDHE-RSA-AES128-SHA
-			case static_cast <uint16_t> (protect::suite_t::ECDHE_RSA_AES_128_CBC_SHA): return "ECDHE-RSA-AES128-SHA";
-			// ECDHE-RSA-AES256-SHA
-			case static_cast <uint16_t> (protect::suite_t::ECDHE_RSA_AES_256_CBC_SHA): return "ECDHE-RSA-AES256-SHA";
-			// DHE-RSA-AES128-GCM
-			case static_cast <uint16_t> (protect::suite_t::DHE_RSA_AES_128_GCM_SHA256): return "DHE-RSA-AES128-GCM-SHA256";
-			// DHE-RSA-AES256-GCM
-			case static_cast <uint16_t> (protect::suite_t::DHE_RSA_AES_256_GCM_SHA384): return "DHE-RSA-AES256-GCM-SHA384";
-			// DHE-RSA-ChaCha20-Poly1305
-			case static_cast <uint16_t> (protect::suite_t::DHE_RSA_CHACHA20_POLY1305_SHA256): return "DHE-RSA-CHACHA20-POLY1305";
-			// DHE-RSA-AES128-SHA
-			case static_cast <uint16_t> (protect::suite_t::DHE_RSA_AES_128_CBC_SHA): return "DHE-RSA-AES128-SHA";
-			// DHE-RSA-AES256-SHA
-			case static_cast <uint16_t> (protect::suite_t::DHE_RSA_AES_256_CBC_SHA): return "DHE-RSA-AES256-SHA";
-			// AES128-SHA
-			case static_cast <uint16_t> (protect::suite_t::RSA_AES_128_CBC_SHA): return "AES128-SHA";
-			// AES256-SHA
-			case static_cast <uint16_t> (protect::suite_t::RSA_AES_256_CBC_SHA): return "AES256-SHA";
-			// AES128-SHA256
-			case static_cast <uint16_t> (protect::suite_t::RSA_AES_128_CBC_SHA256): return "AES128-SHA256";
-			// AES256-SHA256
-			case static_cast <uint16_t> (protect::suite_t::RSA_AES_256_CBC_SHA256): return "AES256-SHA256";
-			// AES128-GCM-SHA256
-			case static_cast <uint16_t> (protect::suite_t::RSA_AES_128_GCM_SHA256): return "AES128-GCM-SHA256";
-			// AES256-GCM-SHA384
-			case static_cast <uint16_t> (protect::suite_t::RSA_AES_256_GCM_SHA384): return "AES256-GCM-SHA384";
-			// PSK-AES128-CBC-SHA
-			case static_cast <uint16_t> (protect::suite_t::PSK_AES_128_CBC_SHA): return "PSK-AES128-CBC-SHA";
-			// PSK-AES256-CBC-SHA
-			case static_cast <uint16_t> (protect::suite_t::PSK_AES_256_CBC_SHA): return "PSK-AES256-CBC-SHA";
-			// ECDHE-PSK-AES128-CBC-SHA
-			case static_cast <uint16_t> (protect::suite_t::ECDHE_PSK_AES_128_CBC_SHA): return "ECDHE-PSK-AES128-CBC-SHA";
-			// ECDHE-PSK-AES256-CBC-SHA
-			case static_cast <uint16_t> (protect::suite_t::ECDHE_PSK_AES_256_CBC_SHA): return "ECDHE-PSK-AES256-CBC-SHA";
-			// ECDHE-PSK-ChaCha20-Poly1305
-			case static_cast <uint16_t> (protect::suite_t::ECDHE_PSK_CHACHA20_POLY1305_SHA256): return "ECDHE-PSK-CHACHA20-POLY1305";
+			// Если набор не установлен
+			case static_cast <uint16_t> (protect::suite_t::NONE):
+				// Выводим прочерк вместо названия набора
+				return "-";
+			// Если выбран «Кузнечик» в MGM с редкой сменой ключа
+			case static_cast <uint16_t> (protect::suite_t::KUZNYECHIK_MGM_L):
+				// Выводим название набора
+				return "GOST-KUZNYECHIK-MGM-L";
+			// Если выбрана «Магма» в MGM с редкой сменой ключа
+			case static_cast <uint16_t> (protect::suite_t::MAGMA_MGM_L):
+				// Выводим название набора
+				return "GOST-MAGMA-MGM-L";
+			// Если выбран «Кузнечик» в MGM с частой сменой ключа
+			case static_cast <uint16_t> (protect::suite_t::KUZNYECHIK_MGM_S):
+				// Выводим название набора
+				return "GOST-KUZNYECHIK-MGM-S";
+			// Если выбрана «Магма» в MGM с частой сменой ключа
+			case static_cast <uint16_t> (protect::suite_t::MAGMA_MGM_S):
+				// Выводим название набора
+				return "GOST-MAGMA-MGM-S";
+			// Если выбран SM4 в GCM с хешем SM3
+			case static_cast <uint16_t> (protect::suite_t::SM4_GCM_SM3):
+				// Выводим название набора
+				return "SM4-GCM-SM3";
+			// Если выбран SM4 в CCM с хешем SM3
+			case static_cast <uint16_t> (protect::suite_t::SM4_CCM_SM3):
+				// Выводим название набора
+				return "SM4-CCM-SM3";
+			// Если выбран набор TLS 1.3 AES-128-GCM с SHA-256
+			case static_cast <uint16_t> (protect::suite_t::AES_128_GCM_SHA256):
+				// Выводим название набора в записи RFC 8446
+				return "TLS_AES_128_GCM_SHA256";
+			// Если выбран набор TLS 1.3 AES-256-GCM с SHA-384
+			case static_cast <uint16_t> (protect::suite_t::AES_256_GCM_SHA384):
+				// Выводим название набора в записи RFC 8446
+				return "TLS_AES_256_GCM_SHA384";
+			// Если выбран набор TLS 1.3 ChaCha20-Poly1305 с SHA-256
+			case static_cast <uint16_t> (protect::suite_t::CHACHA20_POLY1305_SHA256):
+				// Выводим название набора в записи RFC 8446
+				return "TLS_CHACHA20_POLY1305_SHA256";
+			// Если выбран ECDHE-ECDSA с AES-128-GCM и SHA-256
+			case static_cast <uint16_t> (protect::suite_t::ECDHE_ECDSA_AES_128_GCM_SHA256):
+				// Выводим название набора
+				return "ECDHE-ECDSA-AES128-GCM-SHA256";
+			// Если выбран ECDHE-ECDSA с AES-256-GCM и SHA-384
+			case static_cast <uint16_t> (protect::suite_t::ECDHE_ECDSA_AES_256_GCM_SHA384):
+				// Выводим название набора
+				return "ECDHE-ECDSA-AES256-GCM-SHA384";
+			// Если выбран ECDHE-RSA с AES-128-GCM и SHA-256
+			case static_cast <uint16_t> (protect::suite_t::ECDHE_RSA_AES_128_GCM_SHA256):
+				// Выводим название набора
+				return "ECDHE-RSA-AES128-GCM-SHA256";
+			// Если выбран ECDHE-RSA с AES-256-GCM и SHA-384
+			case static_cast <uint16_t> (protect::suite_t::ECDHE_RSA_AES_256_GCM_SHA384):
+				// Выводим название набора
+				return "ECDHE-RSA-AES256-GCM-SHA384";
+			// Если выбран ECDHE-RSA с ChaCha20-Poly1305 и SHA-256
+			case static_cast <uint16_t> (protect::suite_t::ECDHE_RSA_CHACHA20_POLY1305_SHA256):
+				// Выводим название набора
+				return "ECDHE-RSA-CHACHA20-POLY1305";
+			// Если выбран ECDHE-ECDSA с ChaCha20-Poly1305 и SHA-256
+			case static_cast <uint16_t> (protect::suite_t::ECDHE_ECDSA_CHACHA20_POLY1305_SHA256):
+				// Выводим название набора
+				return "ECDHE-ECDSA-CHACHA20-POLY1305";
+			// Если выбран ECDHE-ECDSA с AES-128-CBC и SHA-256
+			case static_cast <uint16_t> (protect::suite_t::ECDHE_ECDSA_AES_128_CBC_SHA256):
+				// Выводим название набора
+				return "ECDHE-ECDSA-AES128-SHA256";
+			// Если выбран ECDHE-RSA с AES-128-CBC и SHA-256
+			case static_cast <uint16_t> (protect::suite_t::ECDHE_RSA_AES_128_CBC_SHA256):
+				// Выводим название набора
+				return "ECDHE-RSA-AES128-SHA256";
+			// Если выбран ECDHE-ECDSA с AES-128-CBC и SHA-1
+			case static_cast <uint16_t> (protect::suite_t::ECDHE_ECDSA_AES_128_CBC_SHA):
+				// Выводим название набора
+				return "ECDHE-ECDSA-AES128-SHA";
+			// Если выбран ECDHE-ECDSA с AES-256-CBC и SHA-1
+			case static_cast <uint16_t> (protect::suite_t::ECDHE_ECDSA_AES_256_CBC_SHA):
+				// Выводим название набора
+				return "ECDHE-ECDSA-AES256-SHA";
+			// Если выбран ECDHE-RSA с AES-128-CBC и SHA-1
+			case static_cast <uint16_t> (protect::suite_t::ECDHE_RSA_AES_128_CBC_SHA):
+				// Выводим название набора
+				return "ECDHE-RSA-AES128-SHA";
+			// Если выбран ECDHE-RSA с AES-256-CBC и SHA-1
+			case static_cast <uint16_t> (protect::suite_t::ECDHE_RSA_AES_256_CBC_SHA):
+				// Выводим название набора
+				return "ECDHE-RSA-AES256-SHA";
+			// Если выбран DHE-RSA с AES-128-GCM и SHA-256
+			case static_cast <uint16_t> (protect::suite_t::DHE_RSA_AES_128_GCM_SHA256):
+				// Выводим название набора
+				return "DHE-RSA-AES128-GCM-SHA256";
+			// Если выбран DHE-RSA с AES-256-GCM и SHA-384
+			case static_cast <uint16_t> (protect::suite_t::DHE_RSA_AES_256_GCM_SHA384):
+				// Выводим название набора
+				return "DHE-RSA-AES256-GCM-SHA384";
+			// Если выбран DHE-RSA с ChaCha20-Poly1305 и SHA-256
+			case static_cast <uint16_t> (protect::suite_t::DHE_RSA_CHACHA20_POLY1305_SHA256):
+				// Выводим название набора
+				return "DHE-RSA-CHACHA20-POLY1305";
+			// Если выбран DHE-RSA с AES-128-CBC и SHA-1
+			case static_cast <uint16_t> (protect::suite_t::DHE_RSA_AES_128_CBC_SHA):
+				// Выводим название набора
+				return "DHE-RSA-AES128-SHA";
+			// Если выбран DHE-RSA с AES-256-CBC и SHA-1
+			case static_cast <uint16_t> (protect::suite_t::DHE_RSA_AES_256_CBC_SHA):
+				// Выводим название набора
+				return "DHE-RSA-AES256-SHA";
+			// Если выбран RSA с AES-128-CBC и SHA-1
+			case static_cast <uint16_t> (protect::suite_t::RSA_AES_128_CBC_SHA):
+				// Выводим название набора
+				return "AES128-SHA";
+			// Если выбран RSA с AES-256-CBC и SHA-1
+			case static_cast <uint16_t> (protect::suite_t::RSA_AES_256_CBC_SHA):
+				// Выводим название набора
+				return "AES256-SHA";
+			// Если выбран RSA с AES-128-CBC и SHA-256
+			case static_cast <uint16_t> (protect::suite_t::RSA_AES_128_CBC_SHA256):
+				// Выводим название набора
+				return "AES128-SHA256";
+			// Если выбран RSA с AES-256-CBC и SHA-256
+			case static_cast <uint16_t> (protect::suite_t::RSA_AES_256_CBC_SHA256):
+				// Выводим название набора
+				return "AES256-SHA256";
+			// Если выбран RSA с AES-128-GCM и SHA-256
+			case static_cast <uint16_t> (protect::suite_t::RSA_AES_128_GCM_SHA256):
+				// Выводим название набора
+				return "AES128-GCM-SHA256";
+			// Если выбран RSA с AES-256-GCM и SHA-384
+			case static_cast <uint16_t> (protect::suite_t::RSA_AES_256_GCM_SHA384):
+				// Выводим название набора
+				return "AES256-GCM-SHA384";
+			// Если выбран PSK с AES-128-CBC и SHA-1
+			case static_cast <uint16_t> (protect::suite_t::PSK_AES_128_CBC_SHA):
+				// Выводим название набора
+				return "PSK-AES128-CBC-SHA";
+			// Если выбран PSK с AES-256-CBC и SHA-1
+			case static_cast <uint16_t> (protect::suite_t::PSK_AES_256_CBC_SHA):
+				// Выводим название набора
+				return "PSK-AES256-CBC-SHA";
+			// Если выбран ECDHE-PSK с AES-128-CBC и SHA-1
+			case static_cast <uint16_t> (protect::suite_t::ECDHE_PSK_AES_128_CBC_SHA):
+				// Выводим название набора
+				return "ECDHE-PSK-AES128-CBC-SHA";
+			// Если выбран ECDHE-PSK с AES-256-CBC и SHA-1
+			case static_cast <uint16_t> (protect::suite_t::ECDHE_PSK_AES_256_CBC_SHA):
+				// Выводим название набора
+				return "ECDHE-PSK-AES256-CBC-SHA";
+			// Если выбран ECDHE-PSK с ChaCha20-Poly1305 и SHA-256
+			case static_cast <uint16_t> (protect::suite_t::ECDHE_PSK_CHACHA20_POLY1305_SHA256):
+				// Выводим название набора
+				return "ECDHE-PSK-CHACHA20-POLY1305";
 		}
 		// Место под шестнадцатеричную запись набора
 		static char buffer[8];
@@ -712,7 +823,7 @@ namespace {
 	 * @return        название издания протокола
 	 *
 	 */
-	const char * __nts_version_name__(const uint16_t version) noexcept {
+	static constexpr const char * __nts_version_name__(const uint16_t version) noexcept {
 		// Если издание 1.3
 		if(version == 0x0304)
 			// Выводим название издания 1.3
@@ -732,7 +843,7 @@ namespace {
 	 * @return       признак успешности получения имени
 	 *
 	 */
-	bool __nts_subject__(const vector <uint8_t> & der, string & result) noexcept {
+	static __NTS_INLINE__ bool __nts_subject__(const vector <uint8_t> & der, string & result) noexcept {
 		// Разобранный сертификат
 		x509::certificate_t certificate;
 		// Если сертификат разобрать не удалось
@@ -749,53 +860,98 @@ namespace {
 	 * @return      название отказа доверия
 	 *
 	 */
-	const char * __nts_verify_name__(const trust::error_t error) noexcept {
+	static constexpr const char * __nts_verify_name__(const trust::error_t error) noexcept {
 		/**
 		 * Подбираем название по значению отказа
 		 */
 		switch(static_cast <uint8_t> (error)){
-			// Отказа нет
-			case static_cast <uint8_t> (trust::error_t::NONE): return "ok";
-			// Цепочка пуста
-			case static_cast <uint8_t> (trust::error_t::EMPTY): return "empty chain";
-			// Цепочка длиннее дозволенной
-			case static_cast <uint8_t> (trust::error_t::DEPTH): return "chain too long";
-			// Сертификат не разобран
-			case static_cast <uint8_t> (trust::error_t::PARSE): return "bad certificate";
-			// Срок не идёт
-			case static_cast <uint8_t> (trust::error_t::EXPIRED): return "certificate expired";
-			// Издатель разошёлся
-			case static_cast <uint8_t> (trust::error_t::ISSUER): return "issuer mismatch";
-			// Издавать не вправе
-			case static_cast <uint8_t> (trust::error_t::CONSTRAINT): return "not a CA";
-			// Подпись не сошлась
-			case static_cast <uint8_t> (trust::error_t::SIGNATURE): return "signature mismatch";
-			// Издателя в запасе нет
-			case static_cast <uint8_t> (trust::error_t::AUTHORITY): return "unable to get issuer certificate";
-			// Имя узла не сошлось
-			case static_cast <uint8_t> (trust::error_t::NAME): return "hostname mismatch";
-			// Памяти не хватило
-			case static_cast <uint8_t> (trust::error_t::MEMORY): return "out of memory";
-			// Неизвестное критичное расширение
-			case static_cast <uint8_t> (trust::error_t::CRITICAL): return "unknown critical extension";
-			// Назначение ключа не подходит
-			case static_cast <uint8_t> (trust::error_t::PURPOSE): return "unsuitable key purpose";
-			// Ограничения имён нарушены
-			case static_cast <uint8_t> (trust::error_t::CONSTRAINED): return "name constraints violated";
-			// Звено подписано слабым хешем либо ключом
-			case static_cast <uint8_t> (trust::error_t::WEAK): return "weak signature";
-			// Сертификат отозван
-			case static_cast <uint8_t> (trust::error_t::REVOKED): return "certificate revoked";
-			// Списка отзыва нет
-			case static_cast <uint8_t> (trust::error_t::MISSING): return "revocation list missing";
-			// Список отзыва просрочен
-			case static_cast <uint8_t> (trust::error_t::OUTDATED): return "revocation list outdated";
-			// Список отзыва подделан
-			case static_cast <uint8_t> (trust::error_t::FORGED): return "revocation list forged";
+			// Если отказа нет
+			case static_cast <uint8_t> (trust::error_t::NONE):
+				// Выводим признак успешной проверки
+				return "ok";
+			// Если цепочка пуста
+			case static_cast <uint8_t> (trust::error_t::EMPTY):
+				// Выводим название отказа
+				return "empty chain";
+			// Если цепочка длиннее дозволенной
+			case static_cast <uint8_t> (trust::error_t::DEPTH):
+				// Выводим название отказа
+				return "chain too long";
+			// Если сертификат не разобран
+			case static_cast <uint8_t> (trust::error_t::PARSE):
+				// Выводим название отказа
+				return "bad certificate";
+			// Если срок сертификата не идёт
+			case static_cast <uint8_t> (trust::error_t::EXPIRED):
+				// Выводим название отказа
+				return "certificate expired";
+			// Если издатель разошёлся
+			case static_cast <uint8_t> (trust::error_t::ISSUER):
+				// Выводим название отказа
+				return "issuer mismatch";
+			// Если издавать не вправе
+			case static_cast <uint8_t> (trust::error_t::CONSTRAINT):
+				// Выводим название отказа
+				return "not a CA";
+			// Если подпись не сошлась
+			case static_cast <uint8_t> (trust::error_t::SIGNATURE):
+				// Выводим название отказа
+				return "signature mismatch";
+			// Если издателя в запасе нет
+			case static_cast <uint8_t> (trust::error_t::AUTHORITY):
+				// Выводим название отказа
+				return "unable to get issuer certificate";
+			// Если имя узла не сошлось
+			case static_cast <uint8_t> (trust::error_t::NAME):
+				// Выводим название отказа
+				return "hostname mismatch";
+			// Если памяти не хватило
+			case static_cast <uint8_t> (trust::error_t::MEMORY):
+				// Выводим название отказа
+				return "out of memory";
+			// Если встретилось неизвестное критичное расширение
+			case static_cast <uint8_t> (trust::error_t::CRITICAL):
+				// Выводим название отказа
+				return "unknown critical extension";
+			// Если назначение ключа не подходит
+			case static_cast <uint8_t> (trust::error_t::PURPOSE):
+				// Выводим название отказа
+				return "unsuitable key purpose";
+			// Если ограничения имён нарушены
+			case static_cast <uint8_t> (trust::error_t::CONSTRAINED):
+				// Выводим название отказа
+				return "name constraints violated";
+			// Если звено подписано слабым хешем либо ключом
+			case static_cast <uint8_t> (trust::error_t::WEAK):
+				// Выводим название отказа
+				return "weak signature";
+			// Если сертификат отозван
+			case static_cast <uint8_t> (trust::error_t::REVOKED):
+				// Выводим название отказа
+				return "certificate revoked";
+			// Если списка отзыва нет
+			case static_cast <uint8_t> (trust::error_t::MISSING):
+				// Выводим название отказа
+				return "revocation list missing";
+			// Если список отзыва просрочен
+			case static_cast <uint8_t> (trust::error_t::OUTDATED):
+				// Выводим название отказа
+				return "revocation list outdated";
+			// Если список отзыва подделан
+			case static_cast <uint8_t> (trust::error_t::FORGED):
+				// Выводим название отказа
+				return "revocation list forged";
 		}
 		// Выводим неизвестный отказ
 		return "unknown";
 	}
+	/**
+	 * @brief Прототип функции установки пределов издания протокола по флагам командной строки
+	 *
+	 * @tparam Context тип данных связи, которой устанавливаются пределы
+	 *
+	 */
+	template <typename Context>
 	/**
 	 * @brief Функция установки пределов издания протокола по флагам командной строки
 	 *
@@ -804,25 +960,29 @@ namespace {
 	 * @param context связь, которой устанавливаются пределы
 	 *
 	 */
-	template <typename Context>
-	void __nts_versions__(const int argc, const char * const argv[], Context & context) noexcept {
+	static __NTS_INLINE__ void __nts_versions__(const int32_t argc, const char * const argv[], Context & context) noexcept {
 		// Наименьшее издание: по умолчанию 1.2
 		uint16_t lowest = 0x0303;
 		// Наибольшее издание: по умолчанию 1.3
 		uint16_t highest = 0x0304;
 		// Если запрошено лишь издание 1.2
-		if(cli::flag(argc, argv, "-tls1_2")){
+		if(cli::flag(argc, argv, "-tls1_2"))
 			// Наибольшее издание — 1.2
 			highest = 0x0303;
-		}
 		// Если запрошено лишь издание 1.3
-		if(cli::flag(argc, argv, "-tls1_3")){
+		if(cli::flag(argc, argv, "-tls1_3"))
 			// Наименьшее издание — 1.3
 			lowest = 0x0304;
-		}
 		// Устанавливаем пределы издания связи
-		(void) context.versions(lowest, highest);
+		[[maybe_unused]] auto result = context.versions(lowest, highest);
 	}
+	/**
+	 * @brief Прототип функции вывода сведений о связи по завершении рукопожатия
+	 *
+	 * @tparam Context тип данных связи стороны
+	 *
+	 */
+	template <typename Context>
 	/**
 	 * @brief Функция вывода сведений о связи по завершении рукопожатия
 	 *
@@ -832,18 +992,17 @@ namespace {
 	 * @param code    итог проверки цепочки собеседника
 	 *
 	 */
-	template <typename Context>
-	void __nts_report__(Context & context, const char * role, const bool verify, const trust::error_t code) noexcept {
+	static __NTS_INLINE__ void __nts_report__(Context & context, const char * role, const bool verify, const trust::error_t code) noexcept {
 		// Выводим роль и издание связи
-		cout << role << ": " << __nts_version_name__(context.version()) << ", набор " << __nts_suite_name__(context.suite()) << endl;
+		cout << role << ": " << __nts_version_name__(context.version()) << ", suite " << __nts_suite_name__(context.suite()) << endl;
 		// Цепочка сертификатов собеседника
 		const vector <vector <uint8_t>> & chain = context.peer();
 		// Имя владельца сертификата собеседника
-		string subject;
+		string subject = "";
 		// Если цепочка непуста и имя владельца получено
 		if(!chain.empty() && __nts_subject__(chain[0], subject))
 			// Выводим имя владельца сертификата собеседника
-			cout << "Сертификат          : " << subject << endl;
+			cout << "Certificate         : " << subject << endl;
 		// Если проверка доверия велась
 		if(verify)
 			// Выводим итог проверки доверия
@@ -861,7 +1020,7 @@ namespace {
 	 * @return       код выхода: ноль при успехе, иначе отказ
 	 *
 	 */
-	int __nts_verify__(client::context_t & client, const string & name, const bool verify, const trust::store_t & store) noexcept {
+	static __NTS_INLINE__ int32_t __nts_verify__(client::context_t & client, const string & name, const bool verify, const trust::store_t & store) noexcept {
 		// Если проверка не велась
 		if(!verify)
 			// Проверки нет, успех
@@ -875,11 +1034,11 @@ namespace {
 		// Если цепочка не сошлась
 		if(chainCode != trust::error_t::NONE)
 			// Сообщаем об отказе проверки
-			return static_cast <int> (chainCode);
+			return static_cast <int32_t> (chainCode);
 		// Если имя узла ни одному имени сертификата не отвечает
 		if(trust::belongs(view_t(chain[0].data(), chain[0].size()), name) != trust::error_t::NONE)
 			// Сообщаем об отказе проверки имени
-			return static_cast <int> (trust::error_t::NAME);
+			return static_cast <int32_t> (trust::error_t::NAME);
 		// Сообщаем об успешности проверки
 		return EXIT_SUCCESS;
 	}
@@ -892,7 +1051,7 @@ namespace {
 	 * @return     признак успешности разбора
 	 *
 	 */
-	bool __nts_split__(const string & text, string & host, string & port) noexcept {
+	static __NTS_INLINE__ bool __nts_split__(const string & text, string & host, string & port) noexcept {
 		// Если строка пуста
 		if(text.empty())
 			// Сообщаем об отказе разбора
@@ -938,7 +1097,7 @@ namespace {
 	 * @return       признак успешности подключения
 	 *
 	 */
-	bool __nts_connect__(const string & host, const string & port, __nts_socket_t__ & result) noexcept {
+	static __NTS_INLINE__ bool __nts_connect__(const string & host, const string & port, socket_t & result) noexcept {
 		// Настройки разыскания адреса
 		struct addrinfo hints;
 		// Сбрасываем настройки разыскания
@@ -962,20 +1121,17 @@ namespace {
 			// Открываем сокет по адресу
 			result = ::socket(cur->ai_family, cur->ai_socktype, cur->ai_protocol);
 			// Если сокет открыть не удалось
-			if(result == __nts_socket_invalid__())
+			if(result == ::__nts_socket_invalid__())
 				// Переходим к следующему адресу
 				continue;
 			// Если подключение состоялось
-			if(::connect(result, cur->ai_addr, static_cast <socklen_t> (cur->ai_addrlen)) == 0){
-				// Отмечаем успешность подключения
-				ok = true;
+			if((ok = (::connect(result, cur->ai_addr, static_cast <socklen_t> (cur->ai_addrlen)) == 0)))
 				// Прерываем перебор
 				break;
-			}
 			// Закрываем сокет
-			__nts_close__(result);
+			::__nts_close__(result);
 			// Помечаем сокет негодным
-			result = __nts_socket_invalid__();
+			result = ::__nts_socket_invalid__();
 		}
 		// Освобождаем список адресов
 		::freeaddrinfo(list);
@@ -990,7 +1146,7 @@ namespace {
 	 * @return       признак успешности заведения слушателя
 	 *
 	 */
-	bool __nts_listen__(const string & port, __nts_socket_t__ & result) noexcept {
+	static __NTS_INLINE__ bool __nts_listen__(const string & port, socket_t & result) noexcept {
 		// Настройки разыскания адреса
 		struct addrinfo hints;
 		// Сбрасываем настройки разыскания
@@ -1016,19 +1172,19 @@ namespace {
 			// Открываем сокет по адресу
 			result = ::socket(cur->ai_family, cur->ai_socktype, cur->ai_protocol);
 			// Если сокет открыть не удалось
-			if(result == __nts_socket_invalid__())
+			if(result == ::__nts_socket_invalid__())
 				// Переходим к следующему адресу
 				continue;
 			// Признак повторного занятия адреса
-			int reuse = 1;
+			int32_t reuse = 1;
 			// Дозволяем повторное занятие адреса
-			(void) ::setsockopt(result, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast <const char *> (&reuse), sizeof(reuse));
+			[[maybe_unused]] auto error = ::setsockopt(result, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast <const char *> (&reuse), sizeof(reuse));
 			// Если сокет привязать и перевести в слушание не удалось
 			if((::bind(result, cur->ai_addr, static_cast <socklen_t> (cur->ai_addrlen)) != 0) || (::listen(result, SOMAXCONN) != 0)){
 				// Закрываем сокет
-				__nts_close__(result);
+				::__nts_close__(result);
 				// Помечаем сокет негодным
-				result = __nts_socket_invalid__();
+				result = ::__nts_socket_invalid__();
 				// Переходим к следующему адресу
 				continue;
 			}
@@ -1052,24 +1208,24 @@ namespace {
  * @return     код выхода из команды
  *
  */
-int nts::cli::sClient(const int argc, const char * const argv[]) noexcept {
+int32_t nts::cli::sClient(const int32_t argc, const char * const argv[]) noexcept {
 	// Строка подключения «узел:порт»
 	const char * connect = cli::value(argc, argv, "-connect");
 	// Если строки подключения нет
 	if((connect == nullptr) || (connect[0] == '\0')){
 		// Печатаем подсказку команды
-		cout << "применение: a-nts s_client -connect узел:порт [-servername имя] [-cert файл -key файл] [-CAfile файл -verify] [-tls1_2|-tls1_3] [-quiet] [-ign_eof]" << endl;
+		cout << "usage: a-nts s_client -connect host:port [-servername name] [-cert file -key file] [-CAfile file -verify] [-tls1_2|-tls1_3] [-quiet] [-ign_eof]" << endl;
 		// Сообщаем об отказе команды
 		return EXIT_FAILURE;
 	}
 	// Имя узла подключения
-	string host;
+	string host = "";
 	// Порт подключения
-	string port;
+	string port = "";
 	// Если строку подключения разобрать не удалось
-	if(!__nts_split__(connect, host, port)){
+	if(!::__nts_split__(connect, host, port)){
 		// Печатаем сообщение об отказе разбора подключения
-		cout << "Разобрать подключение «" << connect << "» не удалось" << endl;
+		cout << "Failed to parse connection «" << connect << "»" << endl;
 		// Сообщаем об отказе команды
 		return EXIT_FAILURE;
 	}
@@ -1080,52 +1236,52 @@ int nts::cli::sClient(const int argc, const char * const argv[]) noexcept {
 		// Имя узла берём из подключения
 		servername = host.c_str();
 	// Описатель сокета собеседника
-	__nts_socket_t__ peer = __nts_socket_invalid__();
+	::socket_t peer = ::__nts_socket_invalid__();
 	// Если подключиться не удалось
-	if(!__nts_connect__(host, port, peer)){
+	if(!::__nts_connect__(host, port, peer)){
 		// Печатаем сообщение об отказе подключения
-		cout << "Подключиться к " << host << ":" << port << " не удалось" << endl;
+		cout << "Failed to connect to " << host << ":" << port << "" << endl;
 		// Сообщаем об отказе команды
 		return EXIT_FAILURE;
 	}
 	// Переводим ввод и вывод в двоичный вид
-	__nts_binary__();
+	::__nts_binary__();
 	// Связь стороны клиента
 	client::context_t client;
 	// Имя узла, запрашиваемое у сервера
 	client.name(servername);
 	// Устанавливаем пределы издания протокола
-	__nts_versions__(argc, argv, client);
+	::__nts_versions__(argc, argv, client);
 	// Подлинность стороны клиента
 	context::credential_t credential;
 	// Если заданы сертификат и ключ клиента
 	if((cli::value(argc, argv, "-cert") != nullptr) && (cli::value(argc, argv, "-key") != nullptr)){
 		// Если подлинность составить не удалось
-		if(!__nts_identity__(cli::value(argc, argv, "-cert"), cli::value(argc, argv, "-key"), credential)){
+		if(!::__nts_identity__(cli::value(argc, argv, "-cert"), cli::value(argc, argv, "-key"), credential)){
 			// Печатаем сообщение об отказе составления подлинности
-			cout << "Составить подлинность клиента не удалось" << endl;
+			cout << "Failed to build the client identity" << endl;
 			// Закрываем сокет
-			__nts_close__(peer);
+			::__nts_close__(peer);
 			// Сообщаем об отказе команды
 			return EXIT_FAILURE;
 		}
 		// Устанавливаем подлинность клиента
 		client.credential(credential);
 	}
-	// Запас доверенных сертификатов
-	trust::store_t store;
 	// Признак проверки доверия
 	bool verify = false;
+	// Запас доверенных сертификатов
+	trust::store_t store;
 	// Файл доверенных сертификатов
 	const char * caFile = cli::value(argc, argv, "-CAfile");
 	// Если файл доверенных сертификатов задан
 	if((caFile != nullptr) && (caFile[0] != '\0')){
 		// Если запас наполнить не удалось
-		if(!__nts_store__(caFile, store)){
+		if(!::__nts_store__(caFile, store)){
 			// Печатаем сообщение об отказе наполнения запаса
-			cout << "Прочитать доверенные сертификаты не удалось" << endl;
+			cout << "Failed to read the trusted certificates" << endl;
 			// Закрываем сокет
-			__nts_close__(peer);
+			::__nts_close__(peer);
 			// Сообщаем об отказе команды
 			return EXIT_FAILURE;
 		}
@@ -1133,37 +1289,36 @@ int nts::cli::sClient(const int argc, const char * const argv[]) noexcept {
 		verify = true;
 	}
 	// Если рукопожатие пройти не удалось
-	if(!__nts_handshake__(client, peer)){
+	if(!::__nts_handshake__(client, peer)){
 		// Печатаем сообщение об отказе рукопожатия
-		cout << "Рукопожатие не прошло: отказ " << static_cast <int> (client.error()) << ", извещение " << alert::name(client.alert().description) << endl;
+		cout << "Handshake failed: error " << static_cast <int32_t> (client.error()) << ", alert " << alert::name(client.alert().description) << endl;
 		// Закрываем сокет
-		__nts_close__(peer);
+		::__nts_close__(peer);
 		// Сообщаем об отказе команды
 		return EXIT_FAILURE;
 	}
 	// Итог проверки доверия
-	const trust::error_t code = static_cast <trust::error_t> (__nts_verify__(client, servername, verify, store));
+	const trust::error_t code = static_cast <trust::error_t> (::__nts_verify__(client, servername, verify, store));
 	// Если итог не запрошен тишиной
 	if(!cli::flag(argc, argv, "-quiet"))
 		// Выводим сведения о связи
-		__nts_report__(client, "CONNECTED", verify, code);
+		::__nts_report__(client, "CONNECTED", verify, code);
 	// Если проверка доверия не прошла
 	if(code != trust::error_t::NONE){
 		// Закрываем связь
-		(void) client.close();
+		[[maybe_unused]] auto result = client.close();
 		// Закрываем сокет
-		__nts_close__(peer);
+		::__nts_close__(peer);
 		// Сообщаем об отказе команды
 		return EXIT_FAILURE;
 	}
 	// Ретранслируем данные
-	const int relay = __nts_relay__(client, peer, cli::flag(argc, argv, "-ign_eof"));
+	const int32_t relay = ::__nts_relay__(client, peer, cli::flag(argc, argv, "-ign_eof"));
 	// Закрываем сокет
-	__nts_close__(peer);
+	::__nts_close__(peer);
 	// Выводим код выхода ретрансляции
 	return relay;
 }
-
 /**
  * @brief Функция ведения связи со стороны сервера
  *
@@ -1172,40 +1327,40 @@ int nts::cli::sClient(const int argc, const char * const argv[]) noexcept {
  * @return     код выхода из команды
  *
  */
-int nts::cli::sServer(const int argc, const char * const argv[]) noexcept {
+int32_t nts::cli::sServer(const int32_t argc, const char * const argv[]) noexcept {
 	// Порт приёма соединений
 	const char * accept = cli::value(argc, argv, "-accept");
 	// Если порта приёма нет
 	if((accept == nullptr) || (accept[0] == '\0')){
 		// Печатаем подсказку команды
-		cout << "применение: a-nts s_server -accept порт -cert файл -key файл [-verify] [-tls1_2|-tls1_3] [-quiet]" << endl;
+		cout << "usage: a-nts s_server -accept port -cert file -key file [-verify] [-tls1_2|-tls1_3] [-quiet]" << endl;
 		// Сообщаем об отказе команды
 		return EXIT_FAILURE;
 	}
-	// Файлы сертификата и ключа сервера
-	const char * cert = cli::value(argc, argv, "-cert");
 	// Файл ключа сервера
 	const char * key = cli::value(argc, argv, "-key");
+	// Файлы сертификата и ключа сервера
+	const char * cert = cli::value(argc, argv, "-cert");
 	// Подлинность стороны сервера
 	context::credential_t credential;
 	// Если подлинность составить не удалось
-	if(!__nts_identity__(cert, key, credential)){
+	if(!::__nts_identity__(cert, key, credential)){
 		// Печатаем сообщение об отказе составления подлинности
-		cout << "Составить подлинность сервера не удалось: задайте -cert и -key" << endl;
+		cout << "Failed to build the server identity: specify -cert and -key" << endl;
 		// Сообщаем об отказе команды
 		return EXIT_FAILURE;
 	}
 	// Описатель слушающего сокета
-	__nts_socket_t__ listener = __nts_socket_invalid__();
+	socket_t listener = ::__nts_socket_invalid__();
 	// Если слушателя завести не удалось
-	if(!__nts_listen__(accept, listener)){
+	if(!::__nts_listen__(accept, listener)){
 		// Печатаем сообщение об отказе заведения слушателя
-		cout << "Завести слушателя на порту " << accept << " не удалось" << endl;
+		cout << "Failed to start listener on port " << accept << "" << endl;
 		// Сообщаем об отказе команды
 		return EXIT_FAILURE;
 	}
 	// Переводим ввод и вывод в двоичный вид
-	__nts_binary__();
+	::__nts_binary__();
 	// Признак запроса подлинности клиента
 	const bool request = cli::flag(argc, argv, "-verify");
 	// Признак тишины вывода
@@ -1215,13 +1370,13 @@ int nts::cli::sServer(const int argc, const char * const argv[]) noexcept {
 	 */
 	for(;;){
 		// Описатель сокета собеседника
-		const __nts_socket_t__ peer = ::accept(listener, nullptr, nullptr);
+		const socket_t peer = ::accept(listener, nullptr, nullptr);
 		// Если соединение принять не удалось
-		if(peer == __nts_socket_invalid__()){
+		if(peer == ::__nts_socket_invalid__()){
 			// Печатаем сообщение об отказе приёма соединения
-			cout << "Принять соединение не удалось" << endl;
+			cout << "Failed to accept the connection" << endl;
 			// Закрываем слушателя
-			__nts_close__(listener);
+			::__nts_close__(listener);
 			// Сообщаем об отказе команды
 			return EXIT_FAILURE;
 		}
@@ -1230,33 +1385,35 @@ int nts::cli::sServer(const int argc, const char * const argv[]) noexcept {
 		// Подлинность сервера
 		server.credential(credential);
 		// Устанавливаем пределы издания протокола
-		__nts_versions__(argc, argv, server);
+		::__nts_versions__(argc, argv, server);
 		// Если подлинность клиента запрашивается
 		if(request)
 			// Запрашиваем подлинность клиента
 			server.request(true);
 		// Если рукопожатие пройти не удалось
-		if(!__nts_handshake__(server, peer)){
+		if(!::__nts_handshake__(server, peer)){
 			// Печатаем сообщение об отказе рукопожатия
-			cout << "Рукопожатие не прошло: отказ " << static_cast <int> (server.error()) << ", извещение " << alert::name(server.alert().description) << endl;
+			cout << "Handshake failed: error " << static_cast <int32_t> (server.error()) << ", alert " << alert::name(server.alert().description) << endl;
 			// Закрываем сокет
-			__nts_close__(peer);
+			::__nts_close__(peer);
 			// Переходим к следующему соединению
 			continue;
 		}
 		// Если итог не запрошен тишиной
 		if(!quiet)
 			// Выводим сведения о связи
-			__nts_report__(server, "ACCEPT", false, trust::error_t::NONE);
-		// Ретранслируем данные и запоминаем код выхода: сервер вводом не ведётся,
-		// конец стандартного ввода его передачу не завершает (как у openssl s_server)
-		const int code = __nts_relay__(server, peer, true);
+			::__nts_report__(server, "ACCEPT", false, trust::error_t::NONE);
+		/**
+		 * Ретранслируем данные и запоминаем код выхода: сервер вводом не ведётся,
+		 * конец стандартного ввода его передачу не завершает (как у openssl s_server)
+		 */
+		const int32_t code = ::__nts_relay__(server, peer, true);
 		// Закрываем сокет
-		__nts_close__(peer);
+		::__nts_close__(peer);
 		// Если ретрансляция оборвана отказом
 		if(code != EXIT_SUCCESS){
 			// Закрываем слушателя
-			__nts_close__(listener);
+			::__nts_close__(listener);
 			// Сообщаем об отказе команды
 			return code;
 		}

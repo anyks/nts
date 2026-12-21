@@ -16,14 +16,14 @@
  *
  * @details Утилита повторяет устройство командной строки OpenSSL: первым параметром
  *          идёт имя подкоманды, дальше её флаги; данные принимаются из файла либо со
- *          стандартного ввода, итог пишется в файл либо на стандартный вывод
+ *          стандартного ввода, итог пишется в файл либо на стандартный вывод.
  *
  * @copyright Copyright © 2026
  *
  */
 
 /**
- * Стандартные модули
+ * Стандартные заголовочные файлы
  */
 #include <cstdlib>
 #include <cstring>
@@ -34,14 +34,14 @@
  */
 #include "common.hpp"
 #include "enc.hpp"
+#include "tls.hpp"
 #include "keys.hpp"
 #include "x509.hpp"
-#include "tls.hpp"
 #include "digest/hash.hpp"
 #include "digest/hmac.hpp"
+#include "sys/version.hpp"
 #include "codec/base64.hpp"
 #include "entropy/entropy.hpp"
-#include "sys/version.hpp"
 
 /**
  * Используем стандартное пространство имён
@@ -67,15 +67,14 @@ namespace {
 	 * @brief Функция печати справки утилиты
 	 *
 	 */
-	void __nts_usage__() noexcept {
+	static __NTS_INLINE__ void __nts_usage__() noexcept {
 		// Печатаем перечень подкоманд утилиты
-		cout << "A-NTS: аналог OpenSSL на библиотеке A-NTS" << endl;
+		cout << "A-NTS: OpenSSL analog on the A-NTS library" << endl;
 		// Печатаем назначение утилиты
-		cout << "применение: a-nts команда [флаги] [параметры]" << endl;
+		cout << "usage: a-nts command [flags] [parameters]" << endl;
 		// Печатаем список подкоманд
-		cout << "команды: version, rand, base64, dgst, enc, genpkey, genrsa, genec, pkey, rsa, ec, req, x509, ca, crl, pkcs12, s_client, s_server" << endl;
+		cout << "commands: version, rand, base64, dgst, enc, genpkey, genrsa, genec, pkey, rsa, ec, req, x509, ca, crl, pkcs12, s_client, s_server" << endl;
 	}
-
 	/**
 	 * @brief Функция печати издания библиотеки
 	 *
@@ -84,17 +83,12 @@ namespace {
 	 * @return     код выхода из команды
 	 *
 	 */
-	int __nts_version__(const int argc, const char * const argv[]) noexcept {
-		// Не используем параметры команды
-		(void) argc;
-		// Не используем параметры команды
-		(void) argv;
+	static __NTS_INLINE__ int32_t __nts_version__([[maybe_unused]] const int32_t argc, [[maybe_unused]] const char * const argv[]) noexcept {
 		// Печатаем название и издание библиотеки
 		cout << "A-NTS " << sys::version() << endl;
 		// Сообщаем об успешности команды
 		return EXIT_SUCCESS;
 	}
-
 	/**
 	 * @brief Функция выработки случайных байтов
 	 *
@@ -103,13 +97,13 @@ namespace {
 	 * @return     код выхода из команды
 	 *
 	 */
-	int __nts_rand__(const int argc, const char * const argv[]) noexcept {
+	static __NTS_INLINE__ int32_t __nts_rand__(const int32_t argc, const char * const argv[]) noexcept {
 		// Число вырабатываемых байтов
 		size_t count = 0;
 		/**
 		 * Перебираем параметры команды в поисках числа байтов
 		 */
-		for(int i = 2; i < argc; i++){
+		for(int32_t i = 2; i < argc; i++){
 			// Если очередной параметр является флагом
 			if(argv[i][0] == '-'){
 				// Если флаг несёт значение, пропускаем и его значение
@@ -127,7 +121,7 @@ namespace {
 		// Если число байтов не задано
 		if(count == 0){
 			// Печатаем подсказку команды
-			cout << "применение: a-nts rand [-hex] [-out файл] число" << endl;
+			cout << "usage: a-nts rand [-hex] [-out file] count" << endl;
 			// Сообщаем об отказе команды
 			return EXIT_FAILURE;
 		}
@@ -136,7 +130,7 @@ namespace {
 		// Если случайные байты выработать не удалось
 		if(!entropy::bytes(bytes.data(), bytes.size())){
 			// Печатаем сообщение об отказе выработки
-			cout << "Выработать случайные байты не удалось" << endl;
+			cout << "Failed to generate random bytes" << endl;
 			// Сообщаем об отказе команды
 			return EXIT_FAILURE;
 		}
@@ -151,7 +145,7 @@ namespace {
 			// Если записать строку не удалось
 			if(!writeBytes(out, reinterpret_cast <const uint8_t *> (text.data()), text.size())){
 				// Печатаем сообщение об отказе записи
-				cout << "Записать случайные байты не удалось" << endl;
+				cout << "Failed to write the random bytes" << endl;
 				// Сообщаем об отказе команды
 				return EXIT_FAILURE;
 			}
@@ -162,14 +156,13 @@ namespace {
 		// Иначе выводим байты как есть
 		} else if(!writeBytes(out, bytes.data(), bytes.size())){
 			// Печатаем сообщение об отказе записи
-			cout << "Записать случайные байты не удалось" << endl;
+			cout << "Failed to write the random bytes" << endl;
 			// Сообщаем об отказе команды
 			return EXIT_FAILURE;
 		}
 		// Сообщаем об успешности команды
 		return EXIT_SUCCESS;
 	}
-
 	/**
 	 * @brief Функция перевода строки в кодирование base64
 	 *
@@ -178,7 +171,7 @@ namespace {
 	 * @return     код выхода из команды
 	 *
 	 */
-	int __nts_base64__(const int argc, const char * const argv[]) noexcept {
+	static __NTS_INLINE__ int32_t __nts_base64__(const int32_t argc, const char * const argv[]) noexcept {
 		// Признак раскодирования
 		const bool decode = flag(argc, argv, "-d");
 		// Признак вывода одной строкой
@@ -192,7 +185,7 @@ namespace {
 		// Если ввод прочитать не удалось
 		if(!readBytes(in, bytes)){
 			// Печатаем сообщение об отказе чтения
-			cout << "Прочитать ввод не удалось" << endl;
+			cout << "Failed to read the input" << endl;
 			// Сообщаем об отказе команды
 			return EXIT_FAILURE;
 		}
@@ -203,32 +196,32 @@ namespace {
 			// Если текст раскодировать не удалось
 			if(!codec::decode(view_t(bytes.data(), bytes.size()), plain, codec::alphabet_t::STANDARD, true)){
 				// Печатаем сообщение об отказе раскодирования
-				cout << "Раскодировать base64 не удалось" << endl;
+				cout << "Failed to decode base64" << endl;
 				// Сообщаем об отказе команды
 				return EXIT_FAILURE;
 			}
 			// Если вывод записать не удалось
 			if(!writeBytes(out, plain.data(), plain.size())){
 				// Печатаем сообщение об отказе записи
-				cout << "Записать итог не удалось" << endl;
+				cout << "Failed to write the result" << endl;
 				// Сообщаем об отказе команды
 				return EXIT_FAILURE;
 			}
 		// Иначе запрошено кодирование
 		} else {
 			// Строка кодирования
-			string text;
+			string text = "";
 			// Если область закодировать не удалось
 			if(!codec::encode(view_t(bytes.data(), bytes.size()), text)){
 				// Печатаем сообщение об отказе кодирования
-				cout << "Закодировать в base64 не удалось" << endl;
+				cout << "Failed to encode to base64" << endl;
 				// Сообщаем об отказе команды
 				return EXIT_FAILURE;
 			}
 			// Если вывод идёт на стандартный вывод либо файл и требуется разбиение строк
 			if(!single){
 				// Строка с разбиением на строки по шестьдесят четыре знака
-				string wrapped;
+				string wrapped = "";
 				/**
 				 * Разбиваем кодированный текст на строки
 				 */
@@ -244,7 +237,7 @@ namespace {
 			// Если вывод записать не удалось
 			if(!writeBytes(out, reinterpret_cast <const uint8_t *> (text.data()), text.size())){
 				// Печатаем сообщение об отказе записи
-				cout << "Записать итог не удалось" << endl;
+				cout << "Failed to write the result" << endl;
 				// Сообщаем об отказе команды
 				return EXIT_FAILURE;
 			}
@@ -252,7 +245,6 @@ namespace {
 		// Сообщаем об успешности команды
 		return EXIT_SUCCESS;
 	}
-
 	/**
 	 * @brief Функция подбора алгоритма хеширования по флагу командной строки
 	 *
@@ -261,7 +253,7 @@ namespace {
 	 * @return     алгоритм хеширования, SHA-256 по умолчанию
 	 *
 	 */
-	digest::hash_t __nts_digest_kind__(const int argc, const char * const argv[]) noexcept {
+	static __NTS_INLINE__ digest::hash_t __nts_digest_kind__(const int32_t argc, const char * const argv[]) noexcept {
 		// Если запрошен MD5
 		if(flag(argc, argv, "-md5"))
 			// Выводим алгоритм MD5
@@ -309,7 +301,6 @@ namespace {
 		// Выводим алгоритм по умолчанию SHA-256
 		return digest::hash_t::SHA256;
 	}
-
 	/**
 	 * @brief Функция получения имени алгоритма хеширования
 	 *
@@ -317,38 +308,61 @@ namespace {
 	 * @return          имя алгоритма заглавными буквами
 	 *
 	 */
-	const char * __nts_digest_name__(const digest::hash_t algorithm) noexcept {
+	static __NTS_INLINE__ const char * __nts_digest_name__(const digest::hash_t algorithm) noexcept {
 		/**
 		 * Подбираем имя по значению алгоритма
 		 */
 		switch(static_cast <uint8_t> (algorithm)){
-			// MD5 по RFC 1321
-			case static_cast <uint8_t> (digest::hash_t::MD5): return "MD5";
-			// SHA-1 по FIPS 180-4
-			case static_cast <uint8_t> (digest::hash_t::SHA1): return "SHA1";
-			// SHA-224 по FIPS 180-4
-			case static_cast <uint8_t> (digest::hash_t::SHA224): return "SHA224";
-			// SHA-384 по FIPS 180-4
-			case static_cast <uint8_t> (digest::hash_t::SHA384): return "SHA384";
-			// SHA-512 по FIPS 180-4
-			case static_cast <uint8_t> (digest::hash_t::SHA512): return "SHA512";
-			// SM3 по GB/T 32905-2016
-			case static_cast <uint8_t> (digest::hash_t::SM3): return "SM3";
-			// RIPEMD-160
-			case static_cast <uint8_t> (digest::hash_t::RIPEMD160): return "RIPEMD160";
-			// BLAKE2s по RFC 7693
-			case static_cast <uint8_t> (digest::hash_t::BLAKE2S256): return "BLAKE2S256";
-			// BLAKE2b по RFC 7693
-			case static_cast <uint8_t> (digest::hash_t::BLAKE2B512): return "BLAKE2B512";
-			// «Стрибог» 256
-			case static_cast <uint8_t> (digest::hash_t::STREEBOG256): return "STREEBOG256";
-			// «Стрибог» 512
-			case static_cast <uint8_t> (digest::hash_t::STREEBOG512): return "STREEBOG512";
-			// Прочие алгоритмы
-			default: return "SHA256";
+			// Если выбран MD5 по RFC 1321
+			case static_cast <uint8_t> (digest::hash_t::MD5):
+				// Выводим имя алгоритма
+				return "MD5";
+			// Если выбран SHA-1 по FIPS 180-4
+			case static_cast <uint8_t> (digest::hash_t::SHA1):
+				// Выводим имя алгоритма
+				return "SHA1";
+			// Если выбран SHA-224 по FIPS 180-4
+			case static_cast <uint8_t> (digest::hash_t::SHA224):
+				// Выводим имя алгоритма
+				return "SHA224";
+			// Если выбран SHA-384 по FIPS 180-4
+			case static_cast <uint8_t> (digest::hash_t::SHA384):
+				// Выводим имя алгоритма
+				return "SHA384";
+			// Если выбран SHA-512 по FIPS 180-4
+			case static_cast <uint8_t> (digest::hash_t::SHA512):
+				// Выводим имя алгоритма
+				return "SHA512";
+			// Если выбран SM3 по GB/T 32905-2016
+			case static_cast <uint8_t> (digest::hash_t::SM3):
+				// Выводим имя алгоритма
+				return "SM3";
+			// Если выбран RIPEMD-160
+			case static_cast <uint8_t> (digest::hash_t::RIPEMD160):
+				// Выводим имя алгоритма
+				return "RIPEMD160";
+			// Если выбран BLAKE2s по RFC 7693
+			case static_cast <uint8_t> (digest::hash_t::BLAKE2S256):
+				// Выводим имя алгоритма
+				return "BLAKE2S256";
+			// Если выбран BLAKE2b по RFC 7693
+			case static_cast <uint8_t> (digest::hash_t::BLAKE2B512):
+				// Выводим имя алгоритма
+				return "BLAKE2B512";
+			// Если выбран «Стрибог» 256
+			case static_cast <uint8_t> (digest::hash_t::STREEBOG256):
+				// Выводим имя алгоритма
+				return "STREEBOG256";
+			// Если выбран «Стрибог» 512
+			case static_cast <uint8_t> (digest::hash_t::STREEBOG512):
+				// Выводим имя алгоритма
+				return "STREEBOG512";
+			// Если алгоритм не опознан
+			default:
+				// Выводим имя алгоритма по умолчанию
+				return "SHA256";
 		}
 	}
-
 	/**
 	 * @brief Функция вывода хеша области байтов
 	 *
@@ -359,7 +373,7 @@ namespace {
 	 * @return          признак успешности вывода
 	 *
 	 */
-	bool __nts_digest_print__(const digest::hash_t algorithm, const char * key, const char * label, const vector <uint8_t> & data) noexcept {
+	static __NTS_INLINE__ bool __nts_digest_print__(const digest::hash_t algorithm, const char * key, const char * label, const vector <uint8_t> & data) noexcept {
 		// Длина хеша алгоритма
 		const size_t size = digest::length(algorithm);
 		// Если длина хеша не задана
@@ -383,13 +397,12 @@ namespace {
 		// Если подпись задана
 		if((label != nullptr) && (label[0] != '\0'))
 			// Печатаем подпись перед хешем
-			cout << __nts_digest_name__(algorithm) << "(" << label << ")= ";
+			cout << ::__nts_digest_name__(algorithm) << "(" << label << ")= ";
 		// Печатаем шестнадцатеричный хеш
 		cout << hex(result.data(), result.size()) << endl;
 		// Сообщаем об успешности вывода
 		return true;
 	}
-
 	/**
 	 * @brief Функция выработки хешей сообщений
 	 *
@@ -398,9 +411,9 @@ namespace {
 	 * @return     код выхода из команды
 	 *
 	 */
-	int __nts_dgst__(const int argc, const char * const argv[]) noexcept {
+	static __NTS_INLINE__ int32_t __nts_dgst__(const int32_t argc, const char * const argv[]) noexcept {
 		// Алгоритм хеширования
-		const digest::hash_t algorithm = __nts_digest_kind__(argc, argv);
+		const digest::hash_t algorithm = ::__nts_digest_kind__(argc, argv);
 		// Ключ имитовставки
 		const char * key = value(argc, argv, "-hmac");
 		// Признак наличия файлов в параметрах
@@ -408,7 +421,7 @@ namespace {
 		/**
 		 * Перебираем параметры команды
 		 */
-		for(int i = 2; i < argc; i++){
+		for(int32_t i = 2; i < argc; i++){
 			// Если очередной параметр является флагом
 			if(argv[i][0] == '-'){
 				// Если флаг несёт значение, пропускаем и его значение
@@ -425,14 +438,14 @@ namespace {
 			// Если файл прочитать не удалось
 			if(!readBytes(argv[i], data)){
 				// Печатаем сообщение об отказе чтения файла
-				cout << "Прочитать файл " << argv[i] << " не удалось" << endl;
+				cout << "Failed to read file " << argv[i] << "" << endl;
 				// Сообщаем об отказе команды
 				return EXIT_FAILURE;
 			}
 			// Если хеш вывести не удалось
-			if(!__nts_digest_print__(algorithm, key, argv[i], data)){
+			if(!::__nts_digest_print__(algorithm, key, argv[i], data)){
 				// Печатаем сообщение об отказе выработки хеша
-				cout << "Выработать хеш не удалось" << endl;
+				cout << "Failed to produce the hash" << endl;
 				// Сообщаем об отказе команды
 				return EXIT_FAILURE;
 			}
@@ -444,14 +457,14 @@ namespace {
 			// Если ввод прочитать не удалось
 			if(!readBytes(nullptr, data)){
 				// Печатаем сообщение об отказе чтения
-				cout << "Прочитать ввод не удалось" << endl;
+				cout << "Failed to read the input" << endl;
 				// Сообщаем об отказе команды
 				return EXIT_FAILURE;
 			}
 			// Если хеш вывести не удалось
-			if(!__nts_digest_print__(algorithm, key, nullptr, data)){
+			if(!::__nts_digest_print__(algorithm, key, nullptr, data)){
 				// Печатаем сообщение об отказе выработки хеша
-				cout << "Выработать хеш не удалось" << endl;
+				cout << "Failed to produce the hash" << endl;
 				// Сообщаем об отказе команды
 				return EXIT_FAILURE;
 			}
@@ -459,7 +472,7 @@ namespace {
 		// Сообщаем об успешности команды
 		return EXIT_SUCCESS;
 	}
-}
+};
 
 /**
  * @brief Функция запуска приложения
@@ -469,30 +482,30 @@ namespace {
  * @return     код выхода из приложения
  *
  */
-int main(const int argc, const char * const argv[]) noexcept {
+int32_t main(const int32_t argc, const char * const argv[]) noexcept {
 	// Если имя подкоманды не задано
 	if(argc < 2){
 		// Печатаем справку утилиты
-		__nts_usage__();
+		::__nts_usage__();
 		// Сообщаем об отказе приложения
 		return EXIT_FAILURE;
 	}
 	// Если запрошено издание библиотеки
 	if(::strcmp(argv[1], "version") == 0)
 		// Выводим издание библиотеки
-		return __nts_version__(argc, argv);
+		return ::__nts_version__(argc, argv);
 	// Если запрошена выработка случайных байтов
 	if(::strcmp(argv[1], "rand") == 0)
 		// Вырабатываем случайные байты
-		return __nts_rand__(argc, argv);
+		return ::__nts_rand__(argc, argv);
 	// Если запрошено кодирование base64
 	if(::strcmp(argv[1], "base64") == 0)
 		// Кодируем либо раскодируем base64
-		return __nts_base64__(argc, argv);
+		return ::__nts_base64__(argc, argv);
 	// Если запрошена выработка хешей
 	if(::strcmp(argv[1], "dgst") == 0)
 		// Вырабатываем хеши сообщений
-		return __nts_dgst__(argc, argv);
+		return ::__nts_dgst__(argc, argv);
 	// Если запрошено зашифрование либо расшифрование
 	if(::strcmp(argv[1], "enc") == 0)
 		// Зашифровываем либо расшифровываем данные
@@ -550,7 +563,7 @@ int main(const int argc, const char * const argv[]) noexcept {
 		// Ведём связь со стороны сервера
 		return cli::sServer(argc, argv);
 	// Печатаем справку утилиты
-	__nts_usage__();
+	::__nts_usage__();
 	// Сообщаем об отказе приложения
 	return EXIT_FAILURE;
 }

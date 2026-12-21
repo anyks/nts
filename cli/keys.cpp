@@ -18,14 +18,14 @@
  *          Ключ вырабатывается примитивами подписи (rsa_t, ecdsa_t, ed25519_t, ed448_t),
  *          записывается и разбирается кодеком keys в обёртку PEM байт в байт с openssl:
  *          PrivateKeyInfo под меткой PRIVATE KEY, SubjectPublicKeyInfo под меткой
- *          PUBLIC KEY, зашифрованная запись PBES2 под меткой ENCRYPTED PRIVATE KEY
+ *          PUBLIC KEY, зашифрованная запись PBES2 под меткой ENCRYPTED PRIVATE KEY.
  *
  * @copyright Copyright © 2026
  *
  */
 
 /**
- * Стандартные модули
+ * Стандартные заголовочные файлы
  */
 #include <cstdlib>
 #include <cstring>
@@ -36,9 +36,9 @@
  */
 #include "common.hpp"
 #include "keys.hpp"
+#include "pem/pem.hpp"
 #include "sys/wipe.hpp"
 #include "keys/keys.hpp"
-#include "pem/pem.hpp"
 #include "sign/rsa.hpp"
 #include "sign/ecdsa.hpp"
 #include "sign/ed25519.hpp"
@@ -67,7 +67,7 @@ namespace {
 	 * @return     опознаватель кривой через точку, пустой у неизвестной
 	 *
 	 */
-	const char * __nts_curve_oid__(const char * name) noexcept {
+	static __NTS_INLINE__ const char * __nts_curve_oid__(const char * name) noexcept {
 		// Если имя кривой не задано
 		if(name == nullptr)
 			// Опознавателя нет
@@ -91,7 +91,6 @@ namespace {
 		// Опознавателя нет
 		return "";
 	}
-
 	/**
 	 * @brief Функция выработки ключа RSA
 	 *
@@ -100,7 +99,7 @@ namespace {
 	 * @return       признак успешности выработки ключа
 	 *
 	 */
-	bool __nts_make_rsa__(const size_t bits, keys::key_t & result) noexcept {
+	static __NTS_INLINE__ bool __nts_make_rsa__(const size_t bits, keys::key_t & result) noexcept {
 		// Примитив RSA, вырабатывающий ключевую пару
 		sign::rsa_t rsa;
 		// Если ключевую пару выработать не удалось
@@ -148,7 +147,6 @@ namespace {
 		// Выводим успешность выработки
 		return true;
 	}
-
 	/**
 	 * @brief Функция выработки ключа EC
 	 *
@@ -157,7 +155,7 @@ namespace {
 	 * @return       признак успешности выработки ключа
 	 *
 	 */
-	bool __nts_make_ec__(const char * oid, keys::key_t & result) noexcept {
+	static __NTS_INLINE__ bool __nts_make_ec__(const char * oid, keys::key_t & result) noexcept {
 		// Кривая ключа
 		curve::curve_t curve;
 		// Если кривую по опознавателю завести не удалось
@@ -191,7 +189,6 @@ namespace {
 		// Выводим успешность выработки
 		return true;
 	}
-
 	/**
 	 * @brief Функция выработки ключа Ed25519
 	 *
@@ -199,7 +196,7 @@ namespace {
 	 * @return       признак успешности выработки ключа
 	 *
 	 */
-	bool __nts_make_ed25519__(keys::key_t & result) noexcept {
+	static __NTS_INLINE__ bool __nts_make_ed25519__(keys::key_t & result) noexcept {
 		// Примитив подписи Ed25519
 		sign::ed25519_t signer;
 		// Занимаем место под зерно ключа
@@ -213,7 +210,6 @@ namespace {
 		// Выводим успешность выработки
 		return true;
 	}
-
 	/**
 	 * @brief Функция выработки ключа Ed448
 	 *
@@ -221,7 +217,7 @@ namespace {
 	 * @return       признак успешности выработки ключа
 	 *
 	 */
-	bool __nts_make_ed448__(keys::key_t & result) noexcept {
+	static __NTS_INLINE__ bool __nts_make_ed448__(keys::key_t & result) noexcept {
 		// Примитив подписи Ed448
 		sign::ed448_t signer;
 		// Занимаем место под зерно ключа
@@ -235,7 +231,6 @@ namespace {
 		// Выводим успешность выработки
 		return true;
 	}
-
 	/**
 	 * @brief Функция получения пароля из источника openssl
 	 *
@@ -244,7 +239,7 @@ namespace {
 	 * @return       признак успешности получения пароля
 	 *
 	 */
-	bool __nts_password__(const char * source, string & result) noexcept {
+	static __NTS_INLINE__ bool __nts_password__(const char * source, string & result) noexcept {
 		// Если источника пароля нет
 		if((source == nullptr) || (source[0] == '\0'))
 			// Пароля нет
@@ -278,7 +273,6 @@ namespace {
 		// Выводим успешность получения пароля
 		return true;
 	}
-
 	/**
 	 * @brief Функция чтения ключа из файла либо стандартного ввода
 	 *
@@ -288,7 +282,7 @@ namespace {
 	 * @return         признак успешности чтения и разбора
 	 *
 	 */
-	bool __nts_read_key__(const char * path, const string & password, keys::key_t & result) noexcept {
+	static __NTS_INLINE__ bool __nts_read_key__(const char * path, const string & password, keys::key_t & result) noexcept {
 		// Область прочитанного файла
 		vector <uint8_t> bytes;
 		// Если ввод прочитать не удалось
@@ -302,7 +296,6 @@ namespace {
 		// Выводим итог разбора ключа
 		return keys::decode(text, secret, result) == keys::error_t::NONE;
 	}
-
 	/**
 	 * @brief Функция записи ключа в файл либо на стандартный вывод
 	 *
@@ -313,7 +306,7 @@ namespace {
 	 * @return          признак успешности записи
 	 *
 	 */
-	bool __nts_write_key__(const char * path, const keys::key_t & key, const keys::container_t container, const string & password) noexcept {
+	static __NTS_INLINE__ bool __nts_write_key__(const char * path, const keys::key_t & key, const keys::container_t container, const string & password) noexcept {
 		// Текст записи ключа
 		string text;
 		// Пароль последовательностью октетов
@@ -325,7 +318,6 @@ namespace {
 		// Выводим итог записи текста
 		return cli::writeBytes(path, reinterpret_cast <const uint8_t *> (text.data()), text.size());
 	}
-
 	/**
 	 * @brief Функция вывода составляющей ключа шестнадцатерично
 	 *
@@ -333,7 +325,7 @@ namespace {
 	 * @param data  выводимая составляющая
 	 *
 	 */
-	void __nts_print_part__(const char * title, const vector <uint8_t> & data) noexcept {
+	static __NTS_INLINE__ void __nts_print_part__(const char * title, const vector <uint8_t> & data) noexcept {
 		// Выводим название составляющей
 		cout << title << ":" << endl;
 		/**
@@ -352,54 +344,52 @@ namespace {
 			cout << ":" << endl;
 		}
 	}
-
 	/**
 	 * @brief Функция вывода ключа RSA в текстовом виде openssl
 	 *
 	 * @param key выводимый ключ
 	 *
 	 */
-	void __nts_print_rsa__(const keys::key_t & key) noexcept {
+	static __NTS_INLINE__ void __nts_print_rsa__(const keys::key_t & key) noexcept {
 		// Выводим заголовок ключа
 		cout << (key.secret() ? "Private-Key: (" : "Public-Key: (") << (key.n.size() * 8) << " bit)" << endl;
 		// Если ключ секретный
 		if(key.secret())
 			// Выводим модуль
-			__nts_print_part__("modulus", key.n);
+			::__nts_print_part__("modulus", key.n);
 		// Иначе выводим модуль с заглавной буквы
-		else __nts_print_part__("Modulus", key.n);
+		else ::__nts_print_part__("Modulus", key.n);
 		// Выводим открытый показатель
 		cout << (key.secret() ? "publicExponent: " : "Exponent: ") << "65537 (0x10001)" << endl;
 		// Если ключ секретный
 		if(key.secret()){
 			// Выводим секретный показатель
-			__nts_print_part__("privateExponent", key.d);
+			::__nts_print_part__("privateExponent", key.d);
 			// Выводим первый сомножитель
-			__nts_print_part__("prime1", key.p);
+			::__nts_print_part__("prime1", key.p);
 			// Выводим второй сомножитель
-			__nts_print_part__("prime2", key.q);
+			::__nts_print_part__("prime2", key.q);
 			// Выводим первый показатель
-			__nts_print_part__("exponent1", key.dP);
+			::__nts_print_part__("exponent1", key.dP);
 			// Выводим второй показатель
-			__nts_print_part__("exponent2", key.dQ);
+			::__nts_print_part__("exponent2", key.dQ);
 			// Выводим коэффициент
-			__nts_print_part__("coefficient", key.qInv);
+			::__nts_print_part__("coefficient", key.qInv);
 		}
 	}
-
 	/**
 	 * @brief Функция вывода ключа EC в текстовом виде openssl
 	 *
 	 * @param key выводимый ключ
 	 *
 	 */
-	void __nts_print_ec__(const keys::key_t & key) noexcept {
+	static __NTS_INLINE__ void __nts_print_ec__(const keys::key_t & key) noexcept {
 		// Выводим заголовок ключа
 		cout << (key.secret() ? "Private-Key: (" : "Public-Key: (") << (key.d.size() * 8) << " bit)" << endl;
 		// Если ключ секретный
 		if(key.secret())
 			// Выводим секретный скаляр
-			__nts_print_part__("priv", key.d);
+			::__nts_print_part__("priv", key.d);
 		// Открытая точка с префиксом несжатой точки
 		vector <uint8_t> point;
 		// Приписываем префикс несжатой точки
@@ -409,7 +399,7 @@ namespace {
 		// Приписываем вторую координату
 		point.insert(point.end(), key.y.begin(), key.y.end());
 		// Выводим открытую точку
-		__nts_print_part__("pub", point);
+		::__nts_print_part__("pub", point);
 		// Имя кривой openssl
 		const char * curveName = "unknown";
 		// Имя кривой по NIST
@@ -439,64 +429,348 @@ namespace {
 			// Выводим имя кривой по NIST
 			cout << "NIST CURVE: " << nistName << endl;
 	}
-
 	/**
 	 * @brief Функция вывода ключа в текстовом виде openssl
 	 *
 	 * @param key выводимый ключ
 	 *
 	 */
-	void __nts_print_key__(const keys::key_t & key) noexcept {
+	static __NTS_INLINE__ void __nts_print_key__(const keys::key_t & key) noexcept {
 		/**
 		 * Выбираем вид ключа
 		 */
 		switch(static_cast <uint8_t> (key.kind)){
-			// Ключ RSA
+			// Если ключ RSA
 			case static_cast <uint8_t> (keys::kind_t::RSA):
 				// Выводим ключ RSA
-				__nts_print_rsa__(key);
-				// Прерываем вывод
-				break;
-			// Ключ EC
+				::__nts_print_rsa__(key);
+			// Прерываем вывод
+			break;
+			// Если ключ EC
 			case static_cast <uint8_t> (keys::kind_t::EC):
 				// Выводим ключ EC
-				__nts_print_ec__(key);
-				// Прерываем вывод
-				break;
-			// Ключ Ed25519
+				::__nts_print_ec__(key);
+			// Прерываем вывод
+			break;
+			// Если ключ Ed25519
 			case static_cast <uint8_t> (keys::kind_t::ED25519): {
 				// Выводим заголовок ключа
 				cout << "ED25519 " << (key.secret() ? "Private-Key:" : "Public-Key:") << endl;
 				// Если ключ секретный
 				if(key.secret())
 					// Выводим зерно ключа
-					__nts_print_part__("priv", key.d);
+					::__nts_print_part__("priv", key.d);
 				// Выводим открытый ключ
-				__nts_print_part__("pub", key.key);
+				::__nts_print_part__("pub", key.key);
 				// Прерываем вывод
 				break;
 			}
-			// Ключ Ed448
+			// Если ключ Ed448
 			case static_cast <uint8_t> (keys::kind_t::ED448): {
 				// Выводим заголовок ключа
 				cout << "ED448 " << (key.secret() ? "Private-Key:" : "Public-Key:") << endl;
 				// Если ключ секретный
 				if(key.secret())
 					// Выводим зерно ключа
-					__nts_print_part__("priv", key.d);
+					::__nts_print_part__("priv", key.d);
 				// Выводим открытый ключ
-				__nts_print_part__("pub", key.key);
+				::__nts_print_part__("pub", key.key);
 				// Прерываем вывод
 				break;
 			}
-			// Прочие ключи
-			default:
-				// Прерываем вывод
-				break;
 		}
 	}
 };
 
+/**
+ * @brief Функция действий над ключом RSA
+ *
+ * @param argc длина списка параметров
+ * @param argv список параметров
+ * @return     код выхода из команды
+ *
+ */
+int32_t nts::cli::rsa(const int32_t argc, const char * const argv[]) noexcept {
+	// Действия над ключом едины с командой pkey
+	return nts::cli::pkey(argc, argv);
+}
+/**
+ * @brief Функция действий над ключом произвольного вида
+ *
+ * @param argc длина списка параметров
+ * @param argv список параметров
+ * @return     код выхода из команды
+ *
+ */
+int32_t nts::cli::pkey(const int32_t argc, const char * const argv[]) noexcept {
+	// Имя файла ввода
+	const char * in = cli::value(argc, argv, "-in");
+	// Признак вывода ключа текстом
+	const bool text = cli::flag(argc, argv, "-text");
+	// Имя файла вывода
+	const char * out = cli::value(argc, argv, "-out");
+	// Признак отказа от вывода ключа
+	const bool noout = cli::flag(argc, argv, "-noout");
+	// Признак вывода открытого ключа
+	const bool pubout = cli::flag(argc, argv, "-pubout");
+	// Пароль чтения ключа
+	string passin = "";
+	// Если пароль чтения получить не удалось
+	if(!::__nts_password__(cli::value(argc, argv, "-passin"), passin)){
+		// Печатаем сообщение об отказе получения пароля
+		cout << "Failed to get the password" << endl;
+		// Сообщаем об отказе команды
+		return EXIT_FAILURE;
+	}
+	// Пароль записи ключа
+	string passout = "";
+	// Если пароль записи получить не удалось
+	if(!::__nts_password__(cli::value(argc, argv, "-passout"), passout)){
+		// Печатаем сообщение об отказе получения пароля
+		cout << "Failed to get the password" << endl;
+		// Сообщаем об отказе команды
+		return EXIT_FAILURE;
+	}
+	// Разобранный ключ
+	keys::key_t key;
+	// Если ключ прочитать не удалось
+	if(!::__nts_read_key__(in, passin, key)){
+		// Печатаем сообщение об отказе чтения
+		cout << "Failed to read the key" << endl;
+		// Сообщаем об отказе команды
+		return EXIT_FAILURE;
+	}
+	// Если запрошен вывод ключа текстом
+	if(text)
+		// Выводим ключ текстом
+		::__nts_print_key__(key);
+	// Если вывод ключа не запрещён
+	if(!noout){
+		// Вид записи ключа
+		const keys::container_t container = (pubout ? keys::container_t::PUBLIC : (passout.empty() ? keys::container_t::PRIVATE : keys::container_t::ENCRYPTED));
+		// Если ключ записать не удалось
+		if(!::__nts_write_key__(out, key, container, passout)){
+			// Печатаем сообщение об отказе записи
+			cout << "Failed to write the key" << endl;
+			// Сообщаем об отказе команды
+			return EXIT_FAILURE;
+		}
+	}
+	// Затираем пароли
+	sys::wipe(passin);
+	// Затираем пароль вывода
+	sys::wipe(passout);
+	// Сообщаем об успешности команды
+	return EXIT_SUCCESS;
+}
+/**
+ * @brief Функция выработки ключа EC
+ *
+ * @param argc длина списка параметров
+ * @param argv список параметров
+ * @return     код выхода из команды
+ *
+ */
+int32_t nts::cli::genec(const int32_t argc, const char * const argv[]) noexcept {
+	// Имя файла вывода
+	const char * out = cli::value(argc, argv, "-out");
+	// Имя кривой EC
+	const char * curveName = cli::value(argc, argv, "-name");
+	// Если имя кривой не задано
+	if((curveName == nullptr) || (curveName[0] == '\0'))
+		// Имя кривой по умолчанию
+		curveName = "P-256";
+	// Пароль шифрования вывода
+	string password = "";
+	// Если пароль получить не удалось
+	if(!::__nts_password__(cli::value(argc, argv, "-passout"), password)){
+		// Печатаем сообщение об отказе получения пароля
+		cout << "Failed to get the password" << endl;
+		// Сообщаем об отказе команды
+		return EXIT_FAILURE;
+	}
+	// Выработанный ключ
+	keys::key_t key;
+	// Если ключ выработать не удалось
+	if(!::__nts_make_ec__(::__nts_curve_oid__(curveName), key)){
+		// Печатаем сообщение об отказе выработки
+		cout << "Failed to generate the key" << endl;
+		// Сообщаем об отказе команды
+		return EXIT_FAILURE;
+	}
+	// Вид записи ключа
+	const keys::container_t container = (password.empty() ? keys::container_t::PRIVATE : keys::container_t::ENCRYPTED);
+	// Если ключ записать не удалось
+	if(!::__nts_write_key__(out, key, container, password)){
+		// Печатаем сообщение об отказе записи
+		cout << "Failed to write the key" << endl;
+		// Сообщаем об отказе команды
+		return EXIT_FAILURE;
+	}
+	// Затираем пароль
+	sys::wipe(password);
+	// Сообщаем об успешности команды
+	return EXIT_SUCCESS;
+}
+/**
+ * @brief Функция действий над ключом EC
+ *
+ * @param argc длина списка параметров
+ * @param argv список параметров
+ * @return     код выхода из команды
+ *
+ */
+int32_t nts::cli::ecKey(const int32_t argc, const char * const argv[]) noexcept {
+	// Имя файла ввода
+	const char * in = cli::value(argc, argv, "-in");
+	// Имя файла вывода
+	const char * out = cli::value(argc, argv, "-out");
+	// Признак вывода ключа текстом
+	const bool text = cli::flag(argc, argv, "-text");
+	// Признак отказа от вывода ключа
+	const bool noout = cli::flag(argc, argv, "-noout");
+	// Признак вывода открытого ключа
+	const bool pubout = cli::flag(argc, argv, "-pubout");
+	// Пароль чтения ключа
+	string passin = "";
+	// Если пароль чтения получить не удалось
+	if(!::__nts_password__(cli::value(argc, argv, "-passin"), passin)){
+		// Печатаем сообщение об отказе получения пароля
+		cout << "Failed to get the password" << endl;
+		// Сообщаем об отказе команды
+		return EXIT_FAILURE;
+	}
+	// Разобранный ключ
+	keys::key_t key;
+	// Если ключ прочитать не удалось
+	if(!::__nts_read_key__(in, passin, key)){
+		// Печатаем сообщение об отказе чтения
+		cout << "Failed to read the key" << endl;
+		// Сообщаем об отказе команды
+		return EXIT_FAILURE;
+	}
+	// Если запрошен вывод ключа текстом
+	if(text)
+		// Выводим ключ текстом
+		::__nts_print_key__(key);
+	// Если вывод ключа не запрещён
+	if(!noout){
+		// Если запрошен вывод открытого ключа
+		if(pubout){
+			// Если открытый ключ записать не удалось
+			if(!::__nts_write_key__(out, key, keys::container_t::PUBLIC, string())){
+				// Печатаем сообщение об отказе записи
+				cout << "Failed to write the key" << endl;
+				// Сообщаем об отказе команды
+				return EXIT_FAILURE;
+			}
+		// Иначе выводим секретный ключ в записи ECPrivateKey по RFC 5915
+		} else {
+			// Запись ключа в кодировке DER
+			vector <uint8_t> der;
+			// Если ключ в DER записать не удалось
+			if(keys::encodeECPrivateKey(key, der) != keys::error_t::NONE){
+				// Печатаем сообщение об отказе записи
+				cout << "Failed to write the key" << endl;
+				// Сообщаем об отказе команды
+				return EXIT_FAILURE;
+			}
+			// Текст записи PEM
+			string text = "";
+			// Запись PEM с меткой EC PRIVATE KEY
+			pem::block_t block;
+			// Метка записи
+			block.label = "EC PRIVATE KEY";
+			// Тело записи
+			block.data = der;
+			// Если запись PEM составить не удалось
+			if(pem::encode(block, text) != pem::error_t::NONE){
+				// Печатаем сообщение об отказе записи
+				cout << "Failed to write the key" << endl;
+				// Сообщаем об отказе команды
+				return EXIT_FAILURE;
+			}
+			// Если текст записать не удалось
+			if(!cli::writeBytes(out, reinterpret_cast <const uint8_t *> (text.data()), text.size())){
+				// Печатаем сообщение об отказе записи
+				cout << "Failed to write the key" << endl;
+				// Сообщаем об отказе команды
+				return EXIT_FAILURE;
+			}
+		}
+	}
+	// Затираем пароль
+	sys::wipe(passin);
+	// Сообщаем об успешности команды
+	return EXIT_SUCCESS;
+}
+/**
+ * @brief Функция выработки ключа RSA
+ *
+ * @param argc длина списка параметров
+ * @param argv список параметров
+ * @return     код выхода из команды
+ *
+ */
+int32_t nts::cli::genrsa(const int32_t argc, const char * const argv[]) noexcept {
+	// Разрядность модуля RSA
+	size_t bits = 0;
+	// Имя файла вывода
+	const char * out = cli::value(argc, argv, "-out");
+	/**
+	 * Перебираем параметры команды в поисках разрядности
+	 */
+	for(int32_t i = 2; i < argc; i++){
+		// Если очередной параметр является флагом
+		if(argv[i][0] == '-'){
+			// Если флаг несёт значение, пропускаем и его значение
+			if((::strcmp(argv[i], "-out") == 0) || (::strcmp(argv[i], "-passout") == 0))
+				// Пропускаем значение флага
+				i++;
+			// Переходим к следующему параметру
+			continue;
+		}
+		// Запоминаем разрядность модуля
+		bits = static_cast <size_t> (::strtoul(argv[i], nullptr, 10));
+		// Прерываем перебор
+		break;
+	}
+	// Если разрядность не задана
+	if(bits == 0)
+		// Разрядность по умолчанию
+		bits = 2048;
+	// Пароль шифрования вывода
+	string password = "";
+	// Если пароль получить не удалось
+	if(!::__nts_password__(cli::value(argc, argv, "-passout"), password)){
+		// Печатаем сообщение об отказе получения пароля
+		cout << "Failed to get the password" << endl;
+		// Сообщаем об отказе команды
+		return EXIT_FAILURE;
+	}
+	// Выработанный ключ
+	keys::key_t key;
+	// Если ключ выработать не удалось
+	if(!::__nts_make_rsa__(bits, key)){
+		// Печатаем сообщение об отказе выработки
+		cout << "Failed to generate the key" << endl;
+		// Сообщаем об отказе команды
+		return EXIT_FAILURE;
+	}
+	// Вид записи ключа
+	const keys::container_t container = (password.empty() ? keys::container_t::PRIVATE : keys::container_t::ENCRYPTED);
+	// Если ключ записать не удалось
+	if(!::__nts_write_key__(out, key, container, password)){
+		// Печатаем сообщение об отказе записи
+		cout << "Failed to write the key" << endl;
+		// Сообщаем об отказе команды
+		return EXIT_FAILURE;
+	}
+	// Затираем пароль
+	sys::wipe(password);
+	// Сообщаем об успешности команды
+	return EXIT_SUCCESS;
+}
 /**
  * @brief Функция универсальной выработки ключа
  *
@@ -505,28 +779,28 @@ namespace {
  * @return     код выхода из команды
  *
  */
-int nts::cli::genpkey(const int argc, const char * const argv[]) noexcept {
-	// Алгоритм выработки ключа
-	const char * algorithm = cli::value(argc, argv, "-algorithm");
-	// Имя файла вывода
-	const char * out = cli::value(argc, argv, "-out");
+int32_t nts::cli::genpkey(const int32_t argc, const char * const argv[]) noexcept {
 	// Признак вывода ключа текстом
 	const bool text = cli::flag(argc, argv, "-text");
-	// Пароль шифрования вывода
-	string password;
+	// Имя файла вывода
+	const char * out = cli::value(argc, argv, "-out");
 	// Источник пароля
 	const char * pass = cli::value(argc, argv, "-pass");
+	// Алгоритм выработки ключа
+	const char * algorithm = cli::value(argc, argv, "-algorithm");
+	// Пароль шифрования вывода
+	string password = "";
 	// Если пароль получить не удалось
-	if(!__nts_password__(pass, password)){
+	if(!::__nts_password__(pass, password)){
 		// Печатаем сообщение об отказе получения пароля
-		cout << "Получить пароль не удалось" << endl;
+		cout << "Failed to get the password" << endl;
 		// Сообщаем об отказе команды
 		return EXIT_FAILURE;
 	}
 	// Если алгоритм не задан
 	if((algorithm == nullptr) || (algorithm[0] == '\0')){
 		// Печатаем подсказку команды
-		cout << "применение: a-nts genpkey -algorithm RSA|EC|ED25519|ED448 [-pkeyopt имя:значение] [-out файл] [-pass пароль]" << endl;
+		cout << "usage: a-nts genpkey -algorithm RSA|EC|ED25519|ED448 [-pkeyopt name:value] [-out file] [-pass password]" << endl;
 		// Сообщаем об отказе команды
 		return EXIT_FAILURE;
 	}
@@ -549,9 +823,9 @@ int nts::cli::genpkey(const int argc, const char * const argv[]) noexcept {
 			// Разрядность по умолчанию
 			bits = 2048;
 		// Вырабатываем ключ RSA
-		ok = __nts_make_rsa__(bits, key);
+		ok = ::__nts_make_rsa__(bits, key);
 	// Иначе если запрошен алгоритм EC
-	} else if(::strcmp(algorithm, "EC") == 0){
+	} else if(::strcmp(algorithm, "EC") == 0) {
 		// Имя кривой EC
 		const char * curveName = "P-256";
 		// Значение настройки ec_paramgen_curve
@@ -561,331 +835,37 @@ int nts::cli::genpkey(const int argc, const char * const argv[]) noexcept {
 			// Запоминаем имя кривой
 			curveName = opt + 18;
 		// Вырабатываем ключ EC
-		ok = __nts_make_ec__(__nts_curve_oid__(curveName), key);
+		ok = ::__nts_make_ec__(::__nts_curve_oid__(curveName), key);
 	// Иначе если запрошен алгоритм Ed25519
 	} else if(::strcmp(algorithm, "ED25519") == 0)
 		// Вырабатываем ключ Ed25519
-		ok = __nts_make_ed25519__(key);
+		ok = ::__nts_make_ed25519__(key);
 	// Иначе если запрошен алгоритм Ed448
 	else if(::strcmp(algorithm, "ED448") == 0)
 		// Вырабатываем ключ Ed448
-		ok = __nts_make_ed448__(key);
+		ok = ::__nts_make_ed448__(key);
 	// Если ключ выработать не удалось
 	if(!ok){
 		// Печатаем сообщение об отказе выработки
-		cout << "Выработать ключ не удалось" << endl;
+		cout << "Failed to generate the key" << endl;
 		// Сообщаем об отказе команды
 		return EXIT_FAILURE;
 	}
 	// Если запрошен вывод ключа текстом
 	if(text)
 		// Выводим ключ текстом
-		__nts_print_key__(key);
+		::__nts_print_key__(key);
 	// Вид записи ключа
 	const keys::container_t container = (password.empty() ? keys::container_t::PRIVATE : keys::container_t::ENCRYPTED);
 	// Если ключ записать не удалось
-	if(!__nts_write_key__(out, key, container, password)){
+	if(!::__nts_write_key__(out, key, container, password)){
 		// Печатаем сообщение об отказе записи
-		cout << "Записать ключ не удалось" << endl;
+		cout << "Failed to write the key" << endl;
 		// Сообщаем об отказе команды
 		return EXIT_FAILURE;
 	}
 	// Затираем пароль
 	sys::wipe(password);
-	// Сообщаем об успешности команды
-	return EXIT_SUCCESS;
-}
-
-/**
- * @brief Функция выработки ключа RSA
- *
- * @param argc длина списка параметров
- * @param argv список параметров
- * @return     код выхода из команды
- *
- */
-int nts::cli::genrsa(const int argc, const char * const argv[]) noexcept {
-	// Имя файла вывода
-	const char * out = cli::value(argc, argv, "-out");
-	// Разрядность модуля RSA
-	size_t bits = 0;
-	/**
-	 * Перебираем параметры команды в поисках разрядности
-	 */
-	for(int i = 2; i < argc; i++){
-		// Если очередной параметр является флагом
-		if(argv[i][0] == '-'){
-			// Если флаг несёт значение, пропускаем и его значение
-			if((::strcmp(argv[i], "-out") == 0) || (::strcmp(argv[i], "-passout") == 0))
-				// Пропускаем значение флага
-				i++;
-			// Переходим к следующему параметру
-			continue;
-		}
-		// Запоминаем разрядность модуля
-		bits = static_cast <size_t> (::strtoul(argv[i], nullptr, 10));
-		// Прерываем перебор
-		break;
-	}
-	// Если разрядность не задана
-	if(bits == 0)
-		// Разрядность по умолчанию
-		bits = 2048;
-	// Пароль шифрования вывода
-	string password;
-	// Если пароль получить не удалось
-	if(!__nts_password__(cli::value(argc, argv, "-passout"), password)){
-		// Печатаем сообщение об отказе получения пароля
-		cout << "Получить пароль не удалось" << endl;
-		// Сообщаем об отказе команды
-		return EXIT_FAILURE;
-	}
-	// Выработанный ключ
-	keys::key_t key;
-	// Если ключ выработать не удалось
-	if(!__nts_make_rsa__(bits, key)){
-		// Печатаем сообщение об отказе выработки
-		cout << "Выработать ключ не удалось" << endl;
-		// Сообщаем об отказе команды
-		return EXIT_FAILURE;
-	}
-	// Вид записи ключа
-	const keys::container_t container = (password.empty() ? keys::container_t::PRIVATE : keys::container_t::ENCRYPTED);
-	// Если ключ записать не удалось
-	if(!__nts_write_key__(out, key, container, password)){
-		// Печатаем сообщение об отказе записи
-		cout << "Записать ключ не удалось" << endl;
-		// Сообщаем об отказе команды
-		return EXIT_FAILURE;
-	}
-	// Затираем пароль
-	sys::wipe(password);
-	// Сообщаем об успешности команды
-	return EXIT_SUCCESS;
-}
-
-/**
- * @brief Функция выработки ключа EC
- *
- * @param argc длина списка параметров
- * @param argv список параметров
- * @return     код выхода из команды
- *
- */
-int nts::cli::genec(const int argc, const char * const argv[]) noexcept {
-	// Имя файла вывода
-	const char * out = cli::value(argc, argv, "-out");
-	// Имя кривой EC
-	const char * curveName = cli::value(argc, argv, "-name");
-	// Если имя кривой не задано
-	if((curveName == nullptr) || (curveName[0] == '\0'))
-		// Имя кривой по умолчанию
-		curveName = "P-256";
-	// Пароль шифрования вывода
-	string password;
-	// Если пароль получить не удалось
-	if(!__nts_password__(cli::value(argc, argv, "-passout"), password)){
-		// Печатаем сообщение об отказе получения пароля
-		cout << "Получить пароль не удалось" << endl;
-		// Сообщаем об отказе команды
-		return EXIT_FAILURE;
-	}
-	// Выработанный ключ
-	keys::key_t key;
-	// Если ключ выработать не удалось
-	if(!__nts_make_ec__(__nts_curve_oid__(curveName), key)){
-		// Печатаем сообщение об отказе выработки
-		cout << "Выработать ключ не удалось" << endl;
-		// Сообщаем об отказе команды
-		return EXIT_FAILURE;
-	}
-	// Вид записи ключа
-	const keys::container_t container = (password.empty() ? keys::container_t::PRIVATE : keys::container_t::ENCRYPTED);
-	// Если ключ записать не удалось
-	if(!__nts_write_key__(out, key, container, password)){
-		// Печатаем сообщение об отказе записи
-		cout << "Записать ключ не удалось" << endl;
-		// Сообщаем об отказе команды
-		return EXIT_FAILURE;
-	}
-	// Затираем пароль
-	sys::wipe(password);
-	// Сообщаем об успешности команды
-	return EXIT_SUCCESS;
-}
-
-/**
- * @brief Функция действий над ключом произвольного вида
- *
- * @param argc длина списка параметров
- * @param argv список параметров
- * @return     код выхода из команды
- *
- */
-int nts::cli::pkey(const int argc, const char * const argv[]) noexcept {
-	// Имя файла ввода
-	const char * in = cli::value(argc, argv, "-in");
-	// Имя файла вывода
-	const char * out = cli::value(argc, argv, "-out");
-	// Признак вывода открытого ключа
-	const bool pubout = cli::flag(argc, argv, "-pubout");
-	// Признак вывода ключа текстом
-	const bool text = cli::flag(argc, argv, "-text");
-	// Признак отказа от вывода ключа
-	const bool noout = cli::flag(argc, argv, "-noout");
-	// Пароль чтения ключа
-	string passin;
-	// Если пароль чтения получить не удалось
-	if(!__nts_password__(cli::value(argc, argv, "-passin"), passin)){
-		// Печатаем сообщение об отказе получения пароля
-		cout << "Получить пароль не удалось" << endl;
-		// Сообщаем об отказе команды
-		return EXIT_FAILURE;
-	}
-	// Пароль записи ключа
-	string passout;
-	// Если пароль записи получить не удалось
-	if(!__nts_password__(cli::value(argc, argv, "-passout"), passout)){
-		// Печатаем сообщение об отказе получения пароля
-		cout << "Получить пароль не удалось" << endl;
-		// Сообщаем об отказе команды
-		return EXIT_FAILURE;
-	}
-	// Разобранный ключ
-	keys::key_t key;
-	// Если ключ прочитать не удалось
-	if(!__nts_read_key__(in, passin, key)){
-		// Печатаем сообщение об отказе чтения
-		cout << "Прочитать ключ не удалось" << endl;
-		// Сообщаем об отказе команды
-		return EXIT_FAILURE;
-	}
-	// Если запрошен вывод ключа текстом
-	if(text)
-		// Выводим ключ текстом
-		__nts_print_key__(key);
-	// Если вывод ключа не запрещён
-	if(!noout){
-		// Вид записи ключа
-		const keys::container_t container = (pubout ? keys::container_t::PUBLIC : (passout.empty() ? keys::container_t::PRIVATE : keys::container_t::ENCRYPTED));
-		// Если ключ записать не удалось
-		if(!__nts_write_key__(out, key, container, passout)){
-			// Печатаем сообщение об отказе записи
-			cout << "Записать ключ не удалось" << endl;
-			// Сообщаем об отказе команды
-			return EXIT_FAILURE;
-		}
-	}
-	// Затираем пароли
-	sys::wipe(passin);
-	// Затираем пароль вывода
-	sys::wipe(passout);
-	// Сообщаем об успешности команды
-	return EXIT_SUCCESS;
-}
-
-/**
- * @brief Функция действий над ключом RSA
- *
- * @param argc длина списка параметров
- * @param argv список параметров
- * @return     код выхода из команды
- *
- */
-int nts::cli::rsa(const int argc, const char * const argv[]) noexcept {
-	// Действия над ключом едины с командой pkey
-	return nts::cli::pkey(argc, argv);
-}
-
-/**
- * @brief Функция действий над ключом EC
- *
- * @param argc длина списка параметров
- * @param argv список параметров
- * @return     код выхода из команды
- *
- */
-int nts::cli::ecKey(const int argc, const char * const argv[]) noexcept {
-	// Имя файла ввода
-	const char * in = cli::value(argc, argv, "-in");
-	// Имя файла вывода
-	const char * out = cli::value(argc, argv, "-out");
-	// Признак вывода открытого ключа
-	const bool pubout = cli::flag(argc, argv, "-pubout");
-	// Признак вывода ключа текстом
-	const bool text = cli::flag(argc, argv, "-text");
-	// Признак отказа от вывода ключа
-	const bool noout = cli::flag(argc, argv, "-noout");
-	// Пароль чтения ключа
-	string passin;
-	// Если пароль чтения получить не удалось
-	if(!__nts_password__(cli::value(argc, argv, "-passin"), passin)){
-		// Печатаем сообщение об отказе получения пароля
-		cout << "Получить пароль не удалось" << endl;
-		// Сообщаем об отказе команды
-		return EXIT_FAILURE;
-	}
-	// Разобранный ключ
-	keys::key_t key;
-	// Если ключ прочитать не удалось
-	if(!__nts_read_key__(in, passin, key)){
-		// Печатаем сообщение об отказе чтения
-		cout << "Прочитать ключ не удалось" << endl;
-		// Сообщаем об отказе команды
-		return EXIT_FAILURE;
-	}
-	// Если запрошен вывод ключа текстом
-	if(text)
-		// Выводим ключ текстом
-		__nts_print_key__(key);
-	// Если вывод ключа не запрещён
-	if(!noout){
-		// Если запрошен вывод открытого ключа
-		if(pubout){
-			// Если открытый ключ записать не удалось
-			if(!__nts_write_key__(out, key, keys::container_t::PUBLIC, string())){
-				// Печатаем сообщение об отказе записи
-				cout << "Записать ключ не удалось" << endl;
-				// Сообщаем об отказе команды
-				return EXIT_FAILURE;
-			}
-		// Иначе выводим секретный ключ в записи ECPrivateKey по RFC 5915
-		} else {
-			// Запись ключа в кодировке DER
-			vector <uint8_t> der;
-			// Если ключ в DER записать не удалось
-			if(keys::encodeECPrivateKey(key, der) != keys::error_t::NONE){
-				// Печатаем сообщение об отказе записи
-				cout << "Записать ключ не удалось" << endl;
-				// Сообщаем об отказе команды
-				return EXIT_FAILURE;
-			}
-			// Запись PEM с меткой EC PRIVATE KEY
-			pem::block_t block;
-			// Метка записи
-			block.label = "EC PRIVATE KEY";
-			// Тело записи
-			block.data = der;
-			// Текст записи PEM
-			string text;
-			// Если запись PEM составить не удалось
-			if(pem::encode(block, text) != pem::error_t::NONE){
-				// Печатаем сообщение об отказе записи
-				cout << "Записать ключ не удалось" << endl;
-				// Сообщаем об отказе команды
-				return EXIT_FAILURE;
-			}
-			// Если текст записать не удалось
-			if(!cli::writeBytes(out, reinterpret_cast <const uint8_t *> (text.data()), text.size())){
-				// Печатаем сообщение об отказе записи
-				cout << "Записать ключ не удалось" << endl;
-				// Сообщаем об отказе команды
-				return EXIT_FAILURE;
-			}
-		}
-	}
-	// Затираем пароль
-	sys::wipe(passin);
 	// Сообщаем об успешности команды
 	return EXIT_SUCCESS;
 }

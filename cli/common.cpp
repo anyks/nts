@@ -15,25 +15,25 @@
  * @brief Общие помощники консольной утилиты a-nts
  *
  * @details Разбор флагов командной строки, чтение областей байтов из файла и со
- *          стандартного ввода, запись их обратно, шестнадцатеричное представление
+ *          стандартного ввода, запись их обратно, шестнадцатеричное представление.
  *
  * @copyright Copyright © 2026
  *
  */
 
 /**
- * Стандартные модули
+ * Стандартные заголовочные файлы
  */
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <iomanip>
+#include <sstream>
 #include <iostream>
 #include <iterator>
-#include <sstream>
 
 /**
- * Подключаем заголовочные файлы проекта
+ * Подключаем заголовочный файл проекта
  */
 #include "common.hpp"
 
@@ -63,113 +63,8 @@ namespace nts {
 			 * Пространство имён модуля
 			 */
 			using namespace nts::cli;
-		}
-		/**
-		 * @brief Функция проверки наличия флага в списке параметров
-		 *
-		 * @param argc длина списка параметров
-		 * @param argv список параметров
-		 * @param name имя искомого флага
-		 * @return     признак наличия флага
-		 *
-		 */
-		bool flag(const int argc, const char * const argv[], const char * name) noexcept {
-			/**
-			 * Перебираем параметры командной строки
-			 */
-			for(int i = 1; i < argc; i++){
-				// Если очередной параметр совпадает с искомым флагом
-				if(::strcmp(argv[i], name) == 0)
-					// Сообщаем, что флаг найден
-					return true;
-			}
-			// Сообщаем, что флага нет
-			return false;
-		}
-		/**
-		 * @brief Функция получения значения флага из списка параметров
-		 *
-		 * @param argc длина списка параметров
-		 * @param argv список параметров
-		 * @param name имя искомого флага
-		 * @return     значение флага либо пустой указатель, когда флага нет
-		 *
-		 */
-		const char * value(const int argc, const char * const argv[], const char * name) noexcept {
-			/**
-			 * Перебираем параметры командной строки
-			 */
-			for(int i = 1; i < argc; i++){
-				// Если очередной параметр совпадает с искомым флагом
-				if(::strcmp(argv[i], name) == 0){
-					// Если за флагом есть значение
-					if((i + 1) < argc)
-						// Выводим значение флага
-						return argv[i + 1];
-					// Значения за флагом нет
-					return nullptr;
-				}
-			}
-			// Флага в параметрах нет
-			return nullptr;
-		}
-		/**
-		 * @brief Функция чтения файла либо стандартного ввода в область байтов
-		 *
-		 * @param path   путь к файлу, пустой для стандартного ввода
-		 * @param result место, в которое записываются прочитанные байты
-		 * @return       признак успешности чтения
-		 *
-		 */
-		bool readBytes(const char * path, vector <uint8_t> & result) noexcept {
-			// Очищаем место чтения
-			result.clear();
-			// Если имя файла задано
-			if((path != nullptr) && (path[0] != '\0')){
-				// Открываем файл на чтение в двоичном режиме
-				ifstream file(path, ios::binary);
-				// Если файл открыть не удалось
-				if(!file.is_open())
-					// Сообщаем об отказе чтения
-					return false;
-				// Читаем содержимое файла в область байтов
-				result.assign((istreambuf_iterator <char> (file)), istreambuf_iterator <char> ());
-			// Иначе читаем стандартный ввод
-			} else {
-				// Читаем содержимое стандартного ввода в область байтов
-				result.assign((istreambuf_iterator <char> (cin)), istreambuf_iterator <char> ());
-			}
-			// Сообщаем об успешности чтения
-			return true;
-		}
-		/**
-		 * @brief Функция записи области байтов в файл либо на стандартный вывод
-		 *
-		 * @param path путь к файлу, пустой для стандартного вывода
-		 * @param data записываемая область байтов
-		 * @param size размер записываемой области байтов
-		 * @return     признак успешности записи
-		 *
-		 */
-		bool writeBytes(const char * path, const uint8_t * data, const size_t size) noexcept {
-			// Если имя файла задано
-			if((path != nullptr) && (path[0] != '\0')){
-				// Открываем файл на запись в двоичном режиме
-				ofstream file(path, ios::binary);
-				// Если файл открыть не удалось
-				if(!file.is_open())
-					// Сообщаем об отказе записи
-					return false;
-				// Записываем область байтов в файл
-				file.write(reinterpret_cast <const char *> (data), static_cast <streamsize> (size));
-				// Сообщаем об успешности записи
-				return file.good();
-			}
-			// Записываем область байтов на стандартный вывод
-			cout.write(reinterpret_cast <const char *> (data), static_cast <streamsize> (size));
-			// Сообщаем об успешности записи
-			return true;
-		}
+		};
+
 		/**
 		 * @brief Функция перевода области байтов в шестнадцатеричную строку
 		 *
@@ -211,10 +106,10 @@ namespace nts {
 			 * Перебираем пары шестнадцатеричных разрядов
 			 */
 			for(size_t i = 0; i < text.size(); i += 2){
-				// Собираем байт из пары разрядов
-				char buffer[3] = {text[i], text[i + 1], '\0'};
 				// Указатель конца разбора
 				char * end = nullptr;
+				// Собираем байт из пары разрядов
+				char buffer[3] = {text[i], text[i + 1], '\0'};
 				// Переводим пару разрядов в байт
 				const unsigned long byte = ::strtoul(buffer, &end, 16);
 				// Если разбор не дошёл до конца пары
@@ -227,5 +122,110 @@ namespace nts {
 			// Сообщаем об успешности перевода
 			return true;
 		}
-	}
-}
+		/**
+		 * @brief Функция чтения файла либо стандартного ввода в область байтов
+		 *
+		 * @param path   путь к файлу, пустой для стандартного ввода
+		 * @param result место, в которое записываются прочитанные байты
+		 * @return       признак успешности чтения
+		 *
+		 */
+		bool readBytes(const char * path, vector <uint8_t> & result) noexcept {
+			// Очищаем место чтения
+			result.clear();
+			// Если имя файла задано
+			if((path != nullptr) && (path[0] != '\0')){
+				// Открываем файл на чтение в двоичном режиме
+				ifstream file(path, ios::binary);
+				// Если файл открыть не удалось
+				if(!file.is_open())
+					// Сообщаем об отказе чтения
+					return false;
+				// Читаем содержимое файла в область байтов
+				result.assign((istreambuf_iterator <char> (file)), istreambuf_iterator <char> ());
+			// Иначе читаем стандартный ввод
+			} else
+				// Читаем содержимое стандартного ввода в область байтов
+				result.assign((istreambuf_iterator <char> (cin)), istreambuf_iterator <char> ());
+			// Сообщаем об успешности чтения
+			return true;
+		}
+		/**
+		 * @brief Функция записи области байтов в файл либо на стандартный вывод
+		 *
+		 * @param path путь к файлу, пустой для стандартного вывода
+		 * @param data записываемая область байтов
+		 * @param size размер записываемой области байтов
+		 * @return     признак успешности записи
+		 *
+		 */
+		bool writeBytes(const char * path, const uint8_t * data, const size_t size) noexcept {
+			// Если имя файла задано
+			if((path != nullptr) && (path[0] != '\0')){
+				// Открываем файл на запись в двоичном режиме
+				ofstream file(path, ios::binary);
+				// Если файл открыть не удалось
+				if(!file.is_open())
+					// Сообщаем об отказе записи
+					return false;
+				// Записываем область байтов в файл
+				file.write(reinterpret_cast <const char *> (data), static_cast <streamsize> (size));
+				// Сообщаем об успешности записи
+				return file.good();
+			}
+			// Записываем область байтов на стандартный вывод
+			cout.write(reinterpret_cast <const char *> (data), static_cast <streamsize> (size));
+			// Сообщаем об успешности записи
+			return true;
+		}
+		/**
+		 * @brief Функция проверки наличия флага в списке параметров
+		 *
+		 * @param argc длина списка параметров
+		 * @param argv список параметров
+		 * @param name имя искомого флага
+		 * @return     признак наличия флага
+		 *
+		 */
+		bool flag(const int32_t argc, const char * const argv[], const char * name) noexcept {
+			/**
+			 * Перебираем параметры командной строки
+			 */
+			for(int32_t i = 1; i < argc; i++){
+				// Если очередной параметр совпадает с искомым флагом
+				if(::strcmp(argv[i], name) == 0)
+					// Сообщаем, что флаг найден
+					return true;
+			}
+			// Сообщаем, что флага нет
+			return false;
+		}
+		/**
+		 * @brief Функция получения значения флага из списка параметров
+		 *
+		 * @param argc длина списка параметров
+		 * @param argv список параметров
+		 * @param name имя искомого флага
+		 * @return     значение флага либо пустой указатель, когда флага нет
+		 *
+		 */
+		const char * value(const int32_t argc, const char * const argv[], const char * name) noexcept {
+			/**
+			 * Перебираем параметры командной строки
+			 */
+			for(int32_t i = 1; i < argc; i++){
+				// Если очередной параметр совпадает с искомым флагом
+				if(::strcmp(argv[i], name) == 0){
+					// Если за флагом есть значение
+					if((i + 1) < argc)
+						// Выводим значение флага
+						return argv[i + 1];
+					// Значения за флагом нет
+					return nullptr;
+				}
+			}
+			// Флага в параметрах нет
+			return nullptr;
+		}
+	};
+};

@@ -16,7 +16,7 @@
  *
  * @details Команды повторяют устройство openssl: genpkey, genrsa, genec, pkey, rsa и ec.
  *          Ключ вырабатывается примитивами подписи, записывается и разбирается кодеком
- *          keys в обёртку PEM байт в байт с openssl
+ *          keys в обёртку PEM байт в байт с openssl.
  *
  * @copyright Copyright © 2026
  *
@@ -25,12 +25,12 @@
 #pragma once
 
 /**
- * Стандартные модули
+ * Стандартный заголовочный файл
  */
 #include <cstdint>
 
 /**
- * Подключаем заголовочные файлы проекта
+ * Подключаем заголовочный файл проекта
  */
 #include "sys/global.hpp"
 
@@ -43,32 +43,14 @@ namespace nts {
 	 */
 	namespace cli {
 		/**
-		 * @brief Функция универсальной выработки ключа
+		 * @brief Функция действий над ключом RSA
 		 *
 		 * @param argc длина списка параметров
 		 * @param argv список параметров
 		 * @return     код выхода из команды
 		 *
 		 */
-		int genpkey(const int argc, const char * const argv[]) noexcept;
-		/**
-		 * @brief Функция выработки ключа RSA
-		 *
-		 * @param argc длина списка параметров
-		 * @param argv список параметров
-		 * @return     код выхода из команды
-		 *
-		 */
-		int genrsa(const int argc, const char * const argv[]) noexcept;
-		/**
-		 * @brief Функция выработки ключа EC
-		 *
-		 * @param argc длина списка параметров
-		 * @param argv список параметров
-		 * @return     код выхода из команды
-		 *
-		 */
-		int genec(const int argc, const char * const argv[]) noexcept;
+		int32_t rsa(const int32_t argc, const char * const argv[]) noexcept;
 		/**
 		 * @brief Функция действий над ключом произвольного вида
 		 *
@@ -77,16 +59,16 @@ namespace nts {
 		 * @return     код выхода из команды
 		 *
 		 */
-		int pkey(const int argc, const char * const argv[]) noexcept;
+		int32_t pkey(const int32_t argc, const char * const argv[]) noexcept;
 		/**
-		 * @brief Функция действий над ключом RSA
+		 * @brief Функция выработки ключа EC
 		 *
 		 * @param argc длина списка параметров
 		 * @param argv список параметров
 		 * @return     код выхода из команды
 		 *
 		 */
-		int rsa(const int argc, const char * const argv[]) noexcept;
+		int32_t genec(const int32_t argc, const char * const argv[]) noexcept;
 		/**
 		 * @brief Функция действий над ключом EC
 		 *
@@ -95,6 +77,24 @@ namespace nts {
 		 * @return     код выхода из команды
 		 *
 		 */
-		int ecKey(const int argc, const char * const argv[]) noexcept;
-	}
-}
+		int32_t ecKey(const int32_t argc, const char * const argv[]) noexcept;
+		/**
+		 * @brief Функция выработки ключа RSA
+		 *
+		 * @param argc длина списка параметров
+		 * @param argv список параметров
+		 * @return     код выхода из команды
+		 *
+		 */
+		int32_t genrsa(const int32_t argc, const char * const argv[]) noexcept;
+		/**
+		 * @brief Функция универсальной выработки ключа
+		 *
+		 * @param argc длина списка параметров
+		 * @param argv список параметров
+		 * @return     код выхода из команды
+		 *
+		 */
+		int32_t genpkey(const int32_t argc, const char * const argv[]) noexcept;
+	};
+};

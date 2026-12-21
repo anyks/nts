@@ -16,7 +16,7 @@
  *
  * @details Команда повторяет устройство openssl enc: имя шифра, флаги зашифрования
  *          либо расшифрования, ключ и синхропосылка шестнадцатерично либо вывод ключа
- *          из пароля
+ *          из пароля.
  *
  * @copyright Copyright © 2026
  *
@@ -25,12 +25,12 @@
 #pragma once
 
 /**
- * Стандартные модули
+ * Стандартный заголовочны файл
  */
 #include <cstdint>
 
 /**
- * Подключаем заголовочные файлы проекта
+ * Подключаем заголовочный файл проекта
  */
 #include "sys/global.hpp"
 
@@ -50,6 +50,6 @@ namespace nts {
 		 * @return     код выхода из команды
 		 *
 		 */
-		int enc(const int argc, const char * const argv[]) noexcept;
-	}
-}
+		int32_t enc(const int32_t argc, const char * const argv[]) noexcept;
+	};
+};

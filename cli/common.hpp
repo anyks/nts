@@ -17,7 +17,7 @@
  *
  * @details Утилита повторяет устройство командной строки OpenSSL: одиночные флаги
  *          вида -in, -out, -hex, а данные принимаются из файла либо со стандартного
- *          ввода, когда имя файла не задано
+ *          ввода, когда имя файла не задано.
  *
  * @copyright Copyright © 2026
  *
@@ -26,14 +26,14 @@
 #pragma once
 
 /**
- * Стандартные модули
+ * Стандартные заголовочные файлы
  */
 #include <string>
 #include <vector>
 #include <cstdint>
 
 /**
- * Подключаем заголовочные файлы проекта
+ * Подключаем заголовочный файл проекта
  */
 #include "sys/global.hpp"
 
@@ -42,29 +42,32 @@
  */
 namespace nts {
 	/**
+	 * Используем стандартное пространство имён
+	 */
+	using namespace std;
+
+	/**
 	 * Пространство имён помощников консольной утилиты
 	 */
 	namespace cli {
 		/**
-		 * @brief Функция проверки наличия флага в списке параметров
+		 * @brief Функция перевода области байтов в шестнадцатеричную строку
 		 *
-		 * @param argc длина списка параметров
-		 * @param argv список параметров
-		 * @param name имя искомого флага
-		 * @return     признак наличия флага
+		 * @param data переводимая область байтов
+		 * @param size размер переводимой области байтов
+		 * @return     шестнадцатеричная строка области байтов
 		 *
 		 */
-		bool flag(const int argc, const char * const argv[], const char * name) noexcept;
+		string hex(const uint8_t * data, const size_t size) noexcept;
 		/**
-		 * @brief Функция получения значения флага из списка параметров
+		 * @brief Функция перевода шестнадцатеричной строки в область байтов
 		 *
-		 * @param argc длина списка параметров
-		 * @param argv список параметров
-		 * @param name имя искомого флага
-		 * @return     значение флага либо пустой указатель, когда флага нет
+		 * @param text   переводимая шестнадцатеричная строка
+		 * @param result место, в которое записываются байты
+		 * @return       признак успешности перевода
 		 *
 		 */
-		const char * value(const int argc, const char * const argv[], const char * name) noexcept;
+		bool unhex(const string & text, vector <uint8_t> & result) noexcept;
 		/**
 		 * @brief Функция чтения файла либо стандартного ввода в область байтов
 		 *
@@ -73,7 +76,7 @@ namespace nts {
 		 * @return       признак успешности чтения
 		 *
 		 */
-		bool readBytes(const char * path, std::vector <uint8_t> & result) noexcept;
+		bool readBytes(const char * path, vector <uint8_t> & result) noexcept;
 		/**
 		 * @brief Функция записи области байтов в файл либо на стандартный вывод
 		 *
@@ -85,22 +88,24 @@ namespace nts {
 		 */
 		bool writeBytes(const char * path, const uint8_t * data, const size_t size) noexcept;
 		/**
-		 * @brief Функция перевода области байтов в шестнадцатеричную строку
+		 * @brief Функция проверки наличия флага в списке параметров
 		 *
-		 * @param data переводимая область байтов
-		 * @param size размер переводимой области байтов
-		 * @return     шестнадцатеричная строка области байтов
+		 * @param argc длина списка параметров
+		 * @param argv список параметров
+		 * @param name имя искомого флага
+		 * @return     признак наличия флага
 		 *
 		 */
-		std::string hex(const uint8_t * data, const size_t size) noexcept;
+		bool flag(const int32_t argc, const char * const argv[], const char * name) noexcept;
 		/**
-		 * @brief Функция перевода шестнадцатеричной строки в область байтов
+		 * @brief Функция получения значения флага из списка параметров
 		 *
-		 * @param text   переводимая шестнадцатеричная строка
-		 * @param result место, в которое записываются байты
-		 * @return       признак успешности перевода
+		 * @param argc длина списка параметров
+		 * @param argv список параметров
+		 * @param name имя искомого флага
+		 * @return     значение флага либо пустой указатель, когда флага нет
 		 *
 		 */
-		bool unhex(const std::string & text, std::vector <uint8_t> & result) noexcept;
-	}
-}
+		const char * value(const int32_t argc, const char * const argv[], const char * name) noexcept;
+	};
+};

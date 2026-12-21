@@ -18,7 +18,7 @@
  * @details Команды повторяют устройство openssl: s_client подключается к узлу по имени
  *          и порту, ведёт рукопожатие и ретранслирует данные между стандартным вводом
  *          и связью; s_server принимает соединение на порту, предъявляет подлинность
- *          сертификатом и ретранслирует данные между связью и стандартным вводом
+ *          сертификатом и ретранслирует данные между связью и стандартным вводом.
  *
  * @copyright Copyright © 2026
  *
@@ -27,12 +27,12 @@
 #pragma once
 
 /**
- * Стандартные модули
+ * Стандартный заголовочный файл
  */
 #include <cstdint>
 
 /**
- * Подключаем заголовочные файлы проекта
+ * Подключаем заголовочный файл проекта
  */
 #include "sys/global.hpp"
 
@@ -52,7 +52,7 @@ namespace nts {
 		 * @return     код выхода из команды
 		 *
 		 */
-		int sClient(const int argc, const char * const argv[]) noexcept;
+		int32_t sClient(const int32_t argc, const char * const argv[]) noexcept;
 		/**
 		 * @brief Функция ведения связи со стороны сервера
 		 *
@@ -61,6 +61,6 @@ namespace nts {
 		 * @return     код выхода из команды
 		 *
 		 */
-		int sServer(const int argc, const char * const argv[]) noexcept;
-	}
-}
+		int32_t sServer(const int32_t argc, const char * const argv[]) noexcept;
+	};
+};
