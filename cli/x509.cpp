@@ -1125,6 +1125,17 @@ int32_t nts::cli::x509(const int32_t argc, const char * const argv[]) noexcept {
 	const bool text = cli::flag(argc, argv, "-text");
 	// Признак отказа от вывода записи
 	const bool noout = cli::flag(argc, argv, "-noout");
+	// Вид записи вывода: PEM по умолчанию, DER по флагу
+	const char * outform = cli::value(argc, argv, "-outform");
+	// Признак вывода записи в кодировке DER
+	const bool derOut = ((outform != nullptr) && (::strcmp(outform, "DER") == 0));
+	// Если вид вывода задан неверно
+	if((outform != nullptr) && (outform[0] != '\0') && !derOut && (::strcmp(outform, "PEM") != 0)){
+		// Печатаем подсказку команды
+		cout << "usage: a-nts x509 -in certificate [-text] [-noout] [-outform DER|PEM]" << endl;
+		// Сообщаем об отказе команды
+		return EXIT_FAILURE;
+	}
 	// Имя файла ввода
 	const char * in = cli::value(argc, argv, "-in");
 	// Имя файла вывода
@@ -1260,8 +1271,17 @@ int32_t nts::cli::x509(const int32_t argc, const char * const argv[]) noexcept {
 			// Сообщаем об отказе команды
 			return EXIT_FAILURE;
 		}
-		// Если сертификат записать не удалось
-		if(!::__nts_write_record__(out, "CERTIFICATE", issued)){
+		// Если запрошен вывод в кодировке DER
+		if(derOut){
+			// Если тело сертификата записать не удалось
+			if(!cli::writeBytes(out, issued.data(), issued.size())){
+				// Печатаем сообщение об отказе записи
+				cout << "Failed to write the certificate" << endl;
+				// Сообщаем об отказе команды
+				return EXIT_FAILURE;
+			}
+		// Иначе выводим обёртку PEM
+		} else if(!::__nts_write_record__(out, "CERTIFICATE", issued)) {
 			// Печатаем сообщение об отказе записи
 			cout << "Failed to write the certificate" << endl;
 			// Сообщаем об отказе команды
@@ -1281,7 +1301,7 @@ int32_t nts::cli::x509(const int32_t argc, const char * const argv[]) noexcept {
 		// Если ввод не задан
 		if((in == nullptr) || (in[0] == '\0')){
 			// Печатаем подсказку команды
-			cout << "usage: a-nts x509 -in certificate [-text] [-noout]" << endl;
+			cout << "usage: a-nts x509 -in certificate [-text] [-noout] [-outform DER|PEM]" << endl;
 			// Сообщаем об отказе команды
 			return EXIT_FAILURE;
 		}
@@ -1307,14 +1327,26 @@ int32_t nts::cli::x509(const int32_t argc, const char * const argv[]) noexcept {
 		if(text)
 			// Выводим сертификат текстом
 			::__nts_print_certificate__(certificate);
-		// Если вывод записи не запрещён и вывод задан
-		if(!noout && (out != nullptr) && (out[0] != '\0')){
-			// Если сертификат записать не удалось
-			if(!::__nts_write_record__(out, "CERTIFICATE", der)){
-				// Печатаем сообщение об отказе записи
-				cout << "Failed to write the certificate" << endl;
-				// Сообщаем об отказе команды
-				return EXIT_FAILURE;
+		// Если вывод записи не запрещён
+		if(!noout){
+			// Если запрошен вывод в кодировке DER
+			if(derOut){
+				// Если тело сертификата записать не удалось
+				if(!cli::writeBytes(out, der.data(), der.size())){
+					// Печатаем сообщение об отказе записи
+					cout << "Failed to write the certificate" << endl;
+					// Сообщаем об отказе команды
+					return EXIT_FAILURE;
+				}
+			// Иначе вывод задан файлом: пишем обёртку PEM
+			} else if((out != nullptr) && (out[0] != '\0')) {
+				// Если сертификат записать не удалось
+				if(!::__nts_write_record__(out, "CERTIFICATE", der)){
+					// Печатаем сообщение об отказе записи
+					cout << "Failed to write the certificate" << endl;
+					// Сообщаем об отказе команды
+					return EXIT_FAILURE;
+				}
 			}
 		}
 	}

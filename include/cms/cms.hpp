@@ -1144,6 +1144,46 @@ namespace nts {
 		__NTS_SHARED_EXPORT__ error_t sign(const vector <view_t> & certificates, const view_t & issuer, const view_t & serial, const view_t & content, const keys::signer_t & signer, const digest::hash_t hash, vector <uint8_t> & result) noexcept;
 		/**
 		 * \~russian
+		 * @brief Функция сборки подписанного сообщения с заданным видом содержимого
+		 *
+		 * @details Собирается SignedData с подписанными атрибутами contentType и
+		 *          messageDigest по разделу 11 RFC 5652: опознаватель вида содержимого
+		 *          атрибута contentType и поля eContentType равен поданному, подпись
+		 *          ставится под записью атрибутов. Содержимое вкладывается в запись.
+		 *
+		 * @param certificates набор записей сертификатов (первый — сертификат подписывающего)
+		 * @param issuer       просмотр записи имени издателя сертификата подписывающего
+		 * @param serial       просмотр порядкового номера сертификата подписывающего
+		 * @param content      подписываемое содержимое
+		 * @param contentType  опознаватель вида содержимого, например id-ct-TSTInfo
+		 * @param signer       подготовленный секретный ключ подписи
+		 * @param hash         алгоритм хеша содержимого (для RSA и ECDSA; не рассматривается у Ed25519 и ML-DSA)
+		 * @param result       место, в которое помещается запись ContentInfo
+		 * @return             отказ сборки
+		 *
+		 * \~english
+		 * @brief Function of building a signed message with a given kind of the content
+		 *
+		 * @details A SignedData with the signed attributes contentType and
+		 *          messageDigest according to the section 11 of RFC 5652 is built: the identifier of the kind
+		 *          of the content of the attribute contentType and of the field eContentType equals the given one,
+		 *          the signature is put over the encoding of the attributes. The content is embedded into the record.
+		 *
+		 * @param certificates the set of the certificate records (the first one is of the signer)
+		 * @param issuer       the view of the issuer name encoding of the certificate of the signer
+		 * @param serial       the view of the serial number of the certificate of the signer
+		 * @param content      the content being signed
+		 * @param contentType  the identifier of the kind of the content, for example id-ct-TSTInfo
+		 * @param signer       the prepared secret key of the signature
+		 * @param hash         the hash algorithm of the content (for RSA and ECDSA; not considered at Ed25519 and ML-DSA)
+		 * @param result       the place the ContentInfo record is put into
+		 * @return             the failure of the building
+		 *
+		 * \~
+		 */
+		__NTS_SHARED_EXPORT__ error_t sign(const vector <view_t> & certificates, const view_t & issuer, const view_t & serial, const view_t & content, const char * contentType, const keys::signer_t & signer, const digest::hash_t hash, vector <uint8_t> & result) noexcept;
+		/**
+		 * \~russian
 		 * @brief Функция проверки подписи подписанного сообщения
 		 *
 		 * @param signed_ разобранное подписанное сообщение

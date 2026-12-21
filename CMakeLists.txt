@@ -1877,6 +1877,7 @@ if (${CMAKE_BUILD_APP})
         "${CMAKE_CURRENT_SOURCE_DIR}/cli/keys.cpp"
         "${CMAKE_CURRENT_SOURCE_DIR}/cli/x509.cpp"
         "${CMAKE_CURRENT_SOURCE_DIR}/cli/tls.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/cli/ts.cpp"
     )
     # Подключаем библиотеку к приложению утилиты
     target_link_libraries(a-nts ${NTS_LIB_NAME})

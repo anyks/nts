@@ -651,7 +651,7 @@ namespace {
 	 * @return      название набора шифрования
 	 *
 	 */
-	static constexpr const char * __nts_suite_name__(const protect::suite_t suite) noexcept {
+	static __NTS_INLINE__ const char * __nts_suite_name__(const protect::suite_t suite) noexcept {
 		/**
 		 * Подбираем название по значению набора
 		 */

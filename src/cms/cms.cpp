@@ -2098,15 +2098,16 @@ nts::cms::content_t nts::cms::content(const view_t & data) noexcept {
  * @param issuer       просмотр записи имени издателя сертификата подписывающего
  * @param serial       просмотр порядкового номера сертификата подписывающего
  * @param content      подписываемое содержимое
+ * @param contentType  опознаватель вида содержимого, например id-ct-TSTInfo
  * @param signer       подготовленный секретный ключ подписи
  * @param hash         алгоритм хеша содержимого (для RSA и ECDSA; не рассматривается у Ed25519 и ML-DSA)
  * @param result       место, в которое помещается запись ContentInfo
  * @return             отказ сборки
  *
  */
-nts::cms::error_t nts::cms::sign(const vector <view_t> & certificates, const view_t & issuer, const view_t & serial, const view_t & content, const keys::signer_t & signer, const digest::hash_t hash, vector <uint8_t> & result) noexcept {
+nts::cms::error_t nts::cms::sign(const vector <view_t> & certificates, const view_t & issuer, const view_t & serial, const view_t & content, const char * contentType, const keys::signer_t & signer, const digest::hash_t hash, vector <uint8_t> & result) noexcept {
 	// Если содержимое либо опознавание подписывающего не установлены
-	if((content.data == nullptr) || (issuer.data == nullptr) || (issuer.size == 0) || (serial.data == nullptr) || (serial.size == 0))
+	if((content.data == nullptr) || (contentType == nullptr) || (issuer.data == nullptr) || (issuer.size == 0) || (serial.data == nullptr) || (serial.size == 0))
 		// Выводим отказ пустых данных
 		return error_t::EMPTY;
 	// Если ключ не подготовлен
@@ -2155,8 +2156,8 @@ nts::cms::error_t nts::cms::sign(const vector <view_t> & certificates, const vie
 		if(!attributes.open(asn1::tag_t::SET))
 			// Выводим отказ сборки
 			return error_t::MEMORY;
-		// Записываем вид содержимого id-data
-		if(!attributes.oid(OID_DATA))
+		// Записываем поданный вид содержимого
+		if(!attributes.oid(contentType))
 			// Выводим отказ сборки
 			return error_t::MEMORY;
 		// Закрываем набор значений и атрибут
@@ -2323,8 +2324,8 @@ nts::cms::error_t nts::cms::sign(const vector <view_t> & certificates, const vie
 		if(!signedData.open(asn1::tag_t::SEQUENCE))
 			// Выводим отказ сборки
 			return error_t::MEMORY;
-		// Записываем вид содержимого id-data
-		if(!signedData.oid(OID_DATA))
+		// Записываем поданный вид содержимого
+		if(!signedData.oid(contentType))
 			// Выводим отказ сборки
 			return error_t::MEMORY;
 		// Открываем содержимое меткой [0]
@@ -2422,6 +2423,23 @@ nts::cms::error_t nts::cms::sign(const vector <view_t> & certificates, const vie
 	}
 	// Выводим успешность сборки
 	return error_t::NONE;
+}
+/**
+ * @brief Функция сборки подписанного сообщения с содержимым id-data
+ *
+ * @param certificates набор записей сертификатов (первый — сертификат подписывающего)
+ * @param issuer       просмотр записи имени издателя сертификата подписывающего
+ * @param serial       просмотр порядкового номера сертификата подписывающего
+ * @param content      подписываемое содержимое
+ * @param signer       подготовленный секретный ключ подписи
+ * @param hash         алгоритм хеша содержимого (для RSA и ECDSA; не рассматривается у Ed25519 и ML-DSA)
+ * @param result       место, в которое помещается запись ContentInfo
+ * @return             отказ сборки
+ *
+ */
+nts::cms::error_t nts::cms::sign(const vector <view_t> & certificates, const view_t & issuer, const view_t & serial, const view_t & content, const keys::signer_t & signer, const digest::hash_t hash, vector <uint8_t> & result) noexcept {
+	// Вид содержимого id-data по разделу 4 RFC 5652
+	return nts::cms::sign(certificates, issuer, serial, content, OID_DATA, signer, hash, result);
 }
 /**
  * @brief Функция проверки подписи подписанного сообщения

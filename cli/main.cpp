@@ -33,6 +33,7 @@
  * Подключаем заголовочные файлы проекта
  */
 #include "common.hpp"
+#include "ts.hpp"
 #include "enc.hpp"
 #include "tls.hpp"
 #include "keys.hpp"
@@ -73,7 +74,7 @@ namespace {
 		// Печатаем назначение утилиты
 		cout << "usage: a-nts command [flags] [parameters]" << endl;
 		// Печатаем список подкоманд
-		cout << "commands: version, rand, base64, dgst, enc, genpkey, genrsa, genec, pkey, rsa, ec, req, x509, ca, crl, pkcs12, s_client, s_server" << endl;
+		cout << "commands: version, rand, base64, dgst, enc, genpkey, genrsa, genec, pkey, rsa, ec, req, x509, ca, crl, pkcs12, ts, s_client, s_server" << endl;
 	}
 	/**
 	 * @brief Функция печати издания библиотеки
@@ -554,6 +555,10 @@ int32_t main(const int32_t argc, const char * const argv[]) noexcept {
 	if(::strcmp(argv[1], "pkcs12") == 0)
 		// Преобразуем контейнер PKCS #12
 		return cli::pkcs12(argc, argv);
+	// Если запрошен выпуск ответа сервиса меток времени
+	if(::strcmp(argv[1], "ts") == 0)
+		// Выпускаем ответ сервиса меток времени
+		return cli::tsReply(argc, argv);
 	// Если запрошена связь со стороны клиента
 	if(::strcmp(argv[1], "s_client") == 0)
 		// Ведём связь со стороны клиента
