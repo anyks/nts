@@ -41,12 +41,14 @@
 	 */
 	#include <ws2tcpip.h>
 /**
- * Иначе подключаем сетевой заголовок POSIX
+ * Иначе подключаем сетевые заголовки POSIX
  */
 #else
 	/**
-	 * Системный заголовочный файл
+	 * Системные заголовочные файлы: на BSD до arpa/inet.h нужны сокеты и адреса
 	 */
+	#include <sys/socket.h>
+	#include <netinet/in.h>
 	#include <arpa/inet.h>
 #endif
 

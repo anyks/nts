@@ -1881,6 +1881,16 @@ if (${CMAKE_BUILD_APP})
     )
     # Подключаем библиотеку к приложению утилиты
     target_link_libraries(a-nts ${NTS_LIB_NAME})
+    # Если сборка ведётся под Windows
+    if (WIN32)
+        # Оснастка связи утилиты ведёт сокеты Winsock: их библиотека идёт следом
+        target_link_libraries(a-nts ws2_32)
+    endif (WIN32)
+    # Если сборка ведётся под SunOS
+    if (CMAKE_SYSTEM_NAME STREQUAL "SunOS")
+        # Сокеты и разрешение имён системы живут в отдельных библиотеках
+        target_link_libraries(a-nts socket nsl)
+    endif ()
     # Подключаем каталог общих заголовочных файлов утилиты
     target_include_directories(a-nts PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/cli")
     # Выполняем установку консольной утилиты

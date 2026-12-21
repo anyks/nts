@@ -306,9 +306,9 @@ namespace {
 		 */
 		#if defined(_WIN32)
 			// Переводим стандартный ввод в двоичный вид
-			[[maybe_unused]] auto result = ::_setmode(::_fileno(stdin), _O_BINARY);
+			[[maybe_unused]] auto inputMode = ::_setmode(::_fileno(stdin), _O_BINARY);
 			// Переводим стандартный вывод в двоичный вид
-			[[maybe_unused]] auto result = ::_setmode(::_fileno(stdout), _O_BINARY);
+			[[maybe_unused]] auto outputMode = ::_setmode(::_fileno(stdout), _O_BINARY);
 		#endif
 	}
 	/**

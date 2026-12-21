@@ -116,7 +116,7 @@ namespace {
 	 * @brief Функция печати подсказки команды
 	 *
 	 */
-	static __NTS_INLINE__ static void __nts_usage__() noexcept {
+	static __NTS_INLINE__ void __nts_usage__() noexcept {
 		// Печатаем подсказку команды
 		cout << "usage: a-nts ts -reply -queryfile request -signer cert -inkey key -policy OID [-out file] [-digests list] [-signer_digest hash] [-accuracy secs[:millis[:micros]]] [-ordering yes|no] [-tsa_name yes|no] [-certs chain] [-passin password]" << endl;
 	}
