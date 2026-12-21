@@ -372,7 +372,7 @@ TEST(X509Test, Ragged) {
 	// Собираем запись сертификата
 	build(writer, defect_t());
 	// Проверяем успешность сборки записи сертификата
-	ASSERT_EQ(writer.err(), asn1::error_t::NONE);
+	ASSERT_EQ(writer.error(), asn1::error_t::NONE);
 	// Получаем собранную запись сертификата
 	const view_t whole = writer.data();
 	// Переносим собранную запись сертификата
@@ -442,7 +442,7 @@ TEST(X509Test, Extractors) {
 	// Закрываем последовательность назначений ключа
 	purposed.close();
 	// Проверяем успешность сборки записи назначений ключа
-	ASSERT_EQ(purposed.err(), asn1::error_t::NONE);
+	ASSERT_EQ(purposed.error(), asn1::error_t::NONE);
 	// Составляемое расширение расширенного назначения ключа
 	x509::extension_t extension;
 	// Устанавливаем опознаватель расширения назначения ключа
@@ -466,7 +466,7 @@ TEST(X509Test, Extractors) {
 	// Записываем опознаватель ключа стороны
 	subjected.octets(view_t(named, sizeof(named)));
 	// Проверяем успешность сборки записи опознавателя ключа стороны
-	ASSERT_EQ(subjected.err(), asn1::error_t::NONE);
+	ASSERT_EQ(subjected.error(), asn1::error_t::NONE);
 	// Устанавливаем опознаватель расширения опознавателя ключа стороны
 	extension.oid = "2.5.29.14";
 	// Устанавливаем тело расширения опознавателя ключа стороны
@@ -491,7 +491,7 @@ TEST(X509Test, Extractors) {
 	// Закрываем последовательность опознавателя ключа издателя
 	authorized.close();
 	// Проверяем успешность сборки записи опознавателя ключа издателя
-	ASSERT_EQ(authorized.err(), asn1::error_t::NONE);
+	ASSERT_EQ(authorized.error(), asn1::error_t::NONE);
 	// Устанавливаем опознаватель расширения опознавателя ключа издателя
 	extension.oid = "2.5.29.35";
 	// Устанавливаем тело расширения опознавателя ключа издателя
@@ -515,7 +515,7 @@ TEST(X509Test, Extractors) {
 	// Закрываем последовательность основных ограничений
 	limited.close();
 	// Проверяем успешность сборки записи основных ограничений
-	ASSERT_EQ(limited.err(), asn1::error_t::NONE);
+	ASSERT_EQ(limited.error(), asn1::error_t::NONE);
 	// Устанавливаем опознаватель расширения основных ограничений
 	extension.oid = "2.5.29.19";
 	// Устанавливаем тело расширения основных ограничений
@@ -542,7 +542,7 @@ TEST(X509Test, Certificate) {
 	// Собираем запись сертификата
 	build(writer, defect_t());
 	// Проверяем успешность сборки записи сертификата
-	ASSERT_EQ(writer.err(), asn1::error_t::NONE);
+	ASSERT_EQ(writer.error(), asn1::error_t::NONE);
 	// Создаём объект сертификата
 	x509::certificate_t certificate;
 	// Разбираем запись сертификата
@@ -610,7 +610,7 @@ TEST(X509Test, Recognized) {
 	// Собираем запись сертификата: единственное критичное расширение - основные ограничения
 	build(writer, defect_t());
 	// Проверяем успешность сборки записи сертификата
-	ASSERT_EQ(writer.err(), asn1::error_t::NONE);
+	ASSERT_EQ(writer.error(), asn1::error_t::NONE);
 	// Создаём объект сертификата
 	x509::certificate_t certificate;
 	// Разбираем запись сертификата
@@ -680,7 +680,7 @@ TEST(X509Test, Recognized) {
 	// Закрываем запись сертификата
 	alien.close();
 	// Проверяем успешность сборки записи сертификата
-	ASSERT_EQ(alien.err(), asn1::error_t::NONE);
+	ASSERT_EQ(alien.error(), asn1::error_t::NONE);
 	// Создаём объект сертификата с неведомым критичным расширением
 	x509::certificate_t unknown;
 	// Разбираем запись сертификата
@@ -733,7 +733,7 @@ TEST(X509Test, Strict) {
 		// Собираем запись сертификата
 		build(writer, defects[i]);
 		// Проверяем успешность сборки записи сертификата
-		ASSERT_EQ(writer.err(), asn1::error_t::NONE) << "изъян " << i;
+		ASSERT_EQ(writer.error(), asn1::error_t::NONE) << "изъян " << i;
 		// Создаём объект сертификата
 		x509::certificate_t certificate;
 		// Проверяем отказ разбора записи сертификата
@@ -1037,7 +1037,7 @@ TEST(X509Test, Unstructured) {
 	// Собираем запись сертификата
 	build(writer, defect_t());
 	// Проверяем успешность сборки записи сертификата
-	ASSERT_EQ(writer.err(), asn1::error_t::NONE);
+	ASSERT_EQ(writer.error(), asn1::error_t::NONE);
 	// Извлекаем собранную запись сертификата
 	const view_t sound = writer.data();
 	// Копия записи сертификата, в которой портится форма последовательности
@@ -1137,7 +1137,7 @@ TEST(X509Test, Overfilled) {
 	// Собираем запись сертификата с лишним полем издания
 	build(first, crowded);
 	// Проверяем успешность сборки записи сертификата
-	ASSERT_EQ(first.err(), asn1::error_t::NONE);
+	ASSERT_EQ(first.error(), asn1::error_t::NONE);
 	// Создаём объект сертификата
 	x509::certificate_t certificate;
 	/**
@@ -1154,7 +1154,7 @@ TEST(X509Test, Overfilled) {
 	// Собираем запись сертификата с составным содержимым расширения
 	build(second, enclosed);
 	// Проверяем успешность сборки записи сертификата
-	ASSERT_EQ(second.err(), asn1::error_t::NONE);
+	ASSERT_EQ(second.error(), asn1::error_t::NONE);
 	/**
 	 * Содержимое расширения записывается ПРОСТОЙ строкой байтов: составная её форма
 	 * это средство кодировки BER, которой кодировка DER не знает
@@ -1169,7 +1169,7 @@ TEST(X509Test, Overfilled) {
 	// Собираем запись сертификата с границей срока не меткой времени
 	build(third, untimed);
 	// Проверяем успешность сборки записи сертификата
-	ASSERT_EQ(third.err(), asn1::error_t::NONE);
+	ASSERT_EQ(third.error(), asn1::error_t::NONE);
 	/**
 	 * Раздел 4.1.2.5 RFC 5280 отводит границам срока действия ДВЕ метки времени, и
 	 * всякая иная метка универсального класса отвергается ими обеими сразу
@@ -1184,7 +1184,7 @@ TEST(X509Test, Overfilled) {
 	// Собираем запись сертификата с содержимым расширения целым числом
 	build(fourth, numeric);
 	// Проверяем успешность сборки записи сертификата
-	ASSERT_EQ(fourth.err(), asn1::error_t::NONE);
+	ASSERT_EQ(fourth.error(), asn1::error_t::NONE);
 	/**
 	 * Содержимое расширения записывается СТРОКОЙ БАЙТОВ: класс, вид метки и её номер
 	 * сверяются РАЗНЫМИ половинами заслона, и метка целого числа трогает ту из них,
@@ -1200,7 +1200,7 @@ TEST(X509Test, Overfilled) {
 	// Собираем запись сертификата с чужеродным полем основных ограничений
 	build(fifth, foreign);
 	// Проверяем успешность сборки записи сертификата
-	ASSERT_EQ(fifth.err(), asn1::error_t::NONE);
+	ASSERT_EQ(fifth.error(), asn1::error_t::NONE);
 	// Разбираем сертификат с чужеродным полем основных ограничений
 	ASSERT_EQ(certificate.parse(fifth.data()), x509::error_t::NONE);
 	// Разыскиваем расширение основных ограничений сертификата
@@ -1275,7 +1275,7 @@ TEST(X509Test, Recast) {
 	// Собираем запись сертификата
 	build(writer, defect_t());
 	// Проверяем успешность сборки записи сертификата
-	ASSERT_EQ(writer.err(), asn1::error_t::NONE);
+	ASSERT_EQ(writer.error(), asn1::error_t::NONE);
 	// Получаем собранную запись сертификата
 	const view_t whole = writer.data();
 	// Переносим собранную запись сертификата
@@ -1373,13 +1373,13 @@ TEST(X509Test, Peripheral) {
 		// Собираем запись сертификата с очередным изъяном
 		build(writer, defects[i]);
 		// Проверяем успешность сборки записи сертификата
-		ASSERT_EQ(writer.err(), asn1::error_t::NONE) << "изъян " << i;
+		ASSERT_EQ(writer.error(), asn1::error_t::NONE) << "изъян " << i;
 		// Объект разбираемого сертификата
 		x509::certificate_t certificate;
 		// Проверяем итог разбора записи с очередным изъяном
 		ASSERT_EQ(certificate.parse(writer.data()), errors[i]) << "изъян " << i;
 		// Проверяем, что причина отказа хранится сертификатом
-		ASSERT_EQ(certificate.err(), errors[i]) << "изъян " << i;
+		ASSERT_EQ(certificate.error(), errors[i]) << "изъян " << i;
 	}
 	/**
 	 * Байты за концом внешней последовательности сертификата - отказ устройства
@@ -1672,7 +1672,7 @@ TEST(X509Test, Starved) {
 	// Собираем запись сертификата
 	build(writer, defect_t());
 	// Проверяем успешность сборки записи сертификата
-	ASSERT_EQ(writer.err(), asn1::error_t::NONE);
+	ASSERT_EQ(writer.error(), asn1::error_t::NONE);
 	// Признак того, что нехватка памяти при разборе хоть раз объявлена отказом
 	bool starved = false;
 	/**
@@ -1692,7 +1692,7 @@ TEST(X509Test, Starved) {
 		// Проверяем, что разбор ответил успехом либо отказом памяти
 		ASSERT_TRUE((outcome == x509::error_t::NONE) || (outcome == x509::error_t::MEMORY)) << "запас " << budget;
 		// Проверяем, что запомненная причина отказа совпадает с отвеченной
-		ASSERT_EQ(certificate.err(), outcome) << "запас " << budget;
+		ASSERT_EQ(certificate.error(), outcome) << "запас " << budget;
 		// Запоминаем объявленный отказ памяти
 		starved = (starved || (outcome == x509::error_t::MEMORY));
 	}
@@ -1747,7 +1747,7 @@ TEST(X509Test, Starved) {
 	// Закрываем последовательность дополнительных имён
 	named.close();
 	// Проверяем успешность сборки записи дополнительных имён
-	ASSERT_EQ(named.err(), asn1::error_t::NONE);
+	ASSERT_EQ(named.error(), asn1::error_t::NONE);
 	// Составляемое расширение дополнительных имён
 	x509::extension_t extension;
 	// Устанавливаем опознаватель расширения дополнительных имён
@@ -1848,7 +1848,7 @@ static bool pssParams(asn1::writer_t & writer, const string & hash, const int64_
 	// Закрываем обёртку настроек
 	writer.close();
 	// Выводим успешность записи
-	return (writer.err() == asn1::error_t::NONE);
+	return (writer.error() == asn1::error_t::NONE);
 }
 
 /**
@@ -1931,7 +1931,7 @@ TEST(X509Test, ConstraintsBranches) {
 		// Закрываем последовательность основных ограничений
 		writer.close();
 		// Проверяем успешность сборки записи
-		ASSERT_EQ(writer.err(), asn1::error_t::NONE);
+		ASSERT_EQ(writer.error(), asn1::error_t::NONE);
 		// Устанавливаем тело расширения
 		extension.value = writer.data();
 		// Извлекаем основные ограничения
@@ -1952,7 +1952,7 @@ TEST(X509Test, ConstraintsBranches) {
 		// Закрываем последовательность основных ограничений
 		writer.close();
 		// Проверяем успешность сборки записи
-		ASSERT_EQ(writer.err(), asn1::error_t::NONE);
+		ASSERT_EQ(writer.error(), asn1::error_t::NONE);
 		// Устанавливаем тело расширения
 		extension.value = writer.data();
 		// Извлекаем основные ограничения
@@ -1969,7 +1969,7 @@ TEST(X509Test, ConstraintsBranches) {
 		// Закрываем последовательность основных ограничений
 		writer.close();
 		// Проверяем успешность сборки записи
-		ASSERT_EQ(writer.err(), asn1::error_t::NONE);
+		ASSERT_EQ(writer.error(), asn1::error_t::NONE);
 		// Устанавливаем тело расширения
 		extension.value = writer.data();
 		// Извлекаем основные ограничения
@@ -1988,7 +1988,7 @@ TEST(X509Test, ConstraintsBranches) {
 		// Закрываем последовательность основных ограничений
 		writer.close();
 		// Проверяем успешность сборки записи
-		ASSERT_EQ(writer.err(), asn1::error_t::NONE);
+		ASSERT_EQ(writer.error(), asn1::error_t::NONE);
 		// Устанавливаем тело расширения
 		extension.value = writer.data();
 		// Извлекаем основные ограничения
@@ -2009,7 +2009,7 @@ TEST(X509Test, ConstraintsBranches) {
 		// Закрываем последовательность основных ограничений
 		writer.close();
 		// Проверяем успешность сборки записи
-		ASSERT_EQ(writer.err(), asn1::error_t::NONE);
+		ASSERT_EQ(writer.error(), asn1::error_t::NONE);
 		// Устанавливаем тело расширения
 		extension.value = writer.data();
 		// Извлекаем основные ограничения
@@ -2022,7 +2022,7 @@ TEST(X509Test, ConstraintsBranches) {
 		// Записываем целое число
 		writer.integer(static_cast <int64_t> (0));
 		// Проверяем успешность сборки записи
-		ASSERT_EQ(writer.err(), asn1::error_t::NONE);
+		ASSERT_EQ(writer.error(), asn1::error_t::NONE);
 		// Устанавливаем тело расширения
 		extension.value = writer.data();
 		// Извлекаем основные ограничения
@@ -2050,7 +2050,7 @@ TEST(X509Test, AlternativesBranches) {
 		// Закрываем последовательность дополнительных имён
 		writer.close();
 		// Проверяем успешность сборки записи
-		ASSERT_EQ(writer.err(), asn1::error_t::NONE);
+		ASSERT_EQ(writer.error(), asn1::error_t::NONE);
 		// Устанавливаем тело расширения
 		extension.value = writer.data();
 		// Извлекаем дополнительные имена
@@ -2067,7 +2067,7 @@ TEST(X509Test, AlternativesBranches) {
 		// Закрываем последовательность дополнительных имён
 		writer.close();
 		// Проверяем успешность сборки записи
-		ASSERT_EQ(writer.err(), asn1::error_t::NONE);
+		ASSERT_EQ(writer.error(), asn1::error_t::NONE);
 		// Устанавливаем тело расширения
 		extension.value = writer.data();
 		// Извлекаем дополнительные имена
@@ -2080,7 +2080,7 @@ TEST(X509Test, AlternativesBranches) {
 		// Записываем целое число
 		writer.integer(static_cast <int64_t> (0));
 		// Проверяем успешность сборки записи
-		ASSERT_EQ(writer.err(), asn1::error_t::NONE);
+		ASSERT_EQ(writer.error(), asn1::error_t::NONE);
 		// Устанавливаем тело расширения
 		extension.value = writer.data();
 		// Извлекаем дополнительные имена
@@ -2163,7 +2163,7 @@ TEST(X509Test, NameConstraintsBranches) {
 	// Закрываем набор NameConstraints
 	writer.close();
 	// Проверяем успешность сборки расширения
-	ASSERT_EQ(writer.err(), asn1::error_t::NONE);
+	ASSERT_EQ(writer.error(), asn1::error_t::NONE);
 	// Расширение ограничений имён
 	x509::extension_t extension;
 	// Устанавливаем опознаватель nameConstraints
@@ -2201,7 +2201,7 @@ TEST(X509Test, DeepRefusals) {
 	// Собираем годный сертификат со всеми обязательными полями
 	build(writer, defect);
 	// Проверяем успешность сборки сертификата
-	ASSERT_EQ(writer.err(), asn1::error_t::NONE);
+	ASSERT_EQ(writer.error(), asn1::error_t::NONE);
 	// Запись годного сертификата
 	const std::vector <uint8_t> record(writer.data().data, writer.data().data + writer.data().size);
 	// Разборщик сертификата
@@ -2251,7 +2251,7 @@ TEST(X509Test, PurposeBranches) {
 		// Закрываем последовательность назначений ключа
 		writer.close();
 		// Проверяем успешность сборки записи
-		ASSERT_EQ(writer.err(), asn1::error_t::NONE);
+		ASSERT_EQ(writer.error(), asn1::error_t::NONE);
 		// Устанавливаем тело расширения
 		extension.value = writer.data();
 		// Извлекаем расширенное назначение ключа
@@ -2264,7 +2264,7 @@ TEST(X509Test, PurposeBranches) {
 		// Записываем целое число
 		writer.integer(static_cast <int64_t> (0));
 		// Проверяем успешность сборки записи
-		ASSERT_EQ(writer.err(), asn1::error_t::NONE);
+		ASSERT_EQ(writer.error(), asn1::error_t::NONE);
 		// Устанавливаем тело расширения
 		extension.value = writer.data();
 		// Извлекаем расширенное назначение ключа

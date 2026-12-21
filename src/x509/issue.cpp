@@ -171,7 +171,7 @@ namespace {
 		// Записываем опознаватель объекта
 		writer.oid(oid);
 		// Выводим итог записи
-		return ((writer.err() == asn1::error_t::NONE) ? nts::x509::error_t::NONE : __nts_translate__(writer.err()));
+		return ((writer.error() == asn1::error_t::NONE) ? nts::x509::error_t::NONE : __nts_translate__(writer.error()));
 	}
 	/**
 	 * @brief Функция записи имени
@@ -217,7 +217,7 @@ namespace {
 		// Закрываем набор имени
 		writer.close();
 		// Выводим итог записи
-		return ((writer.err() == asn1::error_t::NONE) ? nts::x509::error_t::NONE : __nts_translate__(writer.err()));
+		return ((writer.error() == asn1::error_t::NONE) ? nts::x509::error_t::NONE : __nts_translate__(writer.error()));
 	}
 	/**
 	 * @brief Функция записи набора алгоритма ключа
@@ -330,7 +330,7 @@ namespace {
 		// Закрываем набор алгоритма
 		writer.close();
 		// Выводим итог записи
-		return ((writer.err() == asn1::error_t::NONE) ? nts::x509::error_t::NONE : __nts_translate__(writer.err()));
+		return ((writer.error() == asn1::error_t::NONE) ? nts::x509::error_t::NONE : __nts_translate__(writer.error()));
 	}
 	/**
 	 * @brief Функция записи тела открытого ключа
@@ -348,7 +348,7 @@ namespace {
 		// Записываем строку битов ключа
 		writer.bits(key.key);
 		// Выводим итог записи
-		return ((writer.err() == asn1::error_t::NONE) ? nts::x509::error_t::NONE : __nts_translate__(writer.err()));
+		return ((writer.error() == asn1::error_t::NONE) ? nts::x509::error_t::NONE : __nts_translate__(writer.error()));
 	}
 	/**
 	 * @brief Функция записи набора расширений
@@ -381,7 +381,7 @@ namespace {
 		// Закрываем набор расширений
 		writer.close();
 		// Выводим итог записи
-		return ((writer.err() == asn1::error_t::NONE) ? nts::x509::error_t::NONE : __nts_translate__(writer.err()));
+		return ((writer.error() == asn1::error_t::NONE) ? nts::x509::error_t::NONE : __nts_translate__(writer.error()));
 	}
 	/**
 	 * @brief Функция выработки подписи содержимого ключом
@@ -774,9 +774,9 @@ namespace {
 		// Закрываем набор подписываемой части
 		body.close();
 		// Если подписываемую часть записать не удалось
-		if(body.err() != asn1::error_t::NONE)
+		if(body.error() != asn1::error_t::NONE)
 			// Выводим переведённый отказ записи
-			return __nts_translate__(body.err());
+			return __nts_translate__(body.error());
 		// Подпись сертификата
 		vector <uint8_t> signature;
 		// Итог выработки подписи
@@ -800,9 +800,9 @@ namespace {
 		// Записываем подпись строкой битов
 		tail.bits(view_t(signature.data(), signature.size()));
 		// Если хвост записи сертификата записать не удалось
-		if(tail.err() != asn1::error_t::NONE)
+		if(tail.error() != asn1::error_t::NONE)
 			// Выводим переведённый отказ записи
-			return __nts_translate__(tail.err());
+			return __nts_translate__(tail.error());
 		// Получаем просмотр подписываемой части
 		const view_t signedPart = body.data();
 		// Получаем просмотр хвоста записи
@@ -831,9 +831,9 @@ namespace {
 		// Записываем набор записи сертификата с собранным содержимым
 		writer.element(asn1::cls_t::UNIVERSAL, true, static_cast <uint32_t> (asn1::tag_t::SEQUENCE), view_t(content.data(), content.size()));
 		// Если запись сертификата записать не удалось
-		if(writer.err() != asn1::error_t::NONE)
+		if(writer.error() != asn1::error_t::NONE)
 			// Выводим переведённый отказ записи
-			return __nts_translate__(writer.err());
+			return __nts_translate__(writer.error());
 		// Получаем просмотр собранной записи
 		const view_t data = writer.data();
 		/**

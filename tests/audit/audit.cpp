@@ -4228,8 +4228,8 @@ TEST(AuditTest, WriterBuffer){
 	EXPECT_EQ(writer.data().size, 12u);
 	// Лишнее закрытие - отказ записи: data() пуст, накопитель по-прежнему отдаётся
 	EXPECT_FALSE(writer.close());
-	// Проверяем неравенство writer.err() и asn1::error_t::NONE
-	EXPECT_NE(writer.err(), asn1::error_t::NONE);
+	// Проверяем неравенство writer.error() и asn1::error_t::NONE
+	EXPECT_NE(writer.error(), asn1::error_t::NONE);
 	// Проверяем равенство writer.data().size и 0u
 	EXPECT_EQ(writer.data().size, 0u);
 	// Требуем равенство writer.buffer().size и 12u
@@ -4383,8 +4383,8 @@ TEST(AuditTest, DirectoryNameStrict){
 	// Закрываем хранилище доверия
 	bad.close();
 	bad.close();
-	// Требуем равенство bad.err() и asn1::error_t::NONE
-	ASSERT_EQ(bad.err(), asn1::error_t::NONE);
+	// Требуем равенство bad.error() и asn1::error_t::NONE
+	ASSERT_EQ(bad.error(), asn1::error_t::NONE);
 	// Объявляем extension
 	x509::extension_t extension;
 	// Опознаватель расширения: альтернативные имена
@@ -4412,8 +4412,8 @@ TEST(AuditTest, DirectoryNameStrict){
 	// Закрываем хранилище доверия
 	extra.close();
 	extra.close();
-	// Требуем равенство extra.err() и asn1::error_t::NONE
-	ASSERT_EQ(extra.err(), asn1::error_t::NONE);
+	// Требуем равенство extra.error() и asn1::error_t::NONE
+	ASSERT_EQ(extra.error(), asn1::error_t::NONE);
 	// Тело расширения из лишней записи
 	extension.value = extra.data();
 	// Проверяем неравенство x509::alternatives(extension, names) и x509::error_t::NONE
@@ -4436,8 +4436,8 @@ TEST(AuditTest, DirectoryNameStrict){
 	good.close();
 	good.close();
 	good.close();
-	// Требуем равенство good.err() и asn1::error_t::NONE
-	ASSERT_EQ(good.err(), asn1::error_t::NONE);
+	// Требуем равенство good.error() и asn1::error_t::NONE
+	ASSERT_EQ(good.error(), asn1::error_t::NONE);
 	// Тело расширения из годной записи
 	extension.value = good.data();
 	// Требуем равенство x509::alternatives(extension, names) и x509::error_t::NONE
@@ -4459,8 +4459,8 @@ TEST(AuditTest, DirectoryNameStrict){
 	bounds.close();
 	bounds.close();
 	bounds.close();
-	// Требуем равенство bounds.err() и asn1::error_t::NONE
-	ASSERT_EQ(bounds.err(), asn1::error_t::NONE);
+	// Требуем равенство bounds.error() и asn1::error_t::NONE
+	ASSERT_EQ(bounds.error(), asn1::error_t::NONE);
 	// Опознаватель расширения: пределы имени
 	extension.oid = "2.5.29.30";
 	// Тело расширения из записи пределов
@@ -4544,8 +4544,8 @@ TEST(AuditTest, PssParamsTail){
 		// Закрываем хранилище доверия
 		writer.close();
 		writer.close();
-		// Требуем равенство writer.err() и asn1::error_t::NONE
-		ASSERT_EQ(writer.err(), asn1::error_t::NONE);
+		// Требуем равенство writer.error() и asn1::error_t::NONE
+		ASSERT_EQ(writer.error(), asn1::error_t::NONE);
 		// Проверяем равенство x509::verify(content, view_t(signat… и (tail ? x509::error_t::SIGNATURE :…
 		EXPECT_EQ(x509::verify(content, view_t(signature.data(), signature.size()), "1.2.840.113549.1.1.10", writer.data(), certificate.key()), (tail ? x509::error_t::SIGNATURE : x509::error_t::NONE)) << (tail ? "tail" : "clean");
 	}

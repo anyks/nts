@@ -533,6 +533,103 @@ namespace {
 		// Выводим успешность сборки
 		return true;
 	}
+	/**
+	 * @brief Функция сборки атрибута signingCertificateV2 по RFC 5035
+	 *
+	 * @details Атрибут id-aa-signingCertificateV2 несёт ESSCertIDv2 с хешем SHA-256
+	 *          сертификата и его издателем с порядковым номером. Без него строгая
+	 *          проверка RFC 3161 в метке отказывает.
+	 *
+	 * @param certificate сертификат подписывающего
+	 * @param der         тело сертификата подписывающего в кодировке DER
+	 * @param result      место, в которое помещается запись атрибута
+	 * @return            признак успешности сборки
+	 *
+	 */
+	static __NTS_INLINE__ bool __nts_signing_certificate__(const x509::certificate_t & certificate, const vector <uint8_t> & der, vector <uint8_t> & result) noexcept {
+		// Хеш сертификата подписывающего
+		uint8_t digest[32];
+		// Если хеш сертификата выработать не удалось
+		if(!digest::hash(digest::hash_t::SHA256, view_t(der.data(), der.size()), digest, sizeof(digest)))
+			// Выводим отказ сборки
+			return false;
+		// Записчик атрибута
+		asn1::writer_t writer;
+		// Открываем запись атрибута
+		if(!writer.open(asn1::tag_t::SEQUENCE))
+			// Выводим отказ сборки
+			return false;
+		// Записываем опознаватель атрибута id-aa-signingCertificateV2
+		if(!writer.oid("1.2.840.113549.1.9.16.2.47"))
+			// Выводим отказ сборки
+			return false;
+		// Открываем набор значений атрибута
+		if(!writer.open(asn1::tag_t::SET))
+			// Выводим отказ сборки
+			return false;
+		// Открываем запись SigningCertificateV2
+		if(!writer.open(asn1::tag_t::SEQUENCE))
+			// Выводим отказ сборки
+			return false;
+		// Открываем набор сертификатов
+		if(!writer.open(asn1::tag_t::SEQUENCE))
+			// Выводим отказ сборки
+			return false;
+		// Открываем запись ESSCertIDv2
+		if(!writer.open(asn1::tag_t::SEQUENCE))
+			// Выводим отказ сборки
+			return false;
+		// Записываем хеш сертификата: алгоритм SHA-256 умолчальный, в записи его нет
+		if(!writer.octets(view_t(digest, sizeof(digest))))
+			// Выводим отказ сборки
+			return false;
+		// Открываем запись IssuerSerial
+		if(!writer.open(asn1::tag_t::SEQUENCE))
+			// Выводим отказ сборки
+			return false;
+		// Открываем набор имён издателя
+		if(!writer.open(asn1::tag_t::SEQUENCE))
+			// Выводим отказ сборки
+			return false;
+		// Открываем имя издателя меткой [4]
+		if(!writer.open(asn1::cls_t::CONTEXT, 4))
+			// Выводим отказ сборки
+			return false;
+		// Элемент записи имени
+		asn1::element_t element;
+		// Разборщик записи имени издателя
+		asn1::reader_t name(certificate.issuers().element);
+		// Если имя не разобрано
+		if(!name.next(asn1::tag_t::SEQUENCE, element))
+			// Выводим отказ сборки
+			return false;
+		// Переносим имя издателя
+		if(!writer.element(asn1::cls_t::UNIVERSAL, true, static_cast <uint32_t> (asn1::tag_t::SEQUENCE), element.content))
+			// Выводим отказ сборки
+			return false;
+		// Закрываем имя издателя и набор имён
+		if(!writer.close() || !writer.close())
+			// Выводим отказ сборки
+			return false;
+		// Записываем порядковый номер сертификата
+		if(!writer.element(asn1::cls_t::UNIVERSAL, false, static_cast <uint32_t> (asn1::tag_t::INTEGER), certificate.number()))
+			// Выводим отказ сборки
+			return false;
+		// Закрываем IssuerSerial и ESSCertIDv2
+		if(!writer.close() || !writer.close())
+			// Выводим отказ сборки
+			return false;
+		// Закрываем набор сертификатов, SigningCertificateV2, набор значений и атрибут
+		if(!writer.close() || !writer.close() || !writer.close() || !writer.close())
+			// Выводим отказ сборки
+			return false;
+		// Просмотр собранной записи
+		const view_t data = writer.data();
+		// Переносим запись в итог
+		result.assign(data.data, data.data + data.size);
+		// Выводим успешность сборки
+		return true;
+	}
 };
 
 /**
@@ -871,10 +968,23 @@ int32_t nts::cli::tsReply(const int32_t argc, const char * const argv[]) noexcep
 	for(size_t i = 0; i < chain.size(); i++)
 		// Запоминаем очередной сертификат цепочки
 		certificates.push_back(view_t(chain[i].data(), chain[i].size()));
+	// Атрибут signingCertificateV2 сертификата подписывающего
+	vector <uint8_t> signingCertificate;
+	// Если атрибут собрать не удалось
+	if(!::__nts_signing_certificate__(certificate, signerDer, signingCertificate)){
+		// Печатаем сообщение об отказе сборки
+		cout << "Failed to build the signing certificate attribute" << endl;
+		// Сообщаем об отказе команды
+		return EXIT_FAILURE;
+	}
 	// Подписанный CMS-токен метки времени
 	vector <uint8_t> token;
+	// Набор дополнительных подписанных атрибутов
+	vector <view_t> extraAttributes;
+	// Запоминаем атрибут signingCertificateV2
+	extraAttributes.push_back(view_t(signingCertificate.data(), signingCertificate.size()));
 	// Если токен подписать не удалось
-	if(cms::sign(certificates, certificate.issuers().element, certificate.number(), view_t(info.data(), info.size()), tsp::TST_INFO, signer, signerHash, token) != cms::error_t::NONE){
+	if(cms::sign(certificates, certificate.issuers().element, certificate.number(), view_t(info.data(), info.size()), tsp::TST_INFO, extraAttributes, signer, signerHash, token) != cms::error_t::NONE){
 		// Печатаем сообщение об отказе подписи
 		cout << "Failed to sign the time stamp token" << endl;
 		// Сообщаем об отказе команды

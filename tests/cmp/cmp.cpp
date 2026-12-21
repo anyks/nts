@@ -1601,7 +1601,7 @@ TEST(CmpTest, StatusInfo) {
 	// Закрываем запись сведений о статусе
 	ASSERT_TRUE(writer.close());
 	// Сборка обязана удаться
-	ASSERT_EQ(writer.err(), asn1::error_t::NONE);
+	ASSERT_EQ(writer.error(), asn1::error_t::NONE);
 	// Разборщик собранной записи
 	asn1::reader_t reader(writer.data());
 	// Элемент записи сведений о статусе

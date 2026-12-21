@@ -66,7 +66,7 @@ TEST(Asn1Test, Ragged) {
 	// Закрываем последовательность записи
 	writer.close();
 	// Проверяем успешность сборки разбираемой записи
-	ASSERT_EQ(writer.err(), asn1::error_t::NONE);
+	ASSERT_EQ(writer.error(), asn1::error_t::NONE);
 	// Получаем собранную запись ASN.1
 	const view_t whole = writer.data();
 	// Переносим собранную запись ASN.1
@@ -219,7 +219,7 @@ TEST(ASN1Test, IndefiniteLength) {
 	// Проверяем отказ разбора
 	ASSERT_FALSE(reader.next(element));
 	// Проверяем причину отказа
-	ASSERT_EQ(reader.err(), asn1::error_t::INDEFINITE);
+	ASSERT_EQ(reader.error(), asn1::error_t::INDEFINITE);
 }
 /**
  * @brief Проверка отказа от длины, записанной не кратчайшим образом
@@ -237,13 +237,13 @@ TEST(ASN1Test, ExcessiveLength) {
 	// Проверяем отказ разбора
 	ASSERT_FALSE(first.next(element));
 	// Проверяем причину отказа
-	ASSERT_EQ(first.err(), asn1::error_t::EXCESSIVE);
+	ASSERT_EQ(first.error(), asn1::error_t::EXCESSIVE);
 	// Создаём разборщик записи с незначащим старшим байтом длины
 	asn1::reader_t second(leading, sizeof(leading));
 	// Проверяем отказ разбора
 	ASSERT_FALSE(second.next(element));
 	// Проверяем причину отказа
-	ASSERT_EQ(second.err(), asn1::error_t::EXCESSIVE);
+	ASSERT_EQ(second.error(), asn1::error_t::EXCESSIVE);
 }
 /**
  * @brief Проверка отказа от оборванных данных
@@ -259,7 +259,7 @@ TEST(ASN1Test, Truncated) {
 	// Проверяем отказ разбора
 	ASSERT_FALSE(reader.next(element));
 	// Проверяем причину отказа
-	ASSERT_EQ(reader.err(), asn1::error_t::TRUNCATED);
+	ASSERT_EQ(reader.error(), asn1::error_t::TRUNCATED);
 }
 /**
  * @brief Проверка отказа от метки окончания содержимого
@@ -275,7 +275,7 @@ TEST(ASN1Test, EndOfContent) {
 	// Проверяем отказ разбора
 	ASSERT_FALSE(reader.next(element));
 	// Проверяем причину отказа
-	ASSERT_EQ(reader.err(), asn1::error_t::TAG);
+	ASSERT_EQ(reader.error(), asn1::error_t::TAG);
 }
 /**
  * @brief Проверка отказа от номера метки, записанного не кратчайшим образом
@@ -293,13 +293,13 @@ TEST(ASN1Test, ExcessiveTag) {
 	// Проверяем отказ разбора
 	ASSERT_FALSE(first.next(element));
 	// Проверяем причину отказа
-	ASSERT_EQ(first.err(), asn1::error_t::EXCESSIVE);
+	ASSERT_EQ(first.error(), asn1::error_t::EXCESSIVE);
 	// Создаём разборщик записи с длинной записью номера метки
 	asn1::reader_t second(single, sizeof(single));
 	// Проверяем отказ разбора
 	ASSERT_FALSE(second.next(element));
 	// Проверяем причину отказа
-	ASSERT_EQ(second.err(), asn1::error_t::EXCESSIVE);
+	ASSERT_EQ(second.error(), asn1::error_t::EXCESSIVE);
 }
 /**
  * @brief Проверка разбора целого числа
@@ -455,7 +455,7 @@ TEST(ASN1Test, EnterPrimitive) {
 	// Создаём разборщик содержимого строки байтов
 	asn1::reader_t inner = reader.enter(element);
 	// Проверяем причину отказа
-	ASSERT_EQ(inner.err(), asn1::error_t::FORM);
+	ASSERT_EQ(inner.error(), asn1::error_t::FORM);
 }
 /**
  * @brief Проверка отказа от метки, отличной от ожидаемой
@@ -471,7 +471,7 @@ TEST(ASN1Test, UnexpectedTag) {
 	// Проверяем отказ разбора
 	ASSERT_FALSE(reader.next(asn1::tag_t::INTEGER, element));
 	// Проверяем причину отказа
-	ASSERT_EQ(reader.err(), asn1::error_t::TAG);
+	ASSERT_EQ(reader.error(), asn1::error_t::TAG);
 }
 /**
  * @brief Проверка разбора времени
@@ -683,13 +683,13 @@ TEST(ASN1Test, WriteObjectIdentifier) {
 	// Проверяем отказ записи опознавателя с недопустимой первой составляющей
 	ASSERT_FALSE(writer.oid("3.1.1"));
 	// Проверяем причину отказа
-	ASSERT_EQ(writer.err(), asn1::error_t::VALUE);
+	ASSERT_EQ(writer.error(), asn1::error_t::VALUE);
 	// Очищаем собранную запись
 	writer.clear();
 	// Проверяем отказ записи опознавателя из единственной составляющей
 	ASSERT_FALSE(writer.oid("1"));
 	// Проверяем причину отказа
-	ASSERT_EQ(writer.err(), asn1::error_t::VALUE);
+	ASSERT_EQ(writer.error(), asn1::error_t::VALUE);
 }
 /**
  * @brief Проверка отказа от непарного закрытия составных элементов
@@ -701,7 +701,7 @@ TEST(ASN1Test, WriteBalance) {
 	// Проверяем отказ закрытия неоткрытого составного элемента
 	ASSERT_FALSE(writer.close());
 	// Проверяем причину отказа
-	ASSERT_EQ(writer.err(), asn1::error_t::BALANCE);
+	ASSERT_EQ(writer.error(), asn1::error_t::BALANCE);
 }
 /**
  * @brief Проверка совпадения записи и разбора
@@ -952,19 +952,19 @@ TEST(ASN1Test, WriteRefusals) {
 	 */
 	ASSERT_FALSE(writer.oid("1.40.1"));
 	// Проверяем причину отказа записи опознавателя
-	ASSERT_EQ(writer.err(), asn1::error_t::VALUE);
+	ASSERT_EQ(writer.error(), asn1::error_t::VALUE);
 	// Очищаем собранную запись
 	writer.clear();
 	// Проверяем отказ записи опознавателя со знаком не десятичного набора
 	ASSERT_FALSE(writer.oid("1.2.a"));
 	// Проверяем причину отказа записи опознавателя
-	ASSERT_EQ(writer.err(), asn1::error_t::VALUE);
+	ASSERT_EQ(writer.error(), asn1::error_t::VALUE);
 	// Очищаем собранную запись
 	writer.clear();
 	// Проверяем отказ записи опознавателя с составляющей сверх разрядной сетки
 	ASSERT_FALSE(writer.oid("1.2.99999999999999999999999"));
 	// Проверяем причину отказа записи опознавателя
-	ASSERT_EQ(writer.err(), asn1::error_t::HUGE_SIZE);
+	ASSERT_EQ(writer.error(), asn1::error_t::HUGE_SIZE);
 	// Очищаем собранную запись
 	writer.clear();
 	/**
@@ -974,13 +974,13 @@ TEST(ASN1Test, WriteRefusals) {
 	 */
 	ASSERT_TRUE(writer.oid("2.5.9223372036854775808"));
 	// Проверяем успешность сборки записи опознавателя
-	ASSERT_EQ(writer.err(), asn1::error_t::NONE);
+	ASSERT_EQ(writer.error(), asn1::error_t::NONE);
 	// Очищаем собранную запись
 	writer.clear();
 	// Проверяем отказ записи времени вида, записью времени не являющегося
 	ASSERT_FALSE(writer.time(asn1::tag_t::INTEGER, 0));
 	// Проверяем причину отказа записи времени
-	ASSERT_EQ(writer.err(), asn1::error_t::TAG);
+	ASSERT_EQ(writer.error(), asn1::error_t::TAG);
 	// Очищаем собранную запись
 	writer.clear();
 	/**
@@ -989,25 +989,25 @@ TEST(ASN1Test, WriteRefusals) {
 	 */
 	ASSERT_FALSE(writer.time(asn1::tag_t::UTC_TIME, -662688000));
 	// Проверяем причину отказа записи времени с годом до начала обнимаемого столетия
-	ASSERT_EQ(writer.err(), asn1::error_t::VALUE);
+	ASSERT_EQ(writer.error(), asn1::error_t::VALUE);
 	// Очищаем собранную запись
 	writer.clear();
 	// Проверяем отказ записи времени с годом после конца обнимаемого столетия
 	ASSERT_FALSE(writer.time(asn1::tag_t::UTC_TIME, 2524608000));
 	// Проверяем причину отказа записи времени
-	ASSERT_EQ(writer.err(), asn1::error_t::VALUE);
+	ASSERT_EQ(writer.error(), asn1::error_t::VALUE);
 	// Очищаем собранную запись
 	writer.clear();
 	// Проверяем отказ записи времени с годом до начала четырёхзначной записи
 	ASSERT_FALSE(writer.time(asn1::tag_t::GENERALIZED_TIME, -63000000000LL));
 	// Проверяем причину отказа записи времени
-	ASSERT_EQ(writer.err(), asn1::error_t::VALUE);
+	ASSERT_EQ(writer.error(), asn1::error_t::VALUE);
 	// Очищаем собранную запись
 	writer.clear();
 	// Проверяем отказ записи времени с годом, в четырёхзначную запись не влезающим
 	ASSERT_FALSE(writer.time(asn1::tag_t::GENERALIZED_TIME, 300000000000LL));
 	// Проверяем причину отказа записи времени
-	ASSERT_EQ(writer.err(), asn1::error_t::VALUE);
+	ASSERT_EQ(writer.error(), asn1::error_t::VALUE);
 	// Очищаем собранную запись
 	writer.clear();
 	// Строка битов, у которой объявлено больше неиспользуемых разрядов, чем есть в байте
@@ -1015,25 +1015,25 @@ TEST(ASN1Test, WriteRefusals) {
 	// Проверяем отказ записи строки битов с непомерным числом неиспользуемых разрядов
 	ASSERT_FALSE(writer.bits(view_t(sample, sizeof(sample)), 8));
 	// Проверяем причину отказа записи строки битов
-	ASSERT_EQ(writer.err(), asn1::error_t::VALUE);
+	ASSERT_EQ(writer.error(), asn1::error_t::VALUE);
 	// Очищаем собранную запись
 	writer.clear();
 	// Проверяем отказ записи пустой строки битов с объявленными неиспользуемыми разрядами
 	ASSERT_FALSE(writer.bits(view_t(sample, 0), 3));
 	// Проверяем причину отказа записи строки битов
-	ASSERT_EQ(writer.err(), asn1::error_t::VALUE);
+	ASSERT_EQ(writer.error(), asn1::error_t::VALUE);
 	// Очищаем собранную запись
 	writer.clear();
 	// Проверяем отказ записи строки битов с ненулевыми неиспользуемыми разрядами
 	ASSERT_FALSE(writer.bits(view_t(sample, sizeof(sample)), 5));
 	// Проверяем причину отказа записи строки битов
-	ASSERT_EQ(writer.err(), asn1::error_t::VALUE);
+	ASSERT_EQ(writer.error(), asn1::error_t::VALUE);
 	// Очищаем собранную запись
 	writer.clear();
 	// Проверяем успешность записи пустой строки битов без неиспользуемых разрядов
 	ASSERT_TRUE(writer.bits(view_t(nullptr, 0), 0));
 	// Проверяем успешность сборки записи пустой строки битов
-	ASSERT_EQ(writer.err(), asn1::error_t::NONE);
+	ASSERT_EQ(writer.error(), asn1::error_t::NONE);
 	// Очищаем собранную запись
 	writer.clear();
 	/**
@@ -1042,7 +1042,7 @@ TEST(ASN1Test, WriteRefusals) {
 	 */
 	ASSERT_FALSE(writer.text(asn1::tag_t::BMP_STRING, "\xF0\x9F\x98\x80"));
 	// Проверяем причину отказа записи строки UCS-2
-	ASSERT_EQ(writer.err(), asn1::error_t::VALUE);
+	ASSERT_EQ(writer.error(), asn1::error_t::VALUE);
 }
 
 /**
@@ -1136,7 +1136,7 @@ TEST(ASN1Test, Withheld) {
 	 */
 	ASSERT_FALSE(writer.oid("3.1.1"));
 	// Проверяем причину отказа записи опознавателя
-	ASSERT_EQ(writer.err(), asn1::error_t::VALUE);
+	ASSERT_EQ(writer.error(), asn1::error_t::VALUE);
 	// Проверяем, что записчик после отказа собранного не выдаёт
 	ASSERT_EQ(writer.data().size, static_cast <size_t> (0));
 	// Очищаем собранную запись
@@ -1158,7 +1158,7 @@ TEST(ASN1Test, Withheld) {
 	// Проверяем успешность записи строки битов нулевой длины с переданным местом
 	ASSERT_TRUE(writer.bits(view_t(sample, 0), 0));
 	// Проверяем успешность сборки записи
-	ASSERT_EQ(writer.err(), asn1::error_t::NONE);
+	ASSERT_EQ(writer.error(), asn1::error_t::NONE);
 	// Очищаем собранную запись
 	writer.clear();
 	/**
@@ -1167,7 +1167,7 @@ TEST(ASN1Test, Withheld) {
 	 */
 	ASSERT_FALSE(writer.oid("1.2.+3"));
 	// Проверяем причину отказа записи опознавателя со знаком ниже десятичного набора
-	ASSERT_EQ(writer.err(), asn1::error_t::VALUE);
+	ASSERT_EQ(writer.error(), asn1::error_t::VALUE);
 }
 
 /**
@@ -1259,7 +1259,7 @@ TEST(ASN1Test, Sticky){
 	 */
 	ASSERT_FALSE(writer.oid("1..2"));
 	// Проверяем причину отказа записи опознавателя объекта
-	ASSERT_EQ(writer.err(), asn1::error_t::VALUE);
+	ASSERT_EQ(writer.error(), asn1::error_t::VALUE);
 	/**
 	 * Отказ залип: всякий дальнейший вызов обязан отказывать, не глядя на свои
 	 * собственные доводы, хотя бы те и были безупречны
@@ -1284,14 +1284,14 @@ TEST(ASN1Test, Sticky){
 	// Проверяем отказ записи мига времени после залипшего отказа
 	ASSERT_FALSE(writer.time(asn1::tag_t::UTC_TIME, 1800000000));
 	// Проверяем неизменность причины отказа после всех дальнейших вызовов
-	ASSERT_EQ(writer.err(), asn1::error_t::VALUE);
+	ASSERT_EQ(writer.error(), asn1::error_t::VALUE);
 	/**
 	 * Сброс снимает залипший отказ вместе со всем написанным: записыватель годен
 	 * заново, а недописанная запись пропадает целиком
 	 */
 	writer.clear();
 	// Проверяем снятие причины отказа сбросом записывателя
-	ASSERT_EQ(writer.err(), asn1::error_t::NONE);
+	ASSERT_EQ(writer.error(), asn1::error_t::NONE);
 	// Проверяем пустоту записи после сброса записывателя
 	ASSERT_EQ(writer.data().size, static_cast <size_t> (0));
 	// Проверяем успешность записи опознавателя объекта после сброса
@@ -1306,7 +1306,7 @@ TEST(ASN1Test, Sticky){
 	// Проверяем отказ записи строки печатного набора со чужеродным знаком
 	ASSERT_FALSE(narrow.text(asn1::tag_t::PRINTABLE_STRING, alien));
 	// Проверяем причину отказа записи строки печатного набора
-	ASSERT_EQ(narrow.err(), asn1::error_t::VALUE);
+	ASSERT_EQ(narrow.error(), asn1::error_t::VALUE);
 	/**
 	 * Набор знаков IA5 шире печатного и вмещает знаки ниже пробела, а знаки выше
 	 * 0x7F ему не принадлежат
@@ -1337,7 +1337,7 @@ TEST(ASN1Test, Sticky){
 	// Проверяем отказ записи строки неподдерживаемого вида
 	ASSERT_FALSE(strange.text(asn1::tag_t::SEQUENCE, text));
 	// Проверяем причину отказа записи строки неподдерживаемого вида
-	ASSERT_EQ(strange.err(), asn1::error_t::TAG);
+	ASSERT_EQ(strange.error(), asn1::error_t::TAG);
 }
 
 /**
@@ -1355,7 +1355,7 @@ TEST(ASN1Test, Malformed){
 	// Проверяем отказ записи строки UTF-8 с оборванной записью знака
 	ASSERT_FALSE(writer.text(asn1::tag_t::UTF8_STRING, ragged));
 	// Проверяем причину отказа записи строки UTF-8
-	ASSERT_EQ(writer.err(), asn1::error_t::VALUE);
+	ASSERT_EQ(writer.error(), asn1::error_t::VALUE);
 	/**
 	 * Строки кодировок UCS-2 и UCS-4 собираются из знаков записи UTF-8, и та же
 	 * оборванная запись отвергается их сборкою
@@ -1364,7 +1364,7 @@ TEST(ASN1Test, Malformed){
 	// Проверяем отказ записи строки UCS-2 с оборванной записью знака
 	ASSERT_FALSE(broad.text(asn1::tag_t::BMP_STRING, ragged));
 	// Проверяем причину отказа записи строки UCS-2
-	ASSERT_EQ(broad.err(), asn1::error_t::VALUE);
+	ASSERT_EQ(broad.error(), asn1::error_t::VALUE);
 	// Объект записывателя строки кодировки UCS-4
 	asn1::writer_t vast;
 	// Проверяем отказ записи строки UCS-4 с оборванной записью знака
@@ -1412,7 +1412,7 @@ TEST(ASN1Test, Malformed){
 	// Проверяем отказ разбора элемента непомерной длины
 	ASSERT_FALSE(huge.next(item));
 	// Проверяем причину отказа разбора элемента непомерной длины
-	ASSERT_EQ(huge.err(), asn1::error_t::HUGE_SIZE);
+	ASSERT_EQ(huge.error(), asn1::error_t::HUGE_SIZE);
 	/**
 	 * Разборщик выдаёт размер ЕЩЁ НЕ РАЗОБРАННЫХ данных, а не длину области целиком:
 	 * отказ разбора настиг разборщик за меткою и длиною, и оба этих байта числятся
@@ -1451,13 +1451,13 @@ TEST(Asn1Test, Primitive){
 	 */
 	asn1::reader_t inner = reader.enter(element);
 	// Отказ вида держится сразу после входа
-	ASSERT_EQ(inner.err(), asn1::error_t::FORM);
+	ASSERT_EQ(inner.error(), asn1::error_t::FORM);
 	// Место вложенного элемента
 	asn1::element_t nested;
 	// Чтение из простого элемента отвергается
 	ASSERT_FALSE(inner.next(nested));
 	// Отказ вида залипает после неудачного чтения
-	ASSERT_EQ(inner.err(), asn1::error_t::FORM);
+	ASSERT_EQ(inner.error(), asn1::error_t::FORM);
 }
 
 /**
@@ -1514,13 +1514,13 @@ TEST(Asn1Test, OidOverflow){
 	// Проверяем отказ записи опознавателя за краем
 	ASSERT_FALSE(over.oid("2.18446744073709551536"));
 	// Проверяем причину отказа
-	ASSERT_EQ(over.err(), asn1::error_t::HUGE_SIZE);
+	ASSERT_EQ(over.error(), asn1::error_t::HUGE_SIZE);
 	// Записчик опознавателя с самой большой второй составляющей
 	asn1::Writer huge;
 	// Проверяем отказ записи опознавателя с самой большой второй составляющей
 	ASSERT_FALSE(huge.oid("2.18446744073709551609"));
 	// Проверяем причину отказа
-	ASSERT_EQ(huge.err(), asn1::error_t::HUGE_SIZE);
+	ASSERT_EQ(huge.error(), asn1::error_t::HUGE_SIZE);
 	// Записчик опознавателя на краю разрядной сетки
 	asn1::Writer edge;
 	// Проверяем запись опознавателя на краю

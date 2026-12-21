@@ -1015,7 +1015,7 @@ bool nts::sign::Rsa::encode(const bool secret, vector <uint8_t> & result) const 
 	// Закрываем набор полей ключа
 	writer.close();
 	// Если запись не удалась
-	if(writer.err() != asn1::error_t::NONE){
+	if(writer.error() != asn1::error_t::NONE){
 		// Затираем буфер записчика: приватный DER не должен уйти в кучу незатёртым
 		::__nts_scrub__(writer);
 		// Выводим отрицательный результат - ключ не записан

@@ -282,7 +282,7 @@ namespace nts {
 				 *
 				 * \~
 				 */
-				error_t err() const noexcept;
+				error_t error() const noexcept;
 				/**
 				 * \~russian
 				 * @brief Метод проверки наличия неразобранных данных
@@ -720,7 +720,7 @@ namespace nts {
 				 *
 				 * \~
 				 */
-				error_t err() const noexcept;
+				error_t error() const noexcept;
 				/**
 				 * \~russian
 				 * @brief Метод извлечения собранной записи

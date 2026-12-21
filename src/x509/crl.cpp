@@ -115,13 +115,13 @@ namespace {
 		// Если набор алгоритма разобрать не удалось
 		if(!reader.next(asn1::tag_t::SEQUENCE, element) || !element.constructed)
 			// Выводим переведённый отказ разбора
-			return __nts_translate__(reader.err());
+			return __nts_translate__(reader.error());
 		// Разборщик содержимого набора алгоритма
 		asn1::reader_t items = reader.enter(element);
 		// Если опознаватель алгоритма разобрать не удалось
 		if(!items.next(asn1::tag_t::OBJECT, element))
 			// Выводим переведённый отказ разбора
-			return __nts_translate__(items.err());
+			return __nts_translate__(items.error());
 		// Итог разбора опознавателя алгоритма
 		const nts::x509::error_t outcome = __nts_oid_of__(element, oid);
 		// Если опознаватель алгоритма разобрать не удалось
@@ -133,7 +133,7 @@ namespace {
 			// Если настройки алгоритма разобрать не удалось
 			if(!items.next(params))
 				// Выводим переведённый отказ разбора
-				return __nts_translate__(items.err());
+				return __nts_translate__(items.error());
 			// Устанавливаем признак наличия настроек
 			present = true;
 			// Если после настроек остался хвост
@@ -765,7 +765,7 @@ void nts::x509::Revocations::clear() noexcept {
  * @return причина последнего отказа
  *
  */
-nts::x509::error_t nts::x509::Revocations::err() const noexcept {
+nts::x509::error_t nts::x509::Revocations::error() const noexcept {
 	// Выводим причину последнего отказа
 	return this->_error;
 }

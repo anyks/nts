@@ -159,7 +159,7 @@ int main(int argc, char * argv[]) noexcept {
 	// Разбираем записи эталонного запроса
 	if(reference.parse(view_t(der.data(), der.size())) != x509::error_t::NONE){
 		// Выводим сообщение об отказе разбора запроса
-		cout << "Failed to parse the request: reason " << static_cast <uint32_t> (reference.err()) << endl;
+		cout << "Failed to parse the request: reason " << static_cast <uint32_t> (reference.error()) << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}

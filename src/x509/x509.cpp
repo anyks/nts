@@ -839,7 +839,7 @@ void nts::x509::Certificate::clear() noexcept {
  * @return причина последнего отказа
  *
  */
-nts::x509::error_t nts::x509::Certificate::err() const noexcept {
+nts::x509::error_t nts::x509::Certificate::error() const noexcept {
 	// Выводим причину последнего отказа
 	return this->_error;
 }

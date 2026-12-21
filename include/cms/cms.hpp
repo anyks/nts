@@ -228,10 +228,10 @@ namespace nts {
 			view_t issuer;
 			// Просмотр порядкового номера сертификата получателя
 			view_t serial;
-			// Длина ключа KEK в байтах у сведений вида KEM
-			uint16_t kekLength;
 			// Просмотр защищённого ключа шифрования содержимого
 			view_t encryptedKey;
+			// Длина ключа KEK в байтах у сведений вида KEM
+			uint16_t kekLength;
 			// Опознаватель алгоритма выработки ключа KEK у сведений вида KEM
 			string kdf;
 			// Опознаватель алгоритма KEM у сведений вида KEM
@@ -273,42 +273,20 @@ namespace nts {
 		 */
 		typedef class __NTS_SHARED_EXPORT__ Signed {
 			private:
+				// Причина последнего отказа
+				error_t _error;
+			private:
 				// Просмотр содержимого, пуст при отделённом содержимом
 				view_t _content;
 			private:
 				// Опознаватель вида содержимого
 				string _kind;
 			private:
-				// Причина последнего отказа
-				error_t _error;
-			private:
 				// Набор просмотров записей сертификатов
 				vector <view_t> _certificates;
 				// Набор сведений о подписывающих
 				vector <signer_info_t> _signers;
 			public:
-				/**
-				 * \~russian
-				 * @brief Метод разбора записи ContentInfo вида id-signedData
-				 *
-				 * @note Просмотры разобранных полей указывают внутрь переданной записи,
-				 *       поэтому запись обязана пережить объект
-				 *
-				 * @param data просмотр разбираемой записи
-				 * @return     причина отказа либо error_t::NONE
-				 *
-				 * \~english
-				 * @brief Method of parsing a ContentInfo record of the id-signedData kind
-				 *
-				 * @note The views of the parsed fields point inside the passed encoding,
-				 *       therefore the encoding must outlive the object
-				 *
-				 * @param data the view of the record being parsed
-				 * @return     the reason of the failure or error_t::NONE
-				 *
-				 * \~
-				 */
-				error_t parse(const view_t & data) noexcept;
 				/**
 				 * \~russian
 				 * @brief Метод очистки разобранных сведений
@@ -333,7 +311,30 @@ namespace nts {
 				 *
 				 * \~
 				 */
-				error_t err() const noexcept;
+				error_t error() const noexcept;
+				/**
+				 * \~russian
+				 * @brief Метод разбора записи ContentInfo вида id-signedData
+				 *
+				 * @note Просмотры разобранных полей указывают внутрь переданной записи,
+				 *       поэтому запись обязана пережить объект
+				 *
+				 * @param data просмотр разбираемой записи
+				 * @return     причина отказа либо error_t::NONE
+				 *
+				 * \~english
+				 * @brief Method of parsing a ContentInfo record of the id-signedData kind
+				 *
+				 * @note The views of the parsed fields point inside the passed encoding,
+				 *       therefore the encoding must outlive the object
+				 *
+				 * @param data the view of the record being parsed
+				 * @return     the reason of the failure or error_t::NONE
+				 *
+				 * \~
+				 */
+				error_t parse(const view_t & data) noexcept;
+			public:
 				/**
 				 * \~russian
 				 * @brief Метод извлечения опознавателя вида содержимого
@@ -348,6 +349,7 @@ namespace nts {
 				 * \~
 				 */
 				const string & kind() const noexcept;
+			public:
 				/**
 				 * \~russian
 				 * @brief Метод извлечения содержимого
@@ -362,6 +364,7 @@ namespace nts {
 				 * \~
 				 */
 				const view_t & content() const noexcept;
+			public:
 				/**
 				 * \~russian
 				 * @brief Метод извлечения набора записей сертификатов
@@ -431,13 +434,13 @@ namespace nts {
 		 */
 		typedef class __NTS_SHARED_EXPORT__ Enveloped {
 			private:
+				// Причина последнего отказа
+				error_t _error;
+			private:
 				// Просмотр зашифрованного содержимого
 				view_t _content;
 				// Просмотр записи настроек шифра содержимого (синхропосылка)
 				view_t _parameters;
-			private:
-				// Причина последнего отказа
-				error_t _error;
 			private:
 				// Опознаватель вида содержимого
 				string _kind;
@@ -447,28 +450,6 @@ namespace nts {
 				// Набор сведений о получателях
 				vector <recipient_t> _recipients;
 			public:
-				/**
-				 * \~russian
-				 * @brief Метод разбора записи ContentInfo вида id-envelopedData
-				 *
-				 * @note Просмотры разобранных полей указывают внутрь переданной записи,
-				 *       поэтому запись обязана пережить объект
-				 *
-				 * @param data просмотр разбираемой записи
-				 * @return     причина отказа либо error_t::NONE
-				 *
-				 * \~english
-				 * @brief Method of parsing a ContentInfo record of the id-envelopedData kind
-				 *
-				 * @note The views of the parsed fields point inside the passed encoding,
-				 *       therefore the encoding must outlive the object
-				 *
-				 * @param data the view of the record being parsed
-				 * @return     the reason of the failure or error_t::NONE
-				 *
-				 * \~
-				 */
-				error_t parse(const view_t & data) noexcept;
 				/**
 				 * \~russian
 				 * @brief Метод очистки разобранных сведений
@@ -493,7 +474,45 @@ namespace nts {
 				 *
 				 * \~
 				 */
-				error_t err() const noexcept;
+				error_t error() const noexcept;
+				/**
+				 * \~russian
+				 * @brief Метод разбора записи ContentInfo вида id-envelopedData
+				 *
+				 * @note Просмотры разобранных полей указывают внутрь переданной записи,
+				 *       поэтому запись обязана пережить объект
+				 *
+				 * @param data просмотр разбираемой записи
+				 * @return     причина отказа либо error_t::NONE
+				 *
+				 * \~english
+				 * @brief Method of parsing a ContentInfo record of the id-envelopedData kind
+				 *
+				 * @note The views of the parsed fields point inside the passed encoding,
+				 *       therefore the encoding must outlive the object
+				 *
+				 * @param data the view of the record being parsed
+				 * @return     the reason of the failure or error_t::NONE
+				 *
+				 * \~
+				 */
+				error_t parse(const view_t & data) noexcept;
+			public:
+				/**
+				 * \~russian
+				 * @brief Метод извлечения зашифрованного содержимого
+				 *
+				 * @return просмотр зашифрованного содержимого
+				 *
+				 * \~english
+				 * @brief Method of getting the encrypted content
+				 *
+				 * @return the view of the encrypted content
+				 *
+				 * \~
+				 */
+				const view_t & content() const noexcept;
+			public:
 				/**
 				 * \~russian
 				 * @brief Метод извлечения опознавателя вида содержимого
@@ -522,6 +541,7 @@ namespace nts {
 				 * \~
 				 */
 				const string & algorithm() const noexcept;
+			public:
 				/**
 				 * \~russian
 				 * @brief Метод извлечения записи настроек шифра содержимого
@@ -536,20 +556,6 @@ namespace nts {
 				 * \~
 				 */
 				const view_t & parameters() const noexcept;
-				/**
-				 * \~russian
-				 * @brief Метод извлечения зашифрованного содержимого
-				 *
-				 * @return просмотр зашифрованного содержимого
-				 *
-				 * \~english
-				 * @brief Method of getting the encrypted content
-				 *
-				 * @return the view of the encrypted content
-				 *
-				 * \~
-				 */
-				const view_t & content() const noexcept;
 				/**
 				 * \~russian
 				 * @brief Метод извлечения набора сведений о получателях
@@ -603,33 +609,17 @@ namespace nts {
 		 */
 		typedef class __NTS_SHARED_EXPORT__ Digested {
 			private:
+				// Причина последнего отказа
+				error_t _error;
+			private:
 				// Просмотр содержимого хеша
 				view_t _digest;
 				// Просмотр содержимого
 				view_t _content;
 			private:
-				// Причина последнего отказа
-				error_t _error;
-			private:
 				// Опознаватель алгоритма хеша
 				string _algorithm;
 			public:
-				/**
-				 * \~russian
-				 * @brief Метод разбора записи ContentInfo вида id-digestedData
-				 *
-				 * @param data просмотр разбираемой записи
-				 * @return     причина отказа либо error_t::NONE
-				 *
-				 * \~english
-				 * @brief Method of parsing a ContentInfo record of the id-digestedData kind
-				 *
-				 * @param data the view of the record being parsed
-				 * @return     the reason of the failure or error_t::NONE
-				 *
-				 * \~
-				 */
-				error_t parse(const view_t & data) noexcept;
 				/**
 				 * \~russian
 				 * @brief Метод очистки разобранных сведений
@@ -654,7 +644,24 @@ namespace nts {
 				 *
 				 * \~
 				 */
-				error_t err() const noexcept;
+				error_t error() const noexcept;
+				/**
+				 * \~russian
+				 * @brief Метод разбора записи ContentInfo вида id-digestedData
+				 *
+				 * @param data просмотр разбираемой записи
+				 * @return     причина отказа либо error_t::NONE
+				 *
+				 * \~english
+				 * @brief Method of parsing a ContentInfo record of the id-digestedData kind
+				 *
+				 * @param data the view of the record being parsed
+				 * @return     the reason of the failure or error_t::NONE
+				 *
+				 * \~
+				 */
+				error_t parse(const view_t & data) noexcept;
+			public:
 				/**
 				 * \~russian
 				 * @brief Метод извлечения опознавателя алгоритма хеша
@@ -669,20 +676,7 @@ namespace nts {
 				 * \~
 				 */
 				const string & algorithm() const noexcept;
-				/**
-				 * \~russian
-				 * @brief Метод извлечения содержимого
-				 *
-				 * @return просмотр содержимого
-				 *
-				 * \~english
-				 * @brief Method of getting the content
-				 *
-				 * @return the view of the content
-				 *
-				 * \~
-				 */
-				const view_t & content() const noexcept;
+			public:
 				/**
 				 * \~russian
 				 * @brief Метод извлечения хеша содержимого
@@ -697,6 +691,20 @@ namespace nts {
 				 * \~
 				 */
 				const view_t & digest() const noexcept;
+				/**
+				 * \~russian
+				 * @brief Метод извлечения содержимого
+				 *
+				 * @return просмотр содержимого
+				 *
+				 * \~english
+				 * @brief Method of getting the content
+				 *
+				 * @return the view of the content
+				 *
+				 * \~
+				 */
+				const view_t & content() const noexcept;
 			public:
 				/**
 				 * \~russian
@@ -730,33 +738,17 @@ namespace nts {
 		 */
 		typedef class __NTS_SHARED_EXPORT__ Encrypted {
 			private:
+				// Причина последнего отказа
+				error_t _error;
+			private:
 				// Просмотр зашифрованного содержимого
 				view_t _content;
 				// Просмотр записи настроек алгоритма шифрования (вектор инициализации)
 				view_t _parameters;
 			private:
-				// Причина последнего отказа
-				error_t _error;
-			private:
 				// Опознаватель алгоритма шифрования содержимого
 				string _algorithm;
 			public:
-				/**
-				 * \~russian
-				 * @brief Метод разбора записи ContentInfo вида id-encryptedData
-				 *
-				 * @param data просмотр разбираемой записи
-				 * @return     причина отказа либо error_t::NONE
-				 *
-				 * \~english
-				 * @brief Method of parsing a ContentInfo record of the id-encryptedData kind
-				 *
-				 * @param data the view of the record being parsed
-				 * @return     the reason of the failure or error_t::NONE
-				 *
-				 * \~
-				 */
-				error_t parse(const view_t & data) noexcept;
 				/**
 				 * \~russian
 				 * @brief Метод очистки разобранных сведений
@@ -781,7 +773,24 @@ namespace nts {
 				 *
 				 * \~
 				 */
-				error_t err() const noexcept;
+				error_t error() const noexcept;
+				/**
+				 * \~russian
+				 * @brief Метод разбора записи ContentInfo вида id-encryptedData
+				 *
+				 * @param data просмотр разбираемой записи
+				 * @return     причина отказа либо error_t::NONE
+				 *
+				 * \~english
+				 * @brief Method of parsing a ContentInfo record of the id-encryptedData kind
+				 *
+				 * @param data the view of the record being parsed
+				 * @return     the reason of the failure or error_t::NONE
+				 *
+				 * \~
+				 */
+				error_t parse(const view_t & data) noexcept;
+			public:
 				/**
 				 * \~russian
 				 * @brief Метод извлечения опознавателя алгоритма шифрования
@@ -796,20 +805,7 @@ namespace nts {
 				 * \~
 				 */
 				const string & algorithm() const noexcept;
-				/**
-				 * \~russian
-				 * @brief Метод извлечения настроек алгоритма шифрования
-				 *
-				 * @return просмотр записи настроек алгоритма (вектор инициализации)
-				 *
-				 * \~english
-				 * @brief Method of getting the encryption algorithm parameters
-				 *
-				 * @return the view of the algorithm parameters record (the initialization vector)
-				 *
-				 * \~
-				 */
-				const view_t & parameters() const noexcept;
+			public:
 				/**
 				 * \~russian
 				 * @brief Метод извлечения зашифрованного содержимого
@@ -824,6 +820,20 @@ namespace nts {
 				 * \~
 				 */
 				const view_t & content() const noexcept;
+				/**
+				 * \~russian
+				 * @brief Метод извлечения настроек алгоритма шифрования
+				 *
+				 * @return просмотр записи настроек алгоритма (вектор инициализации)
+				 *
+				 * \~english
+				 * @brief Method of getting the encryption algorithm parameters
+				 *
+				 * @return the view of the algorithm parameters record (the initialization vector)
+				 *
+				 * \~
+				 */
+				const view_t & parameters() const noexcept;
 			public:
 				/**
 				 * \~russian
@@ -857,33 +867,17 @@ namespace nts {
 		 */
 		typedef class __NTS_SHARED_EXPORT__ Authenticated {
 			private:
+				// Причина последнего отказа
+				error_t _error;
+			private:
 				// Просмотр содержимого имитовставки
 				view_t _mac;
 				// Просмотр содержимого
 				view_t _content;
 			private:
-				// Причина последнего отказа
-				error_t _error;
-			private:
 				// Опознаватель алгоритма имитовставки
 				string _algorithm;
 			public:
-				/**
-				 * \~russian
-				 * @brief  Метод разбора записи ContentInfo вида id-authenticatedData
-				 *
-				 * @param data просмотр разбираемой записи
-				 * @return     причина отказа либо error_t::NONE
-				 *
-				 * \~english
-				 * @brief Method of parsing a ContentInfo record of the id-authenticatedData kind
-				 *
-				 * @param data the view of the record being parsed
-				 * @return     the reason of the failure or error_t::NONE
-				 *
-				 * \~
-				 */
-				error_t parse(const view_t & data) noexcept;
 				/**
 				 * \~russian
 				 * @brief Метод очистки разобранных сведений
@@ -908,7 +902,24 @@ namespace nts {
 				 *
 				 * \~
 				 */
-				error_t err() const noexcept;
+				error_t error() const noexcept;
+				/**
+				 * \~russian
+				 * @brief Метод разбора записи ContentInfo вида id-authenticatedData
+				 *
+				 * @param data просмотр разбираемой записи
+				 * @return     причина отказа либо error_t::NONE
+				 *
+				 * \~english
+				 * @brief Method of parsing a ContentInfo record of the id-authenticatedData kind
+				 *
+				 * @param data the view of the record being parsed
+				 * @return     the reason of the failure or error_t::NONE
+				 *
+				 * \~
+				 */
+				error_t parse(const view_t & data) noexcept;
+			public:
 				/**
 				 * \~russian
 				 * @brief Метод извлечения опознавателя алгоритма имитовставки
@@ -923,20 +934,7 @@ namespace nts {
 				 * \~
 				 */
 				const string & algorithm() const noexcept;
-				/**
-				 * \~russian
-				 * @brief Метод извлечения содержимого
-				 *
-				 * @return просмотр содержимого
-				 *
-				 * \~english
-				 * @brief Method of getting the content
-				 *
-				 * @return the view of the content
-				 *
-				 * \~
-				 */
-				const view_t & content() const noexcept;
+			public:
 				/**
 				 * \~russian
 				 * @brief Метод извлечения имитовставки
@@ -951,6 +949,20 @@ namespace nts {
 				 * \~
 				 */
 				const view_t & mac() const noexcept;
+				/**
+				 * \~russian
+				 * @brief Метод извлечения содержимого
+				 *
+				 * @return просмотр содержимого
+				 *
+				 * \~english
+				 * @brief Method of getting the content
+				 *
+				 * @return the view of the content
+				 *
+				 * \~
+				 */
+				const view_t & content() const noexcept;
 			public:
 				/**
 				 * \~russian
@@ -976,24 +988,20 @@ namespace nts {
 
 		/**
 		 * \~russian
-		 * @brief Функция сборки записи DigestedData
+		 * @brief Функция определения вида записи ContentInfo
 		 *
-		 * @param content хешируемое содержимое
-		 * @param hash    алгоритм хеша
-		 * @param result  место, в которое помещается запись ContentInfo
-		 * @return        причина отказа либо error_t::NONE
+		 * @param data просмотр разбираемой записи
+		 * @return     вид содержимого записи, content_t::NONE у записи иного вида
 		 *
 		 * \~english
-		 * @brief Function of building a DigestedData record
+		 * @brief Function of determining the kind of a ContentInfo record
 		 *
-		 * @param content the content being digested
-		 * @param hash    the hashing algorithm
-		 * @param result  the place the ContentInfo record is put into
-		 * @return        the reason of the failure or error_t::NONE
+		 * @param data the view of the record being parsed
+		 * @return     the kind of the content of the record, content_t::NONE at a record of a foreign kind
 		 *
 		 * \~
 		 */
-		__NTS_SHARED_EXPORT__ error_t digest(const view_t & content, const digest::hash_t hash, vector <uint8_t> & result) noexcept;
+		__NTS_SHARED_EXPORT__ content_t content(const view_t & data) noexcept;
 		/**
 		 * \~russian
 		 * @brief Функция проверки записи DigestedData
@@ -1010,6 +1018,50 @@ namespace nts {
 		 * \~
 		 */
 		__NTS_SHARED_EXPORT__ error_t digestVerify(const digested_t & digested) noexcept;
+		/**
+		 * \~russian
+		 * @brief Функция проверки записи AuthenticatedData
+		 *
+		 * @param authenticated разобранная запись
+		 * @param key           ключ имитовставки
+		 * @return              причина отказа либо error_t::NONE
+		 *
+		 * \~english
+		 * @brief Function of checking an AuthenticatedData record
+		 *
+		 * @param authenticated the parsed record
+		 * @param key           the MAC key
+		 * @return              the reason of the failure or error_t::NONE
+		 *
+		 * \~
+		 */
+		__NTS_SHARED_EXPORT__ error_t authenticateVerify(const authenticated_t & authenticated, const view_t & key) noexcept;
+		/**
+		 * \~russian
+		 * @brief Функция сборки вырожденной записи цепочки сертификатов («.p7b»)
+		 *
+		 * @details Собирается SignedData без содержимого и без подписывающих: только
+		 *          набор сертификатов, как принято у записей «.p7b» (degenerate SignedData
+		 *          по разделу 5.2.1 RFC 5652).
+		 *
+		 * @param certificates набор записей сертификатов
+		 * @param result       место, в которое помещается запись ContentInfo
+		 * @return             отказ сборки
+		 *
+		 * \~english
+		 * @brief Function of building a degenerate record of a certificate chain (".p7b")
+		 *
+		 * @details A SignedData without the content and without the signers is built: only
+		 *          the set of the certificates, as accepted at the ".p7b" encodings (degenerate SignedData
+		 *          according to the section 5.2.1 of RFC 5652).
+		 *
+		 * @param certificates the set of the certificate records
+		 * @param result       the place the ContentInfo record is put into
+		 * @return             the failure of the building
+		 *
+		 * \~
+		 */
+		__NTS_SHARED_EXPORT__ error_t certificates(const vector <view_t> & certificates, vector <uint8_t> & result) noexcept;
 		/**
 		 * \~russian
 		 * @brief Функция сборки записи EncryptedData
@@ -1052,6 +1104,68 @@ namespace nts {
 		__NTS_SHARED_EXPORT__ error_t decrypt(const encrypted_t & encrypted, const view_t & key, vector <uint8_t> & result) noexcept;
 		/**
 		 * \~russian
+		 * @brief Функция сборки записи DigestedData
+		 *
+		 * @param content хешируемое содержимое
+		 * @param hash    алгоритм хеша
+		 * @param result  место, в которое помещается запись ContentInfo
+		 * @return        причина отказа либо error_t::NONE
+		 *
+		 * \~english
+		 * @brief Function of building a DigestedData record
+		 *
+		 * @param content the content being digested
+		 * @param hash    the hashing algorithm
+		 * @param result  the place the ContentInfo record is put into
+		 * @return        the reason of the failure or error_t::NONE
+		 *
+		 * \~
+		 */
+		__NTS_SHARED_EXPORT__ error_t digest(const view_t & content, const digest::hash_t hash, vector <uint8_t> & result) noexcept;
+		/**
+		 * \~russian
+		 * @brief Функция расшифрования зашифрованного сообщения ключом RSA
+		 *
+		 * @param enveloped разобранное зашифрованное сообщение
+		 * @param key       секретный ключ RSA получателя
+		 * @param result    место, в которое помещается расшифрованное содержимое
+		 * @return          отказ расшифрования
+		 *
+		 * \~english
+		 * @brief Function of the decryption of an enveloped message by an RSA key
+		 *
+		 * @param enveloped the parsed enveloped message
+		 * @param key       the secret RSA key of the recipient
+		 * @param result    the place the decrypted content is put into
+		 * @return          the failure of the decryption
+		 *
+		 * \~
+		 */
+		__NTS_SHARED_EXPORT__ error_t unenvelop(const enveloped_t & enveloped, const keys::key_t & key, vector <uint8_t> & result) noexcept;
+		/**
+		 * \~russian
+		 * @brief Функция расшифрования зашифрованного сообщения ключом ML-KEM
+		 *
+		 * @param enveloped разобранное зашифрованное сообщение
+		 * @param kem       набор параметров ML-KEM
+		 * @param secret    секретный ключ декапсуляции ML-KEM получателя
+		 * @param result    место, в которое помещается расшифрованное содержимое
+		 * @return          отказ расшифрования
+		 *
+		 * \~english
+		 * @brief Function of the decryption of an enveloped message by an ML-KEM key
+		 *
+		 * @param enveloped the parsed enveloped message
+		 * @param kem       the ML-KEM parameter set
+		 * @param secret    the ML-KEM decapsulation key of the recipient
+		 * @param result    the place the decrypted content is put into
+		 * @return          the failure of the decryption
+		 *
+		 * \~
+		 */
+		__NTS_SHARED_EXPORT__ error_t unenvelop(const enveloped_t & enveloped, const agreement::kem_t kem, const view_t & secret, vector <uint8_t> & result) noexcept;
+		/**
+		 * \~russian
 		 * @brief Функция сборки записи AuthenticatedData
 		 *
 		 * @param content содержимое под имитовставку
@@ -1074,41 +1188,115 @@ namespace nts {
 		__NTS_SHARED_EXPORT__ error_t authenticate(const view_t & content, const view_t & key, const digest::hash_t hash, vector <uint8_t> & result) noexcept;
 		/**
 		 * \~russian
-		 * @brief Функция проверки записи AuthenticatedData
+		 * @brief Функция проверки подписи подписанного сообщения
 		 *
-		 * @param authenticated разобранная запись
-		 * @param key           ключ имитовставки
-		 * @return              причина отказа либо error_t::NONE
+		 * @details При наличии подписанных атрибутов сперва сверяется хеш содержимого из
+		 *          атрибута messageDigest, затем проверяется подпись под записью атрибутов
+		 *          по разделу 5.4 RFC 5652. При отсутствии атрибутов подпись проверяется
+		 *          под самим содержимым.
+		 *
+		 * @param signed_ разобранное подписанное сообщение
+		 * @param signer  сведения о проверяемом подписывающем
+		 * @param content отделённое содержимое либо пустой просмотр, если содержимое вложено в запись
+		 * @param key     сведения об открытом ключе из сертификата подписывающего
+		 * @return        отказ проверки: NONE - подпись сошлась, SIGNATURE - не сошлась либо
+		 *                непригодна, ALGORITHM - алгоритм неизвестен, KEY - ключ чужого алгоритма
 		 *
 		 * \~english
-		 * @brief Function of checking an AuthenticatedData record
+		 * @brief Function of the check of the signature of a signed message
 		 *
-		 * @param authenticated the parsed record
-		 * @param key           the MAC key
-		 * @return              the reason of the failure or error_t::NONE
+		 * @details When the signed attributes are present, the hash of the content from
+		 *          the messageDigest attribute is compared first, then the signature over the encoding of the attributes
+		 *          is checked according to the section 5.4 of RFC 5652. When the attributes are absent, the signature is checked
+		 *          over the content itself.
+		 *
+		 * @param signed_ the parsed signed message
+		 * @param signer  the info of the signer being checked
+		 * @param content the detached content or an empty view if the content is embedded into the record
+		 * @param key     the info of the public key from the certificate of the signer
+		 * @return        the failure of the check: NONE - the signature has converged, SIGNATURE - it has not or is
+		 *                unsuitable, ALGORITHM - the algorithm is unknown, KEY - a key of a foreign algorithm
 		 *
 		 * \~
 		 */
-		__NTS_SHARED_EXPORT__ error_t authenticateVerify(const authenticated_t & authenticated, const view_t & key) noexcept;
+		__NTS_SHARED_EXPORT__ error_t verify(const signed_t & signed_, const signer_info_t & signer, const view_t & content, const x509::key_t & key) noexcept;
 		/**
 		 * \~russian
-		 * @brief Функция определения вида записи ContentInfo
+		 * @brief Функция сборки зашифрованного сообщения с передачей ключа по RSA
 		 *
-		 * @param data просмотр разбираемой записи
-		 * @return     вид содержимого записи, content_t::NONE у записи иного вида
+		 * @details Содержимое зашифровывается AES-256-CBC со случайным ключом и
+		 *          синхропосылкой, ключ передаётся получателю в KeyTransRecipientInfo
+		 *          по схеме RSA PKCS #1 v1.5 (раздел 6.2.1 RFC 5652).
+		 *
+		 * @param content зашифровываемое содержимое
+		 * @param issuer  просмотр записи имени издателя сертификата получателя
+		 * @param serial  просмотр порядкового номера сертификата получателя
+		 * @param key     сведения об открытом ключе RSA из сертификата получателя
+		 * @param result  место, в которое помещается запись ContentInfo
+		 * @return        отказ сборки
 		 *
 		 * \~english
-		 * @brief Function of determining the kind of a ContentInfo record
+		 * @brief Function of building an enveloped message with the key transport by RSA
 		 *
-		 * @param data the view of the record being parsed
-		 * @return     the kind of the content of the record, content_t::NONE at a record of a foreign kind
+		 * @details The content is encrypted by AES-256-CBC with a random key and
+		 *          an IV, the key is transported to the recipient in a KeyTransRecipientInfo
+		 *          by the RSA PKCS #1 v1.5 scheme (the section 6.2.1 of RFC 5652).
+		 *
+		 * @param content the content being encrypted
+		 * @param issuer  the view of the issuer name encoding of the certificate of the recipient
+		 * @param serial  the view of the serial number of the certificate of the recipient
+		 * @param key     the info of the public RSA key from the certificate of the recipient
+		 * @param result  the place the ContentInfo record is put into
+		 * @return        the failure of the building
 		 *
 		 * \~
 		 */
-		__NTS_SHARED_EXPORT__ content_t content(const view_t & data) noexcept;
+		__NTS_SHARED_EXPORT__ error_t envelop(const view_t & content, const view_t & issuer, const view_t & serial, const x509::key_t & key, vector <uint8_t> & result) noexcept;
+		/**
+		 * \~russian
+		 * @brief Функция сборки зашифрованного сообщения с инкапсуляцией ключа по KEM
+		 *
+		 * @details Содержимое зашифровывается AES-256-CBC со случайным ключом и
+		 *          синхропосылкой. Ключ содержимого защищается по RFC 9629: общий секрет
+		 *          инкапсуляции ML-KEM пропускается через HKDF-SHA-256 со сведениями
+		 *          CMSORIforKEMOtherInfo, итоговый KEK защищает ключ содержимого по
+		 *          AES-KW (RFC 3394).
+		 *
+		 * @param content зашифровываемое содержимое
+		 * @param issuer  просмотр записи имени издателя сертификата получателя
+		 * @param serial  просмотр порядкового номера сертификата получателя
+		 * @param kem     набор параметров ML-KEM
+		 * @param key     открытый ключ инкапсуляции ML-KEM получателя
+		 * @param result  место, в которое помещается запись ContentInfo
+		 * @return        отказ сборки
+		 *
+		 * \~english
+		 * @brief Function of building an enveloped message with the key encapsulation by KEM
+		 *
+		 * @details The content is encrypted by AES-256-CBC with a random key and
+		 *          an IV. The content key is protected according to RFC 9629: the shared secret
+		 *          of the ML-KEM encapsulation is passed through HKDF-SHA-256 with the info
+		 *          CMSORIforKEMOtherInfo, and the resulting KEK protects the content key by
+		 *          AES-KW (RFC 3394).
+		 *
+		 * @param content the content being encrypted
+		 * @param issuer  the view of the issuer name encoding of the certificate of the recipient
+		 * @param serial  the view of the serial number of the certificate of the recipient
+		 * @param kem     the ML-KEM parameter set
+		 * @param key     the ML-KEM encapsulation key of the recipient
+		 * @param result  the place the ContentInfo record is put into
+		 * @return        the failure of the building
+		 *
+		 * \~
+		 */
+		__NTS_SHARED_EXPORT__ error_t envelop(const view_t & content, const view_t & issuer, const view_t & serial, const agreement::kem_t kem, const view_t & key, vector <uint8_t> & result) noexcept;
 		/**
 		 * \~russian
 		 * @brief Функция сборки подписанного сообщения
+		 *
+		 * @details Собирается SignedData с подписанными атрибутами contentType и
+		 *          messageDigest по разделу 11 RFC 5652: подпись ставится под записью
+		 *          атрибутов. Содержимое вкладывается в запись.
 		 *
 		 * @param certificates набор записей сертификатов (первый — сертификат подписывающего)
 		 * @param issuer       просмотр записи имени издателя сертификата подписывающего
@@ -1119,12 +1307,12 @@ namespace nts {
 		 * @param result       место, в которое помещается запись ContentInfo
 		 * @return             отказ сборки
 		 *
-		 * @details Собирается SignedData с подписанными атрибутами contentType и
-		 *          messageDigest по разделу 11 RFC 5652: подпись ставится под записью
-		 *          атрибутов. Содержимое вкладывается в запись.
-		 *
 		 * \~english
 		 * @brief Function of building a signed message
+		 *
+		 * @details A SignedData with the signed attributes contentType and
+		 *          messageDigest according to the section 11 of RFC 5652 is built: the signature is put over the encoding
+		 *          of the attributes. The content is embedded into the record.
 		 *
 		 * @param certificates the set of the certificate records (the first one is of the signer)
 		 * @param issuer       the view of the issuer name encoding of the certificate of the signer
@@ -1134,10 +1322,6 @@ namespace nts {
 		 * @param hash         the hash algorithm of the content (for RSA and ECDSA; not considered at Ed25519 and ML-DSA)
 		 * @param result       the place the ContentInfo record is put into
 		 * @return             the failure of the building
-		 *
-		 * @details A SignedData with the signed attributes contentType and
-		 *          messageDigest according to the section 11 of RFC 5652 is built: the signature is put over the encoding
-		 *          of the attributes. The content is embedded into the record.
 		 *
 		 * \~
 		 */
@@ -1184,175 +1368,45 @@ namespace nts {
 		__NTS_SHARED_EXPORT__ error_t sign(const vector <view_t> & certificates, const view_t & issuer, const view_t & serial, const view_t & content, const char * contentType, const keys::signer_t & signer, const digest::hash_t hash, vector <uint8_t> & result) noexcept;
 		/**
 		 * \~russian
-		 * @brief Функция проверки подписи подписанного сообщения
+		 * @brief Функция сборки подписанного сообщения с заданным видом содержимого и дополнительными атрибутами
 		 *
-		 * @param signed_ разобранное подписанное сообщение
-		 * @param signer  сведения о проверяемом подписывающем
-		 * @param content отделённое содержимое либо пустой просмотр, если содержимое вложено в запись
-		 * @param key     сведения об открытом ключе из сертификата подписывающего
-		 * @return        отказ проверки: NONE - подпись сошлась, SIGNATURE - не сошлась либо
-		 *                непригодна, ALGORITHM - алгоритм неизвестен, KEY - ключ чужого алгоритма
+		 * @details К записям атрибутов contentType и messageDigest по разделу 11 RFC 5652
+		 *          добавляются поданные атрибуты в порядке следования: так токен метки
+		 *          времени по RFC 3161 несёт обязательный id-aa-signingCertificateV2.
+		 *          Подпись ставится под записью всего набора атрибутов.
 		 *
-		 * @details При наличии подписанных атрибутов сперва сверяется хеш содержимого из
-		 *          атрибута messageDigest, затем проверяется подпись под записью атрибутов
-		 *          по разделу 5.4 RFC 5652. При отсутствии атрибутов подпись проверяется
-		 *          под самим содержимым.
+		 * @param certificates    набор записей сертификатов (первый — сертификат подписывающего)
+		 * @param issuer          просмотр записи имени издателя сертификата подписывающего
+		 * @param serial          просмотр порядкового номера сертификата подписывающего
+		 * @param content         подписываемое содержимое
+		 * @param contentType     опознаватель вида содержимого, например id-ct-TSTInfo
+		 * @param extraAttributes набор записей дополнительных подписанных атрибутов
+		 * @param signer          подготовленный секретный ключ подписи
+		 * @param hash            алгоритм хеша содержимого (для RSA и ECDSA; не рассматривается у Ed25519 и ML-DSA)
+		 * @param result          место, в которое помещается запись ContentInfo
+		 * @return                отказ сборки
 		 *
 		 * \~english
-		 * @brief Function of the check of the signature of a signed message
+		 * @brief Function of building a signed message with a given kind of the content and additional attributes
 		 *
-		 * @param signed_ the parsed signed message
-		 * @param signer  the info of the signer being checked
-		 * @param content the detached content or an empty view if the content is embedded into the record
-		 * @param key     the info of the public key from the certificate of the signer
-		 * @return        the failure of the check: NONE - the signature has converged, SIGNATURE - it has not or is
-		 *                unsuitable, ALGORITHM - the algorithm is unknown, KEY - a key of a foreign algorithm
+		 * @details To the records of the attributes contentType and messageDigest according to the section 11 of RFC 5652
+		 *          the given attributes are added in the order of following: this way the token of a time stamp
+		 *          according to RFC 3161 carries the mandatory id-aa-signingCertificateV2.
+		 *          The signature is put over the encoding of the whole set of the attributes.
 		 *
-		 * @details When the signed attributes are present, the hash of the content from
-		 *          the messageDigest attribute is compared first, then the signature over the encoding of the attributes
-		 *          is checked according to the section 5.4 of RFC 5652. When the attributes are absent, the signature is checked
-		 *          over the content itself.
+		 * @param certificates    the set of the certificate records (the first one is of the signer)
+		 * @param issuer          the view of the issuer name encoding of the certificate of the signer
+		 * @param serial          the view of the serial number of the certificate of the signer
+		 * @param content         the content being signed
+		 * @param contentType     the identifier of the kind of the content, for example id-ct-TSTInfo
+		 * @param extraAttributes the set of the records of the additional signed attributes
+		 * @param signer          the prepared secret key of the signature
+		 * @param hash            the hash algorithm of the content (for RSA and ECDSA; not considered at Ed25519 and ML-DSA)
+		 * @param result          the place the ContentInfo record is put into
+		 * @return                the failure of the building
 		 *
 		 * \~
 		 */
-		__NTS_SHARED_EXPORT__ error_t verify(const signed_t & signed_, const signer_info_t & signer, const view_t & content, const x509::key_t & key) noexcept;
-		/**
-		 * \~russian
-		 * @brief Функция сборки вырожденной записи цепочки сертификатов («.p7b»)
-		 *
-		 * @param certificates набор записей сертификатов
-		 * @param result       место, в которое помещается запись ContentInfo
-		 * @return             отказ сборки
-		 *
-		 * @details Собирается SignedData без содержимого и без подписывающих: только
-		 *          набор сертификатов, как принято у записей «.p7b» (degenerate SignedData
-		 *          по разделу 5.2.1 RFC 5652).
-		 *
-		 * \~english
-		 * @brief Function of building a degenerate record of a certificate chain (".p7b")
-		 *
-		 * @param certificates the set of the certificate records
-		 * @param result       the place the ContentInfo record is put into
-		 * @return             the failure of the building
-		 *
-		 * @details A SignedData without the content and without the signers is built: only
-		 *          the set of the certificates, as accepted at the ".p7b" encodings (degenerate SignedData
-		 *          according to the section 5.2.1 of RFC 5652).
-		 *
-		 * \~
-		 */
-		__NTS_SHARED_EXPORT__ error_t certificates(const vector <view_t> & certificates, vector <uint8_t> & result) noexcept;
-		/**
-		 * \~russian
-		 * @brief Функция сборки зашифрованного сообщения с передачей ключа по RSA
-		 *
-		 * @param content зашифровываемое содержимое
-		 * @param issuer  просмотр записи имени издателя сертификата получателя
-		 * @param serial  просмотр порядкового номера сертификата получателя
-		 * @param key     сведения об открытом ключе RSA из сертификата получателя
-		 * @param result  место, в которое помещается запись ContentInfo
-		 * @return        отказ сборки
-		 *
-		 * @details Содержимое зашифровывается AES-256-CBC со случайным ключом и
-		 *          синхропосылкой, ключ передаётся получателю в KeyTransRecipientInfo
-		 *          по схеме RSA PKCS #1 v1.5 (раздел 6.2.1 RFC 5652).
-		 *
-		 * \~english
-		 * @brief Function of building an enveloped message with the key transport by RSA
-		 *
-		 * @param content the content being encrypted
-		 * @param issuer  the view of the issuer name encoding of the certificate of the recipient
-		 * @param serial  the view of the serial number of the certificate of the recipient
-		 * @param key     the info of the public RSA key from the certificate of the recipient
-		 * @param result  the place the ContentInfo record is put into
-		 * @return        the failure of the building
-		 *
-		 * @details The content is encrypted by AES-256-CBC with a random key and
-		 *          an IV, the key is transported to the recipient in a KeyTransRecipientInfo
-		 *          by the RSA PKCS #1 v1.5 scheme (the section 6.2.1 of RFC 5652).
-		 *
-		 * \~
-		 */
-		__NTS_SHARED_EXPORT__ error_t envelop(const view_t & content, const view_t & issuer, const view_t & serial, const x509::key_t & key, vector <uint8_t> & result) noexcept;
-		/**
-		 * \~russian
-		 * @brief Функция сборки зашифрованного сообщения с инкапсуляцией ключа по KEM
-		 *
-		 * @param content зашифровываемое содержимое
-		 * @param issuer  просмотр записи имени издателя сертификата получателя
-		 * @param serial  просмотр порядкового номера сертификата получателя
-		 * @param kem     набор параметров ML-KEM
-		 * @param key     открытый ключ инкапсуляции ML-KEM получателя
-		 * @param result  место, в которое помещается запись ContentInfo
-		 * @return        отказ сборки
-		 *
-		 * @details Содержимое зашифровывается AES-256-CBC со случайным ключом и
-		 *          синхропосылкой. Ключ содержимого защищается по RFC 9629: общий секрет
-		 *          инкапсуляции ML-KEM пропускается через HKDF-SHA-256 со сведениями
-		 *          CMSORIforKEMOtherInfo, итоговый KEK защищает ключ содержимого по
-		 *          AES-KW (RFC 3394).
-		 *
-		 * \~english
-		 * @brief Function of building an enveloped message with the key encapsulation by KEM
-		 *
-		 * @param content the content being encrypted
-		 * @param issuer  the view of the issuer name encoding of the certificate of the recipient
-		 * @param serial  the view of the serial number of the certificate of the recipient
-		 * @param kem     the ML-KEM parameter set
-		 * @param key     the ML-KEM encapsulation key of the recipient
-		 * @param result  the place the ContentInfo record is put into
-		 * @return        the failure of the building
-		 *
-		 * @details The content is encrypted by AES-256-CBC with a random key and
-		 *          an IV. The content key is protected according to RFC 9629: the shared secret
-		 *          of the ML-KEM encapsulation is passed through HKDF-SHA-256 with the info
-		 *          CMSORIforKEMOtherInfo, and the resulting KEK protects the content key by
-		 *          AES-KW (RFC 3394).
-		 *
-		 * \~
-		 */
-		__NTS_SHARED_EXPORT__ error_t envelop(const view_t & content, const view_t & issuer, const view_t & serial, const agreement::kem_t kem, const view_t & key, vector <uint8_t> & result) noexcept;
-		/**
-		 * \~russian
-		 * @brief Функция расшифрования зашифрованного сообщения ключом RSA
-		 *
-		 * @param enveloped разобранное зашифрованное сообщение
-		 * @param key       секретный ключ RSA получателя
-		 * @param result    место, в которое помещается расшифрованное содержимое
-		 * @return          отказ расшифрования
-		 *
-		 * \~english
-		 * @brief Function of the decryption of an enveloped message by an RSA key
-		 *
-		 * @param enveloped the parsed enveloped message
-		 * @param key       the secret RSA key of the recipient
-		 * @param result    the place the decrypted content is put into
-		 * @return          the failure of the decryption
-		 *
-		 * \~
-		 */
-		__NTS_SHARED_EXPORT__ error_t unenvelop(const enveloped_t & enveloped, const keys::key_t & key, vector <uint8_t> & result) noexcept;
-		/**
-		 * \~russian
-		 * @brief Функция расшифрования зашифрованного сообщения ключом ML-KEM
-		 *
-		 * @param enveloped разобранное зашифрованное сообщение
-		 * @param kem       набор параметров ML-KEM
-		 * @param secret    секретный ключ декапсуляции ML-KEM получателя
-		 * @param result    место, в которое помещается расшифрованное содержимое
-		 * @return          отказ расшифрования
-		 *
-		 * \~english
-		 * @brief Function of the decryption of an enveloped message by an ML-KEM key
-		 *
-		 * @param enveloped the parsed enveloped message
-		 * @param kem       the ML-KEM parameter set
-		 * @param secret    the ML-KEM decapsulation key of the recipient
-		 * @param result    the place the decrypted content is put into
-		 * @return          the failure of the decryption
-		 *
-		 * \~
-		 */
-		__NTS_SHARED_EXPORT__ error_t unenvelop(const enveloped_t & enveloped, const agreement::kem_t kem, const view_t & secret, vector <uint8_t> & result) noexcept;
+		__NTS_SHARED_EXPORT__ error_t sign(const vector <view_t> & certificates, const view_t & issuer, const view_t & serial, const view_t & content, const char * contentType, const vector <view_t> & extraAttributes, const keys::signer_t & signer, const digest::hash_t hash, vector <uint8_t> & result) noexcept;
 	};
 };

@@ -559,7 +559,7 @@ nts::asn1::Reader nts::asn1::Reader::enter(const element_t & element) const noex
  * @return причина последнего отказа
  *
  */
-nts::asn1::error_t nts::asn1::Reader::err() const noexcept {
+nts::asn1::error_t nts::asn1::Reader::error() const noexcept {
 	// Выводим причину последнего отказа
 	return this->_error;
 }
@@ -1271,7 +1271,7 @@ bool nts::asn1::Writer::length(const size_t offset, const size_t length) noexcep
  * @return причина последнего отказа
  *
  */
-nts::asn1::error_t nts::asn1::Writer::err() const noexcept {
+nts::asn1::error_t nts::asn1::Writer::error() const noexcept {
 	// Выводим причину последнего отказа
 	return this->_error;
 }

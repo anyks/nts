@@ -1183,7 +1183,7 @@ namespace nts {
 	 * @return причина последнего отказа
 	 *
 	 */
-	jws::error_t jws::Signature::err() const noexcept {
+	jws::error_t jws::Signature::error() const noexcept {
 		// Выводим причину последнего отказа
 		return this->_error;
 	}

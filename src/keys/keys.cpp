@@ -451,9 +451,9 @@ namespace {
 	 */
 	static __NTS_INLINE__ error_t __nts_finish__(asn1::writer_t & writer, vector <uint8_t> & result) noexcept {
 		// Если запись завершилась отказом
-		if(writer.err() != asn1::error_t::NONE)
+		if(writer.error() != asn1::error_t::NONE)
 			// Выводим переведённый отказ записи
-			return ::__nts_translate__(writer.err());
+			return ::__nts_translate__(writer.error());
 		// Получаем просмотр собранной записи
 		const view_t data = writer.data();
 		// Если запись скопировать не удалось
@@ -554,7 +554,7 @@ namespace {
 		// Затирание байтов числа: оно вправе быть секретным
 		::__nts_erase__(buffer);
 		// Выводим итог записи
-		return ((writer.err() == asn1::error_t::NONE) ? error_t::NONE : ::__nts_translate__(writer.err()));
+		return ((writer.error() == asn1::error_t::NONE) ? error_t::NONE : ::__nts_translate__(writer.error()));
 	}
 	/**
 	 * @brief Функция разбора малого целого числа
@@ -630,7 +630,7 @@ namespace {
 		// Записываем опознаватель объекта
 		writer.oid(oid);
 		// Выводим итог записи
-		return ((writer.err() == asn1::error_t::NONE) ? error_t::NONE : ::__nts_translate__(writer.err()));
+		return ((writer.error() == asn1::error_t::NONE) ? error_t::NONE : ::__nts_translate__(writer.error()));
 	}
 	/**
 	 * @brief Функция разбора верхней записи с проверкой отсутствия хвоста
@@ -650,7 +650,7 @@ namespace {
 		// Если набор верхней записи разобрать не удалось
 		if(!reader.next(asn1::tag_t::SEQUENCE, result) || !result.constructed)
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(reader.err());
+			return ::__nts_translate__(reader.error());
 		// Если после набора остался хвост
 		if(!reader.empty())
 			// Выводим отказ устройства записи
@@ -676,13 +676,13 @@ namespace {
 		// Если набор алгоритма разобрать не удалось
 		if(!reader.next(asn1::tag_t::SEQUENCE, element) || !element.constructed)
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(reader.err());
+			return ::__nts_translate__(reader.error());
 		// Разборщик содержимого набора алгоритма
 		asn1::reader_t items = reader.enter(element);
 		// Если опознаватель алгоритма разобрать не удалось
 		if(!items.next(asn1::tag_t::OBJECT, element))
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(items.err());
+			return ::__nts_translate__(items.error());
 		// Итог разбора опознавателя алгоритма
 		const error_t outcome = ::__nts_identifier__(element, algorithm);
 		// Если опознаватель алгоритма разобрать не удалось
@@ -694,7 +694,7 @@ namespace {
 			// Если настройки алгоритма разобрать не удалось
 			if(!items.next(params))
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(items.err());
+				return ::__nts_translate__(items.error());
 			// Устанавливаем признак наличия настроек
 			present = true;
 			// Если после настроек остался хвост
@@ -827,7 +827,7 @@ namespace {
 		// Закрываем набор алгоритма
 		writer.close();
 		// Выводим итог записи
-		return ((writer.err() == asn1::error_t::NONE) ? error_t::NONE : ::__nts_translate__(writer.err()));
+		return ((writer.error() == asn1::error_t::NONE) ? error_t::NONE : ::__nts_translate__(writer.error()));
 	}
 	/**
 	 * @brief Функция установки кривой по опознавателю ключа
@@ -1194,7 +1194,7 @@ namespace {
 			// Если очередное целое число разобрать не удалось
 			if(!fields.next(asn1::tag_t::INTEGER, field))
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(fields.err());
+				return ::__nts_translate__(fields.error());
 			// Если поле есть издание записи
 			if(items[i] == nullptr){
 				// Издание записи
@@ -1308,7 +1308,7 @@ namespace {
 		// Закрываем набор составляющих ключа
 		writer.close();
 		// Выводим итог записи
-		return ((writer.err() == asn1::error_t::NONE) ? error_t::NONE : ::__nts_translate__(writer.err()));
+		return ((writer.error() == asn1::error_t::NONE) ? error_t::NONE : ::__nts_translate__(writer.error()));
 	}
 	/**
 	 * @brief Функция разбора записи ECPrivateKey по RFC 5915
@@ -1335,7 +1335,7 @@ namespace {
 		// Если издание записи разобрать не удалось
 		if(!fields.next(asn1::tag_t::INTEGER, element))
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(fields.err());
+			return ::__nts_translate__(fields.error());
 		// Издание записи
 		int64_t version = -1;
 		// Итог разбора издания записи
@@ -1351,7 +1351,7 @@ namespace {
 		// Если секретный скаляр разобрать не удалось
 		if(!fields.next(asn1::tag_t::OCTET_STRING, element) || element.constructed)
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(fields.err());
+			return ::__nts_translate__(fields.error());
 		// Если секретный скаляр пуст
 		if(element.content.size == 0)
 			// Выводим отказ негодного значения
@@ -1367,7 +1367,7 @@ namespace {
 			// Если очередное поле разобрать не удалось
 			if(!fields.next(element))
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(fields.err());
+				return ::__nts_translate__(fields.error());
 			// Признак неразобранного поля
 			bool pending = true;
 			// Если поле есть настройки кривой
@@ -1405,7 +1405,7 @@ namespace {
 					// Если очередное поле разобрать не удалось
 					if(!fields.next(element))
 						// Выводим переведённый отказ разбора
-						return ::__nts_translate__(fields.err());
+						return ::__nts_translate__(fields.error());
 					// Устанавливаем признак неразобранного поля
 					pending = true;
 				}
@@ -1425,7 +1425,7 @@ namespace {
 				// Если строку битов открытого ключа разобрать не удалось
 				if(!inner.next(asn1::tag_t::BIT_STRING, element))
 					// Выводим переведённый отказ разбора
-					return ::__nts_translate__(inner.err());
+					return ::__nts_translate__(inner.error());
 				// Если после строки битов остался хвост
 				if(!inner.empty())
 					// Выводим отказ устройства записи
@@ -1543,7 +1543,7 @@ namespace {
 		// Затирание скаляра
 		::__nts_erase__(scalar);
 		// Выводим итог записи
-		return ((writer.err() == asn1::error_t::NONE) ? error_t::NONE : ::__nts_translate__(writer.err()));
+		return ((writer.error() == asn1::error_t::NONE) ? error_t::NONE : ::__nts_translate__(writer.error()));
 	}
 	/**
 	 * @brief Функция разбора зерна Ed25519 либо X25519 по разделу 7 RFC 8410
@@ -1566,7 +1566,7 @@ namespace {
 		// Если строку байтов зерна разобрать не удалось
 		if(!reader.next(asn1::tag_t::OCTET_STRING, element) || element.constructed)
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(reader.err());
+			return ::__nts_translate__(reader.error());
 		// Если после зерна остался хвост
 		if(!reader.empty())
 			// Выводим отказ устройства записи
@@ -1642,7 +1642,7 @@ namespace {
 			// Если элемент разновидности разобрать не удалось
 			if(!reader.next(element))
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(reader.err());
+				return ::__nts_translate__(reader.error());
 			// Если после разновидности остался хвост
 			if(!reader.empty())
 				// Выводим отказ устройства записи
@@ -1670,13 +1670,13 @@ namespace {
 				// Если строку байтов зерна разобрать не удалось
 				if(!inside.next(asn1::tag_t::OCTET_STRING, element) || element.constructed)
 					// Выводим переведённый отказ разбора
-					return ::__nts_translate__(inside.err());
+					return ::__nts_translate__(inside.error());
 				// Запоминаем зерно
 				seed = element.content;
 				// Если строку байтов развёрнутого ключа разобрать не удалось
 				if(!inside.next(asn1::tag_t::OCTET_STRING, element) || element.constructed)
 					// Выводим переведённый отказ разбора
-					return ::__nts_translate__(inside.err());
+					return ::__nts_translate__(inside.error());
 				// Запоминаем развёрнутый ключ
 				expanded = element.content;
 				// Если после видов остался хвост
@@ -1807,7 +1807,7 @@ namespace {
 					// Если издание записи разобрать не удалось
 					if(!inner.next(asn1::tag_t::INTEGER, element))
 						// Выводим переведённый отказ разбора
-						return ::__nts_translate__(inner.err());
+						return ::__nts_translate__(inner.error());
 					// Если строку байтов ключа разобрать не удалось
 					if(!inner.next(asn1::tag_t::OCTET_STRING, element) || element.constructed || (element.content.size == 0))
 						// Выводим отказ устройства записи
@@ -1893,7 +1893,7 @@ namespace {
 		// Если строку байтов координат разобрать не удалось
 		if(!reader.next(asn1::tag_t::OCTET_STRING, element) || element.constructed)
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(reader.err());
+			return ::__nts_translate__(reader.error());
 		// Если после строки байтов остался хвост
 		if(!reader.empty())
 			// Выводим отказ устройства записи
@@ -1963,7 +1963,7 @@ namespace {
 		// Затирание буфера: он вправе нести секрет
 		::__nts_erase__(buffer);
 		// Выводим итог записи
-		return ((writer.err() == asn1::error_t::NONE) ? error_t::NONE : ::__nts_translate__(writer.err()));
+		return ((writer.error() == asn1::error_t::NONE) ? error_t::NONE : ::__nts_translate__(writer.error()));
 	}
 	/**
 	 * @brief Функция записи тела секретного ключа внутри PrivateKeyInfo
@@ -2000,7 +2000,7 @@ namespace {
 				// Записываем зерно строкой байтов
 				writer.octets(view_t(key.d.data(), key.d.size()));
 				// Выводим итог записи
-				return ((writer.err() == asn1::error_t::NONE) ? error_t::NONE : ::__nts_translate__(writer.err()));
+				return ((writer.error() == asn1::error_t::NONE) ? error_t::NONE : ::__nts_translate__(writer.error()));
 			}
 			// Если записывается ключ Ed448
 			case static_cast <uint8_t> (kind_t::ED448): {
@@ -2011,14 +2011,14 @@ namespace {
 				// Записываем зерно строкой байтов по разделу 7 RFC 8410
 				writer.octets(view_t(key.d.data(), key.d.size()));
 				// Выводим итог записи
-				return ((writer.err() == asn1::error_t::NONE) ? error_t::NONE : ::__nts_translate__(writer.err()));
+				return ((writer.error() == asn1::error_t::NONE) ? error_t::NONE : ::__nts_translate__(writer.error()));
 			}
 			// Если записывается ключ ML-DSA
 			case static_cast <uint8_t> (kind_t::MLDSA): {
 				// Если записано зерно: оно пишется с неявной меткой [0] (раздел 6 RFC 9881)
 				if(key.d.size() == 32)
 					// Выводим итог записи зерна
-					return (writer.element(asn1::cls_t::CONTEXT, false, 0, view_t(key.d.data(), key.d.size())) ? error_t::NONE : ::__nts_translate__(writer.err()));
+					return (writer.element(asn1::cls_t::CONTEXT, false, 0, view_t(key.d.data(), key.d.size())) ? error_t::NONE : ::__nts_translate__(writer.error()));
 				// Размер открытой части по размеру развёрнутого ключа
 				size_t size = 0;
 				// Если развёрнутый ключ набора ML-DSA-44
@@ -2040,7 +2040,7 @@ namespace {
 				// Записываем развёрнутый ключ строкой байтов
 				writer.octets(view_t(key.d.data(), key.d.size()));
 				// Выводим итог записи
-				return ((writer.err() == asn1::error_t::NONE) ? error_t::NONE : ::__nts_translate__(writer.err()));
+				return ((writer.error() == asn1::error_t::NONE) ? error_t::NONE : ::__nts_translate__(writer.error()));
 			}
 			// Если записывается ключ ГОСТ
 			case static_cast <uint8_t> (kind_t::GOST): {
@@ -2136,7 +2136,7 @@ namespace {
 		// Если количество оборотов разобрать не удалось
 		if(!kdf.next(asn1::tag_t::INTEGER, element))
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(kdf.err());
+			return ::__nts_translate__(kdf.error());
 		// Количество оборотов из записи
 		int64_t count = 0;
 		// Итог разбора количества оборотов
@@ -2160,7 +2160,7 @@ namespace {
 			// Если очередную настройку разобрать не удалось
 			if(!kdf.next(element))
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(kdf.err());
+				return ::__nts_translate__(kdf.error());
 			// Признак неразобранной настройки
 			bool pending = true;
 			// Если настройка есть длина ключа
@@ -2178,7 +2178,7 @@ namespace {
 					// Если очередную настройку разобрать не удалось
 					if(!kdf.next(element))
 						// Выводим переведённый отказ разбора
-						return ::__nts_translate__(kdf.err());
+						return ::__nts_translate__(kdf.error());
 					// Устанавливаем признак неразобранной настройки
 					pending = true;
 				}
@@ -2646,7 +2646,7 @@ namespace {
 		// Если опознаватель мешка разобрать не удалось
 		if(!fields.next(asn1::tag_t::OBJECT, element))
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(fields.err());
+			return ::__nts_translate__(fields.error());
 		// Опознаватель вида мешка
 		string kind;
 		// Итог разбора опознавателя вида мешка
@@ -2658,7 +2658,7 @@ namespace {
 		// Если значение мешка не записано явным [0]
 		if(!fields.next(element) || !::__nts_tagged__(element, asn1::cls_t::CONTEXT, 0, true))
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(fields.err());
+			return ::__nts_translate__(fields.error());
 		// Если мешок - мешок ключа keyBag: значение есть PrivateKeyInfo
 		if(kind.compare(OID_KEYBAG) == 0){
 			// Разборщик явного значения
@@ -2668,7 +2668,7 @@ namespace {
 			// Если сведения о ключе разобрать не удалось
 			if(!holder.next(asn1::tag_t::SEQUENCE, body) || !body.constructed)
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(holder.err());
+				return ::__nts_translate__(holder.error());
 			// Если ключ уже разобран: второго ключа записи не бывает
 			if(keyed)
 				// Выводим отказ устройства записи
@@ -2693,7 +2693,7 @@ namespace {
 			// Если сведения о ключе разобрать не удалось
 			if(!holder.next(asn1::tag_t::SEQUENCE, body) || !body.constructed)
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(holder.err());
+				return ::__nts_translate__(holder.error());
 			// Если ключ уже разобран: второго ключа записи не бывает
 			if(keyed)
 				// Выводим отказ устройства записи
@@ -2741,7 +2741,7 @@ namespace {
 			// Если сведения о сертификате разобрать не удалось
 			if(!holder.next(asn1::tag_t::SEQUENCE, body) || !body.constructed)
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(holder.err());
+				return ::__nts_translate__(holder.error());
 			// Опознаватель вида сертификата
 			string view;
 			// Разборщик сведений о сертификате
@@ -2749,7 +2749,7 @@ namespace {
 			// Если опознаватель вида сертификата разобрать не удалось
 			if(!inner.next(asn1::tag_t::OBJECT, element))
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(inner.err());
+				return ::__nts_translate__(inner.error());
 			// Итог разбора опознавателя вида сертификата
 			outcome = ::__nts_identifier__(element, view);
 			// Если опознаватель вида сертификата разобрать не удалось
@@ -2763,13 +2763,13 @@ namespace {
 			// Если запись сертификата не записана явным [0]
 			if(!inner.next(element) || !::__nts_tagged__(element, asn1::cls_t::CONTEXT, 0, true))
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(inner.err());
+				return ::__nts_translate__(inner.error());
 			// Разборщик явной записи сертификата
 			asn1::reader_t certificate(element.content);
 			// Если строку байтов сертификата разобрать не удалось
 			if(!certificate.next(asn1::tag_t::OCTET_STRING, element) || element.constructed)
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(certificate.err());
+				return ::__nts_translate__(certificate.error());
 			// Запись сертификата
 			vector <uint8_t> record;
 			// Если запись сертификата скопировать не удалось
@@ -3513,7 +3513,7 @@ nts::keys::error_t nts::keys::decodeSubjectPublicKeyInfo(const view_t & der, key
 	// Если строку битов открытого ключа разобрать не удалось
 	if(!fields.next(asn1::tag_t::BIT_STRING, element))
 		// Выводим переведённый отказ разбора
-		return ::__nts_translate__(fields.err());
+		return ::__nts_translate__(fields.error());
 	// Если после строки битов остался хвост
 	if(!fields.empty())
 		// Выводим отказ устройства записи
@@ -3812,7 +3812,7 @@ nts::keys::error_t nts::keys::decodePrivateKeyInfo(const view_t & der, key_t & r
 	// Если издание записи разобрать не удалось
 	if(!fields.next(asn1::tag_t::INTEGER, element))
 		// Выводим переведённый отказ разбора
-		return ::__nts_translate__(fields.err());
+		return ::__nts_translate__(fields.error());
 	// Издание записи
 	int64_t version = -1;
 	// Итог разбора издания записи
@@ -3842,7 +3842,7 @@ nts::keys::error_t nts::keys::decodePrivateKeyInfo(const view_t & der, key_t & r
 	// Если строку байтов секретного ключа разобрать не удалось
 	if(!fields.next(asn1::tag_t::OCTET_STRING, element) || element.constructed)
 		// Выводим переведённый отказ разбора
-		return ::__nts_translate__(fields.err());
+		return ::__nts_translate__(fields.error());
 	// Просмотр записи секретного ключа
 	const view_t body = element.content;
 	// Просмотр записанного открытого ключа
@@ -3852,7 +3852,7 @@ nts::keys::error_t nts::keys::decodePrivateKeyInfo(const view_t & der, key_t & r
 		// Если очередное поле разобрать не удалось
 		if(!fields.next(element))
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(fields.err());
+			return ::__nts_translate__(fields.error());
 		// Признак неразобранного поля
 		bool pending = true;
 		// Если поле есть набор свойств: они пропускаются
@@ -3864,7 +3864,7 @@ nts::keys::error_t nts::keys::decodePrivateKeyInfo(const view_t & der, key_t & r
 				// Если очередное поле разобрать не удалось
 				if(!fields.next(element))
 					// Выводим переведённый отказ разбора
-					return ::__nts_translate__(fields.err());
+					return ::__nts_translate__(fields.error());
 				// Устанавливаем признак неразобранного поля
 				pending = true;
 			}
@@ -4009,7 +4009,7 @@ nts::keys::error_t nts::keys::decodePrivateKeyInfo(const view_t & der, key_t & r
 		// Если строку байтов зерна разобрать не удалось
 		if(!reader.next(asn1::tag_t::OCTET_STRING, grain) || grain.constructed)
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(reader.err());
+			return ::__nts_translate__(reader.error());
 		// Если после зерна остался хвост
 		if(!reader.empty())
 			// Выводим отказ устройства записи
@@ -4319,7 +4319,7 @@ nts::keys::error_t nts::keys::decodeEncryptedPrivateKeyInfo(const view_t & der, 
 	// Если шифртекст разобрать не удалось
 	if(!fields.next(asn1::tag_t::OCTET_STRING, element) || element.constructed)
 		// Выводим переведённый отказ разбора
-		return ::__nts_translate__(fields.err());
+		return ::__nts_translate__(fields.error());
 	// Если после шифртекста остался хвост
 	if(!fields.empty())
 		// Выводим отказ устройства записи
@@ -4431,7 +4431,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 	// Если издание записи разобрать не удалось
 	if(!fields.next(asn1::tag_t::INTEGER, element))
 		// Выводим переведённый отказ разбора
-		return ::__nts_translate__(fields.err());
+		return ::__nts_translate__(fields.error());
 	// Издание записи
 	int64_t version = -1;
 	// Итог разбора издания записи
@@ -4449,7 +4449,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 	// Если сведения о содержимом разобрать не удалось
 	if(!fields.next(asn1::tag_t::SEQUENCE, content) || !content.constructed)
 		// Выводим переведённый отказ разбора
-		return ::__nts_translate__(fields.err());
+		return ::__nts_translate__(fields.error());
 	// Опознаватель вида содержимого
 	string kind = "";
 	// Разборщик сведений о содержимом
@@ -4457,7 +4457,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 	// Если опознаватель вида содержимого разобрать не удалось
 	if(!wrapper.next(asn1::tag_t::OBJECT, element))
 		// Выводим переведённый отказ разбора
-		return ::__nts_translate__(wrapper.err());
+		return ::__nts_translate__(wrapper.error());
 	// Итог разбора опознавателя вида содержимого
 	outcome = ::__nts_identifier__(element, kind);
 	// Если опознаватель вида содержимого разобрать не удалось
@@ -4471,13 +4471,13 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 	// Если содержимое данных не записано явным образом
 	if(!wrapper.next(element) || !::__nts_tagged__(element, asn1::cls_t::CONTEXT, 0, true))
 		// Выводим переведённый отказ разбора
-		return ::__nts_translate__(wrapper.err());
+		return ::__nts_translate__(wrapper.error());
 	// Разборщик явного содержимого
 	asn1::reader_t explicit_(element.content);
 	// Если строку байтов AuthenticatedSafe разобрать не удалось
 	if(!explicit_.next(asn1::tag_t::OCTET_STRING, element) || element.constructed)
 		// Выводим переведённый отказ разбора
-		return ::__nts_translate__(explicit_.err());
+		return ::__nts_translate__(explicit_.error());
 	// Просмотр соли имитовставки записи
 	view_t macSalt;
 	// Просмотр имитовставки записи
@@ -4495,7 +4495,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 		// Если сведения имитовставки разобрать не удалось
 		if(!fields.next(asn1::tag_t::SEQUENCE, element) || !element.constructed)
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(fields.err());
+			return ::__nts_translate__(fields.error());
 		// Сведения о хеше имитовставки
 		asn1::element_t digest;
 		// Разборщик сведений имитовставки
@@ -4503,7 +4503,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 		// Если сведения о хеше разобрать не удалось
 		if(!mac.next(asn1::tag_t::SEQUENCE, digest) || !digest.constructed)
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(mac.err());
+			return ::__nts_translate__(mac.error());
 		// Сведения об алгоритме хеша AlgorithmIdentifier
 		asn1::element_t algorithmId;
 		// Разборщик сведений о хеше
@@ -4511,7 +4511,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 		// Если сведения об алгоритме хеша разобрать не удалось: DigestInfo несёт AlgorithmIdentifier первым
 		if(!info.next(asn1::tag_t::SEQUENCE, algorithmId) || !algorithmId.constructed)
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(info.err());
+			return ::__nts_translate__(info.error());
 		// Опознаватель алгоритма хеша
 		string algorithm = "";
 		// Разборщик сведений об алгоритме хеша
@@ -4519,7 +4519,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 		// Если опознаватель алгоритма хеша разобрать не удалось
 		if(!inner.next(asn1::tag_t::OBJECT, element))
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(inner.err());
+			return ::__nts_translate__(inner.error());
 		// Итог разбора опознавателя алгоритма хеша
 		outcome = ::__nts_identifier__(element, algorithm);
 		// Если опознаватель алгоритма хеша разобрать не удалось
@@ -4535,13 +4535,13 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 		// Если имитовставку из сведений о хеше разобрать не удалось: DigestInfo несёт её вторым элементом
 		if(!info.next(asn1::tag_t::OCTET_STRING, element) || element.constructed)
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(info.err());
+			return ::__nts_translate__(info.error());
 		// Устанавливаем просмотр имитовставки
 		macValue = element.content;
 		// Если соль имитовставки разобрать не удалось
 		if(!mac.next(asn1::tag_t::OCTET_STRING, element) || element.constructed)
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(mac.err());
+			return ::__nts_translate__(mac.error());
 		// Устанавливаем просмотр соли имитовставки
 		macSalt = element.content;
 		// Если количество оборотов записано
@@ -4549,7 +4549,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 			// Если количество оборотов разобрать не удалось
 			if(!mac.next(asn1::tag_t::INTEGER, element))
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(mac.err());
+				return ::__nts_translate__(mac.error());
 			// Количество оборотов из записи
 			int64_t count = 0;
 			// Итог разбора количества оборотов
@@ -4658,7 +4658,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 			// Затирание строки пароля
 			::__nts_erase__(bmp);
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(contents.err());
+			return ::__nts_translate__(contents.error());
 		}
 		// Опознаватель вида содержимого
 		string bag = "";
@@ -4669,7 +4669,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 			// Затирание строки пароля
 			::__nts_erase__(bmp);
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(inner.err());
+			return ::__nts_translate__(inner.error());
 		}
 		// Итог разбора опознавателя вида содержимого
 		outcome = ::__nts_identifier__(element, bag);
@@ -4689,7 +4689,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 				// Затирание строки пароля
 				::__nts_erase__(bmp);
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(inner.err());
+				return ::__nts_translate__(inner.error());
 			}
 			// Разборщик явного содержимого
 			asn1::reader_t holder(element.content);
@@ -4698,7 +4698,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 				// Затирание строки пароля
 				::__nts_erase__(bmp);
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(holder.err());
+				return ::__nts_translate__(holder.error());
 			}
 			// Устанавливаем просмотр записи SafeContents
 			bags = element.content;
@@ -4709,7 +4709,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 				// Затирание строки пароля
 				::__nts_erase__(bmp);
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(inner.err());
+				return ::__nts_translate__(inner.error());
 			}
 			// Разборщик явного содержимого
 			asn1::reader_t holder(element.content);
@@ -4720,7 +4720,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 				// Затирание строки пароля
 				::__nts_erase__(bmp);
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(holder.err());
+				return ::__nts_translate__(holder.error());
 			}
 			// Разборщик сведений зашифрованного содержимого
 			asn1::reader_t body(encrypted.content);
@@ -4729,7 +4729,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 				// Затирание строки пароля
 				::__nts_erase__(bmp);
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(body.err());
+				return ::__nts_translate__(body.error());
 			}
 			// Сведения о зашифрованном содержимом EncryptedContentInfo
 			asn1::element_t contentInfo;
@@ -4738,7 +4738,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 				// Затирание строки пароля
 				::__nts_erase__(bmp);
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(body.err());
+				return ::__nts_translate__(body.error());
 			}
 			// Разборщик сведений о зашифрованном содержимом
 			asn1::reader_t info(contentInfo.content);
@@ -4749,7 +4749,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 				// Затирание строки пароля
 				::__nts_erase__(bmp);
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(info.err());
+				return ::__nts_translate__(info.error());
 			}
 			// Итог разбора опознавателя вида
 			outcome = ::__nts_identifier__(element, view);
@@ -4797,7 +4797,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 				// Затирание строки пароля
 				::__nts_erase__(bmp);
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(info.err());
+				return ::__nts_translate__(info.error());
 			}
 			// Расшифрованная запись SafeContents
 			vector <uint8_t> plain;
@@ -4838,7 +4838,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 					// Затирание строки пароля
 					::__nts_erase__(bmp);
 					// Выводим переведённый отказ разбора
-					return ::__nts_translate__(reader.err());
+					return ::__nts_translate__(reader.error());
 				}
 				// Итог разбора мешка
 				outcome = ::__nts_pkcs12bag__(element, view_t(bmp.data(), bmp.size()), key, chain, keyed);
@@ -4885,7 +4885,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 				// Затирание строки пароля
 				::__nts_erase__(bmp);
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(reader.err());
+				return ::__nts_translate__(reader.error());
 			}
 			// Итог разбора мешка
 			outcome = ::__nts_pkcs12bag__(element, view_t(bmp.data(), bmp.size()), key, chain, keyed);

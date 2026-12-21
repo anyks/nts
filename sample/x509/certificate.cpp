@@ -165,7 +165,7 @@ int main(int argc, char * argv[]) noexcept {
 	 */
 	if(certificate.parse(view_t(der.data(), der.size())) != x509::error_t::NONE){
 		// Выводим сообщение об отказе разбора сертификата
-		cout << "Failed to parse the certificate: reason " << static_cast <uint32_t> (certificate.err()) << endl;
+		cout << "Failed to parse the certificate: reason " << static_cast <uint32_t> (certificate.error()) << endl;
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}

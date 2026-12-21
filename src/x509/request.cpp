@@ -235,13 +235,13 @@ namespace {
 		// Если набор алгоритма разобрать не удалось
 		if(!reader.next(asn1::tag_t::SEQUENCE, element) || !element.constructed)
 			// Выводим переведённый отказ разбора
-			return __nts_translate__(reader.err());
+			return __nts_translate__(reader.error());
 		// Разборщик содержимого набора алгоритма
 		asn1::reader_t items = reader.enter(element);
 		// Если опознаватель алгоритма разобрать не удалось
 		if(!items.next(asn1::tag_t::OBJECT, element))
 			// Выводим переведённый отказ разбора
-			return __nts_translate__(items.err());
+			return __nts_translate__(items.error());
 		// Итог разбора опознавателя алгоритма
 		const nts::x509::error_t outcome = __nts_oid_of__(element, oid);
 		// Если опознаватель алгоритма разобрать не удалось
@@ -253,7 +253,7 @@ namespace {
 			// Если настройки алгоритма разобрать не удалось
 			if(!items.next(params))
 				// Выводим переведённый отказ разбора
-				return __nts_translate__(items.err());
+				return __nts_translate__(items.error());
 			// Устанавливаем признак наличия настроек
 			present = true;
 			// Если после настроек остался хвост
@@ -291,7 +291,7 @@ namespace {
 		// Записываем опознаватель объекта
 		writer.oid(oid);
 		// Выводим итог записи
-		return ((writer.err() == asn1::error_t::NONE) ? nts::x509::error_t::NONE : __nts_translate__(writer.err()));
+		return ((writer.error() == asn1::error_t::NONE) ? nts::x509::error_t::NONE : __nts_translate__(writer.error()));
 	}
 	/**
 	 * @brief Функция записи набора алгоритма ключа
@@ -400,7 +400,7 @@ namespace {
 		// Закрываем набор алгоритма
 		writer.close();
 		// Выводим итог записи
-		return ((writer.err() == asn1::error_t::NONE) ? nts::x509::error_t::NONE : __nts_translate__(writer.err()));
+		return ((writer.error() == asn1::error_t::NONE) ? nts::x509::error_t::NONE : __nts_translate__(writer.error()));
 	}
 	/**
 	 * @brief Функция записи тела открытого ключа
@@ -449,7 +449,7 @@ namespace {
 		// Если алгоритм ключа неизвестен
 		} else return nts::x509::error_t::KEY;
 		// Выводим итог записи
-		return ((writer.err() == asn1::error_t::NONE) ? nts::x509::error_t::NONE : __nts_translate__(writer.err()));
+		return ((writer.error() == asn1::error_t::NONE) ? nts::x509::error_t::NONE : __nts_translate__(writer.error()));
 	}
 	/**
 	 * @brief Функция разбора отличительного имени
@@ -628,7 +628,7 @@ namespace {
 		// Закрываем набор имени
 		writer.close();
 		// Выводим итог записи
-		return ((writer.err() == asn1::error_t::NONE) ? nts::x509::error_t::NONE : __nts_translate__(writer.err()));
+		return ((writer.error() == asn1::error_t::NONE) ? nts::x509::error_t::NONE : __nts_translate__(writer.error()));
 	}
 	/**
 	 * @brief Функция записи набора расширений
@@ -661,7 +661,7 @@ namespace {
 		// Закрываем набор расширений
 		writer.close();
 		// Выводим итог записи
-		return ((writer.err() == asn1::error_t::NONE) ? nts::x509::error_t::NONE : __nts_translate__(writer.err()));
+		return ((writer.error() == asn1::error_t::NONE) ? nts::x509::error_t::NONE : __nts_translate__(writer.error()));
 	}
 	/**
 	 * @brief Функция выработки подписи содержимого ключом
@@ -1250,7 +1250,7 @@ void nts::x509::Request::clear() noexcept {
  * @return причина последнего отказа
  *
  */
-nts::x509::error_t nts::x509::Request::err() const noexcept {
+nts::x509::error_t nts::x509::Request::error() const noexcept {
 	// Выводим причину последнего отказа
 	return this->_error;
 }
@@ -1412,9 +1412,9 @@ nts::x509::error_t nts::x509::encode(const name_t & subject, const nts::x509::ke
 	// Закрываем набор подписываемой части
 	body.close();
 	// Если подписываемую часть записать не удалось
-	if(body.err() != asn1::error_t::NONE)
+	if(body.error() != asn1::error_t::NONE)
 		// Выводим переведённый отказ записи
-		return ::__nts_translate__(body.err());
+		return ::__nts_translate__(body.error());
 	// Подпись запроса
 	vector <uint8_t> signature;
 	// Итог выработки подписи
@@ -1438,9 +1438,9 @@ nts::x509::error_t nts::x509::encode(const name_t & subject, const nts::x509::ke
 	// Записываем подпись строкой битов
 	tail.bits(view_t(signature.data(), signature.size()));
 	// Если хвост записи запроса записать не удалось
-	if(tail.err() != asn1::error_t::NONE)
+	if(tail.error() != asn1::error_t::NONE)
 		// Выводим переведённый отказ записи
-		return ::__nts_translate__(tail.err());
+		return ::__nts_translate__(tail.error());
 	// Получаем просмотр подписываемой части
 	const view_t signedPart = body.data();
 	// Получаем просмотр хвоста записи
@@ -1469,9 +1469,9 @@ nts::x509::error_t nts::x509::encode(const name_t & subject, const nts::x509::ke
 	// Записываем набор записи запроса с собранным содержимым
 	writer.element(asn1::cls_t::UNIVERSAL, true, static_cast <uint32_t> (asn1::tag_t::SEQUENCE), view_t(content.data(), content.size()));
 	// Если запись запроса записать не удалось
-	if(writer.err() != asn1::error_t::NONE)
+	if(writer.error() != asn1::error_t::NONE)
 		// Выводим переведённый отказ записи
-		return ::__nts_translate__(writer.err());
+		return ::__nts_translate__(writer.error());
 	// Получаем просмотр собранной записи
 	const view_t data = writer.data();
 	/**

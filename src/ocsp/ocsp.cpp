@@ -210,7 +210,7 @@ namespace {
 		// Если опознаватель алгоритма разобрать не удалось
 		if(!reader.next(asn1::tag_t::OBJECT, item))
 			// Выводим отказ кодировки записи
-			return __nts_translate__(reader.err());
+			return __nts_translate__(reader.error());
 		// Отказ извлечения опознавателя алгоритма
 		const asn1::error_t failure = asn1::oid(item, oid);
 		// Если опознаватель алгоритма извлечь не удалось
@@ -226,7 +226,7 @@ namespace {
 			// Если запись настроек алгоритма разобрать не удалось
 			if(!reader.next(settings))
 				// Выводим отказ кодировки записи
-				return __nts_translate__(reader.err());
+				return __nts_translate__(reader.error());
 			// Запоминаем запись настроек алгоритма целиком
 			params = settings.element;
 		}
@@ -254,7 +254,7 @@ namespace {
 		// Если метку времени разобрать не удалось
 		if(!reader.next(asn1::tag_t::GENERALIZED_TIME, item))
 			// Выводим отказ метки времени
-			return ((reader.err() == asn1::error_t::TAG) ? ocsp::error_t::TIME : __nts_translate__(reader.err()));
+			return ((reader.error() == asn1::error_t::TAG) ? ocsp::error_t::TIME : __nts_translate__(reader.error()));
 		// Если миг из метки времени извлечь не удалось
 		if(asn1::time(item, asn1::tag_t::GENERALIZED_TIME, result) != asn1::error_t::NONE)
 			// Выводим отказ метки времени
@@ -285,7 +285,7 @@ namespace {
 			// Если набор расширений разобрать не удалось
 			if(!reader.next(asn1::tag_t::SEQUENCE, list))
 				// Выводим отказ кодировки записи
-				return __nts_translate__(reader.err());
+				return __nts_translate__(reader.error());
 			// Если за набором расширений идут лишние поля либо набор не составной
 			if(!reader.empty() || !list.constructed)
 				// Выводим отказ состава записи
@@ -305,7 +305,7 @@ namespace {
 				// Если запись расширения разобрать не удалось
 				if(!items.next(asn1::tag_t::SEQUENCE, entry))
 					// Выводим отказ кодировки записи
-					return __nts_translate__(items.err());
+					return __nts_translate__(items.error());
 				// Если запись расширения не составная
 				if(!entry.constructed)
 					// Выводим отказ состава записи
@@ -319,7 +319,7 @@ namespace {
 				// Если опознаватель расширения разобрать не удалось
 				if(!fields.next(asn1::tag_t::OBJECT, field))
 					// Выводим отказ кодировки записи
-					return __nts_translate__(fields.err());
+					return __nts_translate__(fields.error());
 				// Отказ извлечения опознавателя расширения
 				const asn1::error_t failure = asn1::oid(field, extension.oid);
 				// Если опознаватель расширения извлечь не удалось
@@ -329,7 +329,7 @@ namespace {
 				// Если поле за опознавателем разобрать не удалось
 				if(!fields.next(field))
 					// Выводим отказ кодировки записи
-					return __nts_translate__(fields.err());
+					return __nts_translate__(fields.error());
 				// Если записан признак обязательности расширения
 				if(__nts_alike__(field, asn1::cls_t::UNIVERSAL, false, static_cast <uint32_t> (asn1::tag_t::BOOLEAN))){
 					// Если признак обязательности извлечь не удалось
@@ -346,7 +346,7 @@ namespace {
 					// Если содержимое расширения разобрать не удалось
 					if(!fields.next(field))
 						// Выводим отказ кодировки записи
-						return __nts_translate__(fields.err());
+						return __nts_translate__(fields.error());
 				}
 				// Если содержимое расширения записано не строкой байтов
 				if(!__nts_alike__(field, asn1::cls_t::UNIVERSAL, false, static_cast <uint32_t> (asn1::tag_t::OCTET_STRING)))
@@ -582,7 +582,7 @@ namespace {
 	 */
 	static __NTS_INLINE__ ocsp::error_t __nts_failed__(const asn1::writer_t & writer) noexcept {
 		// Выводим отказ модуля, отвечающий отказу составителя
-		return ((writer.err() == asn1::error_t::MEMORY) ? ocsp::error_t::MEMORY : ocsp::error_t::STRUCTURE);
+		return ((writer.error() == asn1::error_t::MEMORY) ? ocsp::error_t::MEMORY : ocsp::error_t::STRUCTURE);
 	}
 };
 
@@ -606,7 +606,7 @@ nts::ocsp::error_t nts::ocsp::Response::single(const asn1::element_t & element, 
 	// Если опознаватель сертификата разобрать не удалось
 	if(!reader.next(asn1::tag_t::SEQUENCE, item))
 		// Выводим отказ кодировки записи
-		return ::__nts_translate__(reader.err());
+		return ::__nts_translate__(reader.error());
 	// Если запись опознавателя сертификата не составная
 	if(!item.constructed)
 		// Выводим отказ состава записи
@@ -619,7 +619,7 @@ nts::ocsp::error_t nts::ocsp::Response::single(const asn1::element_t & element, 
 		// Если опознаватель алгоритма хеша разобрать не удалось
 		if(!fields.next(asn1::tag_t::SEQUENCE, field))
 			// Выводим отказ кодировки записи
-			return ::__nts_translate__(fields.err());
+			return ::__nts_translate__(fields.error());
 		// Запись настроек алгоритма хеша
 		view_t params;
 		// Отказ разбора опознавателя алгоритма хеша
@@ -631,19 +631,19 @@ nts::ocsp::error_t nts::ocsp::Response::single(const asn1::element_t & element, 
 		// Если хеш имени издателя разобрать не удалось
 		if(!fields.next(asn1::tag_t::OCTET_STRING, field))
 			// Выводим отказ кодировки записи
-			return ::__nts_translate__(fields.err());
+			return ::__nts_translate__(fields.error());
 		// Запоминаем хеш имени издателя
 		result.identifier.name = field.content;
 		// Если хеш ключа издателя разобрать не удалось
 		if(!fields.next(asn1::tag_t::OCTET_STRING, field))
 			// Выводим отказ кодировки записи
-			return ::__nts_translate__(fields.err());
+			return ::__nts_translate__(fields.error());
 		// Запоминаем хеш ключа издателя
 		result.identifier.key = field.content;
 		// Если порядковый номер сертификата разобрать не удалось
 		if(!fields.next(asn1::tag_t::INTEGER, field))
 			// Выводим отказ кодировки записи
-			return ::__nts_translate__(fields.err());
+			return ::__nts_translate__(fields.error());
 		// Если порядковый номер сертификата извлечь не удалось
 		if(asn1::integer(field, result.identifier.serial) != asn1::error_t::NONE)
 			// Выводим отказ кодировки записи
@@ -656,7 +656,7 @@ nts::ocsp::error_t nts::ocsp::Response::single(const asn1::element_t & element, 
 	// Если состояние сертификата разобрать не удалось
 	if(!reader.next(item))
 		// Выводим отказ кодировки записи
-		return ::__nts_translate__(reader.err());
+		return ::__nts_translate__(reader.error());
 	// Если состояние записано меткой не того класса
 	if(item.cls != asn1::cls_t::CONTEXT)
 		// Выводим отказ состава записи
@@ -695,7 +695,7 @@ nts::ocsp::error_t nts::ocsp::Response::single(const asn1::element_t & element, 
 				// Если причину отзыва разобрать не удалось
 				if(!revoked.next(reason))
 					// Выводим отказ кодировки записи
-					return ::__nts_translate__(revoked.err());
+					return ::__nts_translate__(revoked.error());
 				// Если причина отзыва записана не своей меткой
 				if(!::__nts_alike__(reason, asn1::cls_t::CONTEXT, true, 0))
 					// Выводим отказ состава записи
@@ -737,7 +737,7 @@ nts::ocsp::error_t nts::ocsp::Response::single(const asn1::element_t & element, 
 		// Если необязательное поле разобрать не удалось
 		if(!reader.next(field))
 			// Выводим отказ кодировки записи
-			return ::__nts_translate__(reader.err());
+			return ::__nts_translate__(reader.error());
 		// Если записан миг окончания обещания
 		if(::__nts_alike__(field, asn1::cls_t::CONTEXT, true, 0)){
 			// Если миг окончания обещания уже был
@@ -797,7 +797,7 @@ nts::ocsp::error_t nts::ocsp::Response::content(const asn1::element_t & element)
 	// Если первое поле подписываемой части разобрать не удалось
 	if(!reader.next(item))
 		// Выводим отказ кодировки записи
-		return ::__nts_translate__(reader.err());
+		return ::__nts_translate__(reader.error());
 	// Если записано издание ответа
 	if(::__nts_alike__(item, asn1::cls_t::CONTEXT, true, 0)){
 		// Создаём разборщик обёртки издания ответа
@@ -825,7 +825,7 @@ nts::ocsp::error_t nts::ocsp::Response::content(const asn1::element_t & element)
 		// Если опознаватель ответчика разобрать не удалось
 		if(!reader.next(item))
 			// Выводим отказ кодировки записи
-			return ::__nts_translate__(reader.err());
+			return ::__nts_translate__(reader.error());
 	}
 	// Если ответчик назван именем
 	if(::__nts_alike__(item, asn1::cls_t::CONTEXT, true, 1)){
@@ -836,7 +836,7 @@ nts::ocsp::error_t nts::ocsp::Response::content(const asn1::element_t & element)
 		// Если имя ответчика разобрать не удалось
 		if(!wrapper.next(asn1::tag_t::SEQUENCE, name))
 			// Выводим отказ кодировки записи
-			return ::__nts_translate__(wrapper.err());
+			return ::__nts_translate__(wrapper.error());
 		// Если за именем ответчика идут лишние поля либо имя не составное
 		if(!wrapper.empty() || !name.constructed)
 			// Выводим отказ состава записи
@@ -854,7 +854,7 @@ nts::ocsp::error_t nts::ocsp::Response::content(const asn1::element_t & element)
 		// Если хеш ключа ответчика разобрать не удалось
 		if(!wrapper.next(asn1::tag_t::OCTET_STRING, hash))
 			// Выводим отказ кодировки записи
-			return ::__nts_translate__(wrapper.err());
+			return ::__nts_translate__(wrapper.error());
 		// Если за хешем идут лишние поля либо длина хеша не отвечает SHA-1
 		if(!wrapper.empty() || (hash.content.size != KEY_HASH))
 			// Выводим отказ состава записи
@@ -876,7 +876,7 @@ nts::ocsp::error_t nts::ocsp::Response::content(const asn1::element_t & element)
 	// Если перечень ответов по сертификатам разобрать не удалось
 	if(!reader.next(asn1::tag_t::SEQUENCE, item))
 		// Выводим отказ кодировки записи
-		return ::__nts_translate__(reader.err());
+		return ::__nts_translate__(reader.error());
 	// Если перечень ответов по сертификатам не составной
 	if(!item.constructed)
 		// Выводим отказ состава записи
@@ -892,7 +892,7 @@ nts::ocsp::error_t nts::ocsp::Response::content(const asn1::element_t & element)
 		// Если запись ответа по сертификату разобрать не удалось
 		if(!list.next(asn1::tag_t::SEQUENCE, entry))
 			// Выводим отказ кодировки записи
-			return ::__nts_translate__(list.err());
+			return ::__nts_translate__(list.error());
 		// Разбираемый ответ по сертификату
 		single_t response;
 		// Отказ разбора ответа по сертификату
@@ -922,7 +922,7 @@ nts::ocsp::error_t nts::ocsp::Response::content(const asn1::element_t & element)
 		// Если обёртку набора расширений разобрать не удалось
 		if(!reader.next(wrapper))
 			// Выводим отказ кодировки записи
-			return ::__nts_translate__(reader.err());
+			return ::__nts_translate__(reader.error());
 		// Если обёртка записана не своей меткой либо за ней идут лишние поля
 		if(!::__nts_alike__(wrapper, asn1::cls_t::CONTEXT, true, 1) || !reader.empty())
 			// Выводим отказ состава записи
@@ -952,7 +952,7 @@ nts::ocsp::error_t nts::ocsp::Response::basic(const view_t & data) noexcept {
 	// Если запись основного ответа разобрать не удалось
 	if(!reader.next(asn1::tag_t::SEQUENCE, root))
 		// Выводим отказ кодировки записи
-		return ::__nts_translate__(reader.err());
+		return ::__nts_translate__(reader.error());
 	// Если за записью основного ответа идут лишние байты либо запись не составная
 	if(!reader.empty() || !root.constructed)
 		// Выводим отказ состава записи
@@ -964,7 +964,7 @@ nts::ocsp::error_t nts::ocsp::Response::basic(const view_t & data) noexcept {
 	// Если подписываемую часть разобрать не удалось
 	if(!fields.next(asn1::tag_t::SEQUENCE, item))
 		// Выводим отказ кодировки записи
-		return ::__nts_translate__(fields.err());
+		return ::__nts_translate__(fields.error());
 	// Отказ разбора подписываемой части
 	error_t failure = this->content(item);
 	// Если подписываемую часть разобрать не удалось
@@ -974,7 +974,7 @@ nts::ocsp::error_t nts::ocsp::Response::basic(const view_t & data) noexcept {
 	// Если опознаватель алгоритма подписи разобрать не удалось
 	if(!fields.next(asn1::tag_t::SEQUENCE, item))
 		// Выводим отказ кодировки записи
-		return ::__nts_translate__(fields.err());
+		return ::__nts_translate__(fields.error());
 	// Отказ разбора опознавателя алгоритма подписи
 	failure = ::__nts_algorithm__(item, this->_algorithm, this->_parameters);
 	// Если опознаватель алгоритма подписи разобрать не удалось
@@ -984,7 +984,7 @@ nts::ocsp::error_t nts::ocsp::Response::basic(const view_t & data) noexcept {
 	// Если подпись ответчика разобрать не удалось
 	if(!fields.next(asn1::tag_t::BIT_STRING, item))
 		// Выводим отказ кодировки записи
-		return ::__nts_translate__(fields.err());
+		return ::__nts_translate__(fields.error());
 	// Если значение подписи извлечь не удалось
 	if(asn1::bits(item, this->_signature, this->_unused) != asn1::error_t::NONE)
 		// Выводим отказ кодировки записи
@@ -996,7 +996,7 @@ nts::ocsp::error_t nts::ocsp::Response::basic(const view_t & data) noexcept {
 		// Если обёртку сертификатов разобрать не удалось
 		if(!fields.next(wrapper))
 			// Выводим отказ кодировки записи
-			return ::__nts_translate__(fields.err());
+			return ::__nts_translate__(fields.error());
 		// Если обёртка записана не своей меткой либо за ней идут лишние поля
 		if(!::__nts_alike__(wrapper, asn1::cls_t::CONTEXT, true, 0) || !fields.empty())
 			// Выводим отказ состава записи
@@ -1008,7 +1008,7 @@ nts::ocsp::error_t nts::ocsp::Response::basic(const view_t & data) noexcept {
 		// Если перечень сертификатов разобрать не удалось
 		if(!inner.next(asn1::tag_t::SEQUENCE, list))
 			// Выводим отказ кодировки записи
-			return ::__nts_translate__(inner.err());
+			return ::__nts_translate__(inner.error());
 		// Если за перечнем идут лишние поля либо перечень не составной
 		if(!inner.empty() || !list.constructed)
 			// Выводим отказ состава записи
@@ -1024,7 +1024,7 @@ nts::ocsp::error_t nts::ocsp::Response::basic(const view_t & data) noexcept {
 			// Если запись сертификата разобрать не удалось
 			if(!entries.next(asn1::tag_t::SEQUENCE, entry))
 				// Выводим отказ кодировки записи
-				return ::__nts_translate__(entries.err());
+				return ::__nts_translate__(entries.error());
 			/**
 			 * Выполняем перехват ошибок
 			 */
@@ -1060,7 +1060,7 @@ nts::ocsp::error_t nts::ocsp::Response::parse(const view_t & data) noexcept {
 	// Если запись ответа разобрать не удалось
 	if(!reader.next(asn1::tag_t::SEQUENCE, root))
 		// Выводим отказ кодировки записи
-		return (this->_error = ::__nts_translate__(reader.err()));
+		return (this->_error = ::__nts_translate__(reader.error()));
 	// Если за записью ответа идут лишние байты либо запись не составная
 	if(!reader.empty() || !root.constructed)
 		// Выводим отказ состава записи
@@ -1074,7 +1074,7 @@ nts::ocsp::error_t nts::ocsp::Response::parse(const view_t & data) noexcept {
 	// Если исход обращения разобрать не удалось
 	if(!fields.next(item))
 		// Выводим отказ кодировки записи
-		return (this->_error = ::__nts_translate__(fields.err()));
+		return (this->_error = ::__nts_translate__(fields.error()));
 	// Если исход записан не перечислением в один байт
 	if(!::__nts_alike__(item, asn1::cls_t::UNIVERSAL, false, ENUMERATED) || (item.content.size != 1))
 		// Выводим отказ состава записи
@@ -1110,7 +1110,7 @@ nts::ocsp::error_t nts::ocsp::Response::parse(const view_t & data) noexcept {
 	// Если обёртку тела ответа разобрать не удалось
 	if(!fields.next(wrapper))
 		// Выводим отказ кодировки записи
-		return (this->_error = ::__nts_translate__(fields.err()));
+		return (this->_error = ::__nts_translate__(fields.error()));
 	// Если обёртка записана не своей меткой либо за ней идут лишние поля
 	if(!::__nts_alike__(wrapper, asn1::cls_t::CONTEXT, true, 0) || !fields.empty())
 		// Выводим отказ состава записи
@@ -1122,7 +1122,7 @@ nts::ocsp::error_t nts::ocsp::Response::parse(const view_t & data) noexcept {
 	// Если тело ответа разобрать не удалось
 	if(!inner.next(asn1::tag_t::SEQUENCE, body))
 		// Выводим отказ кодировки записи
-		return (this->_error = ::__nts_translate__(inner.err()));
+		return (this->_error = ::__nts_translate__(inner.error()));
 	// Если за телом ответа идут лишние поля либо тело не составное
 	if(!inner.empty() || !body.constructed)
 		// Выводим отказ состава записи
@@ -1132,7 +1132,7 @@ nts::ocsp::error_t nts::ocsp::Response::parse(const view_t & data) noexcept {
 	// Если опознаватель вида ответа разобрать не удалось
 	if(!parts.next(asn1::tag_t::OBJECT, item))
 		// Выводим отказ кодировки записи
-		return (this->_error = ::__nts_translate__(parts.err()));
+		return (this->_error = ::__nts_translate__(parts.error()));
 	// Опознаватель вида ответа
 	string type;
 	// Отказ извлечения опознавателя вида ответа
@@ -1148,7 +1148,7 @@ nts::ocsp::error_t nts::ocsp::Response::parse(const view_t & data) noexcept {
 	// Если запись основного ответа разобрать не удалось
 	if(!parts.next(asn1::tag_t::OCTET_STRING, item))
 		// Выводим отказ кодировки записи
-		return (this->_error = ::__nts_translate__(parts.err()));
+		return (this->_error = ::__nts_translate__(parts.error()));
 	// Если за записью основного ответа идут лишние поля
 	if(!parts.empty())
 		// Выводим отказ состава записи
@@ -1207,7 +1207,7 @@ void nts::ocsp::Response::clear() noexcept {
  * @return причина последнего отказа
  *
  */
-nts::ocsp::error_t nts::ocsp::Response::err() const noexcept {
+nts::ocsp::error_t nts::ocsp::Response::error() const noexcept {
 	// Выводим причину последнего отказа
 	return this->_error;
 }
@@ -1384,9 +1384,9 @@ nts::ocsp::error_t nts::ocsp::verify(const response_t & response, const view_t &
 	// Сбрасываем состояние сертификата
 	result = status_t::NONE;
 	// Если разбор ответа завершился отказом
-	if(response.err() != error_t::NONE)
+	if(response.error() != error_t::NONE)
 		// Выводим отказ разбора ответа
-		return response.err();
+		return response.error();
 	// Если ответчик ответил отказом
 	if(response.outcome() != outcome_t::SUCCESSFUL)
 		// Выводим отказ исхода обращения
@@ -1929,7 +1929,7 @@ nts::ocsp::error_t nts::ocsp::responder(const view_t & certificate, string & res
 	// Если перечень способов доступа разобрать не удалось
 	if(!reader.next(asn1::tag_t::SEQUENCE, list))
 		// Выводим отказ кодировки записи
-		return ::__nts_translate__(reader.err());
+		return ::__nts_translate__(reader.error());
 	// Если за перечнем идут лишние поля либо перечень не составной
 	if(!reader.empty() || !list.constructed)
 		// Выводим отказ записи расширения
@@ -1945,7 +1945,7 @@ nts::ocsp::error_t nts::ocsp::responder(const view_t & certificate, string & res
 		// Если запись способа доступа разобрать не удалось
 		if(!entries.next(asn1::tag_t::SEQUENCE, entry))
 			// Выводим отказ кодировки записи
-			return ::__nts_translate__(entries.err());
+			return ::__nts_translate__(entries.error());
 		// Если запись способа доступа не составная
 		if(!entry.constructed)
 			// Выводим отказ записи расширения
@@ -1957,7 +1957,7 @@ nts::ocsp::error_t nts::ocsp::responder(const view_t & certificate, string & res
 		// Если опознаватель способа доступа разобрать не удалось
 		if(!fields.next(asn1::tag_t::OBJECT, field))
 			// Выводим отказ кодировки записи
-			return ::__nts_translate__(fields.err());
+			return ::__nts_translate__(fields.error());
 		// Опознаватель способа доступа
 		string method;
 		// Отказ извлечения опознавателя способа доступа
@@ -1969,7 +1969,7 @@ nts::ocsp::error_t nts::ocsp::responder(const view_t & certificate, string & res
 		// Если адрес доступа разобрать не удалось
 		if(!fields.next(field))
 			// Выводим отказ кодировки записи
-			return ::__nts_translate__(fields.err());
+			return ::__nts_translate__(fields.error());
 		// Если за адресом доступа идут лишние поля
 		if(!fields.empty())
 			// Выводим отказ записи расширения

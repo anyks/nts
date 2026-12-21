@@ -217,7 +217,7 @@ namespace nts {
 				 *
 				 * \~
 				 */
-				error_t err() const noexcept;
+				error_t error() const noexcept;
 				/**
 				 * \~russian
 				 * @brief Метод извлечения алгоритма подписи

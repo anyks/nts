@@ -434,7 +434,7 @@ namespace {
 			// Иначе расширение неизвестно
 			} else return false;
 			// Если содержимое записать не удалось
-			if(writer.err() != asn1::error_t::NONE)
+			if(writer.error() != asn1::error_t::NONE)
 				// Сообщаем об отказе разбора
 				return false;
 			// Содержимое расширения в кодировке DER

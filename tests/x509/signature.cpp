@@ -345,7 +345,7 @@ TEST(SignatureTest, Unsigned) {
 	// Закрываем последовательность настроек алгоритма ключа
 	parameters.close();
 	// Проверяем успешность сборки записи настроек алгоритма ключа
-	ASSERT_EQ(parameters.err(), asn1::error_t::NONE);
+	ASSERT_EQ(parameters.error(), asn1::error_t::NONE);
 	// Устанавливаем составленные настройки алгоритма ключа
 	key.parameters = parameters.data();
 	/**
@@ -383,13 +383,13 @@ TEST(SignatureTest, Malformed) {
 	// Закрываем последовательность настроек алгоритма ключа
 	sound.close();
 	// Проверяем успешность сборки записи настроек алгоритма ключа
-	ASSERT_EQ(sound.err(), asn1::error_t::NONE);
+	ASSERT_EQ(sound.error(), asn1::error_t::NONE);
 	// Создаём записчик исправной записи открытого ключа
 	asn1::writer_t opened;
 	// Записываем строку байтов координат открытого ключа
 	opened.octets(view_t(point.data(), point.size()));
 	// Проверяем успешность сборки записи открытого ключа
-	ASSERT_EQ(opened.err(), asn1::error_t::NONE);
+	ASSERT_EQ(opened.error(), asn1::error_t::NONE);
 	// Сведения об открытом ключе, собираемые вручную
 	x509::key_t key;
 	// Устанавливаем опознаватель алгоритма открытого ключа
@@ -406,7 +406,7 @@ TEST(SignatureTest, Malformed) {
 	// Записываем настройки алгоритма ключа строкой байтов вместо последовательности
 	alien.octets(view_t(point.data(), 8));
 	// Проверяем успешность сборки чужеродной записи настроек
-	ASSERT_EQ(alien.err(), asn1::error_t::NONE);
+	ASSERT_EQ(alien.error(), asn1::error_t::NONE);
 	// Подменяем настройки алгоритма ключа записью чужеродного вида
 	key.parameters = alien.data();
 	// Проверяем отказ проверки подписи на настройках чужеродного вида
@@ -423,7 +423,7 @@ TEST(SignatureTest, Malformed) {
 	// Закрываем последовательность настроек алгоритма ключа
 	numeric.close();
 	// Проверяем успешность сборки записи настроек с числом внутри
-	ASSERT_EQ(numeric.err(), asn1::error_t::NONE);
+	ASSERT_EQ(numeric.error(), asn1::error_t::NONE);
 	// Подменяем настройки алгоритма ключа записью с числом вместо опознавателя
 	key.parameters = numeric.data();
 	// Проверяем отказ проверки подписи на настройках без опознавателя кривой
@@ -442,7 +442,7 @@ TEST(SignatureTest, Malformed) {
 	// Закрываем последовательность открытого ключа
 	wrapped.close();
 	// Проверяем успешность сборки записи открытого ключа чужеродного вида
-	ASSERT_EQ(wrapped.err(), asn1::error_t::NONE);
+	ASSERT_EQ(wrapped.error(), asn1::error_t::NONE);
 	// Подменяем запись открытого ключа записью чужеродного вида
 	key.key = wrapped.data();
 	// Проверяем отказ проверки подписи на записи ключа чужеродного вида
@@ -455,7 +455,7 @@ TEST(SignatureTest, Malformed) {
 	// Записываем строку байтов короче двух координат точки кривой
 	stunted.octets(view_t(point.data(), point.size() - 1));
 	// Проверяем успешность сборки укороченной записи открытого ключа
-	ASSERT_EQ(stunted.err(), asn1::error_t::NONE);
+	ASSERT_EQ(stunted.error(), asn1::error_t::NONE);
 	// Подменяем запись открытого ключа укороченной записью
 	key.key = stunted.data();
 	// Проверяем отказ проверки подписи на укороченной записи открытого ключа

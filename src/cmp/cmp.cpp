@@ -160,7 +160,7 @@ namespace {
 		// Если опознаватель алгоритма разобрать не удалось
 		if(!items.next(asn1::tag_t::OBJECT, item))
 			// Выводим переведённый отказ разбора
-			return __nts_translate__(items.err());
+			return __nts_translate__(items.error());
 		// Итог разбора опознавателя алгоритма
 		const nts::cmp::error_t outcome = __nts_oid_of__(item, oid);
 		// Если опознаватель алгоритма разобрать не удалось
@@ -172,7 +172,7 @@ namespace {
 			// Если настройки алгоритма разобрать не удалось
 			if(!items.next(item))
 				// Выводим переведённый отказ разбора
-				return __nts_translate__(items.err());
+				return __nts_translate__(items.error());
 			// Запоминаем запись настроек целиком
 			params = item.element;
 			// Если после настроек остался хвост
@@ -695,7 +695,7 @@ namespace {
 		// Если запись настроек разобрать не удалось
 		if(!reader.next(asn1::tag_t::SEQUENCE, element) || !element.constructed)
 			// Выводим переведённый отказ разбора
-			return __nts_translate__(reader.err());
+			return __nts_translate__(reader.error());
 		// Разборщик содержимого записи настроек
 		asn1::reader_t items(element.content);
 		// Элемент соли
@@ -703,13 +703,13 @@ namespace {
 		// Если соль разобрать не удалось
 		if(!items.next(asn1::tag_t::OCTET_STRING, salt))
 			// Выводим переведённый отказ разбора
-			return __nts_translate__(items.err());
+			return __nts_translate__(items.error());
 		// Элемент записи односторонней функции
 		asn1::element_t owf;
 		// Если запись односторонней функции разобрать не удалось
 		if(!items.next(asn1::tag_t::SEQUENCE, owf))
 			// Выводим переведённый отказ разбора
-			return __nts_translate__(items.err());
+			return __nts_translate__(items.error());
 		// Просмотр настроек односторонней функции
 		view_t owfParams;
 		// Опознаватель односторонней функции
@@ -729,7 +729,7 @@ namespace {
 		// Если количество повторов разобрать не удалось
 		if(!items.next(asn1::tag_t::INTEGER, iterations))
 			// Выводим переведённый отказ разбора
-			return __nts_translate__(items.err());
+			return __nts_translate__(items.error());
 		// Количество повторов односторонней функции
 		int64_t count = 0;
 		// Если количество повторов разобрать не удалось
@@ -741,7 +741,7 @@ namespace {
 		// Если запись имитовставки разобрать не удалось
 		if(!items.next(asn1::tag_t::SEQUENCE, mac))
 			// Выводим переведённый отказ разбора
-			return __nts_translate__(items.err());
+			return __nts_translate__(items.error());
 		// Просмотр настроек имитовставки
 		view_t macParams;
 		// Опознаватель имитовставки
@@ -1438,7 +1438,7 @@ nts::cmp::error_t nts::cmp::Message::parse(const view_t & data) noexcept {
 		// Если запись сообщения разобрать не удалось
 		if(!reader.next(asn1::tag_t::SEQUENCE, element) || !element.constructed){
 			// Запоминаем причину отказа
-			this->_error = ::__nts_translate__(reader.err());
+			this->_error = ::__nts_translate__(reader.error());
 			// Выводим причину отказа
 			return this->_error;
 		}
@@ -1456,7 +1456,7 @@ nts::cmp::error_t nts::cmp::Message::parse(const view_t & data) noexcept {
 		// Если запись заголовка разобрать не удалось
 		if(!items.next(asn1::tag_t::SEQUENCE, header) || !header.constructed){
 			// Запоминаем причину отказа
-			this->_error = ::__nts_translate__(items.err());
+			this->_error = ::__nts_translate__(items.error());
 			// Выводим причину отказа
 			return this->_error;
 		}
@@ -1471,7 +1471,7 @@ nts::cmp::error_t nts::cmp::Message::parse(const view_t & data) noexcept {
 			// Если издание протокола разобрать не удалось
 			if(!fields.next(asn1::tag_t::INTEGER, field)){
 				// Запоминаем причину отказа
-				this->_error = ::__nts_translate__(fields.err());
+				this->_error = ::__nts_translate__(fields.error());
 				// Выводим причину отказа
 				return this->_error;
 			}
@@ -1494,7 +1494,7 @@ nts::cmp::error_t nts::cmp::Message::parse(const view_t & data) noexcept {
 			// Если имя отправителя разобрать не удалось
 			if(!fields.next(sender)){
 				// Запоминаем причину отказа
-				this->_error = ::__nts_translate__(fields.err());
+				this->_error = ::__nts_translate__(fields.error());
 				// Выводим причину отказа
 				return this->_error;
 			}
@@ -1505,7 +1505,7 @@ nts::cmp::error_t nts::cmp::Message::parse(const view_t & data) noexcept {
 			// Если имя получателя разобрать не удалось
 			if(!fields.next(recipient)){
 				// Запоминаем причину отказа
-				this->_error = ::__nts_translate__(fields.err());
+				this->_error = ::__nts_translate__(fields.error());
 				// Выводим причину отказа
 				return this->_error;
 			}
@@ -1520,7 +1520,7 @@ nts::cmp::error_t nts::cmp::Message::parse(const view_t & data) noexcept {
 				// Если поле разобрать не удалось
 				if(!fields.next(item)){
 					// Запоминаем причину отказа
-					this->_error = ::__nts_translate__(fields.err());
+					this->_error = ::__nts_translate__(fields.error());
 					// Выводим причину отказа
 					return this->_error;
 				}
@@ -1544,7 +1544,7 @@ nts::cmp::error_t nts::cmp::Message::parse(const view_t & data) noexcept {
 						// Если запись времени разобрать не удалось
 						if(!inner.next(asn1::tag_t::GENERALIZED_TIME, moment)){
 							// Запоминаем причину отказа
-							this->_error = ::__nts_translate__(inner.err());
+							this->_error = ::__nts_translate__(inner.error());
 							// Выводим причину отказа
 							return this->_error;
 						}
@@ -1567,7 +1567,7 @@ nts::cmp::error_t nts::cmp::Message::parse(const view_t & data) noexcept {
 						// Если запись алгоритма защиты разобрать не удалось
 						if(!inner.next(asn1::tag_t::SEQUENCE, algorithm)){
 							// Запоминаем причину отказа
-							this->_error = ::__nts_translate__(inner.err());
+							this->_error = ::__nts_translate__(inner.error());
 							// Выводим причину отказа
 							return this->_error;
 						}
@@ -1590,7 +1590,7 @@ nts::cmp::error_t nts::cmp::Message::parse(const view_t & data) noexcept {
 						// Если запись опознавателя ключа разобрать не удалось
 						if(!inner.next(asn1::tag_t::OCTET_STRING, kid)){
 							// Запоминаем причину отказа
-							this->_error = ::__nts_translate__(inner.err());
+							this->_error = ::__nts_translate__(inner.error());
 							// Выводим причину отказа
 							return this->_error;
 						}
@@ -1606,7 +1606,7 @@ nts::cmp::error_t nts::cmp::Message::parse(const view_t & data) noexcept {
 						// Если запись опознавателя ключа разобрать не удалось
 						if(!inner.next(asn1::tag_t::OCTET_STRING, kid)){
 							// Запоминаем причину отказа
-							this->_error = ::__nts_translate__(inner.err());
+							this->_error = ::__nts_translate__(inner.error());
 							// Выводим причину отказа
 							return this->_error;
 						}
@@ -1622,7 +1622,7 @@ nts::cmp::error_t nts::cmp::Message::parse(const view_t & data) noexcept {
 						// Если запись опознавателя сделки разобрать не удалось
 						if(!inner.next(asn1::tag_t::OCTET_STRING, transaction)){
 							// Запоминаем причину отказа
-							this->_error = ::__nts_translate__(inner.err());
+							this->_error = ::__nts_translate__(inner.error());
 							// Выводим причину отказа
 							return this->_error;
 						}
@@ -1638,7 +1638,7 @@ nts::cmp::error_t nts::cmp::Message::parse(const view_t & data) noexcept {
 						// Если запись метки новизны разобрать не удалось
 						if(!inner.next(asn1::tag_t::OCTET_STRING, nonce)){
 							// Запоминаем причину отказа
-							this->_error = ::__nts_translate__(inner.err());
+							this->_error = ::__nts_translate__(inner.error());
 							// Выводим причину отказа
 							return this->_error;
 						}
@@ -1654,7 +1654,7 @@ nts::cmp::error_t nts::cmp::Message::parse(const view_t & data) noexcept {
 						// Если запись метки новизны разобрать не удалось
 						if(!inner.next(asn1::tag_t::OCTET_STRING, nonce)){
 							// Запоминаем причину отказа
-							this->_error = ::__nts_translate__(inner.err());
+							this->_error = ::__nts_translate__(inner.error());
 							// Выводим причину отказа
 							return this->_error;
 						}
@@ -1670,7 +1670,7 @@ nts::cmp::error_t nts::cmp::Message::parse(const view_t & data) noexcept {
 						// Если запись свободного текста разобрать не удалось
 						if(!inner.next(asn1::tag_t::SEQUENCE, text)){
 							// Запоминаем причину отказа
-							this->_error = ::__nts_translate__(inner.err());
+							this->_error = ::__nts_translate__(inner.error());
 							// Выводим причину отказа
 							return this->_error;
 						}
@@ -1685,7 +1685,7 @@ nts::cmp::error_t nts::cmp::Message::parse(const view_t & data) noexcept {
 							// Если строку разобрать не удалось
 							if(!lines.next(asn1::tag_t::UTF8_STRING, line)){
 								// Запоминаем причину отказа
-								this->_error = ::__nts_translate__(lines.err());
+								this->_error = ::__nts_translate__(lines.error());
 								// Выводим причину отказа
 								return this->_error;
 							}
@@ -1721,7 +1721,7 @@ nts::cmp::error_t nts::cmp::Message::parse(const view_t & data) noexcept {
 		// Если запись тела разобрать не удалось
 		if(!items.next(body)){
 			// Запоминаем причину отказа
-			this->_error = ::__nts_translate__(items.err());
+			this->_error = ::__nts_translate__(items.error());
 			// Выводим причину отказа
 			return this->_error;
 		}
@@ -1747,7 +1747,7 @@ nts::cmp::error_t nts::cmp::Message::parse(const view_t & data) noexcept {
 			// Если поле разобрать не удалось
 			if(!items.next(item)){
 				// Запоминаем причину отказа
-				this->_error = ::__nts_translate__(items.err());
+				this->_error = ::__nts_translate__(items.error());
 				// Выводим причину отказа
 				return this->_error;
 			}
@@ -1771,7 +1771,7 @@ nts::cmp::error_t nts::cmp::Message::parse(const view_t & data) noexcept {
 					// Если запись строки битов разобрать не удалось
 					if(!inner.next(asn1::tag_t::BIT_STRING, bits)){
 						// Запоминаем причину отказа
-						this->_error = ::__nts_translate__(inner.err());
+						this->_error = ::__nts_translate__(inner.error());
 						// Выводим причину отказа
 						return this->_error;
 					}
@@ -1805,7 +1805,7 @@ nts::cmp::error_t nts::cmp::Message::parse(const view_t & data) noexcept {
 					// Если запись набора сертификатов разобрать не удалось
 					if(!inner.next(asn1::tag_t::SEQUENCE, certificates)){
 						// Запоминаем причину отказа
-						this->_error = ::__nts_translate__(inner.err());
+						this->_error = ::__nts_translate__(inner.error());
 						// Выводим причину отказа
 						return this->_error;
 					}
@@ -1820,7 +1820,7 @@ nts::cmp::error_t nts::cmp::Message::parse(const view_t & data) noexcept {
 						// Если запись сертификата разобрать не удалось
 						if(!records.next(certificate)){
 							// Запоминаем причину отказа
-							this->_error = ::__nts_translate__(records.err());
+							this->_error = ::__nts_translate__(records.error());
 							// Выводим причину отказа
 							return this->_error;
 						}
@@ -1877,7 +1877,7 @@ void nts::cmp::Message::clear() noexcept {
  * @return причина последнего отказа
  *
  */
-nts::cmp::error_t nts::cmp::Message::err() const noexcept {
+nts::cmp::error_t nts::cmp::Message::error() const noexcept {
 	// Выводим причину последнего отказа
 	return this->_error;
 }
@@ -1956,7 +1956,7 @@ nts::cmp::error_t nts::cmp::statusInfo(const asn1::element_t & element, status_i
 		// Если статус разобрать не удалось
 		if(!items.next(asn1::tag_t::INTEGER, status))
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(items.err());
+			return ::__nts_translate__(items.error());
 		// Значение статуса
 		int64_t value = 0;
 		// Если статус разобрать не удалось
@@ -1972,7 +1972,7 @@ nts::cmp::error_t nts::cmp::statusInfo(const asn1::element_t & element, status_i
 			// Если запись строк статуса разобрать не удалось
 			if(!items.next(asn1::tag_t::SEQUENCE, strings))
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(items.err());
+				return ::__nts_translate__(items.error());
 			// Разборщик строк статуса
 			asn1::reader_t lines(strings.content);
 			/**
@@ -1984,7 +1984,7 @@ nts::cmp::error_t nts::cmp::statusInfo(const asn1::element_t & element, status_i
 				// Если строку разобрать не удалось
 				if(!lines.next(asn1::tag_t::UTF8_STRING, line))
 					// Выводим переведённый отказ разбора
-					return ::__nts_translate__(lines.err());
+					return ::__nts_translate__(lines.error());
 				// Строка статуса
 				string text = "";
 				// Если строку извлечь не удалось
@@ -2002,7 +2002,7 @@ nts::cmp::error_t nts::cmp::statusInfo(const asn1::element_t & element, status_i
 			// Если запись сведений об отказе разобрать не удалось
 			if(!items.next(asn1::tag_t::BIT_STRING, failure))
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(items.err());
+				return ::__nts_translate__(items.error());
 			// Просмотр содержимого строки битов
 			view_t content;
 			// Количество неиспользуемых разрядов последнего байта
@@ -2052,7 +2052,7 @@ nts::cmp::error_t nts::cmp::requests(const view_t & body, vector <request_t> & r
 		// Если запись набора запросов разобрать не удалось
 		if(!wrapper.next(asn1::tag_t::SEQUENCE, set) || !set.constructed)
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(wrapper.err());
+			return ::__nts_translate__(wrapper.error());
 		// Разборщик записей запросов
 		asn1::reader_t records(set.content);
 		/**
@@ -2064,7 +2064,7 @@ nts::cmp::error_t nts::cmp::requests(const view_t & body, vector <request_t> & r
 			// Если запись запроса разобрать не удалось
 			if(!records.next(asn1::tag_t::SEQUENCE, message) || !message.constructed)
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(records.err());
+				return ::__nts_translate__(records.error());
 			// Разборщик содержимого записи запроса
 			asn1::reader_t items(message.content);
 			// Элемент записи CertReq
@@ -2072,7 +2072,7 @@ nts::cmp::error_t nts::cmp::requests(const view_t & body, vector <request_t> & r
 			// Если запись CertReq разобрать не удалось
 			if(!items.next(asn1::tag_t::SEQUENCE, certReq) || !certReq.constructed)
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(items.err());
+				return ::__nts_translate__(items.error());
 			// Место, в которое помещается запрос
 			request_t request;
 			// Разборщик содержимого записи CertReq
@@ -2082,7 +2082,7 @@ nts::cmp::error_t nts::cmp::requests(const view_t & body, vector <request_t> & r
 			// Если опознаватель запроса разобрать не удалось
 			if(!fields.next(asn1::tag_t::INTEGER, identifier))
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(fields.err());
+				return ::__nts_translate__(fields.error());
 			// Если опознаватель запроса разобрать не удалось
 			if(asn1::integer(identifier, request.id) != asn1::error_t::NONE)
 				// Выводим отказ устройства записи
@@ -2092,7 +2092,7 @@ nts::cmp::error_t nts::cmp::requests(const view_t & body, vector <request_t> & r
 			// Если запись шаблона разобрать не удалось
 			if(!fields.next(asn1::tag_t::SEQUENCE, certTemplate))
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(fields.err());
+				return ::__nts_translate__(fields.error());
 			// Запоминаем запись шаблона целиком
 			request.certTemplate = certTemplate.element;
 			// Если подтверждение владения записано
@@ -2102,7 +2102,7 @@ nts::cmp::error_t nts::cmp::requests(const view_t & body, vector <request_t> & r
 				// Если запись подтверждения владения разобрать не удалось
 				if(!items.next(popo))
 					// Выводим переведённый отказ разбора
-					return ::__nts_translate__(items.err());
+					return ::__nts_translate__(items.error());
 				// Запоминаем запись подтверждения владения целиком
 				request.popo = popo.element;
 			}
@@ -2113,7 +2113,7 @@ nts::cmp::error_t nts::cmp::requests(const view_t & body, vector <request_t> & r
 				// Если запись регистрационных сведений разобрать не удалось
 				if(!items.next(asn1::tag_t::SEQUENCE, regInfo))
 					// Выводим переведённый отказ разбора
-					return ::__nts_translate__(items.err());
+					return ::__nts_translate__(items.error());
 				// Запоминаем запись регистрационных сведений целиком
 				request.regInfo = regInfo.element;
 			}
@@ -2159,7 +2159,7 @@ nts::cmp::error_t nts::cmp::response(const view_t & body, vector <view_t> & caPu
 		// Если запись ответа разобрать не удалось
 		if(!reader.next(asn1::tag_t::SEQUENCE, message) || !message.constructed)
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(reader.err());
+			return ::__nts_translate__(reader.error());
 		// Разборщик содержимого записи ответа
 		asn1::reader_t items(message.content);
 		// Элемент очередного поля
@@ -2167,7 +2167,7 @@ nts::cmp::error_t nts::cmp::response(const view_t & body, vector <view_t> & caPu
 		// Если поле разобрать не удалось
 		if(!items.next(field))
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(items.err());
+			return ::__nts_translate__(items.error());
 		// Если первое поле - caPubs [1]
 		if((field.cls == asn1::cls_t::CONTEXT) && (field.tag == 1)){
 			// Разборщик записей сертификатов ЦС
@@ -2181,14 +2181,14 @@ nts::cmp::error_t nts::cmp::response(const view_t & body, vector <view_t> & caPu
 				// Если запись сертификата разобрать не удалось
 				if(!records.next(certificate))
 					// Выводим переведённый отказ разбора
-					return ::__nts_translate__(records.err());
+					return ::__nts_translate__(records.error());
 				// Запоминаем запись сертификата ЦС
 				caPubs.push_back(certificate.element);
 			}
 			// Если поле ответов разобрать не удалось
 			if(!items.next(field))
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(items.err());
+				return ::__nts_translate__(items.error());
 		}
 		// Если поле ответов не набор
 		if((field.cls != asn1::cls_t::UNIVERSAL) || (field.tag != static_cast <uint32_t> (asn1::tag_t::SEQUENCE)) || !field.constructed)
@@ -2205,7 +2205,7 @@ nts::cmp::error_t nts::cmp::response(const view_t & body, vector <view_t> & caPu
 			// Если запись ответа разобрать не удалось
 			if(!records.next(asn1::tag_t::SEQUENCE, response) || !response.constructed)
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(records.err());
+				return ::__nts_translate__(records.error());
 			// Разборщик содержимого записи ответа
 			asn1::reader_t fields(response.content);
 			// Место, в которое помещается ответ
@@ -2215,7 +2215,7 @@ nts::cmp::error_t nts::cmp::response(const view_t & body, vector <view_t> & caPu
 			// Если опознаватель запроса разобрать не удалось
 			if(!fields.next(asn1::tag_t::INTEGER, identifier))
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(fields.err());
+				return ::__nts_translate__(fields.error());
 			// Если опознаватель запроса разобрать не удалось
 			if(asn1::integer(identifier, answer.id) != asn1::error_t::NONE)
 				// Выводим отказ устройства записи
@@ -2225,7 +2225,7 @@ nts::cmp::error_t nts::cmp::response(const view_t & body, vector <view_t> & caPu
 			// Если запись статуса разобрать не удалось
 			if(!fields.next(asn1::tag_t::SEQUENCE, status))
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(fields.err());
+				return ::__nts_translate__(fields.error());
 			// Если сведения о статусе разобрать не удалось
 			if(statusInfo(status, answer.status) != error_t::NONE)
 				// Выводим отказ устройства записи
@@ -2237,7 +2237,7 @@ nts::cmp::error_t nts::cmp::response(const view_t & body, vector <view_t> & caPu
 				// Если запись сведений разобрать не удалось
 				if(!fields.next(asn1::tag_t::SEQUENCE, pair))
 					// Выводим переведённый отказ разбора
-					return ::__nts_translate__(fields.err());
+					return ::__nts_translate__(fields.error());
 				// Разборщик содержимого записи сведений
 				asn1::reader_t parts(pair.content);
 				// Элемент выбора certOrEncCert
@@ -2245,7 +2245,7 @@ nts::cmp::error_t nts::cmp::response(const view_t & body, vector <view_t> & caPu
 				// Если выбор разобрать не удалось
 				if(!parts.next(choice))
 					// Выводим переведённый отказ разбора
-					return ::__nts_translate__(parts.err());
+					return ::__nts_translate__(parts.error());
 				// Если выбор не контекстного класса
 				if(choice.cls != asn1::cls_t::CONTEXT)
 					// Выводим отказ устройства записи
@@ -2276,7 +2276,7 @@ nts::cmp::error_t nts::cmp::response(const view_t & body, vector <view_t> & caPu
 					// Если запись секретного ключа разобрать не удалось
 					if(!parts.next(privateKey))
 						// Выводим переведённый отказ разбора
-						return ::__nts_translate__(parts.err());
+						return ::__nts_translate__(parts.error());
 					// Если запись секретного ключа - privateKey [0]
 					if((privateKey.cls == asn1::cls_t::CONTEXT) && (privateKey.tag == 0))
 						// Запоминаем запись секретного ключа: содержимое явной метки
@@ -2290,7 +2290,7 @@ nts::cmp::error_t nts::cmp::response(const view_t & body, vector <view_t> & caPu
 				// Если запись rspInfo разобрать не удалось
 				if(!fields.next(asn1::tag_t::OCTET_STRING, info))
 					// Выводим переведённый отказ разбора
-					return ::__nts_translate__(fields.err());
+					return ::__nts_translate__(fields.error());
 				// Запоминаем содержимое rspInfo
 				answer.info = info.content;
 			}
@@ -2335,7 +2335,7 @@ nts::cmp::error_t nts::cmp::infos(const view_t & body, vector <info_t> & result)
 		// Если запись набора сведений разобрать не удалось
 		if(!wrapper.next(asn1::tag_t::SEQUENCE, set) || !set.constructed)
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(wrapper.err());
+			return ::__nts_translate__(wrapper.error());
 		// Разборщик записей сведений
 		asn1::reader_t records(set.content);
 		/**
@@ -2347,7 +2347,7 @@ nts::cmp::error_t nts::cmp::infos(const view_t & body, vector <info_t> & result)
 			// Если запись сведений разобрать не удалось
 			if(!records.next(asn1::tag_t::SEQUENCE, info) || !info.constructed)
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(records.err());
+				return ::__nts_translate__(records.error());
 			// Разборщик содержимого записи сведений
 			asn1::reader_t items(info.content);
 			// Элемент опознавателя вида сведений
@@ -2355,7 +2355,7 @@ nts::cmp::error_t nts::cmp::infos(const view_t & body, vector <info_t> & result)
 			// Если опознаватель разобрать не удалось
 			if(!items.next(asn1::tag_t::OBJECT, type))
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(items.err());
+				return ::__nts_translate__(items.error());
 			// Место, в которое помещаются сведения
 			info_t pair;
 			// Если опознаватель разобрать не удалось
@@ -2369,7 +2369,7 @@ nts::cmp::error_t nts::cmp::infos(const view_t & body, vector <info_t> & result)
 				// Если запись значения разобрать не удалось
 				if(!items.next(value))
 					// Выводим переведённый отказ разбора
-					return ::__nts_translate__(items.err());
+					return ::__nts_translate__(items.error());
 				// Запоминаем запись значения целиком
 				pair.value = value.element;
 			}
@@ -2410,7 +2410,7 @@ nts::cmp::error_t nts::cmp::challenges(const view_t & body, vector <challenge_t>
 		// Если запись набора вызовов разобрать не удалось
 		if(!wrapper.next(asn1::tag_t::SEQUENCE, set) || !set.constructed)
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(wrapper.err());
+			return ::__nts_translate__(wrapper.error());
 		// Разборщик записей вызовов
 		asn1::reader_t records(set.content);
 		/**
@@ -2422,7 +2422,7 @@ nts::cmp::error_t nts::cmp::challenges(const view_t & body, vector <challenge_t>
 			// Если запись вызова разобрать не удалось
 			if(!records.next(asn1::tag_t::SEQUENCE, challenge) || !challenge.constructed)
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(records.err());
+				return ::__nts_translate__(records.error());
 			// Разборщик содержимого записи вызова
 			asn1::reader_t items(challenge.content);
 			// Элемент очередного поля
@@ -2430,7 +2430,7 @@ nts::cmp::error_t nts::cmp::challenges(const view_t & body, vector <challenge_t>
 			// Если поле разобрать не удалось
 			if(!items.next(field))
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(items.err());
+				return ::__nts_translate__(items.error());
 			// Место, в которое помещается вызов
 			challenge_t entry;
 			// Если первое поле - запись односторонней функции
@@ -2444,7 +2444,7 @@ nts::cmp::error_t nts::cmp::challenges(const view_t & body, vector <challenge_t>
 				// Если поле свидетеля разобрать не удалось
 				if(!items.next(field))
 					// Выводим переведённый отказ разбора
-					return ::__nts_translate__(items.err());
+					return ::__nts_translate__(items.error());
 			}
 			// Если поле свидетеля не строка байтов
 			if((field.cls != asn1::cls_t::UNIVERSAL) || (field.tag != static_cast <uint32_t> (asn1::tag_t::OCTET_STRING)))
@@ -2457,7 +2457,7 @@ nts::cmp::error_t nts::cmp::challenges(const view_t & body, vector <challenge_t>
 			// Если вызов разобрать не удалось
 			if(!items.next(asn1::tag_t::OCTET_STRING, value))
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(items.err());
+				return ::__nts_translate__(items.error());
 			// Запоминаем содержимое вызова
 			entry.challenge = value.content;
 			// Дописываем пару свидетеля и вызова в итог разбора
@@ -2497,7 +2497,7 @@ nts::cmp::error_t nts::cmp::challengeAnswers(const view_t & body, vector <int64_
 		// Если запись набора ответов разобрать не удалось
 		if(!wrapper.next(asn1::tag_t::SEQUENCE, set) || !set.constructed)
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(wrapper.err());
+			return ::__nts_translate__(wrapper.error());
 		// Разборщик чисел ответов
 		asn1::reader_t records(set.content);
 		/**
@@ -2509,7 +2509,7 @@ nts::cmp::error_t nts::cmp::challengeAnswers(const view_t & body, vector <int64_
 			// Если число ответа разобрать не удалось
 			if(!records.next(asn1::tag_t::INTEGER, answer))
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(records.err());
+				return ::__nts_translate__(records.error());
 			// Число ответа
 			int64_t value = 0;
 			// Если число ответа разобрать не удалось
@@ -2553,7 +2553,7 @@ nts::cmp::error_t nts::cmp::recovery(const view_t & body, recovery_t & result) n
 		// Если запись ответа разобрать не удалось
 		if(!wrapper.next(asn1::tag_t::SEQUENCE, content) || !content.constructed)
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(wrapper.err());
+			return ::__nts_translate__(wrapper.error());
 		// Разборщик содержимого записи ответа
 		asn1::reader_t items(content.content);
 		// Элемент записи статуса
@@ -2561,7 +2561,7 @@ nts::cmp::error_t nts::cmp::recovery(const view_t & body, recovery_t & result) n
 		// Если запись статуса разобрать не удалось
 		if(!items.next(asn1::tag_t::SEQUENCE, status))
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(items.err());
+			return ::__nts_translate__(items.error());
 		// Если сведения о статусе разобрать не удалось
 		if(statusInfo(status, result.status) != error_t::NONE)
 			// Выводим отказ устройства записи
@@ -2575,7 +2575,7 @@ nts::cmp::error_t nts::cmp::recovery(const view_t & body, recovery_t & result) n
 			// Если поле разобрать не удалось
 			if(!items.next(field))
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(items.err());
+				return ::__nts_translate__(items.error());
 			// Если поле не контекстного класса
 			if(field.cls != asn1::cls_t::CONTEXT)
 				// Выводим отказ устройства записи
@@ -2602,7 +2602,7 @@ nts::cmp::error_t nts::cmp::recovery(const view_t & body, recovery_t & result) n
 						// Если запись сертификата разобрать не удалось
 						if(!records.next(certificate))
 							// Выводим переведённый отказ разбора
-							return ::__nts_translate__(records.err());
+							return ::__nts_translate__(records.error());
 						// Запоминаем запись сертификата ЦС
 						result.caCertificates.push_back(certificate.element);
 					}
@@ -2620,7 +2620,7 @@ nts::cmp::error_t nts::cmp::recovery(const view_t & body, recovery_t & result) n
 						// Если запись пары ключей разобрать не удалось
 						if(!records.next(pair))
 							// Выводим переведённый отказ разбора
-							return ::__nts_translate__(records.err());
+							return ::__nts_translate__(records.error());
 						// Запоминаем запись пары ключей
 						result.history.push_back(pair.element);
 					}
@@ -2665,7 +2665,7 @@ nts::cmp::error_t nts::cmp::revoked(const view_t & body, revoked_t & result) noe
 		// Если запись ответа разобрать не удалось
 		if(!wrapper.next(asn1::tag_t::SEQUENCE, content) || !content.constructed)
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(wrapper.err());
+			return ::__nts_translate__(wrapper.error());
 		// Разборщик содержимого записи ответа
 		asn1::reader_t items(content.content);
 		// Элемент записи набора статусов
@@ -2673,7 +2673,7 @@ nts::cmp::error_t nts::cmp::revoked(const view_t & body, revoked_t & result) noe
 		// Если запись набора статусов разобрать не удалось
 		if(!items.next(asn1::tag_t::SEQUENCE, statuses))
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(items.err());
+			return ::__nts_translate__(items.error());
 		// Разборщик записей статусов
 		asn1::reader_t records(statuses.content);
 		/**
@@ -2685,7 +2685,7 @@ nts::cmp::error_t nts::cmp::revoked(const view_t & body, revoked_t & result) noe
 			// Если запись статуса разобрать не удалось
 			if(!records.next(asn1::tag_t::SEQUENCE, status))
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(records.err());
+				return ::__nts_translate__(records.error());
 			// Место, в которое помещаются сведения о статусе
 			status_info_t info;
 			// Если сведения о статусе разобрать не удалось
@@ -2704,7 +2704,7 @@ nts::cmp::error_t nts::cmp::revoked(const view_t & body, revoked_t & result) noe
 			// Если поле разобрать не удалось
 			if(!items.next(field))
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(items.err());
+				return ::__nts_translate__(items.error());
 			// Если поле не контекстного класса
 			if(field.cls != asn1::cls_t::CONTEXT)
 				// Выводим отказ устройства записи
@@ -2726,7 +2726,7 @@ nts::cmp::error_t nts::cmp::revoked(const view_t & body, revoked_t & result) noe
 						// Если запись опознавателя разобрать не удалось
 						if(!entries.next(certificate))
 							// Выводим переведённый отказ разбора
-							return ::__nts_translate__(entries.err());
+							return ::__nts_translate__(entries.error());
 						// Запоминаем запись опознавателя
 						result.certificates.push_back(certificate.element);
 					}
@@ -2742,7 +2742,7 @@ nts::cmp::error_t nts::cmp::revoked(const view_t & body, revoked_t & result) noe
 						// Если запись списка отзыва разобрать не удалось
 						if(!entries.next(crl))
 							// Выводим переведённый отказ разбора
-							return ::__nts_translate__(entries.err());
+							return ::__nts_translate__(entries.error());
 						// Запоминаем запись списка отзыва
 						result.crls.push_back(crl.element);
 					}
@@ -2785,7 +2785,7 @@ nts::cmp::error_t nts::cmp::caKeyUpdate(const view_t & body, view_t & oldWithNew
 	// Если запись объявления разобрать не удалось
 	if(!wrapper.next(asn1::tag_t::SEQUENCE, content) || !content.constructed)
 		// Выводим переведённый отказ разбора
-		return ::__nts_translate__(wrapper.err());
+		return ::__nts_translate__(wrapper.error());
 	// Разборщик содержимого записи объявления
 	asn1::reader_t items(content.content);
 	// Элемент записи сертификата
@@ -2793,19 +2793,19 @@ nts::cmp::error_t nts::cmp::caKeyUpdate(const view_t & body, view_t & oldWithNew
 	// Если запись oldWithNew разобрать не удалось
 	if(!items.next(asn1::tag_t::SEQUENCE, certificate))
 		// Выводим переведённый отказ разбора
-		return ::__nts_translate__(items.err());
+		return ::__nts_translate__(items.error());
 	// Запоминаем запись oldWithNew
 	oldWithNew = certificate.element;
 	// Если запись newWithOld разобрать не удалось
 	if(!items.next(asn1::tag_t::SEQUENCE, certificate))
 		// Выводим переведённый отказ разбора
-		return ::__nts_translate__(items.err());
+		return ::__nts_translate__(items.error());
 	// Запоминаем запись newWithOld
 	newWithOld = certificate.element;
 	// Если запись newWithNew разобрать не удалось
 	if(!items.next(asn1::tag_t::SEQUENCE, certificate))
 		// Выводим переведённый отказ разбора
-		return ::__nts_translate__(items.err());
+		return ::__nts_translate__(items.error());
 	// Запоминаем запись newWithNew
 	newWithNew = certificate.element;
 	// Выводим успешность разбора
@@ -2831,7 +2831,7 @@ nts::cmp::error_t nts::cmp::announcement(const view_t & body, announcement_t & r
 	// Если запись объявления разобрать не удалось
 	if(!wrapper.next(asn1::tag_t::SEQUENCE, content) || !content.constructed)
 		// Выводим переведённый отказ разбора
-		return ::__nts_translate__(wrapper.err());
+		return ::__nts_translate__(wrapper.error());
 	// Разборщик содержимого записи объявления
 	asn1::reader_t items(content.content);
 	// Элемент статуса
@@ -2839,7 +2839,7 @@ nts::cmp::error_t nts::cmp::announcement(const view_t & body, announcement_t & r
 	// Если статус разобрать не удалось
 	if(!items.next(asn1::tag_t::INTEGER, status))
 		// Выводим переведённый отказ разбора
-		return ::__nts_translate__(items.err());
+		return ::__nts_translate__(items.error());
 	// Значение статуса
 	int64_t value = 0;
 	// Если статус разобрать не удалось
@@ -2853,7 +2853,7 @@ nts::cmp::error_t nts::cmp::announcement(const view_t & body, announcement_t & r
 	// Если запись опознавателя разобрать не удалось
 	if(!items.next(asn1::tag_t::SEQUENCE, certificate))
 		// Выводим переведённый отказ разбора
-		return ::__nts_translate__(items.err());
+		return ::__nts_translate__(items.error());
 	// Запоминаем запись опознавателя сертификата
 	result.certificate = certificate.element;
 	// Элемент времени занесения в список отзыва
@@ -2861,7 +2861,7 @@ nts::cmp::error_t nts::cmp::announcement(const view_t & body, announcement_t & r
 	// Если время занесения разобрать не удалось
 	if(!items.next(asn1::tag_t::GENERALIZED_TIME, moment))
 		// Выводим переведённый отказ разбора
-		return ::__nts_translate__(items.err());
+		return ::__nts_translate__(items.error());
 	// Если время занесения разобрать не удалось
 	if(asn1::time(moment, asn1::tag_t::GENERALIZED_TIME, result.willBeRevokedAt) != asn1::error_t::NONE)
 		// Выводим отказ устройства записи
@@ -2871,7 +2871,7 @@ nts::cmp::error_t nts::cmp::announcement(const view_t & body, announcement_t & r
 	// Если время компрометации разобрать не удалось
 	if(!items.next(asn1::tag_t::GENERALIZED_TIME, since))
 		// Выводим переведённый отказ разбора
-		return ::__nts_translate__(items.err());
+		return ::__nts_translate__(items.error());
 	// Если время компрометации разобрать не удалось
 	if(asn1::time(since, asn1::tag_t::GENERALIZED_TIME, result.badSinceDate) != asn1::error_t::NONE)
 		// Выводим отказ устройства записи
@@ -2883,7 +2883,7 @@ nts::cmp::error_t nts::cmp::announcement(const view_t & body, announcement_t & r
 		// Если запись расширений разобрать не удалось
 		if(!items.next(asn1::tag_t::SEQUENCE, extensions))
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(items.err());
+			return ::__nts_translate__(items.error());
 		// Запоминаем запись расширений
 		result.crlDetails = extensions.element;
 	}
@@ -2914,7 +2914,7 @@ nts::cmp::error_t nts::cmp::crlAnnouncement(const view_t & body, vector <view_t>
 		// Если запись набора списков разобрать не удалось
 		if(!wrapper.next(asn1::tag_t::SEQUENCE, set) || !set.constructed)
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(wrapper.err());
+			return ::__nts_translate__(wrapper.error());
 		// Разборщик записей списков отзыва
 		asn1::reader_t records(set.content);
 		/**
@@ -2926,7 +2926,7 @@ nts::cmp::error_t nts::cmp::crlAnnouncement(const view_t & body, vector <view_t>
 			// Если запись списка отзыва разобрать не удалось
 			if(!records.next(crl))
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(records.err());
+				return ::__nts_translate__(records.error());
 			// Запоминаем запись списка отзыва
 			result.push_back(crl.element);
 		}
@@ -2964,7 +2964,7 @@ nts::cmp::error_t nts::cmp::nested(const view_t & body, vector <view_t> & result
 		// Если запись набора сообщений разобрать не удалось
 		if(!wrapper.next(asn1::tag_t::SEQUENCE, set) || !set.constructed)
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(wrapper.err());
+			return ::__nts_translate__(wrapper.error());
 		// Разборщик записей сообщений
 		asn1::reader_t records(set.content);
 		/**
@@ -2976,7 +2976,7 @@ nts::cmp::error_t nts::cmp::nested(const view_t & body, vector <view_t> & result
 			// Если запись сообщения разобрать не удалось
 			if(!records.next(message))
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(records.err());
+				return ::__nts_translate__(records.error());
 			// Запоминаем запись сообщения
 			result.push_back(message.element);
 		}
@@ -3014,7 +3014,7 @@ nts::cmp::error_t nts::cmp::poll(const view_t & body, vector <poll_t> & result) 
 		// Если запись набора опросов разобрать не удалось
 		if(!wrapper.next(asn1::tag_t::SEQUENCE, set) || !set.constructed)
 			// Выводим переведённый отказ разбора
-			return ::__nts_translate__(wrapper.err());
+			return ::__nts_translate__(wrapper.error());
 		// Разборщик записей опросов
 		asn1::reader_t records(set.content);
 		/**
@@ -3026,7 +3026,7 @@ nts::cmp::error_t nts::cmp::poll(const view_t & body, vector <poll_t> & result) 
 			// Если запись опроса разобрать не удалось
 			if(!records.next(asn1::tag_t::SEQUENCE, entry) || !entry.constructed)
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(records.err());
+				return ::__nts_translate__(records.error());
 			// Разборщик содержимого записи опроса
 			asn1::reader_t items(entry.content);
 			// Элемент опознавателя запроса
@@ -3034,7 +3034,7 @@ nts::cmp::error_t nts::cmp::poll(const view_t & body, vector <poll_t> & result) 
 			// Если опознаватель запроса разобрать не удалось
 			if(!items.next(asn1::tag_t::INTEGER, identifier))
 				// Выводим переведённый отказ разбора
-				return ::__nts_translate__(items.err());
+				return ::__nts_translate__(items.error());
 			// Место, в которое помещается запись опроса
 			poll_t poll;
 			// Если опознаватель запроса разобрать не удалось
@@ -3048,7 +3048,7 @@ nts::cmp::error_t nts::cmp::poll(const view_t & body, vector <poll_t> & result) 
 				// Если время ожидания разобрать не удалось
 				if(!items.next(asn1::tag_t::INTEGER, checkAfter))
 					// Выводим переведённый отказ разбора
-					return ::__nts_translate__(items.err());
+					return ::__nts_translate__(items.error());
 				// Если время ожидания разобрать не удалось
 				if(asn1::integer(checkAfter, poll.checkAfter) != asn1::error_t::NONE)
 					// Выводим отказ устройства записи
@@ -3060,7 +3060,7 @@ nts::cmp::error_t nts::cmp::poll(const view_t & body, vector <poll_t> & result) 
 					// Если запись причины разобрать не удалось
 					if(!items.next(asn1::tag_t::SEQUENCE, reason))
 						// Выводим переведённый отказ разбора
-						return ::__nts_translate__(items.err());
+						return ::__nts_translate__(items.error());
 					// Разборщик строк причины
 					asn1::reader_t lines(reason.content);
 					/**
@@ -3072,7 +3072,7 @@ nts::cmp::error_t nts::cmp::poll(const view_t & body, vector <poll_t> & result) 
 						// Если строку разобрать не удалось
 						if(!lines.next(asn1::tag_t::UTF8_STRING, line))
 							// Выводим переведённый отказ разбора
-							return ::__nts_translate__(lines.err());
+							return ::__nts_translate__(lines.error());
 						// Строка причины
 						string text = "";
 						// Если строку извлечь не удалось
