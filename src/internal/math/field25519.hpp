@@ -381,10 +381,10 @@ namespace nts {
  * Под x86-64 с GCC и clang у лестницы два набора ядер во встроенном ассемблере: при MULX и
  * ADCX/ADOX у машины - четыре слова по шестьдесят четыре разряда (перевод x25519_fe64_mul и
  * x25519_fe64_sqr из x25519-x86_64.pl OpenSSL), иначе - пять конечностей по пятьдесят одному
- * разряду на MULQ по столбцам (пространство имён columns). Под ASan без оптимизации не берётся
- * (регистры общего назначения заняты целиком, признак __NTS_ASAN_UNOPTIMIZED__ из sys/global.hpp)
+ * разряду на MULQ по столбцам (пространство имён columns). Без оптимизации не берётся
+ * (регистры общего назначения заняты целиком, признак __NTS_UNOPTIMIZED__ из sys/global.hpp)
  */
-#if defined(__x86_64__) && defined(__GNUC__) && !defined(_MSC_VER) && !defined(__NTS_ASAN_UNOPTIMIZED__) && !defined(NTS_NO_MACHINE)
+#if defined(__x86_64__) && defined(__GNUC__) && !defined(_MSC_VER) && !defined(__NTS_UNOPTIMIZED__) && !defined(NTS_NO_MACHINE)
 	/**
 	 * Признак наличия ядер на словах
 	 */

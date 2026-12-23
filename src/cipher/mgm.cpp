@@ -372,6 +372,15 @@ namespace {
 			data[i] = static_cast <uint8_t> ((value >> ((7 - i) * 8)) & 0xFF);
 	}
 	/**
+	 * GCC не видит стражу запуска режима в Galois::start и в местах вызова
+	 * функции предупреждает о переполнении ложно: размер блока стражится
+	 * равным восьми либо шестнадцати байтам, и области итога не меньше его
+	 */
+	#if defined(__GNUC__) && !defined(__clang__)
+		#pragma GCC diagnostic push
+		#pragma GCC diagnostic ignored "-Wstringop-overflow"
+	#endif
+	/**
 	 * @brief Функция сложения двух областей байтов по модулю два с записью в третью
 	 *
 	 * @details Сложение идёт словами по восемь байтов: байтовый перебор ходил
@@ -406,6 +415,12 @@ namespace {
 			::memcpy(result + i, &value, sizeof(value));
 		}
 	}
+	/**
+	 * Возвращаем прежний набор предупреждений компилятора
+	 */
+	#if defined(__GNUC__) && !defined(__clang__)
+		#pragma GCC diagnostic pop
+	#endif
 	/**
 	 * @brief Функция умножения чисел без переносов
 	 *

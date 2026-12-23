@@ -44,11 +44,11 @@
 
 /**
  * Ядро берётся у gcc и clang на x86-64; у прочих собирателей и архитектур остаётся переносимая
- * перестановка. Под ASan без оптимизации ядро тоже не берётся: вставка занимает все
+ * перестановка. Без оптимизации ядро тоже не берётся: вставка занимает все
  * четырнадцать регистров общего назначения, и собирателю их не хватает (признак
- * __NTS_ASAN_UNOPTIMIZED__ из sys/global.hpp, круг 38)
+ * __NTS_UNOPTIMIZED__ из sys/global.hpp, круг 38)
  */
-#if defined(__x86_64__) && defined(__GNUC__) && !defined(_MSC_VER) && !defined(__NTS_ASAN_UNOPTIMIZED__)
+#if defined(__x86_64__) && defined(__GNUC__) && !defined(_MSC_VER) && !defined(__NTS_UNOPTIMIZED__)
 	/**
 	 * Признак наличия ядра на ассемблере
 	 */
@@ -3841,9 +3841,9 @@ namespace nts {
  * Ядро параллельной перестановки четырёх состояний берётся на x86-64 и ARM64 у gcc и clang:
  * векторное расширение компилятора разложится в AVX2 либо NEON само. На x86-64 ядро несёт
  * атрибут цели AVX2 и зовётся лишь после проверки машины; на ARM64 NEON вечно доступен.
- * Под ASan без оптимизации ядро не берётся, как и соседние
+ * Без оптимизации ядро не берётся, как и соседние
  */
-#if (defined(__x86_64__) || defined(__aarch64__)) && (defined(__GNUC__) || defined(__clang__)) && !defined(_MSC_VER) && !defined(__NTS_ASAN_UNOPTIMIZED__) && !defined(NTS_NO_MACHINE)
+#if (defined(__x86_64__) || defined(__aarch64__)) && (defined(__GNUC__) || defined(__clang__)) && !defined(_MSC_VER) && !defined(__NTS_UNOPTIMIZED__) && !defined(NTS_NO_MACHINE)
 	/**
 	 * Признак наличия параллельного ядра четырёх состояний
 	 */

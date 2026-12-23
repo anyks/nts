@@ -48,10 +48,10 @@
 
 /**
  * Ядра берутся у gcc и clang на x86-64; у прочих собирателей и архитектур остаются ветви на
- * интринсиках либо переносимый путь. Под ASan без оптимизации ядра не берутся (признак
- * __NTS_ASAN_UNOPTIMIZED__ из sys/global.hpp)
+ * интринсиках либо переносимый путь. Без оптимизации ядра не берутся (признак
+ * __NTS_UNOPTIMIZED__ из sys/global.hpp)
  */
-#if defined(__x86_64__) && defined(__GNUC__) && !defined(_MSC_VER) && !defined(__NTS_ASAN_UNOPTIMIZED__) && !defined(NTS_NO_MACHINE)
+#if defined(__x86_64__) && defined(__GNUC__) && !defined(_MSC_VER) && !defined(__NTS_UNOPTIMIZED__) && !defined(NTS_NO_MACHINE)
 	/**
 	 * Признак наличия ядер на ассемблере
 	 */

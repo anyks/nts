@@ -53,12 +53,12 @@
  * Ядра берутся у gcc и clang на x86-64 и на AArch64 с командами AES и PMULL, разрешёнными ключами
  * сборки (признак __ARM_FEATURE_AES: у clang на процессорах Apple задан сам, у gcc и clang под Linux
  * появляется от -march=armv8-a+crypto); у прочих собирателей и архитектур остаются ветви на
- * интринсиках либо переносимый путь. Под ASan без оптимизации ядро x86-64 не берётся (признак
- * __NTS_ASAN_UNOPTIMIZED__ из sys/global.hpp: тринадцать регистров общего назначения во вставке,
+ * интринсиках либо переносимый путь. Без оптимизации ядро x86-64 не берётся (признак
+ * __NTS_UNOPTIMIZED__ из sys/global.hpp: тринадцать регистров общего назначения во вставке,
  * а ASan держит адреса своего стека в регистрах); ядру AArch64 регистров хватает, и оно
  * проверяется отладочной сборкой
  */
-#if((defined(__x86_64__) && !defined(__NTS_ASAN_UNOPTIMIZED__)) || (defined(__aarch64__) && defined(__ARM_FEATURE_AES))) && defined(__GNUC__) && !defined(_MSC_VER) && !defined(NTS_NO_MACHINE)
+#if((defined(__x86_64__) && !defined(__NTS_UNOPTIMIZED__)) || (defined(__aarch64__) && defined(__ARM_FEATURE_AES))) && defined(__GNUC__) && !defined(_MSC_VER) && !defined(NTS_NO_MACHINE)
 	/**
 	 * Признак наличия сшитого ядра на ассемблере
 	 */

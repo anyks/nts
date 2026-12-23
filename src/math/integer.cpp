@@ -933,10 +933,10 @@ namespace {
 	 * в памяти. У собирателей x86-64 ряды на C с __int128 разливают регистры: у GCC 12 два
 	 * ряда на C медленнее прежнего ядра (1 201 нс против 1 131 на 16 словах), у GCC 16 - 770,
 	 * у clang 19 - 762, а этот цикл - 795, 662 и 673 соответственно (стенды QEMU, круг 33).
-	 * Под ASan без оптимизации ветвь не берётся: вставка занимает все регистры общего
-	 * назначения, и собирателю их не хватает (признак __NTS_ASAN_UNOPTIMIZED__, круг 38)
+	 * Без оптимизации ветвь не берётся: вставка занимает все регистры общего
+	 * назначения, и собирателю их не хватает (признак __NTS_UNOPTIMIZED__, круг 38)
 	 */
-	#if defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__)) && !defined(_MSC_VER) && !defined(__NTS_ASAN_UNOPTIMIZED__)
+	#if defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__)) && !defined(_MSC_VER) && !defined(__NTS_UNOPTIMIZED__)
 		/**
 		 * @brief Функция цикла столбцов двух рядов умножения Монтгомери на ассемблере x86-64
 		 *
@@ -1400,7 +1400,7 @@ namespace {
 		/**
 		 * Под x86-64 цикл столбцов идёт на ассемблере
 		 */
-		#if defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__)) && !defined(_MSC_VER) && !defined(__NTS_ASAN_UNOPTIMIZED__)
+		#if defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__)) && !defined(_MSC_VER) && !defined(__NTS_UNOPTIMIZED__)
 			// Если столбцы есть
 			if(count > 2)
 				// Цикл столбцов на ассемблере
@@ -1600,10 +1600,10 @@ namespace {
 	/**
 	 * Ветвь x86-64 (GCC, clang) с расширениями BMI2 и ADX: умножение целиком - все ряды полосами по
 	 * четыре слова на MULX и двух независимых цепочках переносов ADCX/ADOX одним вызовом (решения 7
-	 * и 11 шапки). Под ASan без оптимизации ветвь не берётся: вставка занимает все регистры общего
-	 * назначения (признак __NTS_ASAN_UNOPTIMIZED__)
+	 * и 11 шапки). Без оптимизации ветвь не берётся: вставка занимает все регистры общего
+	 * назначения (признак __NTS_UNOPTIMIZED__)
 	 */
-	#elif defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__)) && !defined(_MSC_VER) && !defined(__NTS_ASAN_UNOPTIMIZED__)
+	#elif defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__)) && !defined(_MSC_VER) && !defined(__NTS_UNOPTIMIZED__)
 		/**
 		 * @brief Функция умножения Монтгомери полосами по четыре слова всеми рядами одним вызовом на ассемблере x86-64 (BMI2, ADX)
 		 *
@@ -2328,9 +2328,9 @@ namespace {
 	 * окна и перенос, rbp - окно слов числа (в приведении - модуль). Пятнадцатый регистр rbp берётся
 	 * через собственный кадр вставки: rsp опускается на 288 байт, rbp сохраняется в кадре без push
 	 * (верхние 128 байт - красная зона вызывающего), операнды "m" читаются до смены rsp и после её
-	 * возврата. Под ASan без оптимизации ветвь не берётся (все регистры заняты)
+	 * возврата. Без оптимизации ветвь не берётся (все регистры заняты)
 	 */
-	#elif defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__)) && !defined(_MSC_VER) && !defined(__NTS_ASAN_UNOPTIMIZED__)
+	#elif defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__)) && !defined(_MSC_VER) && !defined(__NTS_UNOPTIMIZED__)
 		/**
 		 * @brief Функция квадрата Монтгомери блоками по восемь слов на ассемблере x86-64 (BMI2, ADX)
 		 *
@@ -3400,7 +3400,7 @@ namespace {
 	/**
 	 * Ядра квадрата нужны всюду, кроме x86-64 с GCC и clang: там квадрат идёт ассемблерными рядами умножения
 	 */
-	#if !(defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__)) && !defined(_MSC_VER) && !defined(__NTS_ASAN_UNOPTIMIZED__))
+	#if !(defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__)) && !defined(_MSC_VER) && !defined(__NTS_UNOPTIMIZED__))
 		/**
 		 * @brief Функция двух рядов симметричных произведений квадрата
 		 *
@@ -3749,7 +3749,7 @@ namespace {
 		/**
 		 * Под x86-64 с GCC и clang ядра выбираются по расширениям BMI2 и ADX машины
 		 */
-		#if defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__)) && !defined(_MSC_VER) && !defined(__NTS_ASAN_UNOPTIMIZED__)
+		#if defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__)) && !defined(_MSC_VER) && !defined(__NTS_UNOPTIMIZED__)
 			// Выводим признак MULX и ADCX/ADOX у машины
 			return machine::has(machine::feature_t::ADX);
 		/**
@@ -3794,7 +3794,7 @@ namespace {
 		/**
 		 * Иначе под x86-64 с GCC и clang квадрат блоками берётся при MULX и ADCX/ADOX у машины
 		 */
-		#elif defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__)) && !defined(_MSC_VER) && !defined(__NTS_ASAN_UNOPTIMIZED__)
+		#elif defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__)) && !defined(_MSC_VER) && !defined(__NTS_UNOPTIMIZED__)
 			/**
 			 * Квадрат блоками берётся у ширины, кратной восьми, при MULX и ADCX/ADOX у машины
 			 */
@@ -3845,7 +3845,7 @@ namespace {
 		/**
 		 * Иначе под x86-64 с GCC и clang ряды полосами берутся при MULX и ADCX/ADOX у машины
 		 */
-		#elif defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__)) && !defined(_MSC_VER) && !defined(__NTS_ASAN_UNOPTIMIZED__)
+		#elif defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__)) && !defined(_MSC_VER) && !defined(__NTS_UNOPTIMIZED__)
 			/**
 			 * Ряды полосами берутся у ширины, кратной четырём, при MULX и ADCX/ADOX у машины
 			 */
@@ -3889,7 +3889,7 @@ namespace {
 		 * обработан отдельным ядром выше. Остальные ширины идут рядами со сдвигом: на больших
 		 * ширинах они быстрее по замеру, а четыре слова не годятся для начала развёртки
 		 */
-		#if defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__)) && !defined(_MSC_VER) && !defined(__NTS_ASAN_UNOPTIMIZED__)
+		#if defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__)) && !defined(_MSC_VER) && !defined(__NTS_UNOPTIMIZED__)
 			// Если ширина годится для развёртки и расширения ADX не берутся
 			if(((count % 4) == 0) && (count >= 8) && (count <= 16) && !adx){
 				// Умножаем и доводим итог до значения, меньшего модуля
@@ -3902,7 +3902,7 @@ namespace {
 		 * Под x86-64 квадрат идёт общим ядром: ряды квадрата на C у GCC 12 медленнее
 		 * ассемблерных рядов умножения (1 066 нс против 795 на 16 словах, круг 33)
 		 */
-		#if !(defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__)) && !defined(_MSC_VER) && !defined(__NTS_ASAN_UNOPTIMIZED__))
+		#if !(defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__)) && !defined(_MSC_VER) && !defined(__NTS_UNOPTIMIZED__))
 			// Если сомножители - одно число
 			if(first == second){
 				// Идёт ядро квадрата
@@ -6218,7 +6218,7 @@ bool nts::math::Montgomery::power(const integer_t & base, const integer_t & expo
 		}
 	#endif
 	// Кадр степени: буфер ядра первым, за ним копия модуля и рабочие слова в пределах 4 КБ от буфера (решение 14 шапки)
-	alignas(64) uint64_t frame[(8 * INTEGER_WORDS) + 8];
+	alignas(64) uint64_t frame[(8 * INTEGER_WORDS) + 8] = {};
 	// Буфер ядра на все умножения: затирается один раз по концу вместе с кадром
 	uint64_t * scratch = frame;
 	// Копия модуля в кадре

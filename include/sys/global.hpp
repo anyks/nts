@@ -255,62 +255,40 @@
 
 /**
  * \~russian
- * @brief Признак сборки под ASan без оптимизации
+ * @brief Признак сборки без оптимизации
  *
  * @note Ядра на ассемблере x86-64 занимают все четырнадцать регистров общего назначения,
- *       а ASan без оптимизации держит адреса своего стека в регистрах, и собиратель
- *       отвечает «вставке не хватает регистров» (Xeon, clang 18, круг 38); с оптимизацией
- *       те же вставки под ASan собираются. Ядра, занимающие все регистры, под этим
- *       признаком не берутся, и отладочная сборка с ASan идёт переносимыми путями.
- *       gcc объявляет признак ASan сам, clang отвечает на вопрос о свойстве
+ *       и без оптимизации собиратель их во вставки не укладывает: gcc отвечает
+ *       «impossible constraints», clang — «not enough registers». Впервые отказ измерен
+ *       под ASan без оптимизации (Xeon, clang 18, круг 38: ASan держит адреса своего
+ *       стека в регистрах); отладочная сборка без ASan ведёт себя так же. С оптимизацией
+ *       те же вставки собираются. Ядра, занимающие все регистры, под этим признаком
+ *       не берутся, и сборка без оптимизации идёт переносимыми путями
  *
  * \~english
- * @brief The flag of the ASan build without optimization
+ * @brief The flag of the build without optimization
  *
  * @note The x86-64 assembler kernels occupy all fourteen general-purpose registers,
- *       and ASan without optimization keeps the addresses of its stack in registers, and the
- *       compiler answers «not enough registers for the insertion» (Xeon, clang 18, round 38); with
- *       optimization the same insertions are compiled under ASan. The kernels occupying all registers
- *       are not taken under this flag, and the debug build with ASan goes the portable ways.
- *       gcc declares the ASan flag itself, clang answers the question about the property
+ *       and without optimization the compiler cannot lay them into the insertions: gcc answers
+ *       «impossible constraints», clang — «not enough registers». The failure was first measured
+ *       under ASan without optimization (Xeon, clang 18, round 38: ASan keeps the addresses of its
+ *       stack in registers); a debug build without ASan behaves the same way. With optimization
+ *       the same insertions are compiled. The kernels occupying all registers are not taken under
+ *       this flag, and the build without optimization goes the portable ways
  *
  * \~
  */
 #if !defined(__OPTIMIZE__)
 	/**
-	 * Если адрес принадлежит санитайзеру
+	 * \~russian
+	 * @brief Признак сборки без оптимизации
+	 *
+	 * \~english
+	 * @brief Build configuration without optimization
+	 *
+	 * \~
 	 */
-	#if defined(__SANITIZE_ADDRESS__)
-		/**
-		 * \~russian
-		 * @brief Признак сборки под ASan без оптимизации
-		 *
-		 * \~english
-		 * @brief Build configuration for ASan without optimization
-		 *
-		 * \~
-		 */
-		#define __NTS_ASAN_UNOPTIMIZED__ 1
-	/**
-	 * Если сборка выполняется под Clang LLVM
-	 */
-	#elif defined(__has_feature)
-		/**
-		 * Если адрес принадлежит санитайзеру
-		 */
-		#if __has_feature(address_sanitizer)
-			/**
-			 * \~russian
-			 * @brief Признак сборки под ASan без оптимизации
-			 *
-			 * \~english
-			 * @brief Build configuration for ASan without optimization
-			 *
-			 * \~
-			 */
-			#define __NTS_ASAN_UNOPTIMIZED__ 1
-		#endif
-	#endif
+	#define __NTS_UNOPTIMIZED__ 1
 #endif
 
 /**
