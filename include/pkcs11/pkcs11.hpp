@@ -228,25 +228,38 @@ namespace nts {
 			private:
 				// Интерфейс Cryptoki загруженного модуля
 				void * _interface;
+			private:
+				/**
+				 * \~russian
+				 * @brief Метод внутренней части закрытия токена
+				 *
+				 * \~english
+				 * @brief Method of the inner part of closing the token
+				 *
+				 * \~
+				 */
+				void closeSession() noexcept;
 			public:
 				/**
 				 * \~russian
 				 * @brief Метод закрытия токена
 				 *
-				 * @details Сессия закрывается, библиотека завершается, отпечаток прежнего
-				 *          ключа сбрасывается; повторное открытие возможно после close.
-				 *          Модуль не выгружается: он остаётся загруженным до конца жизни
-				 *          процесса, поскольку фоновые нити модуля вправе жить дольше
-				 *          закрытия токена.
+				 * @details Сессия закрывается, владение инициализацией библиотеки
+				 *          освобождается (сама библиотека завершается при последнем
+				 *          владении), отпечаток прежнего ключа сбрасывается; повторное
+				 *          открытие возможно после close. Модуль не выгружается: он остаётся
+				 *          загруженным до конца жизни процесса, поскольку фоновые нити
+				 *          модуля вправе жить дольше закрытия токена.
 				 *
 				 * \~english
 				 * @brief Method of closing the token
 				 *
-				 * @details The session is closed, the library is finalized, the fingerprint of
-				 *          the previous key is dropped; the repeated opening is possible after
-				 *          close. The module is not unloaded: it stays loaded until the end of
-				 *          the process lifetime, as the background threads of the module are
-				 *          entitled to outlive the closing of the token.
+				 * @details The session is closed, the ownership of the library initialization
+				 *          is released (the library itself is finalized at the last ownership),
+				 *          the fingerprint of the previous key is dropped; the repeated opening
+				 *          is possible after close. The module is not unloaded: it stays loaded
+				 *          until the end of the process lifetime, as the background threads of
+				 *          the module are entitled to outlive the closing of the token.
 				 *
 				 * \~
 				 */

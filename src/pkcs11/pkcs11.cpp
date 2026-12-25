@@ -29,6 +29,8 @@
 /**
  * Стандартные заголовочные файлы
  */
+#include <map>
+#include <mutex>
 #include <cstdio>
 #include <cstring>
 
@@ -150,7 +152,7 @@ namespace {
 	 *
 	 * @details Порядок полей задан спецификацией Cryptoki 2.40: вид атрибута,
 	 *          адрес значения и длина значения; менять порядок нельзя, модуль
-	 *          заполняет поля по этим смещениям
+	 *          заполняет поля по этим смещениям.
 	 *
 	 */
 	typedef struct ck_attribute {
@@ -165,7 +167,7 @@ namespace {
 	 * @brief Структура механизма операции
 	 *
 	 * @details Порядок полей задан спецификацией Cryptoki 2.40: вид механизма,
-	 *          адрес записи параметров и длина записи; менять порядок нельзя
+	 *          адрес записи параметров и длина записи; менять порядок нельзя.
 	 *
 	 */
 	typedef struct ck_mechanism {
@@ -180,7 +182,7 @@ namespace {
 	 * @brief Структура параметров схемы RSA-PSS
 	 *
 	 * @details Порядок полей задан спецификацией Cryptoki 2.40: хеш, функция
-	 *          маски и длина соли; менять порядок нельзя
+	 *          маски и длина соли; менять порядок нельзя.
 	 *
 	 */
 	typedef struct ck_rsa_pkcs_pss_params {
@@ -195,7 +197,7 @@ namespace {
 	 * @brief Структура параметров схемы RSA-OAEP
 	 *
 	 * @details Порядок полей задан спецификацией Cryptoki 2.40: хеш, функция
-	 *          маски, источник метки, адрес метки и длина метки
+	 *          маски, источник метки, адрес метки и длина метки.
 	 *
 	 */
 	typedef struct ck_rsa_pkcs_oaep_params {
@@ -215,7 +217,7 @@ namespace {
 	 *
 	 * @details Порядок полей задан спецификацией Cryptoki 2.40: текстовые поля,
 	 *          флаги, счётчики сессий, длины PIN, память, версии и часы; модуль
-	 *          заполняет поля по этим смещениям, менять порядок нельзя
+	 *          заполняет поля по этим смещениям, менять порядок нельзя.
 	 *
 	 */
 	typedef struct ck_token_info {
@@ -285,7 +287,7 @@ namespace {
 	 *          отдаёт указатель на эту запись, и вызов читается по смещению.
 	 *          Объявлен до signFinal включительно, дальше список не читается;
 	 *          неиспользуемые вызовы объявлены одинаковой заглушкой — важен
-	 *          лишь их размер
+	 *          лишь их размер.
 	 *
 	 */
 	typedef struct ck_function_list {
@@ -560,6 +562,24 @@ namespace {
 		// Блок SHA-512
 		"\x30\x51\x30\x0D\x06\x09\x60\x86\x48\x01\x65\x03\x04\x02\x03\x05\x00\x04\x40"
 	};
+
+	/**
+	 * @brief Состояние общей сериализации вызовов Cryptoki в процессе
+	 *
+	 * @details Спецификация Cryptoki 2.40 возлагает на приложение одну обязанность:
+	 *          во время C_Finalize ни один другой поток не должен находиться внутри
+	 *          вызова Cryptoki. Все вызовы модуля потому идут под одним рекурсивным
+	 *          мьютексом, а инициализация считается владениями по загруженным
+	 *          модулям: завершение библиотеки выполняется при последнем владении,
+	 *          всё ещё под тем же мьютексом.
+	 *
+	 */
+	typedef struct Guard {
+		// Мьютекс всех вызовов Cryptoki процесса
+		std::mutex mutex;
+		// Число живых владений инициализацией по описателям модулей
+		map <void *, size_t> counts;
+	} guard_t;
 
 	/**
 	 * @brief Функция записи текста последнего отказа с кодом возврата Cryptoki
@@ -868,6 +888,77 @@ namespace {
 		// Инициализируем библиотеку Cryptoki
 		return list->initialize(&args);
 	}
+	/**
+	 * @brief Функция получения состояния общей сериализации
+	 *
+	 * @return указатель на состояние
+	 *
+	 */
+	static __NTS_INLINE__ guard_t * __nts_guard__() noexcept {
+		// Состояние сериализации: одно на процесс
+		static guard_t guard;
+		// Выводим указатель на состояние
+		return &guard;
+	}
+	/**
+	 * @brief Функция занятия владения инициализацией модуля
+	 *
+	 * @details Вызывается под мьютексом состояния. Первое владение инициализирует
+	 *          библиотеку с собственной блокировкой модуля; уже инициализированная
+	 *          потребителем библиотека считается инициализацией состоявшейся.
+	 *
+	 * @param module описатель загруженного модуля
+	 * @param list   список функций Cryptoki загруженного модуля
+	 * @return       код возврата инициализации: CKR_OK при состоявшемся владении
+	 *
+	 */
+	static __NTS_INLINE__ ck_rv_t __nts_retain__(void * module, ck_function_list_t * list) noexcept {
+		// Число живых владений инициализацией модуля
+		size_t & count = ::__nts_guard__()->counts[module];
+		// Если модуль ещё не инициализирован
+		if(count == 0){
+			// Инициализируем библиотеку с собственной блокировкой модуля
+			ck_rv_t status = ::__nts_initialize__(list);
+			// Уже инициализированная потребителем — состоявшаяся инициализация
+			if(status == CKR_CRYPTOKI_ALREADY_INITIALIZED)
+				// Считаем инициализацию состоявшейся
+				status = CKR_OK;
+			// Если инициализация не состоялась, владения нет
+			if(status != CKR_OK)
+				// Выводим отказ владения
+				return status;
+		}
+		// Запоминаем ещё одно владение инициализацией
+		count++;
+		// Выводим успешность владения
+		return CKR_OK;
+	}
+	/**
+	 * @brief Функция освобождения владения инициализацией модуля
+	 *
+	 * @details Вызывается под мьютексом состояния. При последнем владении
+	 *          библиотека завершается; модуль при этом не выгружается.
+	 *
+	 * @param module описатель загруженного модуля
+	 * @param list   список функций Cryptoki загруженного модуля
+	 *
+	 */
+	static __NTS_INLINE__ void __nts_release__(void * module, ck_function_list_t * list) noexcept {
+		// Ищем счётчик владений модуля в состоянии
+		map <void *, size_t>::iterator item = ::__nts_guard__()->counts.find(module);
+		// Если счётчика нет, освобождать нечего
+		if(item == ::__nts_guard__()->counts.end())
+			// Прерываем освобождение
+			return;
+		// Если владение ещё живо, отдаём одно владение
+		if(item->second > 0)
+			// Отдаём одно владение инициализацией
+			item->second--;
+		// Если владений не осталось, завершаем библиотеку
+		if(item->second == 0)
+			// Завершаем работу библиотеки
+			list->finalize(nullptr);
+	}
 };
 
 /**
@@ -877,16 +968,16 @@ namespace {
 nts::pkcs11::Card::Card() noexcept : label{""}, serial{""} {}
 
 /**
- * @brief Метод закрытия токена
+ * @brief Метод внутренней части закрытия токена: вызывается под мьютексом состояния
  *
  */
-void nts::pkcs11::Token::close() noexcept {
+void nts::pkcs11::Token::closeSession() noexcept {
 	// Если модуль загружен
 	if(this->_interface != nullptr){
 		// Получаем список функций Cryptoki
 		ck_function_list_t * list = ::__nts_list__(this->_interface);
 		/**
-		 * Список функций получен — закрываем сессию и завершаем библиотеку.
+		 * Список функций получен — закрываем сессию и отдаём владение.
 		 * Модуль не выгружается: фоновые нити модуля вправе жить дальше
 		 * закрытия токена, а выгрузка оставила бы их по адресу без кода
 		 */
@@ -895,16 +986,28 @@ void nts::pkcs11::Token::close() noexcept {
 			if(this->_session != 0)
 				// Закрываем сессию токена
 				list->closeSession(this->_session);
-			// Завершаем работу библиотеки
-			list->finalize(nullptr);
+			// Отдаём владение инициализацией модуля
+			::__nts_release__(this->_interface, list);
 		}
 	}
 	// Сбрасываем номер слота
 	this->_slot = 0;
 	// Сбрасываем описатель сессии
 	this->_session = 0;
+	// Сбрасываем указатель модуля: сама библиотека остаётся загруженной
+	this->_interface = nullptr;
 	// Сбрасываем отпечаток ключа
 	this->_id.clear();
+}
+/**
+ * @brief Метод закрытия токена
+ *
+ */
+void nts::pkcs11::Token::close() noexcept {
+	// Все вызовы Cryptoki процесса идут под одним мьютексом состояния
+	lock_guard <std::mutex> lock(::__nts_guard__()->mutex);
+	// Закрываем токен внутренней частью под захваченным мьютексом
+	this->closeSession();
 }
 /**
  * @brief Метод проверки готовности токена
@@ -955,6 +1058,8 @@ bool nts::pkcs11::Token::certificate(vector <uint8_t> & der) noexcept {
  *
  */
 bool nts::pkcs11::Token::certificate(const vector <uint8_t> & id, vector <uint8_t> & der) noexcept {
+	// Все вызовы Cryptoki процесса идут под одним мьютексом состояния
+	lock_guard <std::mutex> lock(::__nts_guard__()->mutex);
 	// Сбрасываем прежний сертификат
 	der.clear();
 	// Очищаем текст последнего отказа
@@ -1060,6 +1165,8 @@ bool nts::pkcs11::Token::certificate(const vector <uint8_t> & id, vector <uint8_
  *
  */
 bool nts::pkcs11::Token::identities(vector <vector <uint8_t>> & ids) noexcept {
+	// Все вызовы Cryptoki процесса идут под одним мьютексом состояния
+	lock_guard <std::mutex> lock(::__nts_guard__()->mutex);
 	// Очищаем текст последнего отказа и прежний перечень
 	this->_error.clear();
 	// Сбрасываем прежний перечень отпечатков
@@ -1199,6 +1306,8 @@ bool nts::pkcs11::Token::identities(vector <vector <uint8_t>> & ids) noexcept {
  *
  */
 bool nts::pkcs11::Token::cards(const string & module, vector <card_t> & list) noexcept {
+	// Все вызовы Cryptoki процесса идут под одним мьютексом состояния
+	lock_guard <std::mutex> lock(::__nts_guard__()->mutex);
 	// Сбрасываем прежний перечень карт
 	list.clear();
 	// Загружаем модуль токена по пути
@@ -1220,14 +1329,10 @@ bool nts::pkcs11::Token::cards(const string & module, vector <card_t> & list) no
 		// Сообщаем об отказе
 		return false;
 	}
-	// Инициализируем библиотеку Cryptoki с собственной блокировкой модуля
-	ck_rv_t status = ::__nts_initialize__(list_);
-	/**
-	 * Библиотека уже инициализирована потребителем — это не отказ
-	 */
-	if(status == CKR_CRYPTOKI_ALREADY_INITIALIZED)
-		// Считаем инициализацию состоявшейся
-		status = CKR_OK;
+	// Занимаем владение инициализацией библиотеки
+	const ck_rv_t retained = ::__nts_retain__(handle, list_);
+	// Код возврата перечисления слотов
+	ck_rv_t status = retained;
 	// Число слотов с картами
 	ck_ulong_t slots = 0;
 	/**
@@ -1273,10 +1378,12 @@ bool nts::pkcs11::Token::cards(const string & module, vector <card_t> & list) no
 		}
 	}
 	/**
-	 * Завершаем работу библиотеки; модуль не выгружаем: фоновые нити модуля,
-	 * поднятые инициализацией, вправе жить дальше этого вызова
+	 * Отдаём владение инициализацией: при последнем библиотека завершается
+	 * под тем же мьютексом, а модуль не выгружается
 	 */
-	list_->finalize(nullptr);
+	if(retained == CKR_OK)
+		// Освобождаем владение инициализацией модуля
+		::__nts_release__(handle, list_);
 	// Перечень карт собран
 	return true;
 }
@@ -1290,8 +1397,10 @@ bool nts::pkcs11::Token::cards(const string & module, vector <card_t> & list) no
  *
  */
 bool nts::pkcs11::Token::open(const string & module, const string & uri, const char * pin) noexcept {
+	// Все вызовы Cryptoki процесса идут под одним мьютексом состояния
+	lock_guard <std::mutex> lock(::__nts_guard__()->mutex);
 	// Сбрасываем прежнее состояние токена
-	this->close();
+	this->closeSession();
 	// Очищаем текст последнего отказа
 	this->_error.clear();
 	// Метка объекта из адреса
@@ -1336,14 +1445,8 @@ bool nts::pkcs11::Token::open(const string & module, const string & uri, const c
 		// Выводим результат
 		return false;
 	}
-	// Инициализируем библиотеку Cryptoki с собственной блокировкой модуля
-	ck_rv_t status = ::__nts_initialize__(list);
-	/**
-	 * Библиотека уже инициализирована потребителем — это не отказ
-	 */
-	if(status == CKR_CRYPTOKI_ALREADY_INITIALIZED)
-		// Считаем инициализацию состоявшейся
-		status = CKR_OK;
+	// Занимаем владение инициализацией библиотеки
+	ck_rv_t status = ::__nts_retain__(this->_interface, list);
 	/**
 	 * Инициализация не состоялась — сообщаем об отказе
 	 */
@@ -1368,7 +1471,7 @@ bool nts::pkcs11::Token::open(const string & module, const string & uri, const c
 		// Токенов нет
 		else this->_error = "the token is not found by the address";
 		// Закрываем токен
-		this->close();
+		this->closeSession();
 		// Выводим результат
 		return false;
 	}
@@ -1383,7 +1486,7 @@ bool nts::pkcs11::Token::open(const string & module, const string & uri, const c
 		// Запоминаем отказ списка слотов
 		::__nts_rv__("getSlotList", status, this->_error);
 		// Закрываем токен
-		this->close();
+		this->closeSession();
 		// Выводим результат
 		return false;
 	}
@@ -1419,7 +1522,7 @@ bool nts::pkcs11::Token::open(const string & module, const string & uri, const c
 		// Запоминаем отказ поиска токена
 		this->_error = "the token is not found by the address";
 		// Закрываем токен
-		this->close();
+		this->closeSession();
 		// Выводим результат
 		return false;
 	}
@@ -1442,7 +1545,7 @@ bool nts::pkcs11::Token::open(const string & module, const string & uri, const c
 		// Запоминаем отказ открытия сессии
 		::__nts_rv__("openSession", status, this->_error);
 		// Закрываем токен
-		this->close();
+		this->closeSession();
 		// Выводим результат
 		return false;
 	}
@@ -1466,7 +1569,7 @@ bool nts::pkcs11::Token::open(const string & module, const string & uri, const c
 			// Запоминаем отказ входа
 			::__nts_rv__("login", status, this->_error);
 			// Закрываем токен
-			this->close();
+			this->closeSession();
 			// Выводим результат
 			return false;
 		}
@@ -1501,7 +1604,7 @@ bool nts::pkcs11::Token::open(const string & module, const string & uri, const c
 		// Запоминаем отказ поиска объектов
 		::__nts_rv__("findObjectsInit", status, this->_error);
 		// Закрываем токен
-		this->close();
+		this->closeSession();
 		// Выводим результат
 		return false;
 	}
@@ -1524,7 +1627,7 @@ bool nts::pkcs11::Token::open(const string & module, const string & uri, const c
 		// Ключпо адресу не найден
 		else this->_error = "the key of the token is not found by the address";
 		// Закрываем токен
-		this->close();
+		this->closeSession();
 		// Выводим результат
 		return false;
 	}
@@ -1565,6 +1668,8 @@ bool nts::pkcs11::Token::open(const string & module, const string & uri, const c
  *
  */
 bool nts::pkcs11::Token::decrypt(const vector <uint8_t> & data, vector <uint8_t> & plain, const bool oaep) noexcept {
+	// Все вызовы Cryptoki процесса идут под одним мьютексом состояния
+	lock_guard <std::mutex> lock(::__nts_guard__()->mutex);
 	// Сбрасываем прежний открытый текст
 	plain.clear();
 	// Очищаем текст последнего отказа
@@ -1694,6 +1799,8 @@ bool nts::pkcs11::Token::decrypt(const vector <uint8_t> & data, vector <uint8_t>
  *
  */
 bool nts::pkcs11::Token::sign(const vector <uint8_t> & hash, const hash_t hashType, const scheme_t scheme, vector <uint8_t> & signature) noexcept {
+	// Все вызовы Cryptoki процесса идут под одним мьютексом состояния
+	lock_guard <std::mutex> lock(::__nts_guard__()->mutex);
 	// Сбрасываем прежнюю подпись
 	signature.clear();
 	// Очищаем текст последнего отказа
