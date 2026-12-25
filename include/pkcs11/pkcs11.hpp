@@ -233,14 +233,20 @@ namespace nts {
 				 * \~russian
 				 * @brief Метод закрытия токена
 				 *
-				 * @details Сессия закрывается, модуль выгружается, отпечаток прежнего ключа
-				 *          сбрасывается; повторное открытие возможно после close.
+				 * @details Сессия закрывается, библиотека завершается, отпечаток прежнего
+				 *          ключа сбрасывается; повторное открытие возможно после close.
+				 *          Модуль не выгружается: он остаётся загруженным до конца жизни
+				 *          процесса, поскольку фоновые нити модуля вправе жить дольше
+				 *          закрытия токена.
 				 *
 				 * \~english
 				 * @brief Method of closing the token
 				 *
-				 * @details The session is closed, the module is unloaded, the fingerprint of the
-				 *          previous key is dropped; the repeated opening is possible after close.
+				 * @details The session is closed, the library is finalized, the fingerprint of
+				 *          the previous key is dropped; the repeated opening is possible after
+				 *          close. The module is not unloaded: it stays loaded until the end of
+				 *          the process lifetime, as the background threads of the module are
+				 *          entitled to outlive the closing of the token.
 				 *
 				 * \~
 				 */

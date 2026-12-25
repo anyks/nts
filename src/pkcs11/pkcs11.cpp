@@ -257,6 +257,28 @@ namespace {
 		char utcTime[16];
 	} ck_token_info_t;
 	/**
+	 * @brief Структура аргументов инициализации Cryptoki 2.40
+	 *
+	 * @details Порядок полей задан спецификацией: четыре вызова блокировок
+	 *          модуля, флаги и резерв; менять порядок нельзя, модуль читает
+	 *          поля по этим смещениям.
+	 *
+	 */
+	typedef struct ck_initialize_args {
+		// Вызов создания блокировки модуля либо nullptr
+		void * createMutex = nullptr;
+		// Вызов уничтожения блокировки модуля либо nullptr
+		void * destroyMutex = nullptr;
+		// Вызов захвата блокировки модуля либо nullptr
+		void * lockMutex = nullptr;
+		// Вызов освобождения блокировки модуля либо nullptr
+		void * unlockMutex = nullptr;
+		// Флаги инициализации: собственная блокировка модуля задаёт синхронизацию
+		ck_flags_t flags = 0;
+		// Резерв: всегда nullptr по спецификации
+		void * reserved = nullptr;
+	} ck_initialize_args_t;
+	/**
 	 * @brief Список функций модуля Cryptoki по порядку спецификации 2.40
 	 *
 	 * @details Порядок членов задан спецификацией и менять его нельзя: модуль
@@ -373,6 +395,11 @@ namespace {
 	 *
 	 */
 	static constexpr ck_flags_t CKF_SERIAL_SESSION = 0x00000004;
+	/**
+	 * @brief Признак собственной блокировки модуля при инициализации Cryptoki
+	 *
+	 */
+	static constexpr ck_flags_t CKF_OS_LOCKING_OK = 0x00000008;
 
 	/**
 	 * @brief Вид входящего пользователя токена: обычный пользователь
@@ -822,6 +849,25 @@ namespace {
 		// Выводим список функций
 		return list;
 	}
+	/**
+	 * @brief Функция инициализации библиотеки Cryptoki с собственной блокировкой модуля
+	 *
+	 * @details Вызовы блокировок не задаются: признак CKF_OS_LOCKING_OK отдаёт
+	 *          синхронизацию самому модулю; без него модуль вправе считать
+	 *          приложение однопоточным.
+	 *
+	 * @param list список функций Cryptoki загруженного модуля
+	 * @return     код возврата инициализации
+	 *
+	 */
+	static __NTS_INLINE__ ck_rv_t __nts_initialize__(ck_function_list_t * list) noexcept {
+		// Аргументы инициализации: блокировки свои, флаги задают собственную
+		ck_initialize_args_t args;
+		// Признак собственной блокировки модуля задаёт синхронизацию модулю
+		args.flags = CKF_OS_LOCKING_OK;
+		// Инициализируем библиотеку Cryptoki
+		return list->initialize(&args);
+	}
 };
 
 /**
@@ -840,7 +886,9 @@ void nts::pkcs11::Token::close() noexcept {
 		// Получаем список функций Cryptoki
 		ck_function_list_t * list = ::__nts_list__(this->_interface);
 		/**
-		 * Список функций получен — закрываем сессию и библиотеку
+		 * Список функций получен — закрываем сессию и завершаем библиотеку.
+		 * Модуль не выгружается: фоновые нити модуля вправе жить дальше
+		 * закрытия токена, а выгрузка оставила бы их по адресу без кода
 		 */
 		if(list != nullptr){
 			// Выходим из сеанса пользователя
@@ -850,11 +898,7 @@ void nts::pkcs11::Token::close() noexcept {
 			// Завершаем работу библиотеки
 			list->finalize(nullptr);
 		}
-		// Выгружаем модуль токена
-		::__nts_unload__(this->_interface);
 	}
-	// Сбрасываем указатель модуля
-	this->_interface = nullptr;
 	// Сбрасываем номер слота
 	this->_slot = 0;
 	// Сбрасываем описатель сессии
@@ -1176,8 +1220,8 @@ bool nts::pkcs11::Token::cards(const string & module, vector <card_t> & list) no
 		// Сообщаем об отказе
 		return false;
 	}
-	// Инициализируем библиотеку Cryptoki
-	ck_rv_t status = list_->initialize(nullptr);
+	// Инициализируем библиотеку Cryptoki с собственной блокировкой модуля
+	ck_rv_t status = ::__nts_initialize__(list_);
 	/**
 	 * Библиотека уже инициализирована потребителем — это не отказ
 	 */
@@ -1228,10 +1272,11 @@ bool nts::pkcs11::Token::cards(const string & module, vector <card_t> & list) no
 			}
 		}
 	}
-	// Завершаем работу библиотеки
+	/**
+	 * Завершаем работу библиотеки; модуль не выгружаем: фоновые нити модуля,
+	 * поднятые инициализацией, вправе жить дальше этого вызова
+	 */
 	list_->finalize(nullptr);
-	// Выгружаем модуль токена
-	::__nts_unload__(handle);
 	// Перечень карт собран
 	return true;
 }
@@ -1264,8 +1309,13 @@ bool nts::pkcs11::Token::open(const string & module, const string & uri, const c
 		// Выводим результат
 		return false;
 	}
-	// Загружаем модуль токена по пути
-	this->_interface = ::__nts_load__(module);
+	/**
+	 * Загружаем модуль токена по пути, лишь когда он ещё не загружен:
+	 * загруженный модуль не выгружается до конца жизни процесса
+	 */
+	if(this->_interface == nullptr)
+		// Загружаем модуль токена по пути
+		this->_interface = ::__nts_load__(module);
 	/**
 	 * Модуль не загружен — сообщаем об отказе
 	 */
@@ -1283,15 +1333,11 @@ bool nts::pkcs11::Token::open(const string & module, const string & uri, const c
 	if(list == nullptr){
 		// Запоминаем отказ интерфейса Cryptoki
 		this->_error = "the interface of Cryptoki is not obtained";
-		// Выгружаем модуль
-		::__nts_unload__(this->_interface);
-		// Сбрасываем указатель модуля
-		this->_interface = nullptr;
 		// Выводим результат
 		return false;
 	}
-	// Инициализируем библиотеку Cryptoki
-	ck_rv_t status = list->initialize(nullptr);
+	// Инициализируем библиотеку Cryptoki с собственной блокировкой модуля
+	ck_rv_t status = ::__nts_initialize__(list);
 	/**
 	 * Библиотека уже инициализирована потребителем — это не отказ
 	 */
@@ -1304,10 +1350,6 @@ bool nts::pkcs11::Token::open(const string & module, const string & uri, const c
 	if(status != CKR_OK){
 		// Запоминаем отказ инициализации
 		::__nts_rv__("initialize", status, this->_error);
-		// Выгружаем модуль
-		::__nts_unload__(this->_interface);
-		// Сбрасываем указатель модуля
-		this->_interface = nullptr;
 		// Выводим результат
 		return false;
 	}
