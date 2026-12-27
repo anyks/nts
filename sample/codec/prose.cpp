@@ -73,7 +73,7 @@ int32_t main(int argc, char * argv[]) noexcept {
 	 * Перебираем алфавиты: одни и те же данные записываются каждым по-своему
 	 */
 	for(const auto & item : alphabets){
-		// Запись связного текста
+		// Заводим связный текст
 		string text = "";
 		// Алфавит текущей записи
 		const codec::prose::alphabet_t alphabet = item.first;
@@ -95,7 +95,7 @@ int32_t main(int argc, char * argv[]) noexcept {
 			// Выходим с отказом
 			return EXIT_FAILURE;
 		}
-		// Запись без переносов
+		// Заводим текст безы переносов
 		string plain = "";
 		// Снимаем переносы строк тем же алфавитом
 		if(!codec::prose::unwrap(view_t(reinterpret_cast <const uint8_t *> (wrapped.data()), wrapped.size()), plain, alphabet)){
@@ -123,7 +123,7 @@ int32_t main(int argc, char * argv[]) noexcept {
 	}
 	// Печатаем успех круга по всем алфавитам
 	cout << "Round trip OK in all alphabets: " << origin.size() << " bytes" << endl;
-	// Запись кириллицы для показа строгого отказа
+	// Заводим кириллицу для показа строгого отказа
 	string text = "";
 	// Кодируем данные кириллицей
 	if(!codec::prose::encode(view_t(data, sizeof(data)), text)){

@@ -372,20 +372,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Sm2
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Sm2
 				 *
 				 * \~
 				 */
 				Sm2() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Sm2
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Sm2
 				 *
 				 * \~
 				 */

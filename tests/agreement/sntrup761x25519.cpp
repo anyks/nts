@@ -60,7 +60,7 @@ TEST(Sntrup761x25519Test, Roundtrip) {
 	ASSERT_TRUE(agreement::encapsSntrup761x25519(view_t(clientKey, sizeof(clientKey)), serverCipher, serverSecret, serverShared));
 	// Общий секрет клиента
 	uint8_t clientShared[agreement::SNTRUP761X25519_SHARED];
-	// Завершение клиента обязано удаться
+	// Завершаем клиент обязано удаться
 	ASSERT_TRUE(agreement::decapsSntrup761x25519(view_t(serverCipher, sizeof(serverCipher)), view_t(clientSecret, sizeof(clientSecret)), clientShared));
 	// Общие секреты сторон обязаны совпасть побайтно
 	ASSERT_EQ(::memcmp(serverShared, clientShared, sizeof(serverShared)), 0);
@@ -118,7 +118,7 @@ TEST(Sntrup761x25519Test, Combine) {
 	ASSERT_TRUE(hasher.finish(want, sizeof(want)));
 	// Общий секрет клиента
 	uint8_t clientShared[agreement::SNTRUP761X25519_SHARED];
-	// Завершение клиента обязано удаться
+	// Завершаем клиент обязано удаться
 	ASSERT_TRUE(agreement::decapsSntrup761x25519(view_t(serverCipher, sizeof(serverCipher)), view_t(clientSecret, sizeof(clientSecret)), clientShared));
 	// Общий секрет обязан совпасть с самостоятельной склейкой побайтно
 	ASSERT_EQ(::memcmp(clientShared, want, sizeof(want)), 0);

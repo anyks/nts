@@ -245,7 +245,7 @@ namespace {
 		 *
 		 */
 		static __NTS_INLINE__ bool __nts_device__(uint8_t * data, const size_t size) noexcept {
-			// Открытие устройства случайных байтов
+			// Открываем устройств случайных байтов
 			const int32_t descriptor = ::open("/dev/urandom", O_RDONLY);
 			// Если устройство случайных байтов открыть не удалось
 			if(descriptor < 0)
@@ -257,7 +257,7 @@ namespace {
 			 * Читаем случайные байты до их набора
 			 */
 			while(offset < size){
-				// Чтение очередной части случайных байтов
+				// Читаем очереднойы части случайных байтов
 				const ssize_t count = ::read(descriptor, data + offset, size - offset);
 				// Если чтение прервано сигналом
 				if((count < 0) && (errno == EINTR))
@@ -265,7 +265,7 @@ namespace {
 					continue;
 				// Если чтение случайных байтов не удалось
 				if(count <= 0){
-					// Закрытие устройства случайных байтов
+					// Закрываем устройств случайных байтов
 					::close(descriptor);
 					// Выводим отказ чтения случайных байтов
 					return false;
@@ -273,7 +273,7 @@ namespace {
 				// Увеличиваем количество прочитанных случайных байтов
 				offset += static_cast <size_t> (count);
 			}
-			// Закрытие устройства случайных байтов
+			// Закрываем устройств случайных байтов
 			::close(descriptor);
 			// Выводим успешность чтения случайных байтов
 			return true;
@@ -310,7 +310,7 @@ namespace {
 			 * Если у libc есть порождатель случайных байтов
 			 */
 			#if defined(__NTS_ENTROPY_LIBC__)
-				// Получение случайных байтов у порождателя libc: отказать он не может
+				// Получаем случайные байотва у порождателя libc: отказать он не может
 				::arc4random_buf(data, size);
 				// Выводим успешность получения случайных байтов
 				return true;
@@ -372,11 +372,11 @@ namespace {
 			return false;
 		// Выработка гаммы покрытием нулевого текста
 		const bool produced = cipher.encrypt(view_t(ZEROS, sizeof(ZEROS)), generator.buffer);
-		// Затирание состояния шифра
+		// Затираем состояние шифра
 		cipher.clear();
 		// Если гамма выработана не была
 		if(!produced){
-			// Затирание запаса
+			// Затираем запас
 			wipe(generator.buffer, sizeof(generator.buffer));
 			// Запаса нет
 			generator.rest = 0;
@@ -420,9 +420,9 @@ namespace {
 		for(size_t i = 0; i < sizeof(fresh); i++)
 			// Складываем очередной байт ключа со свежим
 			generator.key[i] = static_cast <uint8_t> (generator.key[i] ^ fresh[i]);
-		// Затирание свежих байтов
+		// Затираем свежие байотва
 		wipe(fresh, sizeof(fresh));
-		// Затирание неизрасходованного запаса
+		// Затираем неизрасходованный запас
 		wipe(generator.buffer, sizeof(generator.buffer));
 		// Запаса нет
 		generator.rest = 0;
@@ -445,11 +445,11 @@ namespace {
  */
 nts::internal::Generator::Generator() noexcept :
  seeded(false), rest(0), stirs(0), refills(0), generation(0) {
-	// Обнуление ключа
+	// Обнуляем ключ
 	::memset(this->key, 0, sizeof(this->key));
-	// Обнуление заполнения
+	// Обнуляем заполнение
 	::memset(this->nonce, 0, sizeof(this->nonce));
-	// Обнуление запаса
+	// Обнуляем запас
 	::memset(this->buffer, 0, sizeof(this->buffer));
 }
 /**
@@ -457,11 +457,11 @@ nts::internal::Generator::Generator() noexcept :
  *
  */
 nts::internal::Generator::~Generator() noexcept {
-	// Затирание ключа
+	// Затираем ключ
 	wipe(this->key, sizeof(this->key));
-	// Затирание заполнения
+	// Затираем заполнение
 	wipe(this->nonce, sizeof(this->nonce));
-	// Затирание запаса
+	// Затираем запас
 	wipe(this->buffer, sizeof(this->buffer));
 	// Запаса нет
 	this->rest = 0;
@@ -531,7 +531,7 @@ bool nts::entropy::bytes(uint8_t * data, const size_t size) noexcept {
 		uint8_t * place = (generator.buffer + (sizeof(generator.buffer) - generator.rest));
 		// Переносим случайные байты потребителю
 		::memcpy(data + offset, place, count);
-		// Затирание выданных байтов в запасе
+		// Затираем выданные байотва в запасе
 		wipe(place, count);
 		// Уменьшаем запас
 		generator.rest -= count;
@@ -550,7 +550,7 @@ bool nts::entropy::bytes(uint8_t * data, const size_t size) noexcept {
  *
  */
 bool nts::entropy::number(const math::modulus_t & modulus, math::number_t & result) noexcept {
-	// Обнуление получаемого случайного числа
+	// Обнуляем получаемое случайное число
 	result = math::number_t();
 	// Если модуль не установлен
 	if(!modulus.ready())
@@ -600,15 +600,15 @@ bool nts::entropy::number(const math::modulus_t & modulus, math::number_t & resu
 		 * целиком: приведение по модулю сделало бы младшие значения вероятнее прочих
 		 */
 		if(modulus.load(view_t(buffer, modulus.size()), result) && !modulus.zero(result)){
-			// Затирание полученных случайных байтов
+			// Затираем полученные случайные байотва
 			wipe(buffer, sizeof(buffer));
 			// Выводим успешность получения случайного числа
 			return true;
 		}
 	}
-	// Затирание полученных случайных байтов
+	// Затираем полученные случайные байотва
 	wipe(buffer, sizeof(buffer));
-	// Обнуление получаемого случайного числа
+	// Обнуляем получаемое случайное число
 	result = math::number_t();
 	// Выводим отказ получения случайного числа
 	return false;

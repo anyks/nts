@@ -245,7 +245,7 @@ bool nts::cipher::Sm4::ready() const noexcept {
 bool nts::cipher::Sm4::key(const view_t & key) noexcept {
 	// Если ключ не передан либо его длина не та
 	if((key.data == nullptr) || (key.size != SM4_KEY)){
-		// Затирание раундовых ключей
+		// Затираем раундовые ключи
 		this->clear();
 		// Выводим отказ установки ключа
 		return false;
@@ -267,7 +267,7 @@ bool nts::cipher::Sm4::key(const view_t & key) noexcept {
 		// Запоминаем очередной раундовый ключ
 		this->_keys[i] = k[i + 4];
 	}
-	// Затирание промежуточных слов развёртывания
+	// Затираем промежуточные слова развёртывания
 	wipe(k, sizeof(k));
 	// Запоминаем, что ключ установлен
 	this->_ready = true;
@@ -285,7 +285,7 @@ void nts::cipher::Sm4::clear() noexcept {
 	this->_ready = false;
 	// Если ключ был установлен
 	if(ready)
-		// Затирание раундовых ключей
+		// Затираем раундовые ключи
 		wipe(this->_keys, sizeof(this->_keys));
 }
 /**
@@ -321,7 +321,7 @@ bool nts::cipher::Sm4::encrypt(const uint8_t * source, uint8_t * result) const n
 	for(size_t i = 0; i < 4; i++)
 		// Записываем очередное слово итога от старшего байта
 		::__nts_store__(x[35 - i], result + (i * 4));
-	// Затирание рабочих слов преобразования
+	// Затираем рабочие слова преобразования
 	wipe(x, sizeof(x));
 	// Выводим успешность зашифрования
 	return true;
@@ -359,24 +359,24 @@ bool nts::cipher::Sm4::decrypt(const uint8_t * source, uint8_t * result) const n
 	for(size_t i = 0; i < 4; i++)
 		// Записываем очередное слово итога от старшего байта
 		::__nts_store__(x[35 - i], result + (i * 4));
-	// Затирание рабочих слов преобразования
+	// Затираем рабочие слова преобразования
 	wipe(x, sizeof(x));
 	// Выводим успешность расшифрования
 	return true;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Sm4
  *
  */
 nts::cipher::Sm4::Sm4() noexcept : _ready(false) {
-	// Затирание раундовых ключей
+	// Затираем раундовые ключи
 	wipe(this->_keys, sizeof(this->_keys));
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Sm4
  *
  */
 nts::cipher::Sm4::~Sm4() noexcept {
-	// Затирание раундовых ключей
+	// Затираем раундовые ключи
 	wipe(this->_keys, sizeof(this->_keys));
 }

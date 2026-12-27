@@ -200,7 +200,7 @@ namespace nts {
 		 * \~
 		 */
 		enum class usage_t : uint16_t {
-			// Проверка подписи
+			// Проверяем подписю
 			SIGNATURE  = 0x0080, /*!< \~russian Проверка подписи \~english Signature verification \~ */
 			// Неотрекаемость от содержимого
 			CONTENT    = 0x0040, /*!< \~russian Неотрекаемость от содержимого \~english Non-repudiation of the content \~ */
@@ -238,10 +238,10 @@ namespace nts {
 			string value;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Attribute
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Attribute
 			 *
 			 * \~
 			 */
@@ -294,10 +294,10 @@ namespace nts {
 			view_t element;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Alternative
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Alternative
 			 *
 			 * \~
 			 */
@@ -322,10 +322,10 @@ namespace nts {
 			view_t value;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Extension
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Extension
 			 *
 			 * \~
 			 */
@@ -354,10 +354,10 @@ namespace nts {
 			view_t element;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Key
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Key
 			 *
 			 * \~
 			 */
@@ -730,10 +730,10 @@ namespace nts {
 				Certificate() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Certificate
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Certificate
 				 *
 				 * \~
 				 */

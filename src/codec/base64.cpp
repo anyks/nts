@@ -264,7 +264,7 @@ bool nts::codec::encode(const view_t & data, string & result, const bool padding
  *
  */
 bool nts::codec::rawEncode(const view_t & data, string & result, const bool padding, const alphabet_t alphabet) {
-	// Очистка прежней записи
+	// Очищаем прежня записи
 	result.clear();
 	// Шаг полных блоков: двадцать четыре байта при векторном ядре AVX2, иначе двенадцать
 	const size_t step = ::__nts_stepping__();
@@ -276,7 +276,7 @@ bool nts::codec::rawEncode(const view_t & data, string & result, const bool padd
 	const size_t odd = (rest % 3);
 	// Полная длина записи: блоки, тройки и кусок с заполнением либо без
 	const size_t total = ((blocks * ((step * 4) / 3)) + ((rest / 3) * 4) + ((odd != 0) ? ((odd + 1) + ((padding) ? (3 - odd) : 0)) : 0));
-	// Запись заводится точной длиной: знаки пишутся прямо в неё
+	// Записываем заводитсь точной длиной: знаки пишутся прямо в неё
 	result.resize(total);
 	// Кодируем очередь полных блоков выбранным ядром
 	::__nts_dispatch_blocks__(step, data.data, reinterpret_cast <uint8_t *> (result.data()), blocks, alphabet);
@@ -374,7 +374,7 @@ bool nts::codec::decode(const view_t & text, vector <uint8_t> & result, const al
 bool nts::codec::rawDecode(const view_t & text, vector <uint8_t> & result, const alphabet_t alphabet, const bool spaces, const bool padding) {
 	// Таблица обратных номеров знаков выбранного алфавита
 	const Table & table = ((alphabet == alphabet_t::URL) ? POINTERS : NUMBERS);
-	// Очистка прежнего места
+	// Очищаем прежний мест
 	result.clear();
 		// Байты по три на всякие четыре знака
 		result.reserve(((text.size / 4) + 1) * 3);
@@ -427,7 +427,7 @@ bool nts::codec::rawDecode(const view_t & text, vector <uint8_t> & result, const
 		if(gathered == 1)
 			// Выводим отказ разбора с затиранием накопленного
 			return ::__nts_failure__(result);
-		// Заполнение сверх двух знаков либо не дополняющее четвёрку
+		// Заполняем сверхи двух знаков либо не дополняющее четвёрку
 		if((filled > 2) || ((filled != 0) && ((gathered + filled) != 4)))
 			// Выводим отказ разбора с затиранием накопленного
 			return ::__nts_failure__(result);

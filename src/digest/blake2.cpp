@@ -229,9 +229,9 @@ void nts::digest::Blake2::compress(const bool last) noexcept {
 	for(size_t i = 0; i < 8; i++)
 		// Складываем состояние
 		this->_hash[i] = (this->_hash[i] ^ v[i] ^ v[8 + i]);
-	// Затирание слов сообщения
+	// Затираем слова сообщения
 	wipe(m, sizeof(m));
-	// Затирание рабочего вектора
+	// Затираем рабочий вектор
 	wipe(v, sizeof(v));
 }
 /**
@@ -395,7 +395,7 @@ bool nts::digest::Blake2::finish(uint8_t * result, const size_t size) noexcept {
 		result[i] = static_cast <uint8_t> (this->_hash[i / (wide ? 8 : 4)] >> (8 * (i % (wide ? 8 : 4))));
 	// Отмечаем снятие итога
 	this->_finished = true;
-	// Затирание накопителя
+	// Затираем накопитель
 	wipe(this->_block, sizeof(this->_block));
 	// Выводим успешность снятия
 	return true;
@@ -417,9 +417,9 @@ nts::digest::Blake2::Blake2() noexcept : _type(blake_t::NONE), _finished(true), 
  *
  */
 nts::digest::Blake2::~Blake2() noexcept {
-	// Затирание состояния
+	// Затираем состояние
 	wipe(this->_hash, sizeof(this->_hash));
-	// Затирание накопителя
+	// Затираем накопитель
 	wipe(this->_block, sizeof(this->_block));
 }
 

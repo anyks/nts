@@ -254,7 +254,7 @@ namespace nts {
 			VERSION = 0x03, /*!< \~russian Версия протокола в заголовке записи неизвестна \~english The version of the protocol in the header of the record is unknown \~ */
 			// Длина содержимого записи превышает дозволенную
 			LENGTH  = 0x04, /*!< \~russian Длина содержимого записи превышает дозволенную \~english The length of the content of the record exceeds the allowed one \~ */
-			// Запись этого вида содержимого пустой быть не вправе
+			// Записываем этый вид содержимого пустой быть не вправе
 			EMPTY   = 0x05, /*!< \~russian Запись этого вида содержимого пустой быть не вправе \~english A record of this type of the content is not entitled to be empty \~ */
 			// Памяти под накопитель не хватило
 			MEMORY  = 0x06  /*!< \~russian Памяти под накопитель не хватило \~english There was not enough memory for the accumulator \~ */
@@ -286,7 +286,7 @@ namespace nts {
 			APPLICATION = 0x17, /*!< \~russian Данные прикладного протокола \~english The data of the application protocol \~ */
 			// Сердцебиение по RFC 6520: принимается лишь при предложенном расширении и роняется молча
 			HEARTBEAT   = 0x18, /*!< \~russian Сердцебиение по RFC 6520: принимается лишь при предложенном расширении и роняется молча \~english The heartbeat by RFC 6520: accepted only with the extension offered and dropped silently \~ */
-			// Подтверждение принятых записей DTLS 1.3 (раздел 7 RFC 9147)
+			// Подтверждаем принятые записи DTLS 1.3 (раздел 7 RFC 9147)
 			ACK         = 0x1A  /*!< \~russian Подтверждение принятых записей DTLS 1.3 (раздел 7 RFC 9147) \~english The acknowledgement of the received records of DTLS 1.3 (the section 7 of RFC 9147) \~ */
 		};
 
@@ -342,10 +342,10 @@ namespace nts {
 			size_t size;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Header
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Header
 			 *
 			 * \~
 			 */
@@ -581,20 +581,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Reader
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Reader
 				 *
 				 * \~
 				 */
 				Reader() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Reader
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Reader
 				 *
 				 * \~
 				 */
@@ -763,20 +763,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Writer
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Writer
 				 *
 				 * \~
 				 */
 				Writer() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Writer
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Writer
 				 *
 				 * \~
 				 */

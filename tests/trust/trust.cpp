@@ -55,7 +55,7 @@ namespace {
 	typedef struct Keys {
 		// Секретный ключ стороны сертификата
 		vector <uint8_t> secret;
-		// Запись открытого ключа стороны сертификата
+		// Записываем открытый ключ стороны сертификата
 		vector <uint8_t> opened;
 	} keys_t;
 
@@ -117,7 +117,7 @@ namespace {
 		// Признак неизвестного расширения без признака критичности
 		bool unknown;
 		/**
-		 * @brief Конструктор
+		 * @brief Конструктор класса Options
 		 *
 		 */
 		Options() noexcept :
@@ -608,7 +608,7 @@ TEST(TrustTest, Chain){
 	options_t options;
 	// Устанавливаем право издавать другие сертификаты
 	options.authority = true;
-	// Запись сертификата издателя цепочки
+	// Записываем сертификат издателя цепочки
 	vector <uint8_t> root;
 	// Вырабатываем самоподписанного сертификата издателя
 	ASSERT_TRUE(__nts_make__("anyks root", "anyks root", issuer, vector <uint8_t> (), options, root));
@@ -616,7 +616,7 @@ TEST(TrustTest, Chain){
 	options_t settings;
 	// Устанавливаем дополнительное доменное имя владельца
 	settings.alternative = "anyks.com";
-	// Запись сертификата владельца цепочки
+	// Записываем сертификат владельца цепочки
 	vector <uint8_t> leaf;
 	// Вырабатываем сертификата владельца, изданного издателем
 	ASSERT_TRUE(__nts_make__("anyks.com", "anyks root", subject, issuer.secret, settings, leaf));
@@ -680,11 +680,11 @@ TEST(TrustTest, Authority){
 	options_t options;
 	// Устанавливаем право издавать другие сертификаты
 	options.authority = true;
-	// Запись сертификата издателя цепочки
+	// Записываем сертификат издателя цепочки
 	vector <uint8_t> root;
 	// Вырабатываем самоподписанного сертификата издателя
 	ASSERT_TRUE(__nts_make__("anyks root", "anyks root", issuer, vector <uint8_t> (), options, root));
-	// Запись сертификата владельца цепочки
+	// Записываем сертификат владельца цепочки
 	vector <uint8_t> leaf;
 	// Вырабатываем сертификата владельца, изданного издателем
 	ASSERT_TRUE(__nts_make__("anyks.com", "anyks root", subject, issuer.secret, options_t (), leaf));
@@ -698,7 +698,7 @@ TEST(TrustTest, Authority){
 	keys_t alien;
 	// Вырабатываем ключевой пары чужого издателя
 	ASSERT_TRUE(__nts_fabricate__(alien));
-	// Запись сертификата чужого издателя
+	// Записываем сертификат чужого издателя
 	vector <uint8_t> foreign;
 	// Вырабатываем самоподписанного сертификата чужого издателя
 	ASSERT_TRUE(__nts_make__("alien root", "alien root", alien, vector <uint8_t> (), options, foreign));
@@ -729,7 +729,7 @@ TEST(TrustTest, Reject){
 	options_t options;
 	// Устанавливаем право издавать другие сертификаты
 	options.authority = true;
-	// Запись сертификата издателя цепочки
+	// Записываем сертификат издателя цепочки
 	vector <uint8_t> root;
 	// Вырабатываем самоподписанного сертификата издателя
 	ASSERT_TRUE(__nts_make__("anyks root", "anyks root", issuer, vector <uint8_t> (), options, root));
@@ -743,7 +743,7 @@ TEST(TrustTest, Reject){
 	expired.before = 1600000000;
 	// Устанавливаем окончание срока действия сертификата
 	expired.after = 1700000000;
-	// Запись сертификата с истёкшим сроком действия
+	// Записываем сертификат с истёкшим сроком действия
 	vector <uint8_t> outdated;
 	// Вырабатываем сертификата с истёкшим сроком действия
 	ASSERT_TRUE(__nts_make__("anyks.com", "anyks root", subject, issuer.secret, expired, outdated));
@@ -758,19 +758,19 @@ TEST(TrustTest, Reject){
 	upcoming.before = 1900000000;
 	// Устанавливаем окончание срока действия сертификата
 	upcoming.after = 2000000000;
-	// Запись сертификата, срок действия которого ещё не наступил
+	// Записываем сертификат, срок действия которого ещё не наступил
 	vector <uint8_t> premature;
 	// Вырабатываем сертификата с ненаступившим сроком действия
 	ASSERT_TRUE(__nts_make__("anyks.com", "anyks root", subject, issuer.secret, upcoming, premature));
 	// Проверяем отказ доверия сертификату с ненаступившим сроком действия
 	ASSERT_EQ(trust::verify(vector <vector <uint8_t>> {premature}, store, MOMENT), trust::error_t::EXPIRED);
-	// Запись сертификата, изданного не тем издателем
+	// Записываем сертификат, изданного не тем издателем
 	vector <uint8_t> alien;
 	// Вырабатываем сертификата с чужим именем издателя
 	ASSERT_TRUE(__nts_make__("anyks.com", "alien root", subject, issuer.secret, options_t (), alien));
 	// Проверяем отказ доверия цепочке с разошедшимся издателем
 	ASSERT_EQ(trust::verify(vector <vector <uint8_t>> {alien, root}, store, MOMENT), trust::error_t::ISSUER);
-	// Запись сертификата, подписанного чужим ключом
+	// Записываем сертификат, подписанного чужим ключом
 	vector <uint8_t> forged;
 	// Вырабатываем сертификата, подписанного ключом владельца
 	ASSERT_TRUE(__nts_make__("anyks.com", "anyks root", subject, subject.secret, options_t (), forged));
@@ -794,7 +794,7 @@ TEST(TrustTest, Reject){
 	ASSERT_FALSE(store.add(view_t(nullptr, root.size())));
 	// Проверяем отказ добавления записи нулевой длины в запас доверенных
 	ASSERT_FALSE(store.add(view_t(root.data(), 0)));
-	// Запись самоподписанного сертификата постороннего издателя
+	// Записываем самоподписанный сертификат постороннего издателя
 	vector <uint8_t> outsider;
 	/**
 	 * Запас сличается с цепочкой сперва по длине записи, и совпадение длин при
@@ -831,11 +831,11 @@ TEST(TrustTest, Unstated){
 	options.authority = true;
 	// Отменяем объявление назначения открытого ключа сертификата
 	options.usage = false;
-	// Запись сертификата издателя цепочки
+	// Записываем сертификат издателя цепочки
 	vector <uint8_t> root;
 	// Вырабатываем самоподписанного сертификата издателя
 	ASSERT_TRUE(__nts_make__("anyks root", "anyks root", issuer, vector <uint8_t> (), options, root));
-	// Запись сертификата владельца цепочки
+	// Записываем сертификат владельца цепочки
 	vector <uint8_t> leaf;
 	// Вырабатываем сертификата владельца, изданного издателем
 	ASSERT_TRUE(__nts_make__("anyks.com", "anyks root", subject, issuer.secret, options_t (), leaf));
@@ -863,11 +863,11 @@ TEST(TrustTest, Constraint){
 	ASSERT_TRUE(__nts_fabricate__(subject));
 	// Настройки сертификата издателя без права издавать сертификаты
 	options_t options;
-	// Запись сертификата издателя цепочки
+	// Записываем сертификат издателя цепочки
 	vector <uint8_t> root;
 	// Вырабатываем самоподписанного сертификата издателя
 	ASSERT_TRUE(__nts_make__("anyks root", "anyks root", issuer, vector <uint8_t> (), options, root));
-	// Запись сертификата владельца цепочки
+	// Записываем сертификат владельца цепочки
 	vector <uint8_t> leaf;
 	// Вырабатываем сертификата владельца, изданного издателем
 	ASSERT_TRUE(__nts_make__("anyks.com", "anyks root", subject, issuer.secret, options_t (), leaf));
@@ -886,11 +886,11 @@ TEST(TrustTest, Constraint){
 	options_t silent;
 	// Отменяем объявление основных ограничений сертификата
 	silent.constraints = false;
-	// Запись сертификата издателя без объявленных ограничений
+	// Записываем сертификат издателя без объявленных ограничений
 	vector <uint8_t> quiet;
 	// Вырабатываем самоподписанного сертификата издателя
 	ASSERT_TRUE(__nts_make__("quiet root", "quiet root", issuer, vector <uint8_t> (), silent, quiet));
-	// Запись сертификата владельца, изданного молчаливым издателем
+	// Записываем сертификат владельца, изданного молчаливым издателем
 	vector <uint8_t> issued;
 	// Вырабатываем сертификата владельца
 	ASSERT_TRUE(__nts_make__("anyks.com", "quiet root", subject, issuer.secret, options_t (), issued));
@@ -913,7 +913,7 @@ TEST(TrustTest, Wildcard){
 	options_t options;
 	// Устанавливаем дополнительное доменное имя владельца со звёздочкой
 	options.alternative = "*.anyks.com";
-	// Запись сертификата владельца
+	// Записываем сертификат владельца
 	vector <uint8_t> leaf;
 	// Вырабатываем самоподписанного сертификата владельца
 	ASSERT_TRUE(__nts_make__("anyks.com", "anyks.com", subject, vector <uint8_t> (), options, leaf));
@@ -932,7 +932,7 @@ TEST(TrustTest, Wildcard){
 	ASSERT_EQ(trust::belongs(certificate, ""), trust::error_t::NAME);
 	// Настройки сертификата без дополнительных имён владельца
 	options_t settings;
-	// Запись сертификата без дополнительных имён владельца
+	// Записываем сертификат без дополнительных имён владельца
 	vector <uint8_t> common;
 	// Вырабатываем самоподписанного сертификата владельца
 	ASSERT_TRUE(__nts_make__("anyks.com", "anyks.com", subject, vector <uint8_t> (), settings, common));
@@ -943,7 +943,7 @@ TEST(TrustTest, Wildcard){
 	ASSERT_EQ(trust::belongs(view_t(common.data(), common.size()), "anyks.com"), trust::error_t::NONE);
 	// Проверяем отказ сличения чужого имени узла с общим именем владельца
 	ASSERT_EQ(trust::belongs(view_t(common.data(), common.size()), "example.com"), trust::error_t::NAME);
-	// Запись сертификата с пустым общим именем владельца
+	// Записываем сертификат с пустым общим именем владельца
 	vector <uint8_t> nameless;
 	// Вырабатываем сертификата с пустым общим именем владельца
 	ASSERT_TRUE(__nts_make__("", "anyks.com", subject, vector <uint8_t> (), settings, nameless));
@@ -1011,7 +1011,7 @@ TEST(TrustTest, Deepness){
 	strict.authority = true;
 	// Объявляем пределом числа звеньев цепочки ноль
 	strict.depth = 0;
-	// Запись сертификата корня цепочки
+	// Записываем сертификат корня цепочки
 	vector <uint8_t> anchor;
 	// Вырабатываем самоподписанного сертификата корня цепочки
 	ASSERT_TRUE(__nts_make__("strict root", "strict root", root, vector <uint8_t> (), strict, anchor));
@@ -1019,11 +1019,11 @@ TEST(TrustTest, Deepness){
 	options_t authorized;
 	// Наделяем промежуточное звено правом издавать другие сертификаты
 	authorized.authority = true;
-	// Запись сертификата промежуточного звена цепочки
+	// Записываем сертификат промежуточного звена цепочки
 	vector <uint8_t> intermediate;
 	// Вырабатываем сертификата промежуточного звена, изданного корнем
 	ASSERT_TRUE(__nts_make__("strict middle", "strict root", middle, root.secret, authorized, intermediate));
-	// Запись сертификата владельца цепочки
+	// Записываем сертификат владельца цепочки
 	vector <uint8_t> leaf;
 	// Вырабатываем сертификата владельца, изданного промежуточным звеном
 	ASSERT_TRUE(__nts_make__("anyks.com", "strict middle", subject, middle.secret, options_t (), leaf));
@@ -1033,7 +1033,7 @@ TEST(TrustTest, Deepness){
 	ASSERT_TRUE(store.add(view_t(anchor.data(), anchor.size())));
 	// Проверяем отказ доверия цепочке, вышедшей за предел числа звеньев
 	ASSERT_EQ(trust::verify(vector <vector <uint8_t>> {leaf, intermediate, anchor}, store, MOMENT), trust::error_t::CONSTRAINT);
-	// Запись сертификата владельца, изданного корнем напрямую
+	// Записываем сертификат владельца, изданного корнем напрямую
 	vector <uint8_t> direct;
 	// Вырабатываем сертификата владельца, изданного корнем
 	ASSERT_TRUE(__nts_make__("anyks.com", "strict root", subject, root.secret, options_t (), direct));
@@ -1045,15 +1045,15 @@ TEST(TrustTest, Deepness){
 	lenient.authority = true;
 	// Объявляем пределом числа звеньев цепочки единицу
 	lenient.depth = 1;
-	// Запись сертификата корня, дозволяющего промежуточное звено
+	// Записываем сертификат корня, дозволяющего промежуточное звено
 	vector <uint8_t> spacious;
 	// Вырабатываем самоподписанного сертификата корня цепочки
 	ASSERT_TRUE(__nts_make__("lenient root", "lenient root", root, vector <uint8_t> (), lenient, spacious));
-	// Запись сертификата промежуточного звена под просторным корнем
+	// Записываем сертификат промежуточного звена под просторным корнем
 	vector <uint8_t> linked;
 	// Вырабатываем сертификата промежуточного звена
 	ASSERT_TRUE(__nts_make__("lenient middle", "lenient root", middle, root.secret, authorized, linked));
-	// Запись сертификата владельца под просторным корнем
+	// Записываем сертификат владельца под просторным корнем
 	vector <uint8_t> issued;
 	// Вырабатываем сертификата владельца
 	ASSERT_TRUE(__nts_make__("anyks.com", "lenient middle", subject, middle.secret, options_t (), issued));
@@ -1086,15 +1086,15 @@ TEST(TrustTest, Interlinked){
 	options_t authorized;
 	// Наделяем сертификат правом издавать другие сертификаты
 	authorized.authority = true;
-	// Запись сертификата корня цепочки
+	// Записываем сертификат корня цепочки
 	vector <uint8_t> anchor;
 	// Вырабатываем самоподписанного сертификата корня цепочки
 	ASSERT_TRUE(__nts_make__("chain root", "chain root", root, vector <uint8_t> (), authorized, anchor));
-	// Запись сертификата промежуточного звена цепочки
+	// Записываем сертификат промежуточного звена цепочки
 	vector <uint8_t> intermediate;
 	// Вырабатываем сертификата промежуточного звена, изданного корнем
 	ASSERT_TRUE(__nts_make__("chain middle", "chain root", middle, root.secret, authorized, intermediate));
-	// Запись сертификата владельца цепочки
+	// Записываем сертификат владельца цепочки
 	vector <uint8_t> leaf;
 	// Вырабатываем сертификата владельца, изданного промежуточным звеном
 	ASSERT_TRUE(__nts_make__("anyks.com", "chain middle", subject, middle.secret, options_t (), leaf));
@@ -1137,11 +1137,11 @@ TEST(TrustTest, Interlinked){
 	keys_t barren;
 	// Вырабатываем ключевой пары корня без права подписи
 	ASSERT_TRUE(__nts_fabricate__(barren));
-	// Запись сертификата корня, не вправе подписывать другие сертификаты
+	// Записываем сертификат корня, не вправе подписывать другие сертификаты
 	vector <uint8_t> unsigned_;
 	// Вырабатываем корня без права подписывать другие сертификаты
 	ASSERT_TRUE(__nts_make__("barren root", "barren root", barren, vector <uint8_t> (), unsigning, unsigned_));
-	// Запись сертификата владельца, изданного корнем без права подписи
+	// Записываем сертификат владельца, изданного корнем без права подписи
 	vector <uint8_t> issued;
 	// Вырабатываем сертификата владельца, изданного таким корнем
 	ASSERT_TRUE(__nts_make__("anyks.com", "barren root", subject, barren.secret, options_t (), issued));
@@ -1181,7 +1181,7 @@ TEST(TrustTest, Belonging){
 	ASSERT_TRUE(__nts_fabricate__(issuer));
 	// Вырабатываем ключевой пары владельца
 	ASSERT_TRUE(__nts_fabricate__(subject));
-	// Запись сертификата, разобрать которую нельзя вовсе
+	// Записываем сертификат, разобрать которую нельзя вовсе
 	const vector <uint8_t> garbage(64, 0x41);
 	// Проверяем отказ сличения имени узла с неразбираемой записью
 	EXPECT_EQ(trust::belongs(view_t(garbage.data(), garbage.size()), "anyks.com"), trust::error_t::PARSE);
@@ -1194,7 +1194,7 @@ TEST(TrustTest, Belonging){
 	spoiled.spoiled = SPOIL_ALTERNATIVES;
 	// Устанавливаем дополнительное доменное имя владельца сертификата
 	spoiled.alternative = "anyks.com";
-	// Запись сертификата с порченым телом расширений
+	// Записываем сертификат с порченым телом расширений
 	vector <uint8_t> broken;
 	// Вырабатываем сертификата с порченым телом расширений
 	ASSERT_TRUE(__nts_make__("anyks.com", "anyks root", subject, issuer.secret, spoiled, broken));
@@ -1208,7 +1208,7 @@ TEST(TrustTest, Belonging){
 	options_t wildcard;
 	// Устанавливаем дополнительное имя владельца со звёздочкой
 	wildcard.alternative = "*.anyks.com";
-	// Запись сертификата с именем владельца со звёздочкой
+	// Записываем сертификат с именем владельца со звёздочкой
 	vector <uint8_t> covered;
 	// Вырабатываем сертификата с именем владельца со звёздочкой
 	ASSERT_TRUE(__nts_make__("anyks.com", "anyks root", subject, issuer.secret, wildcard, covered));
@@ -1225,7 +1225,7 @@ TEST(TrustTest, Belonging){
 	options_t nameless;
 	// Отказываемся от записи имени владельца сертификата вовсе
 	nameless.unnamed = true;
-	// Запись сертификата без имени владельца вовсе
+	// Записываем сертификат без имени владельца вовсе
 	vector <uint8_t> anonymous;
 	// Вырабатываем сертификата без имени владельца
 	ASSERT_TRUE(__nts_make__("", "anyks root", subject, issuer.secret, nameless, anonymous));
@@ -1242,7 +1242,7 @@ TEST(TrustTest, Belonging){
 	options_t authorized;
 	// Наделяем сертификат правом издавать другие сертификаты
 	authorized.authority = true;
-	// Запись самоподписанного сертификата издателя
+	// Записываем самоподписанный сертификат издателя
 	vector <uint8_t> root;
 	// Вырабатываем самоподписанного сертификата издателя
 	ASSERT_TRUE(__nts_make__("anyks root", "anyks root", issuer, vector <uint8_t> (), authorized, root));
@@ -1274,7 +1274,7 @@ TEST(TrustTest, Belonging){
 	keys_t spoiler;
 	// Вырабатываем ключевой пары издателя с порченым телом расширений
 	ASSERT_TRUE(__nts_fabricate__(spoiler));
-	// Запись самоподписанного сертификата издателя с порченым телом расширений
+	// Записываем самоподписанный сертификат издателя с порченым телом расширений
 	vector <uint8_t> ruined;
 	// Вырабатываем издателя с порченым телом расширений
 	ASSERT_TRUE(__nts_make__("ruined root", "ruined root", spoiler, vector <uint8_t> (), damaged, ruined));
@@ -1282,7 +1282,7 @@ TEST(TrustTest, Belonging){
 	trust::store_t ruins;
 	// Добавляем издателя с порченым телом расширений в запас
 	ASSERT_TRUE(ruins.add(view_t(ruined.data(), ruined.size())));
-	// Запись сертификата владельца, изданного издателем с порченым телом расширений
+	// Записываем сертификат владельца, изданного издателем с порченым телом расширений
 	vector <uint8_t> issued;
 	// Вырабатываем сертификата владельца, изданного таким издателем
 	ASSERT_TRUE(__nts_make__("anyks.com", "ruined root", subject, spoiler.secret, options_t (), issued));
@@ -1302,7 +1302,7 @@ TEST(TrustTest, Belonging){
 	keys_t misuser;
 	// Вырабатываем ключевой пары издателя с порченым назначением ключа
 	ASSERT_TRUE(__nts_fabricate__(misuser));
-	// Запись самоподписанного издателя с порченым назначением ключа
+	// Записываем самоподписанный издатель с порченым назначением ключа
 	vector <uint8_t> misuse;
 	// Вырабатываем издателя с порченым назначением ключа
 	ASSERT_TRUE(__nts_make__("misused root", "misused root", misuser, vector <uint8_t> (), misused, misuse));
@@ -1310,7 +1310,7 @@ TEST(TrustTest, Belonging){
 	trust::store_t misuses;
 	// Добавляем издателя с порченым назначением ключа в запас
 	ASSERT_TRUE(misuses.add(view_t(misuse.data(), misuse.size())));
-	// Запись сертификата владельца, изданного таким издателем
+	// Записываем сертификат владельца, изданного таким издателем
 	vector <uint8_t> granted;
 	// Вырабатываем сертификата владельца, изданного таким издателем
 	ASSERT_TRUE(__nts_make__("anyks.com", "misused root", subject, misuser.secret, options_t (), granted));
@@ -1536,7 +1536,7 @@ static bool listing(const char * name, vector <uint8_t> & result) {
  * FIPS 204, разбор сертификатов RFC 9881 без параметров у открытых ключей
  */
 TEST(TrustTest, Mldsa){
-	// Запись цепочки ML-DSA набора образцов: лист, промежуточный издатель, корень
+	// Записываем цепочку ML-DSA набора образцов: лист, промежуточный издатель, корень
 	vector <vector <uint8_t>> chain;
 	// Читаем цепочки набора образцов
 	ASSERT_TRUE(corpus("chain-mldsa.pem", chain));
@@ -1587,7 +1587,7 @@ TEST(TrustTest, Mldsa){
  * FIPS 205, разбор сертификатов RFC 9909 без параметров у открытых ключей
  */
 TEST(TrustTest, Slhdsa){
-	// Запись цепочки SLH-DSA набора образцов: лист, промежуточный издатель, корень
+	// Записываем цепочку SLH-DSA набора образцов: лист, промежуточный издатель, корень
 	vector <vector <uint8_t>> chain;
 	// Читаем цепочки набора образцов
 	ASSERT_TRUE(corpus("chain-slhdsa.pem", chain));
@@ -1822,7 +1822,7 @@ TEST(TrustTest, AddressRefusal){
 	keys_t subject;
 	// Вырабатываем ключевой пары владельца
 	ASSERT_TRUE(__nts_fabricate__(subject));
-	// Запись сертификата владельца с доменным именем
+	// Записываем сертификат владельца с доменным именем
 	vector <uint8_t> leaf;
 	// Вырабатываем самоподписанного сертификата владельца
 	ASSERT_TRUE(__nts_make__("anyks.com", "anyks.com", subject, vector <uint8_t> (), options_t (), leaf));
@@ -1873,7 +1873,7 @@ TEST(TrustTest, StoreReset){
 	options_t options;
 	// Устанавливаем право издавать другие сертификаты
 	options.authority = true;
-	// Запись сертификата издателя
+	// Записываем сертификат издателя
 	vector <uint8_t> root;
 	// Вырабатываем самоподписанного сертификата издателя
 	ASSERT_TRUE(__nts_make__("anyks root", "anyks root", issuer, vector <uint8_t> (), options, root));
@@ -1933,7 +1933,7 @@ TEST(TrustTest, StarvedVerify){
 	options_t options;
 	// Устанавливаем право издавать другие сертификаты
 	options.authority = true;
-	// Запись сертификата издателя цепочки
+	// Записываем сертификат издателя цепочки
 	vector <uint8_t> root;
 	// Вырабатываем самоподписанного сертификата издателя с длинным именем: приведение имени выделяет память
 	ASSERT_TRUE(__nts_make__("anyks very long root name of the chain", "anyks very long root name of the chain", issuer, vector <uint8_t> (), options, root));
@@ -1941,7 +1941,7 @@ TEST(TrustTest, StarvedVerify){
 	options_t settings;
 	// Устанавливаем дополнительное доменное имя владельца подлиннее: приведение его выделяет память
 	settings.alternative = "www.very-long-host-name.that-needs-allocation.anyks.com";
-	// Запись сертификата владельца цепочки
+	// Записываем сертификат владельца цепочки
 	vector <uint8_t> leaf;
 	// Вырабатываем сертификата владельца, изданного издателем
 	ASSERT_TRUE(__nts_make__("www.very-long-host-name.that-needs-allocation.anyks.com", "anyks very long root name of the chain", subject, issuer.secret, settings, leaf));
@@ -1997,7 +1997,7 @@ TEST(TrustTest, StarvedVerify){
 	}
 	// Проверяем, что нехватка памяти объявлена отказом хоть раз
 	ASSERT_TRUE(starved);
-	// Запись сертификата владельца без дополнительных имён: сличается общее имя
+	// Записываем сертификат владельца без дополнительных имён: сличается общее имя
 	vector <uint8_t> common;
 	// Вырабатываем сертификата владельца без дополнительных имён
 	ASSERT_TRUE(__nts_make__("www.very-long-host-name.that-needs-allocation.anyks.com", "anyks very long root name of the chain", subject, issuer.secret, options_t (), common));
@@ -2104,11 +2104,11 @@ TEST(TrustTest, AnchorOutdated){
 	options.before = 1767225600;
 	// Сужаем срок действия издателя: он кончается раньше мига проверки
 	options.after = 1800000000;
-	// Запись сертификата издателя цепочки
+	// Записываем сертификат издателя цепочки
 	vector <uint8_t> root;
 	// Вырабатываем самоподписанного сертификата издателя
 	ASSERT_TRUE(__nts_make__("anyks root", "anyks root", issuer, vector <uint8_t> (), options, root));
-	// Запись сертификата владельца цепочки
+	// Записываем сертификат владельца цепочки
 	vector <uint8_t> leaf;
 	// Вырабатываем сертификата владельца, изданного издателем
 	ASSERT_TRUE(__nts_make__("anyks.com", "anyks root", subject, issuer.secret, options_t (), leaf));
@@ -2140,7 +2140,7 @@ TEST(TrustTest, LeafUsageSpoiled){
 	options_t options;
 	// Устанавливаем право издавать другие сертификаты
 	options.authority = true;
-	// Запись сертификата издателя цепочки
+	// Записываем сертификат издателя цепочки
 	vector <uint8_t> root;
 	// Вырабатываем самоподписанного сертификата издателя
 	ASSERT_TRUE(__nts_make__("anyks root", "anyks root", issuer, vector <uint8_t> (), options, root));
@@ -2152,7 +2152,7 @@ TEST(TrustTest, LeafUsageSpoiled){
 	options_t spoiled;
 	// Портим тело назначения открытого ключа владельца
 	spoiled.spoiled = SPOIL_USAGE;
-	// Запись сертификата владельца с порченым телом назначения ключа
+	// Записываем сертификат владельца с порченым телом назначения ключа
 	vector <uint8_t> leaf;
 	// Вырабатываем сертификата владельца, изданного издателем
 	ASSERT_TRUE(__nts_make__("anyks.com", "anyks root", subject, issuer.secret, spoiled, leaf));
@@ -2348,13 +2348,13 @@ TEST(TrustTest, RootedPattern){
 	options_t options;
 	// Устанавливаем дополнительное доменное имя владельца с двумя точками на конце
 	options.alternative = "www.anyks.com..";
-	// Запись сертификата владельца
+	// Записываем сертификат владельца
 	vector <uint8_t> leaf;
 	// Вырабатываем самоподписанного сертификата владельца
 	ASSERT_TRUE(__nts_make__("anyks.com", "anyks.com", subject, vector <uint8_t> (), options, leaf));
 	// Проверяем, что негодное дополнительное имя пропускается, а прочих имён нет
 	EXPECT_EQ(trust::belongs(view_t(leaf.data(), leaf.size()), "www.anyks.com"), trust::error_t::NAME);
-	// Запись сертификата владельца с негодным общим именем
+	// Записываем сертификат владельца с негодным общим именем
 	vector <uint8_t> common;
 	// Вырабатываем самоподписанного сертификата с общим именем с двумя точками на конце
 	ASSERT_TRUE(__nts_make__("anyks.com..", "anyks.com..", subject, vector <uint8_t> (), options_t (), common));
@@ -2369,19 +2369,19 @@ TEST(TrustTest, RootedPattern){
  * отзыва не проверяет вовсе
  */
 TEST(TrustTest, Revocation){
-	// Запись корня издателя набора
+	// Записываем корнь издателя набора
 	vector <vector <uint8_t>> root;
 	// Читаем корня издателя набора
 	ASSERT_TRUE(corpus("ca-crlrev.crt", root));
-	// Запись отозванного листа набора
+	// Записываем отозванный лист набора
 	vector <vector <uint8_t>> __nts_revoked__;
 	// Читаем отозванного листа набора
 	ASSERT_TRUE(corpus("leaf-revoked.crt", __nts_revoked__));
-	// Запись чистого листа набора
+	// Записываем чистый лист набора
 	vector <vector <uint8_t>> clean;
 	// Читаем чистого листа набора
 	ASSERT_TRUE(corpus("leaf-clean.crt", clean));
-	// Запись списка отзыва корня набора
+	// Записываем список отзыва корня набора
 	vector <uint8_t> crl;
 	// Читаем списка отзыва корня набора
 	ASSERT_TRUE(listing("ca-crlrev.crl", crl));
@@ -2425,7 +2425,7 @@ TEST(TrustTest, Revocation){
 	}
 	// Запас с испорченным списком: подпись списка с ключом издателя не сходится
 	{
-		// Запись испорченного списка отзыва: последний байт подписи перевёрнут
+		// Записываем испорченный список отзыва: последний байт подписи перевёрнут
 		vector <uint8_t> broken(crl);
 		// Переворачиваем последний байт записи списка отзыва
 		broken.back() ^= 0xFF;
@@ -2440,7 +2440,7 @@ TEST(TrustTest, Revocation){
 	}
 	// Запас со списком чужого издателя: списки поданы, а этому издателю списка не подали
 	{
-		// Запись списка отзыва чужого издателя
+		// Записываем список отзыва чужого издателя
 		vector <uint8_t> foreign;
 		// Читаем списка отзыва чужого издателя
 		ASSERT_TRUE(listing("ca-rsa.crl", foreign));
@@ -2459,7 +2459,7 @@ TEST(TrustTest, Revocation){
 		trust::store_t store;
 		// Пустая запись списка отзыва не добавляется
 		EXPECT_FALSE(store.addList(view_t()));
-		// Запись мусора списком отзыва не добавляется
+		// Записываем мусор списком отзыва не добавляется
 		EXPECT_FALSE(store.addList(view_t(reinterpret_cast <const uint8_t *> ("not-a-crl"), 9)));
 		// Проверяем, что запас списков отзыва пуст
 		EXPECT_EQ(store.lists(), static_cast <size_t> (0));

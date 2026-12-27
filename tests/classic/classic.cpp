@@ -44,10 +44,10 @@
 #include "keys/keys.hpp"
 #include "hello/hello.hpp"
 #include "record/record.hpp"
-#include <message/message.hpp>
-#include <handshake/handshake.hpp>
+#include "../../include/message/message.hpp"
+#include "../../include/handshake/handshake.hpp"
 #include "protect/protect.hpp"
-#include <session/session.hpp>
+#include "../../include/session/session.hpp"
 #include "schedule/schedule.hpp"
 #include "extension/extension.hpp"
 #include "agreement/x25519.hpp"
@@ -539,7 +539,7 @@ namespace {
 		 * Перебираем сертификаты цепочки
 		 */
 		for(size_t i = 0; i < credential.chain.size(); i++){
-			// Запись цепочки
+			// Записываем цепочку
 			message::entry_t entry;
 			// Устанавливаем тело сертификата
 			entry.data = view_t(credential.chain[i].data(), credential.chain[i].size());
@@ -823,7 +823,7 @@ TEST(ClassicTest, Rfc8448Simple){
 	ASSERT_EQ(transcript.update(view_t(verify.data(), verify.size())), session::error_t::NONE);
 	// Получаем хеш переписки до завершения сервера
 	ASSERT_EQ(transcript.digest(digest), session::error_t::NONE);
-	// Завершение сервера
+	// Завершаем сервер
 	uint8_t finished[64];
 	// Вырабатываем завершение сервера
 	ASSERT_EQ(message::finished(digest::hash_t::SHA256, view_t(completion, 32), view_t(digest, 32), finished), message::error_t::NONE);
@@ -869,7 +869,7 @@ TEST(ClassicTest, Rfc8448Simple){
 	ASSERT_EQ(secrets.traffic(session::side_t::SERVER, traffic), session::error_t::NONE);
 	// Проверяем схождение с «tls13 s ap traffic»
 	ASSERT_EQ(vector <uint8_t> (traffic, traffic + 32), decode(rfc8448::S3_S_AP));
-	// Завершение клиента
+	// Завершаем клиент
 	ASSERT_EQ(message::finished(digest::hash_t::SHA256, view_t(completing, 32), view_t(digest, 32), finished), message::error_t::NONE);
 	// Проверяем схождение завершения клиента
 	ASSERT_EQ(vector <uint8_t> (finished, finished + 32), decode(rfc8448::S3_CLIENT_FINISHED));
@@ -949,7 +949,7 @@ TEST(ClassicTest, Rfc8448Simple){
 	ASSERT_EQ(incoming.seal(record::type_t::ALERT, view_t(notice, sizeof(notice)), sealed, 0), protect::error_t::NONE);
 	// Проверяем схождение записи извещения клиента
 	ASSERT_EQ(sealed, decode(rfc8448::S3_CLIENT_ALERT_RECORD));
-	// Снятие защиты с записи сервера: заголовок и содержимое
+	// Снимаем защиту с записи сервера: заголовок и содержимое
 	const vector <uint8_t> record = decode(rfc8448::S3_SERVER_FLIGHT_RECORD);
 	// Заголовок записи
 	record::header_t header;
@@ -1002,7 +1002,7 @@ TEST(ClassicTest, Rfc8448Resumed){
 	ASSERT_EQ(secrets.binder(view_t(digest, 32), binder), session::error_t::NONE);
 	// Проверяем схождение привязки с RFC
 	ASSERT_EQ(vector <uint8_t> (binder, binder + 32), decode(rfc8448::S4_BINDER));
-	// Запись приветствия клиента: листинг самого сообщения в RFC усечён, полное - в записи
+	// Записываем приветствие клиента: листинг самого сообщения в RFC усечён, полное - в записи
 	const vector <uint8_t> record = decode(rfc8448::S4_CLIENT_HELLO_RECORD);
 	// Полное приветствие клиента без заголовка записи
 	const vector <uint8_t> hello(record.begin() + record::RECORD_HEADER, record.end());
@@ -1121,7 +1121,7 @@ TEST(ClassicTest, Rfc8448Resumed){
 	ASSERT_EQ(transcript.update(view_t(ending.data(), ending.size())), session::error_t::NONE);
 	// Получаем хеш переписки по конец упреждающих данных
 	ASSERT_EQ(transcript.digest(digest), session::error_t::NONE);
-	// Завершение клиента
+	// Завершаем клиент
 	uint8_t finished[64];
 	// Вырабатываем завершение клиента
 	ASSERT_EQ(message::finished(digest::hash_t::SHA256, view_t(completion, 32), view_t(digest, 32), finished), message::error_t::NONE);
@@ -1273,7 +1273,7 @@ TEST(ClassicTest, Rfc8448Retry){
 	ASSERT_EQ(transcript.update(view_t(flight.data(), flight.size() - 36)), session::error_t::NONE);
 	// Получаем хеш переписки до завершения сервера
 	ASSERT_EQ(transcript.digest(digest), session::error_t::NONE);
-	// Завершение сервера
+	// Завершаем сервер
 	uint8_t finished[64];
 	// Вырабатываем завершение сервера
 	ASSERT_EQ(message::finished(digest::hash_t::SHA256, view_t(completion, 32), view_t(digest, 32), finished), message::error_t::NONE);

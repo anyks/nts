@@ -277,10 +277,10 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Scanner
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Scanner
 				 *
 				 * \~
 				 */
@@ -476,22 +476,22 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Builder
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Builder
 				 *
 				 * \~
 				 */
 				Builder() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Builder
 				 *
 				 * @note Накопитель затирается по длине записи прежде освобождения
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Builder
 				 *
 				 * @note The accumulator is wiped by the length of the record before the release
 				 *

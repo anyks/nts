@@ -395,20 +395,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Gost
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Gost
 				 *
 				 * \~
 				 */
 				Gost() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Gost
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Gost
 				 *
 				 * \~
 				 */

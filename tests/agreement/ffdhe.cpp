@@ -562,7 +562,7 @@ TEST(FfdheTest, Foreign) {
 		std::vector <uint8_t> mine(agreement::exponent(size)), key(size), shared(size), peer(size, 0);
 		// Порождаем свою пару
 		ASSERT_TRUE(agreement::pairffdhe(size, mine.data(), key.data())) << NAMES[i];
-		// Запись openssl вправе нести ведущий ноль
+		// Заводим счётчик пропуска ведущих нулей
 		size_t skip = 0;
 		/**
 		 * Отсекаем ведущие нулевые байты чужого ключа
@@ -824,7 +824,7 @@ TEST(FfdheTest, Rfc3526Foreign) {
 	std::vector <uint8_t> mine(agreement::exponent3526(14)), key(256), shared(256), peer(256, 0);
 	// Порождаем свою пару
 	ASSERT_TRUE(agreement::pairffdhe(prime, generator, mine.size(), mine.data(), key.data()));
-	// Запись openssl вправе нести ведущий ноль
+	// Заводим счётчик пропуска ведущих нулей
 	size_t skip = 0;
 	/**
 	 * Отсекаем ведущие нулевые байты чужого ключа
@@ -914,7 +914,7 @@ TEST(FfdheTest, Rfc3526Modp18) {
 	std::vector <uint8_t> mine(length), key(1024), shared(1024), peer(1024, 0);
 	// Порождаем свою пару
 	ASSERT_TRUE(agreement::pairffdhe(prime, generator, mine.size(), mine.data(), key.data()));
-	// Запись openssl вправе нести ведущий ноль
+	// Заводим счётчик пропуска ведущих нулей
 	size_t skip = 0;
 	/**
 	 * Отсекаем ведущие нулевые байты чужого ключа

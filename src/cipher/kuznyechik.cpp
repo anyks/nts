@@ -748,7 +748,7 @@ bool nts::cipher::Kuznyechik::ready() const noexcept {
  *
  */
 bool nts::cipher::Kuznyechik::key(const view_t & key) noexcept {
-	// Затирание прежних раундовых ключей
+	// Затираем прежние раундовые ключи
 	this->clear();
 	// Если ключ шифрования не той длины
 	if((key.data == nullptr) || (key.size != KUZNYECHIK_KEY))
@@ -795,14 +795,14 @@ bool nts::cipher::Kuznyechik::key(const view_t & key) noexcept {
 			::memcpy(pair[1], pair[0], KUZNYECHIK_BLOCK);
 			// Запоминаем итог преобразования первой половиной пары
 			::memcpy(pair[0], item, KUZNYECHIK_BLOCK);
-			// Затирание преобразуемой половины пары
+			// Затираем преобразуемую половину пары
 			wipe(item, sizeof(item));
 		}
 		// Запоминаем очередную пару раундовых ключей
 		::memcpy(this->_keys[(i * 2) + 2], pair[0], KUZNYECHIK_BLOCK);
 		::memcpy(this->_keys[(i * 2) + 3], pair[1], KUZNYECHIK_BLOCK);
 	}
-	// Затирание пары ключей
+	// Затираем пару ключей
 	wipe(pair, sizeof(pair));
 	// Устанавливаем признак того, что ключ установлен
 	this->_ready = true;
@@ -820,7 +820,7 @@ void nts::cipher::Kuznyechik::clear() noexcept {
 	this->_ready = false;
 	// Если ключ был установлен
 	if(ready)
-		// Затирание раундовых ключей
+		// Затираем раундовые ключи
 		wipe(this->_keys, sizeof(this->_keys));
 }
 /**
@@ -875,7 +875,7 @@ bool nts::cipher::Kuznyechik::encrypt(const uint8_t * source, uint8_t * result) 
 	::__nts_add__(block, this->_keys[9]);
 	// Переносим зашифрованный блок
 	::memcpy(result, block, KUZNYECHIK_BLOCK);
-	// Затирание преобразуемого блока
+	// Затираем преобразуемый блок
 	wipe(block, sizeof(block));
 	// Выводим успешность зашифрования
 	return true;
@@ -936,7 +936,7 @@ bool nts::cipher::Kuznyechik::batch(const uint8_t * sources, const size_t blocks
 			// Уменьшаем число оставшихся блоков
 			left -= 4;
 		}
-		// Затирание преобразуемых блоков
+		// Затираем преобразуемые блоки
 		wipe(block, sizeof(block));
 	#endif
 	/**
@@ -1007,24 +1007,24 @@ bool nts::cipher::Kuznyechik::decrypt(const uint8_t * source, uint8_t * result) 
 	::__nts_add__(block, this->_keys[0]);
 	// Переносим расшифрованный блок
 	::memcpy(result, block, KUZNYECHIK_BLOCK);
-	// Затирание преобразуемого блока
+	// Затираем преобразуемый блок
 	wipe(block, sizeof(block));
 	// Выводим успешность расшифрования
 	return true;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Kuznyechik
  *
  */
 nts::cipher::Kuznyechik::Kuznyechik() noexcept : _ready(false) {
-	// Затирание раундовых ключей
+	// Затираем раундовые ключи
 	wipe(this->_keys, sizeof(this->_keys));
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Kuznyechik
  *
  */
 nts::cipher::Kuznyechik::~Kuznyechik() noexcept {
-	// Затирание раундовых ключей
+	// Затираем раундовые ключи
 	this->clear();
 }

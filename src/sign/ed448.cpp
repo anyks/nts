@@ -227,9 +227,9 @@ namespace {
 		__nts_exchange__(first, second, swapped);
 		// Переносим кратную точку в место итога
 		result = first;
-		// Затирание точек лестницы
+		// Затираем точки лестницы
 		wipe(&second, sizeof(second));
-		// Затирание точек лестницы
+		// Затираем точки лестницы
 		wipe(&first, sizeof(first));
 	}
 	/**
@@ -319,7 +319,7 @@ namespace {
 	static __NTS_INLINE__ void __nts_arrange__(const point_t & point, sign::comb448_t * table) noexcept {
 		// Нейтральная точка - нулевое место таблицы
 		point_t item;
-		// Получение нейтральной точки
+		// Получаем нейтральную точку
 		neutral(item);
 		// Переносим нейтральную точку в нулевое место
 		__nts_install__(item, table[0]);
@@ -338,7 +338,7 @@ namespace {
 			// Запоминаем следующее кратное
 			item = next;
 		}
-		// Затирание кратного точки
+		// Затираем кратное точки
 		wipe(&item, sizeof(item));
 	}
 	/**
@@ -380,7 +380,7 @@ namespace {
 				add(result, picked, result);
 			}
 		}
-		// Затирание выбранного места гребёнки
+		// Затираем выбранное место гребёнки
 		wipe(&picked, sizeof(picked));
 	}
 	/**
@@ -418,7 +418,7 @@ namespace {
 			// Складываем выбранное место с накопленной точкой
 			add(result, picked, result);
 		}
-		// Затирание выбранного места таблицы кратных
+		// Затираем выбранное место таблицы кратных
 		wipe(&picked, sizeof(picked));
 	}
 	/**
@@ -440,21 +440,21 @@ namespace {
 		kernel::multiply(point.x, inverse, x);
 		// Приведение второй координаты
 		kernel::multiply(point.y, inverse, y);
-		// Запись первой координаты
+		// Записываем первую координату
 		uint8_t buffer[SIZE];
-		// Запись первой координаты младшим байтом вперёд
+		// Записываем первую координату младшим байтом вперёд
 		math::field448::store(x, buffer);
-		// Запись второй координаты младшим байтом вперёд
+		// Записываем вторую координату младшим байтом вперёд
 		math::field448::store(y, result);
 		// Дописываем младший разряд первой координаты знаком в последний байт записи
 		result[RECORD - 1] = static_cast <uint8_t> ((buffer[0] & 1) << 7);
-		// Затирание записи первой координаты
+		// Затираем запись первой координаты
 		wipe(buffer, sizeof(buffer));
-		// Затирание приведённых координат
+		// Затираем приведённые координаты
 		wipe(&y, sizeof(y));
-		// Затирание приведённых координат
+		// Затираем приведённые координаты
 		wipe(&x, sizeof(x));
-		// Затирание обратного знаменателя
+		// Затираем обратный знаменатель
 		wipe(&inverse, sizeof(inverse));
 	}
 	/**
@@ -473,11 +473,11 @@ namespace {
 	static __NTS_INLINE__ bool __nts_decode__(const uint8_t * data, point_t & result) noexcept {
 		// Разряд знака первой координаты
 		const uint8_t flag = (data[RECORD - 1] >> 7);
-		// Запись приведённой координаты
+		// Записываем приведённую координату
 		uint8_t buffer[SIZE];
-		// Разбор второй координаты: значение укладывается в пятьдесят шесть байтов
+		// Разбираем вторую координату: значение укладывается в пятьдесят шесть байтов
 		math::field448::load(data, result.y);
-		// Запись второй координаты после приведения
+		// Записываем вторую координату после приведения
 		math::field448::store(result.y, buffer);
 		// Накопленное различие записей второй координаты
 		uint8_t difference = 0;
@@ -526,7 +526,7 @@ namespace {
 				// Выводим отказ разбора точки: корня нет, точка не на кривой
 				return false;
 		}
-		// Запись первой координаты младшим байтом вперёд
+		// Записываем первую координату младшим байтом вперёд
 		math::field448::store(x, buffer);
 		// Если первая координата обратилась в ноль при поставленном разряде знака
 		if(math::field448::nil(x) && (flag == 1))
@@ -545,19 +545,19 @@ namespace {
 		one(result.z);
 		// Произведение координат разобранной точки
 		kernel::multiply(result.x, result.y, result.t);
-		// Затирание промежуточных значений
+		// Затираем промежуточные значения
 		wipe(buffer, sizeof(buffer));
-		// Затирание промежуточных значений
+		// Затираем промежуточные значения
 		wipe(&negative, sizeof(negative));
-		// Затирание промежуточных значений
+		// Затираем промежуточные значения
 		wipe(&unit, sizeof(unit));
-		// Затирание промежуточных значений
+		// Затираем промежуточные значения
 		wipe(&check, sizeof(check));
-		// Затирание промежуточных значений
+		// Затираем промежуточные значения
 		wipe(&x, sizeof(x));
-		// Затирание промежуточных значений
+		// Затираем промежуточные значения
 		wipe(&v, sizeof(v));
-		// Затирание промежуточных значений
+		// Затираем промежуточные значения
 		wipe(&u, sizeof(u));
 		// Выводим успешность разбора точки
 		return true;
@@ -583,18 +583,18 @@ namespace {
 		bool ok = order.reduce(view_t(buffer, size), value);
 		// Если приведение удалось
 		if(ok){
-			// Запись приведённого скаляра от старшего байта
+			// Записываем приведённый скаляр от старшего байта
 			ok = order.store(value, stored, RECORD);
 			// Если запись удалась
 			if(ok)
 				// Разворот записи скаляра младшим байтом вперёд
 				__nts_reverse__(stored, result, RECORD);
 		}
-		// Затирание приведённого скаляра
+		// Затираем приведённый скаляр
 		wipe(value.words, sizeof(value.words));
-		// Затирание записи скаляра
+		// Затираем запись скаляра
 		wipe(stored, sizeof(stored));
-		// Затирание развёрнутой записи
+		// Затираем развёрнутую записю
 		wipe(buffer, sizeof(buffer));
 		// Выводим признак успешности приведения
 		return ok;
@@ -623,7 +623,7 @@ namespace {
 		if(ok){
 			// Разворот записи скаляра k
 			__nts_reverse__(k, buffer, RECORD);
-			// Разбор скаляра k
+			// Разбираем скаляр k
 			ok = order.load(view_t(buffer + 1, RECORD - 1), second);
 		}
 		// Если скаляр k разобрать удалось
@@ -641,24 +641,24 @@ namespace {
 			order.enter(third, third);
 			// Умножение скаляров
 			order.multiply(second, third, second);
-			// Вывод произведения из области Монтгомери
+			// Выводим произведение из области Монтгомери
 			order.leave(second, second);
 			// Складываем произведение со скаляром r
 			order.add(first, second, first);
-			// Запись скаляра подписи от старшего байта
+			// Записываем скаляр подписи от старшего байта
 			ok = order.store(first, buffer, RECORD);
 			// Если запись удалась
 			if(ok)
 				// Разворот записи скаляра подписи младшим байтом вперёд
 				__nts_reverse__(buffer, result, RECORD);
 		}
-		// Затирание чисел выработки
+		// Затираем числа выработки
 		wipe(third.words, sizeof(third.words));
-		// Затирание чисел выработки
+		// Затираем числа выработки
 		wipe(second.words, sizeof(second.words));
-		// Затирание чисел выработки
+		// Затираем числа выработки
 		wipe(first.words, sizeof(first.words));
-		// Затирание развёрнутой записи
+		// Затираем развёрнутую записю
 		wipe(buffer, sizeof(buffer));
 		// Выводим признак успешности выработки
 		return ok;
@@ -761,11 +761,11 @@ size_t nts::sign::Ed448::limit() const noexcept {
  *
  */
 void nts::sign::Ed448::clear() noexcept {
-	// Затирание ключа проверки подписи
+	// Затираем ключ проверки подписи
 	wipe(this->_key, sizeof(this->_key));
-	// Затирание приставки
+	// Затираем приставку
 	wipe(this->_prefix, sizeof(this->_prefix));
-	// Затирание скаляра ключа подписи
+	// Затираем скаляр ключа подписи
 	wipe(this->_scalar, sizeof(this->_scalar));
 	// Снимаем признак того, что ключ проверки подписи установлен
 	this->_public = false;
@@ -780,7 +780,7 @@ void nts::sign::Ed448::clear() noexcept {
  *
  */
 bool nts::sign::Ed448::secret(const view_t & secret) noexcept {
-	// Сброс прежнего состояния модуля
+	// Сбрасываем прежнее состояние модуля
 	this->clear();
 	// Если зерно передано длиной не в пятьдесят семь байтов либо арифметика порядка не готова
 	if((secret.data == nullptr) || (secret.size != KEY_SIZE) || !this->_order.ready())
@@ -792,7 +792,7 @@ bool nts::sign::Ed448::secret(const view_t & secret) noexcept {
 	digest::keccak_t hasher(digest::sha3_t::SHAKE256);
 	// Подачу зерна и выжимание хеша
 	if(!hasher.update(secret) || !hasher.squeeze(buffer, sizeof(buffer))){
-		// Затирание хеша зерна
+		// Затираем хеш зерна
 		wipe(buffer, sizeof(buffer));
 		// Выводим отказ установки ключа подписи
 		return false;
@@ -821,9 +821,9 @@ bool nts::sign::Ed448::secret(const view_t & secret) noexcept {
 	::__nts_multiply__(this->_scalar, generator, point);
 	// Сжатие точки ключа проверки
 	::__nts_encode__(point, this->_key);
-	// Затирание точки ключа проверки
+	// Затираем точку ключа проверки
 	wipe(&point, sizeof(point));
-	// Затирание хеша зерна
+	// Затираем хеш зерна
 	wipe(buffer, sizeof(buffer));
 	// Устанавливаем признак того, что ключ проверки подписи установлен
 	this->_public = true;
@@ -841,7 +841,7 @@ bool nts::sign::Ed448::secret(const view_t & secret) noexcept {
  *
  */
 bool nts::sign::Ed448::generate(uint8_t * secret, const size_t size) noexcept {
-	// Сброс прежнего состояния модуля
+	// Сбрасываем прежнее состояние модуля
 	this->clear();
 	// Если место зерна не передано либо размер его не равен длине зерна
 	if((secret == nullptr) || (size != KEY_SIZE))
@@ -852,14 +852,14 @@ bool nts::sign::Ed448::generate(uint8_t * secret, const size_t size) noexcept {
 	 * зажим скаляра выполняет вывод из хеша зерна, оттого отбора здесь нет
 	 */
 	if(!entropy::bytes(secret, size)){
-		// Затирание переданного места
+		// Затираем переданное место
 		wipe(secret, size);
 		// Выводим отказ порождения ключа подписи
 		return false;
 	}
 	// Если зерно установить не удалось
 	if(!this->secret(view_t(secret, size))){
-		// Затирание переданного места
+		// Затираем переданное место
 		wipe(secret, size);
 		// Выводим отказ порождения ключа подписи
 		return false;
@@ -896,7 +896,7 @@ bool nts::sign::Ed448::key(const view_t & key) noexcept {
 		// Выводим схождение поданного ключа с выведенным
 		return (difference == 0);
 	}
-	// Сброс прежнего состояния
+	// Сбрасываем прежнее состояние
 	this->clear();
 	// Если ключ передан длиной не в пятьдесят семь байтов либо арифметика порядка не готова
 	if((key.data == nullptr) || (key.size != KEY_SIZE) || !this->_order.ready())
@@ -987,7 +987,7 @@ bool nts::sign::Ed448::make(const view_t & message, uint8_t * result) const noex
 		}
 		// Сжатие точки R в начало подписи
 		::__nts_encode__(point, result);
-		// Затирание точки R
+		// Затираем точку R
 		wipe(&point, sizeof(point));
 		// Выработка хеша точки R, ключа проверки и сообщения
 		ok = ::__nts_digestion__(view_t(result, RECORD), view_t(this->_key, KEY_SIZE), message, buffer);
@@ -1000,15 +1000,15 @@ bool nts::sign::Ed448::make(const view_t & message, uint8_t * result) const noex
 	if(ok)
 		// Выработка скаляра подписи в конец подписи
 		ok = ::__nts_combine__(this->_order, r, k, this->_scalar, result + RECORD);
-	// Затирание скаляра k
+	// Затираем скаляр k
 	wipe(k, sizeof(k));
-	// Затирание скаляра r
+	// Затираем скаляр r
 	wipe(r, sizeof(r));
-	// Затирание хеша
+	// Затираем хеш
 	wipe(buffer, sizeof(buffer));
 	// Если подпись выработать не удалось
 	if(!ok)
-		// Затирание места подписи
+		// Затираем место подписи
 		wipe(result, SIGNATURE_SIZE);
 	// Выводим признак успешности выработки подписи
 	return ok;
@@ -1072,7 +1072,7 @@ bool nts::sign::Ed448::check(const view_t & message, const view_t & signature) c
 		::__nts_advance__(k, table, a);
 		// Складываем точку R с кратной точкой ключа проверки
 		add(r, a, a);
-		// Затирание таблицы кратных точки ключа проверки
+		// Затираем таблицу кратных точки ключа проверки
 		wipe(table, sizeof(table));
 	}
 	// Если гребёнка кратных не заготовлена сборкой
@@ -1106,18 +1106,18 @@ bool nts::sign::Ed448::check(const view_t & message, const view_t & signature) c
 	return (item == 0);
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Ed448
  *
  */
 nts::sign::Ed448::Ed448() noexcept : _secret(false), _public(false) {
-	// Установка порядка подгруппы точек кривой
+	// Устанавливаем порядок подгруппы точек кривой
 	this->_order.start(view_t(ORDER, sizeof(ORDER)));
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Ed448
  *
  */
 nts::sign::Ed448::~Ed448() noexcept {
-	// Сброс состояния модуля
+	// Сбрасываем состояние модуля
 	this->clear();
 }

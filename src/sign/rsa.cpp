@@ -226,17 +226,17 @@ namespace {
 	 *
 	 */
 	static __NTS_INLINE__ const uint8_t * __nts_prefix__(const digest::hash_t algorithm, size_t & size) noexcept {
-		// Запись DigestInfo хеша MD5
+		// Записываем DigestInfo хеша MD5
 		static constexpr const uint8_t MD5[] = {0x30, 0x20, 0x30, 0x0C, 0x06, 0x08, 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x02, 0x05, 0x05, 0x00, 0x04, 0x10};
-		// Запись DigestInfo хеша SHA-1
+		// Записываем DigestInfo хеша SHA-1
 		static constexpr const uint8_t SHA1[] = {0x30, 0x21, 0x30, 0x09, 0x06, 0x05, 0x2B, 0x0E, 0x03, 0x02, 0x1A, 0x05, 0x00, 0x04, 0x14};
-		// Запись DigestInfo хеша SHA-224
+		// Записываем DigestInfo хеша SHA-224
 		static constexpr const uint8_t SHA224[] = {0x30, 0x2D, 0x30, 0x0D, 0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x04, 0x05, 0x00, 0x04, 0x1C};
-		// Запись DigestInfo хеша SHA-256
+		// Записываем DigestInfo хеша SHA-256
 		static constexpr const uint8_t SHA256[] = {0x30, 0x31, 0x30, 0x0D, 0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x01, 0x05, 0x00, 0x04, 0x20};
-		// Запись DigestInfo хеша SHA-384
+		// Записываем DigestInfo хеша SHA-384
 		static constexpr const uint8_t SHA384[] = {0x30, 0x41, 0x30, 0x0D, 0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x02, 0x05, 0x00, 0x04, 0x30};
-		// Запись DigestInfo хеша SHA-512
+		// Записываем DigestInfo хеша SHA-512
 		static constexpr const uint8_t SHA512[] = {0x30, 0x51, 0x30, 0x0D, 0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x03, 0x05, 0x00, 0x04, 0x40};
 		/**
 		 * Определяем алгоритм хеширования
@@ -426,7 +426,7 @@ namespace {
 		if((data.data != nullptr) && (data.size > 0))
 			// Затираем буфер: память принадлежит записчику и постоянной не является
 			wipe(const_cast <uint8_t *> (data.data), data.size);
-		// Сброс записчика
+		// Сбрасываем записчик
 		writer.clear();
 	}
 	/**
@@ -1324,7 +1324,7 @@ bool nts::sign::Rsa::decipher(const view_t & input, uint8_t * output) const noex
 	if(!done)
 		// Выводим отрицательный результат - действие не выполнено
 		return false;
-	// Проверка итога
+	// Проверяем итог
 	math::integer_t check;
 	// Возводим итог в открытую степень: расхождение со значением выдаёт сбой вычисления, и итог не выдаётся
 	if(!this->_field.power(result, this->_exponent, false, check) || !check.equal(value))
@@ -1958,14 +1958,14 @@ bool nts::sign::Rsa::decrypt(const scheme_t scheme, const digest::hash_t algorit
 	return ((good & 1) == 1);
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Rsa
  *
  */
 nts::sign::Rsa::Rsa() noexcept :
  _public(false), _secret(false),
  _bits(0), _uses(0), _busy(false) {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Rsa
  *
  */
 nts::sign::Rsa::~Rsa() noexcept {

@@ -302,11 +302,11 @@ size_t nts::record::Reader::pending() const noexcept {
 void nts::record::Reader::clear() noexcept {
 	// Если накопитель сборщика не пустой
 	if(!this->_buffer.empty())
-		// Затирание содержимого накопителя
+		// Затираем содержимый накопитель
 		wipe(this->_buffer.data(), this->_buffer.size());
-	// Сброс накопителя сборщика
+	// Сбрасываем накопитель сборщика
 	this->_buffer.clear();
-	// Сброс смещения начала неразобранных данных
+	// Сбрасываем смещение начала неразобранных данных
 	this->_offset = 0;
 }
 /**
@@ -336,10 +336,10 @@ nts::record::error_t nts::record::Reader::push(const view_t & data) noexcept {
 				this->_buffer.clear();
 			// Иначе недособранная запись переносится в начало накопителя
 			else this->_buffer.erase(this->_buffer.begin(), this->_buffer.begin() + static_cast <ptrdiff_t> (this->_offset));
-			// Сброс смещения начала неразобранных данных
+			// Сбрасываем смещение начала неразобранных данных
 			this->_offset = 0;
 		}
-		// Добавление принятого куска данных в накопитель
+		// Добавляем принятый кусок данных в накопитель
 		this->_buffer.insert(this->_buffer.end(), data.data, data.data + data.size);
 	/**
 	 * Выполняем перехват ошибок
@@ -368,7 +368,7 @@ nts::record::error_t nts::record::Reader::next(header_t & header, view_t & paylo
 		return error_t::HUNGRY;
 	// Получаем указатель на начало неразобранных данных накопителя
 	const uint8_t * data = (this->_buffer.data() + this->_offset);
-	// Разбор заголовка очередной записи
+	// Разбираем заголовок очередной записи
 	const error_t error = nts::record::parse(view_t(data, pending), header);
 	// Если заголовок записи разобрать не удалось
 	if(error != error_t::NONE)
@@ -390,16 +390,16 @@ nts::record::error_t nts::record::Reader::next(header_t & header, view_t & paylo
 	return error_t::NONE;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Reader
  *
  */
 nts::record::Reader::Reader() noexcept : _offset(0), _limit(RECORD_CIPHERTEXT) {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Reader
  *
  */
 nts::record::Reader::~Reader() noexcept {
-	// Сброс состояния сборщика
+	// Сбрасываем состояние сборщика
 	this->clear();
 }
 
@@ -471,7 +471,7 @@ bool nts::record::Writer::consume(const size_t size) noexcept {
 	this->_offset += size;
 	// Если снятыми оказались все готовые записи
 	if(this->_offset == this->_buffer.size())
-		// Сброс состояния нарезчика
+		// Сбрасываем состояние нарезчика
 		this->clear();
 	// Выводим успешность снятия байтов записей
 	return true;
@@ -483,11 +483,11 @@ bool nts::record::Writer::consume(const size_t size) noexcept {
 void nts::record::Writer::clear() noexcept {
 	// Если накопитель нарезчика не пустой
 	if(!this->_buffer.empty())
-		// Затирание содержимого накопителя
+		// Затираем содержимый накопитель
 		wipe(this->_buffer.data(), this->_buffer.size());
-	// Сброс накопителя нарезчика
+	// Сбрасываем накопитель нарезчика
 	this->_buffer.clear();
-	// Сброс смещения начала ещё не снятых записей
+	// Сбрасываем смещение начала ещё не снятых записей
 	this->_offset = 0;
 }
 /**
@@ -546,11 +546,11 @@ nts::record::error_t nts::record::Writer::push(const type_t type, const version_
 			if(nts::record::build(header, buffer) != error_t::NONE)
 				// Выводим отказ нарезки данных на записи
 				return error_t::LENGTH;
-			// Добавление заголовка очередной записи в накопитель
+			// Добавляем заголовок очередной записи в накопитель
 			this->_buffer.insert(this->_buffer.end(), buffer, buffer + RECORD_HEADER);
 			// Если содержимое у очередной записи есть
 			if(header.size > 0)
-				// Добавление содержимого очередной записи в накопитель
+				// Добавляем содержимое очередной записи в накопитель
 				this->_buffer.insert(this->_buffer.end(), (data.data + offset), (data.data + offset + header.size));
 			// Увеличиваем количество уже нарезанных на записи байтов данных
 			offset += header.size;
@@ -567,21 +567,21 @@ nts::record::error_t nts::record::Writer::push(const type_t type, const version_
 	return error_t::NONE;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Writer
  *
  */
 nts::record::Writer::Writer() noexcept : _offset(0), _limit(RECORD_PLAINTEXT) {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Writer
  *
  */
 nts::record::Writer::~Writer() noexcept {
-	// Сброс состояния нарезчика
+	// Сбрасываем состояние нарезчика
 	this->clear();
 }
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Header
  *
  */
 nts::record::Header::Header() noexcept :

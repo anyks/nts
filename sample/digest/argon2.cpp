@@ -118,7 +118,7 @@ int main(int argc, char * argv[]) noexcept {
 	}
 	// Печатаем ключ
 	::__nts_print__("Argon2id key (64 MiB, t=3, p=4)", key, sizeof(key));
-	// Запись для хранения: параметры, соль и тег - всё, что нужно для проверки
+	// Записываем дль хранения: параметры, соль и тег - всё, что нужно для проверки
 	digest::argon_record_t record;
 	// Устанавливаем параметры записи
 	record.params = params;
@@ -134,7 +134,7 @@ int main(int argc, char * argv[]) noexcept {
 		return EXIT_FAILURE;
 	// Печатаем строку PHC
 	cout << "PHC string: " << stored << endl;
-	// Проверка пароля по строке: разбираем запись обратно
+	// Проверяем пароль по строке: разбираем запись обратно
 	digest::argon_record_t parsed;
 	// Если строку разобрать не удалось
 	if(!digest::phc(stored, parsed))

@@ -280,7 +280,7 @@ size_t nts::sign::Ecdsa::limit() const noexcept {
  *
  */
 bool nts::sign::Ecdsa::start(const curve::curve_t & curve) noexcept {
-	// Сброс прежнего состояния модуля
+	// Сбрасываем прежнее состояние модуля
 	this->clear();
 	// Если устанавливаемая кривая к работе не готова
 	if(!curve.ready())
@@ -343,9 +343,9 @@ bool nts::sign::Ecdsa::start(const curve::curve_t & curve) noexcept {
  *
  */
 void nts::sign::Ecdsa::clear() noexcept {
-	// Затирание ключа проверки подписи
+	// Затираем ключ проверки подписи
 	wipe(&this->_point, sizeof(this->_point));
-	// Затирание ключа подписи
+	// Затираем ключ подписи
 	wipe(this->_key.words, sizeof(this->_key.words));
 	// Сбрасываем разрядность порядка подгруппы точек кривой
 	this->_bits = 0;
@@ -374,7 +374,7 @@ bool nts::sign::Ecdsa::secret(const view_t & secret) noexcept {
 		return false;
 	// Если ключ подписи обратился в ноль
 	if(this->_curve->order().zero(this->_key)){
-		// Затирание ключа подписи
+		// Затираем ключ подписи
 		wipe(this->_key.words, sizeof(this->_key.words));
 		// Выводим отказ установки ключа подписи
 		return false;
@@ -407,9 +407,9 @@ bool nts::sign::Ecdsa::generate(uint8_t * secret, const size_t size) noexcept {
 	if(size != order.size())
 		// Выводим отказ порождения ключа подписи
 		return false;
-	// Затирание прежнего ключа проверки подписи
+	// Затираем прежний ключ проверки подписи
 	wipe(&this->_point, sizeof(this->_point));
-	// Затирание прежнего ключа подписи
+	// Затираем прежний ключ подписи
 	wipe(this->_key.words, sizeof(this->_key.words));
 	// Снимаем признак того, что ключ проверки подписи установлен
 	this->_public = false;
@@ -422,16 +422,16 @@ bool nts::sign::Ecdsa::generate(uint8_t * secret, const size_t size) noexcept {
 	 * младшим значениям, а смещение вскрывается по множеству подписей
 	 */
 	if(!entropy::number(order, this->_key)){
-		// Затирание недовыработанного ключа подписи
+		// Затираем недовыработанный ключ подписи
 		wipe(this->_key.words, sizeof(this->_key.words));
 		// Выводим отказ порождения ключа подписи
 		return false;
 	}
 	// Если ключ подписи записать в переданное место не удалось
 	if(!order.store(this->_key, secret, size)){
-		// Затирание переданного места
+		// Затираем переданное место
 		wipe(secret, size);
-		// Затирание выработанного ключа подписи
+		// Затираем выработанный ключ подписи
 		wipe(this->_key.words, sizeof(this->_key.words));
 		// Выводим отказ порождения ключа подписи
 		return false;
@@ -587,7 +587,7 @@ bool nts::sign::Ecdsa::make(const view_t & digest, const view_t & random, uint8_
 		order.invert(entered, item2);
 		// Умножение суммы на обращённое случайное число
 		order.multiply(second, item2, second);
-		// Вывод второй части подписи из области Монтгомери
+		// Выводим вторую частю подписи из области Монтгомери
 		order.leave(second, second);
 		// Если вторая часть подписи в ноль обратилась, случайное число подлежит замене
 		ok = !order.zero(second);
@@ -601,19 +601,19 @@ bool nts::sign::Ecdsa::make(const view_t & digest, const view_t & random, uint8_
 			// Записываем вторую часть подписи
 			ok = order.store(second, result + order.size(), order.size());
 	}
-	// Затирание первой координаты кратной точки
+	// Затираем первую координату кратной точки
 	wipe(buffer, sizeof(buffer));
-	// Затирание кратной точки образующей
+	// Затираем кратную точку образующей
 	wipe(&point, sizeof(point));
-	// Затирание промежуточных значений выработки подписи
+	// Затираем промежуточные значения выработки подписи
 	wipe(entered.words, sizeof(entered.words));
-	// Затирание промежуточных значений выработки подписи
+	// Затираем промежуточные значения выработки подписи
 	wipe(item2.words, sizeof(item2.words));
-	// Затирание второй части подписи
+	// Затираем вторую частю подписи
 	wipe(second.words, sizeof(second.words));
-	// Затирание первой части подписи
+	// Затираем первую частю подписи
 	wipe(first.words, sizeof(first.words));
-	// Затирание случайного числа выработки подписи
+	// Затираем случайное число выработки подписи
 	wipe(number.words, sizeof(number.words));
 	// Выводим признак успешности выработки подписи
 	return ok;
@@ -646,11 +646,11 @@ bool nts::sign::Ecdsa::make(const digest::hash_t algorithm, const view_t & diges
 	if(!::__nts_digest__(order, this->_bits, digest, item))
 		// Выводим отказ выработки подписи
 		return false;
-	// Запись ключа подписи и запись хеша сообщения длиной в порядок подгруппы
+	// Записываем ключ подписи и запись хеша сообщения длиной в порядок подгруппы
 	uint8_t secret[math::NUMBER_SIZE], reduced[math::NUMBER_SIZE];
 	// Если ключ подписи либо приведённый хеш записать не удалось
 	if(!order.store(this->_key, secret, order.size()) || !order.store(item, reduced, order.size())){
-		// Затирание записи ключа подписи
+		// Затираем запись ключа подписи
 		wipe(secret, sizeof(secret));
 		// Выводим отказ выработки подписи
 		return false;
@@ -679,7 +679,7 @@ bool nts::sign::Ecdsa::make(const digest::hash_t algorithm, const view_t & diges
 	for(uint8_t step = 0; ok && (step < 2); step++){
 		// Устанавливаем разделитель очередного шага
 		separator = step;
-		// Установка ключа K
+		// Устанавливаем ключ K
 		ok = mac.start(algorithm, view_t(k, length));
 		// Если ключ установлен
 		if(ok){
@@ -696,7 +696,7 @@ bool nts::sign::Ecdsa::make(const digest::hash_t algorithm, const view_t & diges
 		}
 		// Если новое значение K снято
 		if(ok)
-			// Установка нового ключа K
+			// Устанавливаем новый ключ K
 			ok = mac.start(algorithm, view_t(k, length));
 		// Если ключ установлен
 		if(ok){
@@ -724,7 +724,7 @@ bool nts::sign::Ecdsa::make(const digest::hash_t algorithm, const view_t & diges
 		 * Собираем значение T длиной в порядок подгруппы: V = HMAC_K(V), T = T || V
 		 */
 		while(ok && (collected < order.size())){
-			// Установка ключа K
+			// Устанавливаем ключ K
 			ok = mac.start(algorithm, view_t(k, length));
 			// Если ключ установлен
 			if(ok){
@@ -753,14 +753,14 @@ bool nts::sign::Ecdsa::make(const digest::hash_t algorithm, const view_t & diges
 			if(order.load(view_t(candidate, count), number) && !order.zero(number))
 				// Выработка подписи выведенным числом
 				made = this->make(digest, view_t(candidate, count), result);
-			// Затирание случайного числа
+			// Затираем случайное число
 			wipe(number.words, sizeof(number.words));
 		}
 		// Если подпись не выработана, K и V перезаводятся
 		if(ok && !made){
 			// Устанавливаем нулевой разделитель
 			separator = 0x00;
-			// Установка ключа K
+			// Устанавливаем ключ K
 			ok = mac.start(algorithm, view_t(k, length));
 			// Если ключ установлен
 			if(ok){
@@ -773,7 +773,7 @@ bool nts::sign::Ecdsa::make(const digest::hash_t algorithm, const view_t & diges
 			}
 			// Если новое значение K снято
 			if(ok)
-				// Установка нового ключа K
+				// Устанавливаем новый ключ K
 				ok = mac.start(algorithm, view_t(k, length));
 			// Если ключ установлен
 			if(ok){
@@ -784,19 +784,19 @@ bool nts::sign::Ecdsa::make(const digest::hash_t algorithm, const view_t & diges
 			}
 		}
 	}
-	// Сброс ключа имитовставки
+	// Сбрасываем ключ имитовставки
 	mac.clear();
-	// Затирание усечённого значения T
+	// Затираем усечённое значение T
 	wipe(candidate, sizeof(candidate));
-	// Затирание собранного значения T
+	// Затираем собранное значение T
 	wipe(t, sizeof(t));
-	// Затирание значения K
+	// Затираем значение K
 	wipe(k, sizeof(k));
-	// Затирание значения V
+	// Затираем значение V
 	wipe(v, sizeof(v));
-	// Затирание записи приведённого хеша
+	// Затираем запись приведённого хеша
 	wipe(reduced, sizeof(reduced));
-	// Затирание записи ключа подписи
+	// Затираем запись ключа подписи
 	wipe(secret, sizeof(secret));
 	// Выводим признак успешности выработки подписи
 	return (ok && made);
@@ -853,13 +853,13 @@ bool nts::sign::Ecdsa::check(const view_t & digest, const view_t & signature) co
 	order.enter(item, entered);
 	// Умножение хеша сообщения на обращённую вторую часть
 	order.multiply(entered, inverse, u1);
-	// Вывод первого множителя из области Монтгомери
+	// Выводим первый множитель из области Монтгомери
 	order.leave(u1, u1);
 	// Приведение первой части подписи в область Монтгомери
 	order.enter(first, entered);
 	// Умножение первой части подписи на обращённую вторую часть
 	order.multiply(entered, inverse, u2);
-	// Вывод второго множителя из области Монтгомери
+	// Выводим вторый множитель из области Монтгомери
 	order.leave(u2, u2);
 	// Образующая точка подгруппы точек кривой
 	curve::point_t base;
@@ -891,16 +891,16 @@ bool nts::sign::Ecdsa::check(const view_t & digest, const view_t & signature) co
 	return order.equal(item, first);
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Ecdsa
  *
  */
 nts::sign::Ecdsa::Ecdsa() noexcept : _secret(false), _public(false), _bits(0), _curve(nullptr) {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Ecdsa
  *
  */
 nts::sign::Ecdsa::~Ecdsa() noexcept {
-	// Сброс состояния модуля
+	// Сбрасываем состояние модуля
 	this->clear();
 }
 

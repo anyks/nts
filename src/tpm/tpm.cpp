@@ -821,7 +821,7 @@ bool nts::tpm::Anchor::check(const void * message, const size_t size, const vect
 	return rsa.check(sign::scheme_t::PKCS1, digest::hash_t::SHA256, view_t(digest, sizeof(digest)), view_t(signature.data(), signature.size()));
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Anchor
  *
  * @param transport функция обмена с TPM
  * @param context   указатель сведений потребителя

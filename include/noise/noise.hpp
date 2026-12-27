@@ -489,24 +489,24 @@ namespace nts {
 			kem_t kem;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Suite
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Suite
 			 *
 			 * \~
 			 */
 			Suite() noexcept;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Suite
 			 *
 			 * @param dh   функция обмена ключами
 			 * @param aead функция шифрования с подлинностью
 			 * @param hash функция хеширования
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Suite
 			 *
 			 * @param dh   key exchange function
 			 * @param aead authenticated encryption function

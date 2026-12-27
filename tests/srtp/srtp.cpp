@@ -96,7 +96,7 @@ TEST(SrtpTest, KeyDerivation) {
 	const std::vector <uint8_t> masterSalt = unhex("0EC675AD498AFEEBB6960B3AABE6");
 	// Сессионные ключи
 	srtp::keys_t keys;
-	// Вывод обязан удаться
+	// Выводим обязаны удаться
 	ASSERT_EQ(srtp::keys(srtp::profile_t::AES128_CM_SHA1_80, __nts_view__(masterKey), __nts_view__(masterSalt), keys), srtp::error_t::NONE);
 	// Ключ шифрования обязан совпасть с вектором
 	const std::vector <uint8_t> cipher = unhex("C61E7A93744F39EE10734AFE3FF7A087");
@@ -112,17 +112,17 @@ TEST(SrtpTest, KeyDerivation) {
 	ASSERT_EQ(keys.salt, salt);
 	// Вывод с чужой длиной мастер-ключа обязан отказать
 	std::vector <uint8_t> shortKey(masterKey.begin(), masterKey.end() - 1);
-	// Вывод с укороченным мастер-ключом обязан отказать кодом KEY
+	// Выводим с укороченным мастер-ключом обязан отказать кодом KEY
 	ASSERT_EQ(srtp::keys(srtp::profile_t::AES128_CM_SHA1_80, __nts_view__(shortKey), __nts_view__(masterSalt), keys), srtp::error_t::KEY);
 	// Вывод с чужой длиной мастер-соли обязан отказать
 	std::vector <uint8_t> shortSalt(masterSalt.begin(), masterSalt.end() - 1);
-	// Вывод с укороченной мастер-солью обязан отказать кодом KEY
+	// Выводим с укороченной мастер-солью обязан отказать кодом KEY
 	ASSERT_EQ(srtp::keys(srtp::profile_t::AES128_CM_SHA1_80, __nts_view__(masterKey), __nts_view__(shortSalt), keys), srtp::error_t::KEY);
-	// Вывод профилем AES-256-GCM обязан взять ключ в 32 байта
+	// Выводим профилемы AES-256-GCM обязан взять ключ в 32 байта
 	std::vector <uint8_t> key32(32, 0x01);
 	// Мастер-соль в двенадцать байтов
 	std::vector <uint8_t> salt12(12, 0x02);
-	// Вывод профилем AES-256-GCM обязан удаться
+	// Выводим профилемы AES-256-GCM обязан удаться
 	ASSERT_EQ(srtp::keys(srtp::profile_t::AEAD_AES_256_GCM, __nts_view__(key32), __nts_view__(salt12), keys), srtp::error_t::NONE);
 	// Ключ имитовставки у профиля AES-GCM пуст
 	ASSERT_TRUE(keys.auth.empty());
@@ -150,7 +150,7 @@ TEST(SrtpTest, AesCmKeystream) {
 	keys.auth.assign(20, 0);
 	// Полусессия отправителя
 	srtp::session_t sender;
-	// Установка ключей обязана удаться
+	// Устанавливаем ключи обязана удаться
 	ASSERT_TRUE(sender.start(srtp::profile_t::AES128_CM_SHA1_80, keys));
 	// Пакет RTP: заголовок с нулевыми номером и SSRC, полезная нагрузка 32 нулевых байта
 	std::vector <uint8_t> packet(44, 0);
@@ -198,7 +198,7 @@ TEST(SrtpTest, Aead128Rtp) {
 	keys.salt = salt;
 	// Полусессия отправителя
 	srtp::session_t sender;
-	// Установка ключей обязана удаться
+	// Устанавливаем ключи обязана удаться
 	ASSERT_TRUE(sender.start(srtp::profile_t::AEAD_AES_128_GCM, keys));
 	// Защищённый пакет
 	std::vector <uint8_t> protectedPacket;
@@ -215,11 +215,11 @@ TEST(SrtpTest, Aead128Rtp) {
 	ASSERT_EQ(protectedPacket, want);
 	// Полусессия получателя
 	srtp::session_t receiver;
-	// Установка ключей обязана удаться
+	// Устанавливаем ключи обязана удаться
 	ASSERT_TRUE(receiver.start(srtp::profile_t::AEAD_AES_128_GCM, keys));
 	// Открытый пакет
 	std::vector <uint8_t> plain;
-	// Снятие защиты обязано удаться
+	// Снимаем защиту обязано удаться
 	ASSERT_EQ(receiver.unprotect(__nts_view__(protectedPacket), plain), srtp::error_t::NONE);
 	// Открытый пакет обязан совпасть с исходным
 	ASSERT_EQ(plain, packet);
@@ -233,7 +233,7 @@ TEST(SrtpTest, Aead128Rtp) {
 	ASSERT_EQ(sender.protect(__nts_view__(second), forged), srtp::error_t::NONE);
 	// Портим байт метки
 	forged[forged.size() - 1] ^= 0x01;
-	// Снятие защиты обязано отказать имитовставкой
+	// Снимаем защиту обязано отказать имитовставкой
 	ASSERT_EQ(receiver.unprotect(__nts_view__(forged), plain), srtp::error_t::SIGNATURE);
 	// Повтор первого пакета обязан отказать повтором
 	ASSERT_EQ(receiver.unprotect(__nts_view__(protectedPacket), plain), srtp::error_t::REPLAY);
@@ -265,7 +265,7 @@ TEST(SrtpTest, Aead256Rtp) {
 	keys.salt = salt;
 	// Полусессия отправителя
 	srtp::session_t sender;
-	// Установка ключей обязана удаться
+	// Устанавливаем ключи обязана удаться
 	ASSERT_TRUE(sender.start(srtp::profile_t::AEAD_AES_256_GCM, keys));
 	// Защищённый пакет
 	std::vector <uint8_t> protectedPacket;
@@ -309,7 +309,7 @@ TEST(SrtpTest, Aead128Rtcp) {
 	keys.salt = salt;
 	// Полусессия отправителя
 	srtp::session_t sender;
-	// Установка ключей обязана удаться
+	// Устанавливаем ключи обязана удаться
 	ASSERT_TRUE(sender.start(srtp::profile_t::AEAD_AES_128_GCM, keys));
 	// Защищённый пакет
 	std::vector <uint8_t> protectedPacket;
@@ -334,11 +334,11 @@ TEST(SrtpTest, Aead128Rtcp) {
 	ASSERT_EQ(protectedPacket, want);
 	// Полусессия получателя
 	srtp::session_t receiver;
-	// Установка ключей обязана удаться
+	// Устанавливаем ключи обязана удаться
 	ASSERT_TRUE(receiver.start(srtp::profile_t::AEAD_AES_128_GCM, keys));
 	// Открытый пакет
 	std::vector <uint8_t> plain;
-	// Снятие защиты обязано удаться
+	// Снимаем защиту обязано удаться
 	ASSERT_EQ(receiver.unprotectControl(__nts_view__(protectedPacket), plain), srtp::error_t::NONE);
 	// Открытый пакет обязан совпасть с исходным
 	ASSERT_EQ(plain, packet);
@@ -348,7 +348,7 @@ TEST(SrtpTest, Aead128Rtcp) {
 	ASSERT_EQ(sender.protectControl(__nts_view__(packet), forged), srtp::error_t::NONE);
 	// Портим байт шифротекста
 	forged[20] ^= 0x01;
-	// Снятие защиты обязано отказать имитовставкой
+	// Снимаем защиту обязано отказать имитовставкой
 	ASSERT_EQ(receiver.unprotectControl(__nts_view__(forged), plain), srtp::error_t::SIGNATURE);
 	// Повтор первого пакета обязан отказать повтором
 	ASSERT_EQ(receiver.unprotectControl(__nts_view__(protectedPacket), plain), srtp::error_t::REPLAY);
@@ -377,11 +377,11 @@ TEST(SrtpTest, RoundtripCm) {
 		for(size_t i = 0; i < 14; i++) masterSalt[i] = static_cast <uint8_t> (i * 5 + 2);
 		// Сессионные ключи
 		srtp::keys_t keys;
-		// Вывод обязан удаться
+		// Выводим обязаны удаться
 		ASSERT_EQ(srtp::keys(profiles[p], __nts_view__(masterKey), __nts_view__(masterSalt), keys), srtp::error_t::NONE);
 		// Полусессии сторон
 		srtp::session_t sender, receiver;
-		// Установка ключей обязана удаться
+		// Устанавливаем ключи обязана удаться
 		ASSERT_TRUE(sender.start(profiles[p], keys));
 		ASSERT_TRUE(receiver.start(profiles[p], keys));
 		// Пакет RTP с полезной нагрузкой
@@ -405,7 +405,7 @@ TEST(SrtpTest, RoundtripCm) {
 			ASSERT_NE(::memcmp(protectedPacket.data() + 12, packet.data() + 12, packet.size() - 12), 0);
 			// Открытый пакет
 			std::vector <uint8_t> plain;
-			// Снятие защиты обязано удаться
+			// Снимаем защиту обязано удаться
 			ASSERT_EQ(receiver.unprotect(__nts_view__(protectedPacket), plain), srtp::error_t::NONE);
 			// Открытый пакет обязан совпасть с исходным
 			ASSERT_EQ(plain, packet);
@@ -430,11 +430,11 @@ TEST(SrtpTest, RoundtripCmRtcp) {
 	for(size_t i = 0; i < 14; i++) masterSalt[i] = static_cast <uint8_t> (i * 11 + 4);
 	// Сессионные ключи
 	srtp::keys_t keys;
-	// Вывод обязан удаться
+	// Выводим обязаны удаться
 	ASSERT_EQ(srtp::keys(srtp::profile_t::AES128_CM_SHA1_80, __nts_view__(masterKey), __nts_view__(masterSalt), keys), srtp::error_t::NONE);
 	// Полусессии сторон
 	srtp::session_t sender, receiver;
-	// Установка ключей обязана удаться
+	// Устанавливаем ключи обязана удаться
 	ASSERT_TRUE(sender.start(srtp::profile_t::AES128_CM_SHA1_80, keys));
 	ASSERT_TRUE(receiver.start(srtp::profile_t::AES128_CM_SHA1_80, keys));
 	// Пакет RTCP
@@ -462,7 +462,7 @@ TEST(SrtpTest, RoundtripCmRtcp) {
 		ASSERT_EQ(protectedPacket[word + 3], i);
 		// Открытый пакет
 		std::vector <uint8_t> plain;
-		// Снятие защиты обязано удаться
+		// Снимаем защиту обязано удаться
 		ASSERT_EQ(receiver.unprotectControl(__nts_view__(protectedPacket), plain), srtp::error_t::NONE);
 		// Открытый пакет обязан совпасть с исходным
 		ASSERT_EQ(plain, packet);
@@ -486,11 +486,11 @@ TEST(SrtpTest, RolloverCounter) {
 	for(size_t i = 0; i < 14; i++) masterSalt[i] = static_cast <uint8_t> (i + 3);
 	// Сессионные ключи
 	srtp::keys_t keys;
-	// Вывод обязан удаться
+	// Выводим обязаны удаться
 	ASSERT_EQ(srtp::keys(srtp::profile_t::AES128_CM_SHA1_80, __nts_view__(masterKey), __nts_view__(masterSalt), keys), srtp::error_t::NONE);
 	// Полусессии сторон
 	srtp::session_t sender, receiver;
-	// Установка ключей обязана удаться
+	// Устанавливаем ключи обязана удаться
 	ASSERT_TRUE(sender.start(srtp::profile_t::AES128_CM_SHA1_80, keys));
 	ASSERT_TRUE(receiver.start(srtp::profile_t::AES128_CM_SHA1_80, keys));
 	// Пакет RTP с номером у границы переполнения
@@ -511,7 +511,7 @@ TEST(SrtpTest, RolloverCounter) {
 		ASSERT_EQ(sender.protect(__nts_view__(packet), protectedPacket), srtp::error_t::NONE);
 		// Открытый пакет
 		std::vector <uint8_t> plain;
-		// Снятие защиты обязано удаться и через переполнение
+		// Снимаем защиту обязано удаться и через переполнение
 		ASSERT_EQ(receiver.unprotect(__nts_view__(protectedPacket), plain), srtp::error_t::NONE);
 		// Открытый пакет обязан совпасть с исходным
 		ASSERT_EQ(plain, packet);
@@ -541,11 +541,11 @@ TEST(SrtpTest, ReplayWindow) {
 	for(size_t i = 0; i < 14; i++) masterSalt[i] = static_cast <uint8_t> (i + 7);
 	// Сессионные ключи
 	srtp::keys_t keys;
-	// Вывод обязан удаться
+	// Выводим обязаны удаться
 	ASSERT_EQ(srtp::keys(srtp::profile_t::AES128_CM_SHA1_80, __nts_view__(masterKey), __nts_view__(masterSalt), keys), srtp::error_t::NONE);
 	// Полусессии сторон
 	srtp::session_t sender, receiver;
-	// Установка ключей обязана удаться
+	// Устанавливаем ключи обязана удаться
 	ASSERT_TRUE(sender.start(srtp::profile_t::AES128_CM_SHA1_80, keys));
 	ASSERT_TRUE(receiver.start(srtp::profile_t::AES128_CM_SHA1_80, keys));
 	// Пакет RTP
@@ -632,11 +632,11 @@ TEST(SrtpTest, Refusals) {
 	std::vector <uint8_t> result;
 	// Защита без ключей обязана отказать
 	ASSERT_EQ(empty.protect(__nts_view__(packet), result), srtp::error_t::EMPTY);
-	// Снятие защиты без ключей обязано отказать
+	// Снимаем защиту без ключей обязано отказать
 	ASSERT_EQ(empty.unprotect(__nts_view__(packet), result), srtp::error_t::EMPTY);
 	// Защита RTCP без ключей обязана отказать
 	ASSERT_EQ(empty.protectControl(__nts_view__(packet), result), srtp::error_t::EMPTY);
-	// Снятие защиты RTCP без ключей обязано отказать
+	// Снимаем защиту RTCP без ключей обязано отказать
 	ASSERT_EQ(empty.unprotectControl(__nts_view__(packet), result), srtp::error_t::EMPTY);
 	// Ключи неверной длины
 	srtp::keys_t bad;
@@ -646,17 +646,17 @@ TEST(SrtpTest, Refusals) {
 	bad.salt.assign(14, 0);
 	// Ключ имитовставки
 	bad.auth.assign(20, 0);
-	// Установка обязана отказать
+	// Устанавливаем обязан отказать
 	ASSERT_FALSE(empty.start(srtp::profile_t::AES128_CM_SHA1_80, bad));
 	// Сессионные ключи годные
 	srtp::keys_t keys;
 	// Мастер-ключ и мастер-соль
 	std::vector <uint8_t> masterKey(16, 0x11), masterSalt(14, 0x22);
-	// Вывод обязан удаться
+	// Выводим обязаны удаться
 	ASSERT_EQ(srtp::keys(srtp::profile_t::AES128_CM_SHA1_80, __nts_view__(masterKey), __nts_view__(masterSalt), keys), srtp::error_t::NONE);
 	// Объект полусессии
 	srtp::session_t session;
-	// Установка ключей обязана удаться
+	// Устанавливаем ключи обязана удаться
 	ASSERT_TRUE(session.start(srtp::profile_t::AES128_CM_SHA1_80, keys));
 	// Пакет короче заголовка обязан отказать
 	std::vector <uint8_t> tiny(8, 0);
@@ -678,9 +678,9 @@ TEST(SrtpTest, Refusals) {
 	protectedPacket[20] ^= 0x40;
 	// Полусессия получателя
 	srtp::session_t receiver;
-	// Установка ключей обязана удаться
+	// Устанавливаем ключи обязана удаться
 	ASSERT_TRUE(receiver.start(srtp::profile_t::AES128_CM_SHA1_80, keys));
-	// Снятие защиты обязано отказать имитовставкой
+	// Снимаем защиту обязано отказать имитовставкой
 	ASSERT_EQ(receiver.unprotect(__nts_view__(protectedPacket), result), srtp::error_t::SIGNATURE);
 }
 
@@ -722,7 +722,7 @@ TEST(SrtpTest, Coverage) {
 	srtp::keys_t keys;
 	// Мастер-ключ и мастер-соль
 	const std::vector <uint8_t> masterKey(16, 0x11), masterSalt(14, 0x22);
-	// Вывод неизвестным профилем обязан отказать алгоритмом
+	// Выводим неизвестнымы профилем обязан отказать алгоритмом
 	ASSERT_EQ(srtp::keys(static_cast <srtp::profile_t> (0x0003), __nts_view__(masterKey), __nts_view__(masterSalt), keys), srtp::error_t::ALGORITHM);
 	// Ключевой материал раскладки
 	const std::vector <uint8_t> material(60, 0);
@@ -730,11 +730,11 @@ TEST(SrtpTest, Coverage) {
 	srtp::keys_t client, server;
 	// Раскладка неизвестным профилем обязана отказать алгоритмом
 	ASSERT_EQ(srtp::pair(static_cast <srtp::profile_t> (0x0003), __nts_view__(material), client, server), srtp::error_t::ALGORITHM);
-	// Вывод годным профилем обязан удаться
+	// Выводим годнымы профилем обязан удаться
 	ASSERT_EQ(srtp::keys(srtp::profile_t::AES128_CM_SHA1_80, __nts_view__(masterKey), __nts_view__(masterSalt), keys), srtp::error_t::NONE);
 	// Полусессии сторон
 	srtp::session_t sender, receiver;
-	// Установка ключей обязана удаться
+	// Устанавливаем ключи обязана удаться
 	ASSERT_TRUE(sender.start(srtp::profile_t::AES128_CM_SHA1_80, keys));
 	ASSERT_TRUE(receiver.start(srtp::profile_t::AES128_CM_SHA1_80, keys));
 	{
@@ -748,7 +748,7 @@ TEST(SrtpTest, Coverage) {
 		ASSERT_EQ(sender.protect(__nts_view__(packet), protectedPacket), srtp::error_t::NONE);
 		// Открытый пакет
 		std::vector <uint8_t> plain;
-		// Снятие защиты обязано удаться
+		// Снимаем защиту обязано удаться
 		ASSERT_EQ(receiver.unprotect(__nts_view__(protectedPacket), plain), srtp::error_t::NONE);
 		// Открытый пакет обязан совпасть с исходным
 		ASSERT_EQ(plain, packet);
@@ -774,7 +774,7 @@ TEST(SrtpTest, Coverage) {
 		ASSERT_EQ(::memcmp(protectedPacket.data(), packet.data(), 20), 0);
 		// Открытый пакет
 		std::vector <uint8_t> plain;
-		// Снятие защиты обязано удаться
+		// Снимаем защиту обязано удаться
 		ASSERT_EQ(receiver.unprotect(__nts_view__(protectedPacket), plain), srtp::error_t::NONE);
 		// Открытый пакет обязан совпасть с исходным
 		ASSERT_EQ(plain, packet);
@@ -810,7 +810,7 @@ TEST(SrtpTest, Coverage) {
 	{
 		// Полусессии сторон для оценки счётчика переполнений
 		srtp::session_t ahead, behind;
-		// Установка ключей обязана удаться
+		// Устанавливаем ключи обязана удаться
 		ASSERT_TRUE(ahead.start(srtp::profile_t::AES128_CM_SHA1_80, keys));
 		ASSERT_TRUE(behind.start(srtp::profile_t::AES128_CM_SHA1_80, keys));
 		// Пакет RTP с малым номером
@@ -827,7 +827,7 @@ TEST(SrtpTest, Coverage) {
 		ASSERT_EQ(ahead.protect(__nts_view__(packet), protectedPacket), srtp::error_t::NONE);
 		// Открытый пакет
 		std::vector <uint8_t> plain;
-		// Снятие защиты обязано удаться
+		// Снимаем защиту обязано удаться
 		ASSERT_EQ(behind.unprotect(__nts_view__(protectedPacket), plain), srtp::error_t::NONE);
 		// Пакет с номером далеко впереди: разность с старшим номером превышает половину круга
 		packet[2] = 0x80;
@@ -835,7 +835,7 @@ TEST(SrtpTest, Coverage) {
 	packet[3] = 0x0B;
 		// Защита обязана удаться
 		ASSERT_EQ(ahead.protect(__nts_view__(packet), protectedPacket), srtp::error_t::NONE);
-		// Снятие защиты обязано отказать имитовставкой: счётчик переполнений оценён как предыдущий круг
+		// Снимаем защиту обязано отказать имитовставкой: счётчик переполнений оценён как предыдущий круг
 		ASSERT_EQ(behind.unprotect(__nts_view__(protectedPacket), plain), srtp::error_t::SIGNATURE);
 	}
 }

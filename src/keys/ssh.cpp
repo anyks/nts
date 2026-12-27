@@ -240,7 +240,7 @@ namespace {
 			}
 		public:
 			/**
-			 * @brief Конструктор
+			 * @brief Конструктор класса Reader
 			 *
 			 * @param data данные для обработки
 			 * @param size размер данных для обработки
@@ -367,7 +367,7 @@ namespace {
 			}
 		public:
 			/**
-			 * @brief Конструктор
+			 * @brief Конструктор класса Writer
 			 *
 			 * @param buffer буфер для хранения данных
 			 *
@@ -471,7 +471,7 @@ namespace {
 			key.d.assign(privkey.data(), privkey.data() + 32);
 			// Запоминаем открытую часть ключа
 			key.key = pubkey;
-			// Затирание секрета
+			// Затираем секрет
 			wipe(privkey.data(), privkey.size());
 			// Выводим признак успешности разбора
 			return true;
@@ -517,7 +517,7 @@ namespace {
 			privkey.insert(privkey.end(), key.key.begin(), key.key.end());
 			// Записываем секретный ключ
 			writer.add(privkey);
-			// Затирание секрета
+			// Затираем секрет
 			wipe(privkey.data(), privkey.size());
 			// Записываем комментарий
 			writer.add(comment);
@@ -534,7 +534,7 @@ namespace {
 };
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса KnownHost
  *
  */
 nts::keys::ssh::KnownHost::KnownHost() noexcept :
@@ -665,7 +665,7 @@ bool nts::keys::ssh::knownHostsMatch(const known_host_t & record, const string &
 	for(size_t i = 0; i < width; i++)
 		// Накапливаем расхождение
 		diff |= static_cast <uint8_t> (computed[i] ^ record.hash[i]);
-	// Затирание вычисленного хеша
+	// Затираем вычисленный хеш
 	::wipe(computed, sizeof(computed));
 	// Хозяин совпадает при нулевом расхождении
 	return (diff == 0);
@@ -822,14 +822,14 @@ bool nts::keys::ssh::knownHosts(const string & host, const key_t & key, const st
 			uint8_t hash[20];
 			// Если хеш вычислить не удалось
 			if(!digest::hmac(digest::hash_t::SHA1, view_t(salt, sizeof(salt)), view_t(reinterpret_cast <const uint8_t *> (host.data()), host.size()), hash, sizeof(hash))){
-				// Затирание соли
+				// Затираем соль
 				::wipe(salt, sizeof(salt));
 				// Выводим отказ сборки
 				return false;
 			}
 			// Собираем маркер хеширования
 			beginning = ("|1|" + ::__nts_base64_encode__(salt, sizeof(salt)) + "|" + ::__nts_base64_encode__(hash, sizeof(hash)));
-			// Затирание рабочих областей
+			// Затираем рабочие области
 			::wipe(salt, sizeof(salt));
 			::wipe(hash, sizeof(hash));
 		// Иначе хозяин открытым текстом, запоминаем хозяина
@@ -945,7 +945,7 @@ bool nts::keys::ssh::decode(const view_t & data, const view_t & password, key_t 
 		cipher::aes_t aes;
 		// Если ключ шифру установить не удалось
 		if(!aes.key(view_t(enckey, KEY_SIZE))){
-			// Затирание ключа
+			// Затираем ключ
 			::wipe(enckey, sizeof(enckey));
 			// Выводим отказ разбора
 			return false;
@@ -962,7 +962,7 @@ bool nts::keys::ssh::decode(const view_t & data, const view_t & password, key_t 
 		for(size_t off = 0; off < privblock.size(); off += IV_SIZE){
 			// Если гамму выработать не удалось
 			if(!aes.encrypt(counter, gamma)){
-				// Затирание ключа
+				// Затираем ключ
 				::wipe(enckey, sizeof(enckey));
 				// Выводим отказ разбора
 				return false;
@@ -985,7 +985,7 @@ bool nts::keys::ssh::decode(const view_t & data, const view_t & password, key_t 
 					break;
 			}
 		}
-		// Затирание рабочих областей
+		// Затираем рабочие области
 		::wipe(enckey, sizeof(enckey));
 		::wipe(counter, sizeof(counter));
 		::wipe(gamma, sizeof(gamma));
@@ -997,7 +997,7 @@ bool nts::keys::ssh::decode(const view_t & data, const view_t & password, key_t 
 	reader_t privreader(privblock.data(), privblock.size());
 	// Разбираем секретный блок
 	const bool result = ::__nts_parse_private__(privreader, key, comment);
-	// Затирание секретного блока
+	// Затираем секретный блок
 	::wipe(privblock.data(), privblock.size());
 	// Выводим признак успешности разбора
 	return result;
@@ -1088,7 +1088,7 @@ bool nts::keys::ssh::encode(const key_t & key, const string & comment, const vie
 			uint8_t enckey[KEY_SIZE + IV_SIZE];
 			// Если ключ выработать не удалось
 			if(!digest::bcrypt(password, view_t(salt, sizeof(salt)), enckey, sizeof(enckey), DEFAULT_ROUNDS)){
-				// Затирание секретного блока
+				// Затираем секретный блок
 				::wipe(privblock.data(), privblock.size());
 				// Выводим отказ записи
 				return false;
@@ -1097,9 +1097,9 @@ bool nts::keys::ssh::encode(const key_t & key, const string & comment, const vie
 			cipher::aes_t aes;
 			// Если ключ шифру установить не удалось
 			if(!aes.key(view_t(enckey, KEY_SIZE))){
-				// Затирание ключа
+				// Затираем ключ
 				::wipe(enckey, sizeof(enckey));
-				// Затирание секретного блока
+				// Затираем секретный блок
 				::wipe(privblock.data(), privblock.size());
 				// Выводим отказ записи
 				return false;
@@ -1116,9 +1116,9 @@ bool nts::keys::ssh::encode(const key_t & key, const string & comment, const vie
 			for(size_t off = 0; off < privblock.size(); off += IV_SIZE){
 				// Если гамму выработать не удалось
 				if(!aes.encrypt(counter, gamma)){
-					// Затирание ключа
+					// Затираем ключ
 					::wipe(enckey, sizeof(enckey));
-					// Затирание секретного блока
+					// Затираем секретный блок
 					::wipe(privblock.data(), privblock.size());
 					// Выводим отказ записи
 					return false;
@@ -1141,14 +1141,14 @@ bool nts::keys::ssh::encode(const key_t & key, const string & comment, const vie
 						break;
 				}
 			}
-			// Затирание рабочих областей
+			// Затираем рабочие области
 			::wipe(enckey, sizeof(enckey));
 			::wipe(counter, sizeof(counter));
 			::wipe(gamma, sizeof(gamma));
 		}
 		// Записываем секретный блок
 		writer.add(privblock);
-		// Затирание секретного блока
+		// Затираем секретный блок
 		::wipe(privblock.data(), privblock.size());
 		// Выводим признак успешности записи
 		return true;

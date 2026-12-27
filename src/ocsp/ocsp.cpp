@@ -620,7 +620,7 @@ nts::ocsp::error_t nts::ocsp::Response::single(const asn1::element_t & element, 
 		if(!fields.next(asn1::tag_t::SEQUENCE, field))
 			// Выводим отказ кодировки записи
 			return ::__nts_translate__(fields.error());
-		// Запись настроек алгоритма хеша
+		// Записываем настроки алгоритма хеша
 		view_t params;
 		// Отказ разбора опознавателя алгоритма хеша
 		const error_t failure = ::__nts_algorithm__(field, result.identifier.algorithm, params);
@@ -1051,7 +1051,7 @@ nts::ocsp::error_t nts::ocsp::Response::basic(const view_t & data) noexcept {
  *
  */
 nts::ocsp::error_t nts::ocsp::Response::parse(const view_t & data) noexcept {
-	// Сброс прежних сведений
+	// Сбрасываем прежние сведения
 	this->clear();
 	// Создаём разборщик записи ответа
 	asn1::reader_t reader(data);
@@ -1153,13 +1153,13 @@ nts::ocsp::error_t nts::ocsp::Response::parse(const view_t & data) noexcept {
 	if(!parts.empty())
 		// Выводим отказ состава записи
 		return (this->_error = error_t::STRUCTURE);
-	// Разбор основного ответа
+	// Разбираем основный ответ
 	this->_error = this->basic(item.content);
 	// Если основной ответ разобрать не удалось
 	if(this->_error != error_t::NONE){
 		// Запоминаем причину отказа
 		const error_t error = this->_error;
-		// Сброс разобранных сведений
+		// Сбрасываем разобранные сведения
 		this->clear();
 		// Восстанавливаем причину отказа
 		this->_error = error;
@@ -1469,11 +1469,11 @@ nts::ocsp::error_t nts::ocsp::verify(const response_t & response, const view_t &
 		if((parsed != x509::error_t::NONE) || !::__nts_named__(response, candidate))
 			// Переходим к следующему сертификату
 			continue;
-		// Проверка права приложенного сертификата отвечать за издателя
+		// Проверяем прав приложенного сертификата отвечать за издателя
 		failure = ::__nts_delegated__(candidate, authority, moment);
 		// Если приложенный сертификат отвечать вправе
 		if(failure == error_t::NONE)
-			// Проверка подписи ответа ключом ответчика
+			// Проверяем подписю ответа ключом ответчика
 			failure = ::__nts_signed___(response, candidate);
 	}
 	// Если приложенные сертификаты ответ не подтвердили, а ответчиком назван сам издатель
@@ -1603,7 +1603,7 @@ nts::ocsp::error_t nts::ocsp::verify(const vector <vector <uint8_t>> & chain, co
 			return error_t::KEY;
 		// Имя издателя сертификата записи
 		const view_t & name = subject.issuers().element;
-		// Запись сертификата издателя записи
+		// Записываем сертификат издателя записи
 		view_t issuer(nullptr, 0);
 		/**
 		 * Перебираем иные звенья цепочки в поисках издателя: раздел 4.4.2
@@ -1675,7 +1675,7 @@ nts::ocsp::error_t nts::ocsp::verify(const vector <vector <uint8_t>> & chain, co
 			return error_t::KEY;
 		// Состояние сертификата записи
 		status_t status = status_t::NONE;
-		// Проверка ответа против сертификата записи и его издателя
+		// Проверяем ответ против сертификата записи и его издателя
 		const error_t refused = ocsp::verify(response, view_t(chain[i].data(), chain[i].size()), issuer, moment, leeway, view_t(nullptr, 0), status);
 		// Если ответ о состоянии проверку не прошёл
 		if(refused != error_t::NONE)
@@ -2002,13 +2002,13 @@ nts::ocsp::error_t nts::ocsp::responder(const view_t & certificate, string & res
 }
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Single
  *
  */
 nts::ocsp::Single::Single() noexcept : status(status_t::NONE), revocation(0), updated(0), next(0) {}
 
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Response
  *
  */
 nts::ocsp::Response::~Response() noexcept = default;

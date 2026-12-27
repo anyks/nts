@@ -32,7 +32,7 @@
 #include <vector>
 #include <cstring>
 #include <main.hpp>
-#include <session/session.hpp>
+#include "../../include/session/session.hpp"
 
 /**
  * Используем пространство имён проекта

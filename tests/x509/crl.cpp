@@ -245,7 +245,7 @@ TEST(CrlTest, Refusal){
 	std::vector <uint8_t> damaged(der);
 	// Переворачиваем все разряды последнего байта подписи
 	damaged[damaged.size() - 1] = static_cast <uint8_t> (damaged[damaged.size() - 1] ^ 0xFF);
-	// Разбор порченой записи проходит: подпись не проверяется разбором
+	// Разбираем порченойы записи проходит: подпись не проверяется разбором
 	ASSERT_EQ(crl.parse(__nts_view__(damaged)), x509::error_t::NONE);
 	// Проверяем отказ проверки порченой подписи
 	ASSERT_EQ(x509::verify(crl, authority.key()), x509::error_t::SIGNATURE);

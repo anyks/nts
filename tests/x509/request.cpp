@@ -187,7 +187,7 @@ namespace {
 			}
 		public:
 			/**
-			 * @brief Конструктор
+			 * @brief Конструктор класса Sandbox
 			 *
 			 */
 			Sandbox() {
@@ -199,7 +199,7 @@ namespace {
 					this->_path = pattern;
 			}
 			/**
-			 * @brief Деструктор
+			 * @brief Деструктор класса Sandbox
 			 *
 			 */
 			~Sandbox() {
@@ -285,7 +285,7 @@ TEST(RequestTest, Refusal){
 	std::vector <uint8_t> damaged(der);
 	// Переворачиваем все разряды последнего байта подписи
 	damaged[damaged.size() - 1] = static_cast <uint8_t> (damaged[damaged.size() - 1] ^ 0xFF);
-	// Разбор порченой записи проходит: подпись не проверяется разбором
+	// Разбираем порченойы записи проходит: подпись не проверяется разбором
 	ASSERT_EQ(request.parse(__nts_view__(damaged)), x509::error_t::NONE);
 	// Проверяем отказ проверки порченой подписи
 	ASSERT_EQ(x509::verify(request, request.key()), x509::error_t::SIGNATURE);

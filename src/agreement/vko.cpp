@@ -104,7 +104,7 @@ bool nts::agreement::vko(const curve::curve_t & curve, const view_t & secret, co
 	 * ключ (заметка в шапке файла)
 	 */
 	if(!curve.point(x, y, point, false)){
-		// Затирание секретного ключа своей стороны
+		// Затираем секретный ключ своей стороны
 		sys::wipe(value.words, sizeof(value.words));
 		// Выводим отказ выработки общего ключа
 		return false;
@@ -152,9 +152,9 @@ bool nts::agreement::vko(const curve::curve_t & curve, const view_t & secret, co
 	}
 	// Если кратная точка обратилась в ноль: точка малого порядка
 	if(curve.infinity(cleared)){
-		// Затирание приведённого секретного ключа
+		// Затираем приведённый секретный ключ
 		sys::wipe(entered.words, sizeof(entered.words));
-		// Затирание секретного ключа
+		// Затираем секретный ключ
 		sys::wipe(value.words, sizeof(value.words));
 		// Выводим отказ выработки общего ключа
 		return false;
@@ -169,7 +169,7 @@ bool nts::agreement::vko(const curve::curve_t & curve, const view_t & secret, co
 		// Записываем единичное добавочное значение
 		order.word(1, addition);
 	/**
-	 * @brief Если добавочное значение сторон передано
+	 * @brief Функция получения добавочного значения сторон при его передаче
 	 *
 	 * @details Слагаемое (!order.reduce(...)) ложно всегда: приведение отказывает лишь при
 	 *          неустановленной арифметике либо непереданном месте, а то и другое отсечено
@@ -179,9 +179,9 @@ bool nts::agreement::vko(const curve::curve_t & curve, const view_t & secret, co
 	 *
 	 */
 	else if(!order.reduce(ukm, addition) || order.zero(addition)){
-		// Затирание промежуточных значений выработки множителя
+		// Затираем промежуточные значения выработки множителя
 		sys::wipe(entered.words, sizeof(entered.words));
-		// Затирание секретного ключа своей стороны
+		// Затираем секретный ключ своей стороны
 		sys::wipe(value.words, sizeof(value.words));
 		// Выводим отказ выработки общего ключа
 		return false;
@@ -190,7 +190,7 @@ bool nts::agreement::vko(const curve::curve_t & curve, const view_t & secret, co
 	order.enter(addition, item);
 	// Умножение полученного произведения на добавочное значение
 	order.multiply(entered, item, entered);
-	// Вывод множителя кратной точки из области Монтгомери
+	// Выводим множитель кратной точки из области Монтгомери
 	order.leave(entered, value);
 	// Признак успешности выработки общего ключа
 	bool ok = !order.zero(value);
@@ -224,20 +224,20 @@ bool nts::agreement::vko(const curve::curve_t & curve, const view_t & secret, co
 			 */
 			ok = digest::streebog(type, view_t(buffer, curve.size() * 2), result, size);
 		}
-		// Затирание записанных координат кратной точки
+		// Затираем записанные координаты кратной точки
 		sys::wipe(buffer, sizeof(buffer));
-		// Затирание второй координаты кратной точки
+		// Затираем второйы координаты кратной точки
 		sys::wipe(second, sizeof(second));
-		// Затирание первой координаты кратной точки
+		// Затираем первойы координаты кратной точки
 		sys::wipe(first, sizeof(first));
-		// Затирание кратной точки выработки общего ключа
+		// Затираем кратнойы точки выработки общего ключа
 		sys::wipe(&common, sizeof(common));
 	}
-	// Затирание множителя кратной точки
+	// Затираем множитель кратной точки
 	sys::wipe(value.words, sizeof(value.words));
-	// Затирание промежуточных значений выработки множителя
+	// Затираем промежуточные значения выработки множителя
 	sys::wipe(item.words, sizeof(item.words));
-	// Затирание промежуточных значений выработки множителя
+	// Затираем промежуточные значения выработки множителя
 	sys::wipe(entered.words, sizeof(entered.words));
 	// Выводим признак успешности выработки общего ключа
 	return ok;

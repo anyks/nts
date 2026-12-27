@@ -159,22 +159,22 @@
  *
  */
 #if defined(_WIN32)
-	// Отправка байт собеседнику через Winsock
+	// Отправляем байты собеседнику через Winsock
 	static inline long sending(const int peer, const void * data, const size_t size) noexcept {
 		// Отправляем байты собеседнику и возвращаем их число
 		return ::send(static_cast <SOCKET> (peer), static_cast <const char *> (data), static_cast <int> (size), 0);
 	}
-	// Приём байт от собеседника через Winsock
+	// Принимаем байты от собеседника через Winsock
 	static inline long receiving(const int peer, void * data, const size_t size) noexcept {
 		// Принимаем байты от собеседника и возвращаем их число
 		return ::recv(static_cast <SOCKET> (peer), static_cast <char *> (data), static_cast <int> (size), 0);
 	}
-	// Отправка дейтаграммы адресату через Winsock
+	// Отправляем дейтаграмму адресату через Winsock
 	static inline long sendingto(const int peer, const void * data, const size_t size, const struct sockaddr * address, const socklen_t length) noexcept {
 		// Отправляем дейтаграмму адресату и возвращаем её размер
 		return ::sendto(static_cast <SOCKET> (peer), static_cast <const char *> (data), static_cast <int> (size), 0, address, static_cast <int> (length));
 	}
-	// Приём дейтаграммы с адресом отправителя через Winsock
+	// Принимаем дейтаграмму с адресом отправителя через Winsock
 	static inline long receivingfrom(const int peer, void * data, const size_t size, struct sockaddr * address, socklen_t * length) noexcept {
 		// Ширина адреса отправителя в терминах Winsock
 		int width = static_cast <int> (*length);
@@ -189,22 +189,22 @@
  * Прочие системы: POSIX-варианты отправки и приёма
  */
 #else
-	// Отправка байт собеседнику
+	// Отправляем байты собеседнику
 	static inline long sending(const int peer, const void * data, const size_t size) noexcept {
 		// Отправляем байты собеседнику и возвращаем их число
 		return static_cast <long> (::send(peer, data, size, 0));
 	}
-	// Приём байт от собеседника
+	// Принимаем байты от собеседника
 	static inline long receiving(const int peer, void * data, const size_t size) noexcept {
 		// Принимаем байты от собеседника и возвращаем их число
 		return static_cast <long> (::recv(peer, data, size, 0));
 	}
-	// Отправка дейтаграммы адресату
+	// Отправляем дейтаграмму адресату
 	static inline long sendingto(const int peer, const void * data, const size_t size, const struct sockaddr * address, const socklen_t length) noexcept {
 		// Отправляем дейтаграмму адресату и возвращаем её размер
 		return static_cast <long> (::sendto(peer, data, size, 0, address, length));
 	}
-	// Приём дейтаграммы с адресом отправителя
+	// Принимаем дейтаграмму с адресом отправителя
 	static inline long receivingfrom(const int peer, void * data, const size_t size, struct sockaddr * address, socklen_t * length) noexcept {
 		// Принимаем дейтаграмму с адресом отправителя и возвращаем её размер
 		return static_cast <long> (::recvfrom(peer, data, size, 0, address, length));

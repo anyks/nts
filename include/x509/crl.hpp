@@ -87,10 +87,10 @@ namespace nts {
 			vector <extension_t> extensions;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Revoked
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Revoked
 			 *
 			 * \~
 			 */
@@ -339,10 +339,10 @@ namespace nts {
 				Revocations() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Revocations
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Revocations
 				 *
 				 * \~
 				 */

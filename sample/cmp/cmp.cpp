@@ -219,7 +219,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
-	// Запись шаблона сертификата
+	// Записываем шаблон сертификата
 	vector <uint8_t> certTemplate;
 	/**
 	 * Собираем шаблона сертификата

@@ -1345,7 +1345,7 @@ static void bounded(const char * oid, const size_t expected) {
 		uint8_t raw[math::NUMBER_SIZE * 2];
 		// Вырабатываем подпись
 		ASSERT_TRUE(ecdsa.make(digest::hash_t::SHA256, view_t(digest, length), raw)) << "Кривая: " << oid;
-		// Запись подписи
+		// Записываем подписю
 		std::vector <uint8_t> der;
 		// Записываем подпись в DER
 		ASSERT_TRUE(sign::encode(view_t(raw, size * 2), der)) << "Кривая: " << oid;
@@ -1435,7 +1435,7 @@ static void exported(const char * name, const char * oid, const std::string & di
 	uint8_t raw[math::NUMBER_SIZE * 2];
 	// Вырабатываем подпись порождённым ключом
 	ASSERT_TRUE(ecdsa.make(digest::hash_t::SHA256, view_t(digest, length), raw)) << "Кривая: " << name;
-	// Запись подписи
+	// Записываем подписю
 	std::vector <uint8_t> der;
 	// Записываем подпись в DER
 	ASSERT_TRUE(sign::encode(view_t(raw, size * 2), der)) << "Кривая: " << name;
@@ -1507,13 +1507,13 @@ TEST(EcdsaTest, Placed) {
 			ASSERT_TRUE(ecdsa.make(digest::hash_t::SHA256, view_t(digest, sizeof(digest)), raw)) << oid;
 			// Запись в набор байтов
 			std::vector <uint8_t> der;
-			// Запись сырых компонент подписи в DER-набор
+			// Записываем сырые компоненты подписи в DER-набор
 			ASSERT_TRUE(sign::encode(view_t(raw, ecdsa.size()), der)) << oid;
 			// Запись в готовое место
 			uint8_t place[256];
 			// Длина записи в готовое место
 			size_t size = sizeof(place);
-			// Запись подписи в заранее выделенный буфер
+			// Записываем подписю в заранее выделенный буфер
 			ASSERT_TRUE(sign::encode(view_t(raw, ecdsa.size()), place, size)) << oid;
 			// Проверяем совпадение записей
 			ASSERT_EQ(std::vector <uint8_t> (place, place + size), der) << oid;

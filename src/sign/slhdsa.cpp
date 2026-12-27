@@ -1462,7 +1462,7 @@ namespace {
 	 *
 	 */
 	static __NTS_INLINE__ void __nts_keygen__(const params_t & setup, const uint8_t * seed, uint8_t * key, uint8_t * secret) noexcept {
-		// Запись ключа подписи: зерно целиком в первые три значения
+		// Записываем ключ подписи: зерно целиком в первые три значения
 		::memcpy(secret, seed, (3 * setup.security));
 		// Корень ключа вычисляется вершиной дерева верхнего слоя
 		::__nts_pk_root__(setup, (secret), (secret + (2 * setup.security)), (secret + (3 * setup.security)));
@@ -1618,7 +1618,7 @@ namespace {
 		const uint64_t tree = (::__nts_bytes_to_int__((messageDigest + mdLen), treeLen) & ((~static_cast <uint64_t> (0)) >> (64 - ((setup.hypertrees * setup.xmssHeight) - setup.xmssHeight))));
 		// Индекс пары ключа из дайджеста
 		const uint32_t leaf = static_cast <uint32_t> (::__nts_bytes_to_int__((messageDigest + mdLen + treeLen), leafLen) & ((static_cast <uint64_t> (1) << setup.xmssHeight) - 1));
-		// Запись подписи: R ‖ FORS ‖ HT
+		// Записываем подпись: R ‖ FORS ‖ HT
 		uint8_t * out = result;
 		// Записываем случайность подписи
 		::memcpy(out, randomness, setup.security);
@@ -1979,7 +1979,7 @@ bool sign::SLH_DSA::secret(const set_t set, const view_t & secret) noexcept {
 			this->_secret = true;
 			// Устанавливаем признак ключа проверки
 			this->_public = true;
-			// Установка ключа прошла успешно
+			// Ключ установлен успешно
 			result = true;
 		}
 	}
@@ -2015,7 +2015,7 @@ bool sign::SLH_DSA::key(const set_t set, const view_t & key) noexcept {
 			this->_set = set;
 			// Устанавливаем признак ключа проверки
 			this->_public = true;
-			// Установка ключа прошла успешно
+			// Ключ установлен успешно
 			result = true;
 		}
 	}
@@ -2108,7 +2108,7 @@ bool sign::SLH_DSA::check(const view_t & message, const view_t & context, const 
 	return result;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса SLH_DSA
  *
  */
 sign::SLH_DSA::SLH_DSA() noexcept :
@@ -2119,7 +2119,7 @@ sign::SLH_DSA::SLH_DSA() noexcept :
 	::memset(this->_pkey, 0, sizeof(this->_pkey));
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса SLH_DSA
  *
  */
 sign::SLH_DSA::~SLH_DSA() noexcept {

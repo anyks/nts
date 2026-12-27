@@ -44,7 +44,7 @@
  * Заголовочные файлы проекта
  */
 #include "pem/pem.hpp"
-#include <alert/alert.hpp>
+#include "../../include/alert/alert.hpp"
 #include "hello/hello.hpp"
 #include "record/record.hpp"
 #include "client/client.hpp"
@@ -134,7 +134,7 @@ namespace {
 			 * Перебираем обе стороны
 			 */
 			for(size_t side = 0; side < 2; side++){
-				// Вывод стороны
+				// Выводим сторону
 				const view_t data = ((side == 0) ? client.output() : server.output());
 				// Если выводить нечего
 				if(data.size == 0)
@@ -676,7 +676,7 @@ static void hostile(const vector <uint16_t> & types, const vector <vector <uint8
 	for(size_t i = 0; i < 16; i++){
 		// Признак переноса
 		bool moved = false;
-		// Вывод клиента уходит серверу как есть
+		// Выводим клиент уходит серверу как есть
 		{
 			// Снимаем вывод клиента
 			const view_t data = client.output();
@@ -692,7 +692,7 @@ static void hostile(const vector <uint16_t> & types, const vector <vector <uint8
 				moved = true;
 			}
 		}
-		// Вывод сервера искажается
+		// Выводим сервер искажается
 		{
 			// Снимаем вывод сервера
 			const view_t data = server.output();

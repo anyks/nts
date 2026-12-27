@@ -651,12 +651,12 @@ bool nts::cipher::Des::decrypt(const uint8_t * source, uint8_t * result) const n
 	return true;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Des
  *
  */
 nts::cipher::Des::Des() noexcept : _ready(false), _keys(0) {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Des
  *
  */
 nts::cipher::Des::~Des() noexcept {

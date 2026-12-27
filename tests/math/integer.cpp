@@ -1064,7 +1064,7 @@ TEST(IntegerTest, VectorPower) {
  * обычное произведение целых чисел и деление, независимо от векторного приведения
  */
 TEST(IntegerTest, VectorSquare) {
-	// Сборка ядра ещё не означает, что процессор разрешает векторные команды
+	// Собираем ядр ещё не означает, что процессор разрешает векторные команды
 	if(!machine::has(machine::feature_t::AVX2))
 		// Пропускаем набор, когда процессор не разрешает векторные команды
 		GTEST_SKIP() << "Машинный путь AVX2 недоступен";
@@ -1309,7 +1309,7 @@ TEST(IntegerTest, Edges) {
 	ASSERT_FALSE(result.random(math::INTEGER_BITS + 1));
 	// Случайное число нулевой длины отвергается
 	ASSERT_FALSE(result.random(0));
-	// Обнуление числа
+	// Обнуляем число
 	value.clear();
 	// Проверяем ноль
 	ASSERT_TRUE(value.zero());

@@ -695,15 +695,15 @@ bool nts::cipher::Galois::reset() noexcept {
 	this->_associated = 0;
 	// Сбрасываем длину шифртекста
 	this->_sealed = 0;
-	// Затирание счётчика выработки гаммы
+	// Затираем счётчик выработки гаммы
 	wipe(this->_counter, sizeof(this->_counter));
-	// Затирание счётчика выработки метки
+	// Затираем счётчик выработки метки
 	wipe(this->_marked, sizeof(this->_marked));
-	// Затирание остатка блока гаммы
+	// Затираем остаток блока гаммы
 	wipe(this->_gamma, sizeof(this->_gamma));
-	// Затирание накопителя суммы произведений
+	// Затираем накопитель суммы произведений
 	wipe(this->_sum, sizeof(this->_sum));
-	// Затирание неполного блока метки
+	// Затираем неполный блок метки
 	wipe(this->_pending, sizeof(this->_pending));
 	// Если режим не готов к работе: счётчики вырабатывать нечем
 	if(!this->_ready)
@@ -787,7 +787,7 @@ bool nts::cipher::Galois::flush() noexcept {
 	const bool ok = this->mark(this->_pending);
 	// Сбрасываем количество накопленных байтов неполного блока метки
 	this->_filled = 0;
-	// Затирание неполного блока метки
+	// Затираем неполный блок метки
 	wipe(this->_pending, sizeof(this->_pending));
 	// Выводим признак успешности поглощения
 	return ok;
@@ -804,18 +804,18 @@ bool nts::cipher::Galois::mark(const uint8_t * data) noexcept {
 	uint8_t item[MODE_BLOCK];
 	// Если множитель выработать не удалось
 	if(!this->_block.encrypt(this->_block.cipher, this->_marked, item)){
-		// Затирание текущего значения множителя
+		// Затираем текущее значение множителя
 		wipe(item, sizeof(item));
 		// Выводим отказ умножения
 		return false;
 	}
 	// Умножение блока на выход шифра
 	::__nts_multiply__(data, item, item, this->_block.size);
-	// Сложение накапливаемой суммы с полученным произведением
+	// Складываем накапливаемую сумму с полученным произведением
 	::__nts_combine__(this->_sum, item, this->_sum, this->_block.size);
-	// Увеличение старшей половины счётчика метки на единицу
+	// Увеличиваем старшую половину счётчика метки на единицу
 	::__nts_increment__(this->_marked, this->_block.size, true);
-	// Затирание текущего значения множителя
+	// Затираем текущее значение множителя
 	wipe(item, sizeof(item));
 	// Выводим успешность умножения
 	return true;
@@ -855,7 +855,7 @@ bool nts::cipher::Galois::absorb(const uint8_t * data, const size_t size) noexce
 			ok = this->mark(this->_pending);
 			// Сбрасываем количество накопленных байтов неполного блока метки
 			this->_filled = 0;
-			// Затирание неполного блока метки
+			// Затираем неполный блок метки
 			wipe(this->_pending, sizeof(this->_pending));
 		}
 	}
@@ -877,7 +877,7 @@ bool nts::cipher::Galois::absorb(const uint8_t * data, const size_t size) noexce
 		for(size_t k = 0; k < 4; k++){
 			// Записываем текущее значение счётчика
 			::memcpy(counters + (k * step), this->_marked, step);
-			// Увеличение старшей половины счётчика на единицу
+			// Увеличиваем старшую половину счётчика на единицу
 			::__nts_increment__(this->_marked, step, true);
 		}
 		// Зашифрование четырёх счётчиков разом
@@ -890,14 +890,14 @@ bool nts::cipher::Galois::absorb(const uint8_t * data, const size_t size) noexce
 			uint8_t * factor = factors + (k * step);
 			// Умножение блока на выход шифра
 			::__nts_multiply__(data + offset + (k * step), factor, factor, step);
-			// Сложение накапливаемой суммы с полученным произведением
+			// Складываем накапливаемую сумму с полученным произведением
 			::__nts_combine__(this->_sum, factor, this->_sum, step);
 		}
 		// Сдвигаем позицию чтения поглощаемых байтов
 		offset += (4 * step);
-		// Затирание четырёх значений счётчика
+		// Затираем четыре значения счётчика
 		wipe(counters, sizeof(counters));
-		// Затирание четырёх множителей
+		// Затираем четыре множители
 		wipe(factors, sizeof(factors));
 	}
 	/**
@@ -980,7 +980,7 @@ bool nts::cipher::Galois::cover(const view_t & source, uint8_t * result) noexcep
 		for(size_t k = 0; k < 4; k++){
 			// Записываем текущее значение счётчика
 			::memcpy(counters + (k * step), this->_counter, step);
-			// Увеличение младшей половины счётчика на единицу
+			// Увеличиваем младшую половину счётчика на единицу
 			::__nts_increment__(this->_counter, step, false);
 		}
 		// Зашифрование четырёх счётчиков разом
@@ -995,9 +995,9 @@ bool nts::cipher::Galois::cover(const view_t & source, uint8_t * result) noexcep
 		output += (4 * step);
 		// Уменьшаем количество не покрытых байтов
 		left -= (4 * step);
-		// Затирание четырёх значений счётчика
+		// Затираем четыре значения счётчика
 		wipe(counters, sizeof(counters));
-		// Затирание четырёх блоков гаммы
+		// Затираем четыре блоки гаммы
 		wipe(gamma, sizeof(gamma));
 	}
 	/**
@@ -1023,7 +1023,7 @@ bool nts::cipher::Galois::cover(const view_t & source, uint8_t * result) noexcep
 				// Запоминаем количество неизрасходованных байтов остатка
 				this->_rest = (step - count);
 			}
-			// Увеличение младшей половины счётчика на единицу
+			// Увеличиваем младшую половину счётчика на единицу
 			::__nts_increment__(this->_counter, step, false);
 			// Сдвигаем позицию чтения
 			cursor += count;
@@ -1033,7 +1033,7 @@ bool nts::cipher::Galois::cover(const view_t & source, uint8_t * result) noexcep
 			left -= count;
 		}
 	}
-	// Затирание текущего блока гаммы шифра
+	// Затираем текущий блок гаммы шифра
 	wipe(item, sizeof(item));
 	// Выводим признак успешности наложения гаммы
 	return ok;
@@ -1068,7 +1068,7 @@ bool nts::cipher::Galois::authenticate(uint8_t * result) noexcept {
 	uint8_t buffer[MODE_BLOCK];
 	// Текущее значение множителя выработки метки целостности
 	uint8_t item[MODE_BLOCK];
-	// Обнуление блока длин связанных данных и шифртекста
+	// Обнуляем блок длин связанных данных и шифртекста
 	wipe(buffer, sizeof(buffer));
 	// Записываем длину связанных данных в старшую половину блока
 	::__nts_length__(this->_associated, buffer, this->_block.size / 2);
@@ -1080,16 +1080,16 @@ bool nts::cipher::Galois::authenticate(uint8_t * result) noexcept {
 	if(ok){
 		// Умножение блока длин на выход шифра
 		::__nts_multiply__(buffer, item, item, this->_block.size);
-		// Сложение накапливаемой суммы с полученным произведением
+		// Складываем накапливаемую сумму с полученным произведением
 		::__nts_combine__(this->_sum, item, this->_sum, this->_block.size);
 		// Переносим накопленную сумму произведений в место метки
 		::memcpy(result, this->_sum, this->_block.size);
 		// Зашифрование накопленной суммы произведений
 		ok = this->_block.encrypt(this->_block.cipher, result, result);
 	}
-	// Затирание блока длин
+	// Затираем блок длин
 	wipe(buffer, sizeof(buffer));
-	// Затирание текущего значения множителя
+	// Затираем текущее значение множителя
 	wipe(item, sizeof(item));
 	// Выводим признак успешности замыкания метки
 	return ok;
@@ -1124,7 +1124,7 @@ size_t nts::cipher::Galois::size() const noexcept {
  *
  */
 bool nts::cipher::Galois::start(const block_t & block, const view_t & nonce, const size_t size) noexcept {
-	// Сброс прежнего состояния режима работы
+	// Сбрасываем прежнее состояние режима работы
 	this->clear();
 	/**
 	 * Умножение в поле задано RFC 9058 лишь для блоков длиной 64 и 128 разрядов
@@ -1161,7 +1161,7 @@ bool nts::cipher::Galois::start(const block_t & block, const view_t & nonce, con
 	this->_ready = true;
 	// Если состояние потока сбросить не удалось: счётчики гаммы и метки вырабатываются шифром
 	if(!this->reset()){
-		// Сброс состояния режима работы
+		// Сбрасываем состояние режима работы
 		this->clear();
 		// Выводим отказ запуска режима работы
 		return false;
@@ -1182,9 +1182,9 @@ void nts::cipher::Galois::clear() noexcept {
 	this->_size = 0;
 	// Сбрасываем базовый алгоритм блочного шифрования
 	this->_block = block_t();
-	// Затирание начального заполнения счётчика
+	// Затираем начальное заполнение счётчика
 	wipe(this->_nonce, sizeof(this->_nonce));
-	// Сброс состояния потока
+	// Сбрасываем состояние потока
 	this->reset();
 }
 /**
@@ -1210,11 +1210,11 @@ bool nts::cipher::Galois::restart(const view_t & nonce) noexcept {
 	if((nonce.data[0] & 0x80) != 0)
 		// Выводим отказ смены заполнения
 		return false;
-	// Заполнение новое: прежнее израсходованным более не считается
+	// Считаем заполнение новым: прежнее израсходованным более не считается
 	this->_spent = false;
 	// Запоминаем новое начальное заполнение счётчика
 	::memcpy(this->_nonce, nonce.data, nonce.size);
-	// Сброс состояния потока от нового заполнения
+	// Сбрасываем состояние потока от нового заполнения
 	return this->reset();
 }
 /**
@@ -1353,7 +1353,7 @@ bool nts::cipher::Galois::decrypt(const view_t & source, uint8_t * result) noexc
 	this->_sealed += static_cast <uint64_t> (source.size);
 	// Если гамму с куска снять не удалось
 	if(!this->cover(source, result)){
-		// Затирание неполного открытого текста
+		// Затираем неполный открытый текст
 		wipe(result, source.size);
 		// Закрываем поток
 		this->_stage = 3;
@@ -1385,14 +1385,14 @@ bool nts::cipher::Galois::finish(uint8_t * tag) noexcept {
 	uint8_t buffer[MODE_BLOCK];
 	// Если метку целостности замкнуть не удалось
 	if(!this->authenticate(buffer)){
-		// Затирание выработанной метки целостности
+		// Затираем выработанную метку целостности
 		wipe(buffer, sizeof(buffer));
 		// Выводим отказ завершения
 		return false;
 	}
 	// Усечение выработанной метки целостности до требуемой длины
 	::memcpy(tag, buffer, this->_size);
-	// Затирание выработанной метки целостности
+	// Затираем выработанную метку целостности
 	wipe(buffer, sizeof(buffer));
 	// Выводим успешность завершения
 	return true;
@@ -1419,14 +1419,14 @@ bool nts::cipher::Galois::verify(const view_t & tag) noexcept {
 	uint8_t buffer[MODE_BLOCK];
 	// Если метку целостности замкнуть не удалось
 	if(!this->authenticate(buffer)){
-		// Затирание выработанной метки целостности
+		// Затираем выработанную метку целостности
 		wipe(buffer, sizeof(buffer));
 		// Выводим отказ сличения
 		return false;
 	}
 	// Признак схождения метки целостности за постоянное время
 	const bool matched = __nts_same__(buffer, tag.data, this->_size);
-	// Затирание выработанной метки целостности
+	// Затираем выработанную метку целостности
 	wipe(buffer, sizeof(buffer));
 	// Выводим признак схождения метки целостности
 	return matched;
@@ -1476,7 +1476,7 @@ bool nts::cipher::Galois::encrypt(const view_t & associated, const view_t & sour
 	if(!::__nts_measurable__(associated.size, source.size, this->_block.size))
 		// Выводим отказ зашифрования
 		return false;
-	// Сброс состояния потока: разовый вызов не зависит от прежнего
+	// Сбрасываем состояние потока: разовый вызов не зависит от прежнего
 	if(!this->reset())
 		// Выводим отказ зашифрования
 		return false;
@@ -1525,7 +1525,7 @@ bool nts::cipher::Galois::decrypt(const view_t & associated, const view_t & sour
 	if(!::__nts_measurable__(associated.size, source.size, this->_block.size))
 		// Выводим отказ расшифрования
 		return false;
-	// Сброс состояния потока: разовый вызов не зависит от прежнего
+	// Сбрасываем состояние потока: разовый вызов не зависит от прежнего
 	if(!this->reset())
 		// Выводим отказ расшифрования
 		return false;
@@ -1556,7 +1556,7 @@ bool nts::cipher::Galois::decrypt(const view_t & associated, const view_t & sour
 	 * расшифрованное сообщение с непроверенной меткой выдавать наружу нельзя
 	 */
 	if(!this->cover(source, result)){
-		// Затирание неполного открытого текста
+		// Затираем неполный открытый текст
 		wipe(result, source.size);
 		// Выводим отказ расшифрования
 		return false;
@@ -1565,22 +1565,22 @@ bool nts::cipher::Galois::decrypt(const view_t & associated, const view_t & sour
 	return true;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Galois
  *
  */
 nts::cipher::Galois::Galois() noexcept :
  _ready(false), _spent(false), _size(0), _stage(0),
  _direction(0), _rest(0), _filled(0), _associated(0), _sealed(0) {
-	// Затирание начального заполнения счётчика
+	// Затираем начальное заполнение счётчика
 	wipe(this->_nonce, sizeof(this->_nonce));
-	// Сброс состояния потока
+	// Сбрасываем состояние потока
 	this->reset();
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Galois
  *
  */
 nts::cipher::Galois::~Galois() noexcept {
-	// Сброс состояния режима работы
+	// Сбрасываем состояние режима работы
 	this->clear();
 }

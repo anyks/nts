@@ -152,62 +152,62 @@ void nts::digest::Hasher::reset(const hash_t algorithm) noexcept {
 	switch(static_cast <uint8_t> (algorithm)){
 		// Если выбран MD5
 		case static_cast <uint8_t> (hash_t::MD5):
-			// Выполняем сброс состояния хеширования MD5
+			// Сбрасываем состояние хеширования MD5
 			this->_md5.reset();
 		break;
 		// Если выбран SHA-1
 		case static_cast <uint8_t> (hash_t::SHA1):
-			// Выполняем сброс состояния хеширования SHA1
+			// Сбрасываем состояние хеширования SHA1
 			this->_sha1.reset();
 		break;
 		// Если выбран SHA-224
 		case static_cast <uint8_t> (hash_t::SHA224):
-			// Выполняем сброс состояния хеширования SHA224
+			// Сбрасываем состояние хеширования SHA224
 			this->_sha2.reset(sha_t::SHA224);
 		break;
 		// Если выбран SHA-256
 		case static_cast <uint8_t> (hash_t::SHA256):
-			// Выполняем сброс состояния хеширования SHA25y
+			// Сбрасываем состояние хеширования SHA25y
 			this->_sha2.reset(sha_t::SHA256);
 		break;
 		// Если выбран SHA-384
 		case static_cast <uint8_t> (hash_t::SHA384):
-			// Выполняем сброс состояния хеширования SHA384
+			// Сбрасываем состояние хеширования SHA384
 			this->_sha2.reset(sha_t::SHA384);
 		break;
 		// Если выбран SHA-512
 		case static_cast <uint8_t> (hash_t::SHA512):
-			// Выполняем сброс состояния хеширования SHA512
+			// Сбрасываем состояние хеширования SHA512
 			this->_sha2.reset(sha_t::SHA512);
 		break;
 		// Если выбран «Стрибог» длиной 256 разрядов
 		case static_cast <uint8_t> (hash_t::STREEBOG256):
-			// Выполняем сброс состояния хеширования «Стрибог» длиной 256 разрядов
+			// Сбрасываем состояние хеширования «Стрибог» длиной 256 разрядов
 			this->_streebog.reset(type_t::SHORT);
 		break;
 		// Если выбран «Стрибог» длиной 512 разрядов
 		case static_cast <uint8_t> (hash_t::STREEBOG512):
-			// Выполняем сброс состояния хеширования «Стрибог» длиной 512 разрядов
+			// Сбрасываем состояние хеширования «Стрибог» длиной 512 разрядов
 			this->_streebog.reset(type_t::LONG);
 		break;
 		// BLAKE2 заводится без ключа на полную длину 256
 		case static_cast <uint8_t> (hash_t::BLAKE2S256):
-			// Выполняем сброс состояния хеширования BLAKE2 на полную длину 256
+			// Сбрасываем состояние хеширования BLAKE2 на полную длину 256
 			this->_blake2.start(blake_t::BLAKE2S, BLAKE2S_LENGTH, view_t());
 		break;
 		// BLAKE2 заводится без ключа на полную длину 512
 		case static_cast <uint8_t> (hash_t::BLAKE2B512):
-			// Выполняем сброс состояния хеширования BLAKE2 на полную длину 512
+			// Сбрасываем состояние хеширования BLAKE2 на полную длину 512
 			this->_blake2.start(blake_t::BLAKE2B, BLAKE2B_LENGTH, view_t());
 		break;
 		// Если выбран SM3
 		case static_cast <uint8_t> (hash_t::SM3):
-			// Выполняем сброс состояния хеширования SM3
+			// Сбрасываем состояние хеширования SM3
 			this->_sm3.reset();
 		break;
 		// Если выбран RIPEMD-160
 		case static_cast <uint8_t> (hash_t::RIPEMD160):
-			// Выполняем сброс состояния хеширования RIPEMD-160
+			// Сбрасываем состояние хеширования RIPEMD-160
 			this->_ripemd.reset();
 		break;
 		// Если алгоритм не установлен
@@ -234,12 +234,12 @@ void nts::digest::Hasher::update(const view_t & data) noexcept {
 	switch(static_cast <uint8_t> (this->_type)){
 		// Если выбран MD5
 		case static_cast <uint8_t> (hash_t::MD5):
-			// Выполняем обновление данных ключа MD5
+			// Обновляем данные ключа MD5
 			this->_md5.update(data);
 		break;
 		// Если выбран SHA-1
 		case static_cast <uint8_t> (hash_t::SHA1):
-			// Выполняем обновление данных ключа SHA1
+			// Обновляем данные ключа SHA1
 			this->_sha1.update(data);
 		break;
 		// Если выбран любой из SHA-2
@@ -247,29 +247,29 @@ void nts::digest::Hasher::update(const view_t & data) noexcept {
 		case static_cast <uint8_t> (hash_t::SHA256):
 		case static_cast <uint8_t> (hash_t::SHA384):
 		case static_cast <uint8_t> (hash_t::SHA512):
-			// Выполняем обновление данных ключа SHA2
+			// Обновляем данные ключа SHA2
 			this->_sha2.update(data);
 		break;
 		// Если выбран «Стрибог»
 		case static_cast <uint8_t> (hash_t::STREEBOG256):
 		case static_cast <uint8_t> (hash_t::STREEBOG512):
-			// Выполняем обновление данных ключа «Стрибог»
+			// Обновляем данные ключа «Стрибог»
 			this->_streebog.update(data);
 		break;
 		// BLAKE2
 		case static_cast <uint8_t> (hash_t::BLAKE2S256):
 		case static_cast <uint8_t> (hash_t::BLAKE2B512):
-			// Выполняем обновление данных ключа BLAKE2
+			// Обновляем данные ключа BLAKE2
 			this->_blake2.update(data);
 		break;
 		// Если выбран SM3
 		case static_cast <uint8_t> (hash_t::SM3):
-			// Выполняем обновление данных ключа SM3
+			// Обновляем данные ключа SM3
 			this->_sm3.update(data);
 		break;
 		// Если выбран RIPEMD-160
 		case static_cast <uint8_t> (hash_t::RIPEMD160):
-			// Выполняем обновление данных ключа RIPEMD-160
+			// Обновляем данные ключа RIPEMD-160
 			this->_ripemd.update(data);
 		break;
 		// Если алгоритм не установлен
@@ -348,13 +348,13 @@ bool nts::digest::Hasher::finish(uint8_t * result, const size_t size) noexcept {
 	}
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Hasher
  *
  * @param algorithm алгоритм хеширования
  *
  */
 nts::digest::Hasher::Hasher(const hash_t algorithm) noexcept : _type(hash_t::NONE), _spoiled(false) {
-	// Сброс состояния под выбранный алгоритм
+	// Сбрасываем состояние под выбранный алгоритм
 	this->reset(algorithm);
 }
 /**

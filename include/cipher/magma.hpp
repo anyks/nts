@@ -231,20 +231,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Magma
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Magma
 				 *
 				 * \~
 				 */
 				Magma() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Magma
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Magma
 				 *
 				 * \~
 				 */

@@ -426,7 +426,7 @@ void nts::noise::Cipher::clear() noexcept {
 	this->_nonce = 0;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Cipher
  *
  */
 nts::noise::Cipher::Cipher() noexcept : _aead(aead_t::NONE), _has(false), _nonce(0) {
@@ -434,7 +434,7 @@ nts::noise::Cipher::Cipher() noexcept : _aead(aead_t::NONE), _has(false), _nonce
 	::memset(this->_key, 0, KEY);
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Cipher
  *
  */
 nts::noise::Cipher::~Cipher() noexcept {

@@ -115,7 +115,7 @@ bool nts::cipher::Chachapoly::pad(const uint64_t size) noexcept {
 	const size_t rest = static_cast <size_t> (size % POLY1305_TAG);
 	// Если поданные байты кратны блоку
 	if(rest == 0)
-		// Дополнение не нужно
+		// Дополнять нечего: длина уже кратна блоку
 		return true;
 	// Нули дополнения
 	static const uint8_t zeros[POLY1305_TAG] = {0};
@@ -179,14 +179,14 @@ bool nts::cipher::Chachapoly::reset() noexcept {
 	uint8_t block[CHACHA_BLOCK];
 	// Если блок выработать не удалось
 	if(!this->_cipher.block(block)){
-		// Затирание блока
+		// Затираем блок
 		wipe(block, sizeof(block));
 		// Выводим отказ сброса
 		return false;
 	}
 	// Признак запуска имитовставки одноразовым ключом
 	const bool started = this->_mac.start(view_t(block, POLY1305_KEY));
-	// Затирание блока
+	// Затираем блок
 	wipe(block, sizeof(block));
 	// Выводим итог запуска имитовставки
 	return started;
@@ -262,7 +262,7 @@ size_t nts::cipher::Chachapoly::size() const noexcept {
  *
  */
 bool nts::cipher::Chachapoly::start(const view_t & key, const view_t & nonce) noexcept {
-	// Сброс прежнего состояния
+	// Сбрасываем прежнее состояние
 	this->clear();
 	// Если ключ либо заполнение не той длины либо не переданы
 	if((key.data == nullptr) || (key.size != CHACHA_KEY) || (nonce.data == nullptr) || ((nonce.size != CHACHA_NONCE) && (nonce.size != CHACHA_XNONCE)))
@@ -289,7 +289,7 @@ bool nts::cipher::Chachapoly::start(const view_t & key, const view_t & nonce) no
 	this->_ready = true;
 	// Если поток сбросить не удалось
 	if(!this->reset()){
-		// Сброс режима
+		// Сбрасываем режим
 		this->clear();
 		// Выводим отказ запуска
 		return false;
@@ -313,11 +313,11 @@ bool nts::cipher::Chachapoly::restart(const view_t & nonce) noexcept {
 	if((nonce.data == nullptr) || (nonce.size != CHACHA_NONCE))
 		// Выводим отказ смены заполнения
 		return false;
-	// Заполнение новое: прежнее израсходованным более не считается
+	// Считаем заполнение новым: прежнее израсходованным более не считается
 	this->_spent = false;
 	// Переносим заполнение
 	::memcpy(this->_nonce, nonce.data, sizeof(this->_nonce));
-	// Сброс состояния потока от нового заполнения: шифр и одноразовый ключ имитовставки заводятся заново
+	// Сбрасываем состояние потока от нового заполнения: шифр и одноразовый ключ имитовставки заводятся заново
 	return this->reset();
 }
 /**
@@ -333,12 +333,12 @@ void nts::cipher::Chachapoly::clear() noexcept {
 	this->_spent = false;
 	// Если ключ был установлен
 	if(ready){
-		// Затирание ключа
+		// Затираем ключ
 		wipe(this->_key, sizeof(this->_key));
-		// Затирание заполнения
+		// Затираем заполнение
 		wipe(this->_nonce, sizeof(this->_nonce));
 	}
-	// Сброс состояния потока: без ключа он лишь затирает шифр и имитовставку
+	// Сбрасываем состояние потока: без ключа он лишь затирает шифр и имитовставку
 	this->reset();
 }
 /**
@@ -440,7 +440,7 @@ bool nts::cipher::Chachapoly::decrypt(const view_t & source, uint8_t * result) n
 	this->_sealed += static_cast <uint64_t> (source.size);
 	// Если гамму снять не удалось
 	if(!this->_cipher.decrypt(source, result)){
-		// Затирание неполного открытого текста
+		// Затираем неполный открытый текст
 		wipe(result, source.size);
 		// Закрываем поток
 		this->_stage = 3;
@@ -493,14 +493,14 @@ bool nts::cipher::Chachapoly::verify(const view_t & tag) noexcept {
 	uint8_t buffer[CHACHAPOLY_TAG];
 	// Если метку вычислить не удалось
 	if(!this->authenticate(buffer)){
-		// Затирание метки
+		// Затираем метку
 		wipe(buffer, sizeof(buffer));
 		// Выводим отказ сличения
 		return false;
 	}
 	// Признак схождения метки за постоянное время
 	const bool matched = __nts_same__(buffer, tag.data, CHACHAPOLY_TAG);
-	// Затирание вычисленной метки
+	// Затираем вычисленную метку
 	wipe(buffer, sizeof(buffer));
 	// Выводим признак схождения метки
 	return matched;
@@ -594,7 +594,7 @@ bool nts::cipher::Chachapoly::decrypt(const view_t & associated, const view_t & 
 		return false;
 	// Если гамму снять не удалось
 	if(!this->_cipher.decrypt(source, result)){
-		// Затирание неполного открытого текста
+		// Затираем неполный открытый текст
 		wipe(result, source.size);
 		// Выводим отказ расшифрования
 		return false;
@@ -603,20 +603,20 @@ bool nts::cipher::Chachapoly::decrypt(const view_t & associated, const view_t & 
 	return true;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Chachapoly
  *
  */
 nts::cipher::Chachapoly::Chachapoly() noexcept : _ready(false), _spent(false), _stage(0), _direction(0), _associated(0), _sealed(0) {
-	// Затирание ключа
+	// Затираем ключ
 	wipe(this->_key, sizeof(this->_key));
-	// Затирание заполнения
+	// Затираем заполнение
 	wipe(this->_nonce, sizeof(this->_nonce));
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Chachapoly
  *
  */
 nts::cipher::Chachapoly::~Chachapoly() noexcept {
-	// Сброс режима
+	// Сбрасываем режим
 	this->clear();
 }

@@ -29,7 +29,7 @@
  * Подключаем заголовочные файлы проекта
  */
 #include <main.hpp>
-#include <embed/embed.hpp>
+#include "../../include/embed/embed.hpp"
 #include "digest/hash.hpp"
 #include "digest/hkdf.hpp"
 #include "digest/argon2.hpp"
@@ -99,15 +99,15 @@ TEST(EmbedTest, KeyMatchesRawHkdf){
 	const std::vector <uint8_t> context = {0xC0, 0xC1};
 	// Версия ключа
 	const uint64_t version = 0x0102030405060708ULL;
-	// Вывод модуля
+	// Выводим модуль
 	uint8_t mine[40];
-	// Вывод ключа модулем
+	// Выводим ключ модулем
 	ASSERT_TRUE(embed::key(digest::hash_t::SHA256, view_t(material.data(), material.size()), view_t(salt.data(), salt.size()), view_t(context.data(), context.size()), version, mine, sizeof(mine)));
 	/**
 	 * Независимый вывод: извлечение над материалом с солью, затем расширение по собранной info
 	 */
 	uint8_t prk[32];
-	// Извлечение псевдослучайного ключа HKDF-Extract над материалом с солью
+	// Извлекаем псевдослучайный ключ HKDF-Extract над материалом с солью
 	ASSERT_TRUE(digest::extract(digest::hash_t::SHA256, view_t(salt.data(), salt.size()), view_t(material.data(), material.size()), prk, sizeof(prk)));
 	// Собираем info так же, как модуль
 	const std::vector <uint8_t> info = woven(LABEL_KEY, version, context);
@@ -132,7 +132,7 @@ TEST(EmbedTest, KeyVersionDiverges){
 	const std::vector <uint8_t> context = {0x77};
 	// Приёмники для двух версий
 	uint8_t va[32], vb[32];
-	// Вывод ключа первой версии
+	// Выводим ключ первой версии
 	ASSERT_TRUE(embed::key(digest::hash_t::SHA256, view_t(material.data(), material.size()), view_t(salt.data(), salt.size()), view_t(context.data(), context.size()), 1, va, sizeof(va)));
 	ASSERT_TRUE(embed::key(digest::hash_t::SHA256, view_t(material.data(), material.size()), view_t(salt.data(), salt.size()), view_t(context.data(), context.size()), 2, vb, sizeof(vb)));
 	// Ключи разных версий обязаны различаться
@@ -154,7 +154,7 @@ TEST(EmbedTest, KeyContextDiverges){
 	const std::vector <uint8_t> cb = {0xAA, 0xBC};
 	// Приёмники ключей двух сторон
 	uint8_t ka[32], kb[32];
-	// Вывод ключа с первой связкой
+	// Выводим ключ с первой связкой
 	ASSERT_TRUE(embed::key(digest::hash_t::SHA256, view_t(material.data(), material.size()), view_t(salt.data(), salt.size()), view_t(ca.data(), ca.size()), 1, ka, sizeof(ka)));
 	ASSERT_TRUE(embed::key(digest::hash_t::SHA256, view_t(material.data(), material.size()), view_t(salt.data(), salt.size()), view_t(cb.data(), cb.size()), 1, kb, sizeof(kb)));
 	// Ключи при разной привязке обязаны различаться
@@ -177,9 +177,9 @@ TEST(EmbedTest, KeyNotMaterial){
 	}
 	// Приёмник равной длины
 	uint8_t derived[32];
-	// Вывод ключа без соли и связки
+	// Выводим ключ без соли и связки
 	ASSERT_TRUE(embed::key(digest::hash_t::SHA256, view_t(material.data(), material.size()), view_t(), view_t(), 1, derived, sizeof(derived)));
-	// Вывод обязан отличаться от материала
+	// Выводим обязаны отличаться от материала
 	ASSERT_NE(::memcmp(derived, material.data(), sizeof(derived)), 0);
 }
 

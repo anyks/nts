@@ -278,10 +278,10 @@ namespace nts {
 				Request() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Request
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Request
 				 *
 				 * \~
 				 */

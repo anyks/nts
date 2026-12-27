@@ -199,10 +199,10 @@ namespace nts {
 			extension::group_t group;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Share
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Share
 			 *
 			 * \~
 			 */
@@ -229,10 +229,10 @@ namespace nts {
 			vector <uint8_t> identity;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Identity
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Identity
 			 *
 			 * \~
 			 */
@@ -310,10 +310,10 @@ namespace nts {
 			vector <extension::compression_t> algorithms;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Extension
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Extension
 			 *
 			 * \~
 			 */
@@ -376,10 +376,10 @@ namespace nts {
 			uint8_t random[FINGERPRINT_RANDOM];
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Profile
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Profile
 			 *
 			 * \~
 			 */
@@ -428,10 +428,10 @@ namespace nts {
 			uint16_t negotiated;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Imprint
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Imprint
 			 *
 			 * \~
 			 */
@@ -454,10 +454,10 @@ namespace nts {
 			uint32_t value;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Setting
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Setting
 			 *
 			 * \~
 			 */
@@ -484,10 +484,10 @@ namespace nts {
 			uint32_t dependency;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Priority
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Priority
 			 *
 			 * \~
 			 */
@@ -521,10 +521,10 @@ namespace nts {
 			vector <priority_t> priorities;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Stream
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Stream
 			 *
 			 * \~
 			 */
@@ -836,10 +836,10 @@ namespace nts {
 					profile_t profile;
 					/**
 					 * \~russian
-					 * @brief Конструктор
+					 * @brief Конструктор класса Entry
 					 *
 					 * \~english
-					 * @brief Constructor
+					 * @brief Constructor of the class Entry
 					 *
 					 * \~
 					 */
@@ -998,10 +998,10 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Store
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Store
 				 *
 				 * \~
 				 */

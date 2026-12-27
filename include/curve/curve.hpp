@@ -641,20 +641,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Curve
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Curve
 				 *
 				 * \~
 				 */
 				Curve() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Curve
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Curve
 				 *
 				 * \~
 				 */

@@ -45,7 +45,7 @@
  */
 #include "sys/global.hpp"
 #include "sys/vault.hpp"
-#include <alert/alert.hpp>
+#include "../alert/alert.hpp"
 #include "protect/protect.hpp"
 #include "extension/extension.hpp"
 
@@ -117,7 +117,7 @@ namespace nts {
 			SETTINGS    = 0x02, /*!< \~russian Настроек для заведения связи не хватает \~english There are not enough settings for the establishment of the connection \~ */
 			// Памяти под накопитель не хватило
 			MEMORY      = 0x03, /*!< \~russian Памяти под накопитель не хватило \~english There was not enough memory for the accumulator \~ */
-			// Запись протокола сложена не по правилам
+			// Записываем протокол сложена не по правилам
 			RECORD      = 0x04, /*!< \~russian Запись протокола сложена не по правилам \~english A record of the protocol is composed not by the rules \~ */
 			// Защиту записи наложить либо снять не удалось
 			PROTECTION  = 0x05, /*!< \~russian Защиту записи наложить либо снять не удалось \~english It was not possible to impose or to remove the protection of a record \~ */
@@ -139,7 +139,7 @@ namespace nts {
 			CERTIFICATE = 0x0D, /*!< \~russian Цепочка сертификатов собеседника непригодна \~english The chain of the certificates of the interlocutor is unsuitable \~ */
 			// Подпись владения ключом не сошлась
 			SIGNATURE   = 0x0E, /*!< \~russian Подпись владения ключом не сошлась \~english The signature of the possession of the key has not matched \~ */
-			// Завершение рукопожатия собеседника не сошлось
+			// Завершаем рукопожатие собеседника не сошлось
 			COMPLETION  = 0x0F, /*!< \~russian Завершение рукопожатия собеседника не сошлось \~english The completion of the handshake of the interlocutor has not matched \~ */
 			// Собеседник оборвал связь извещением
 			ALERT       = 0x10, /*!< \~russian Собеседник оборвал связь извещением \~english The interlocutor has torn the connection by an alert \~ */
@@ -157,7 +157,7 @@ namespace nts {
 			LEVEL       = 0x16, /*!< \~russian Сообщение подано не на своём уровне защиты либо не тем способом переноса \~english A message is given not at its protection level or not by its transport \~ */
 			// Параметры переноса QUIC отсутствуют там, где обязательны, либо пришли туда, где запрещены
 			PARAMETERS  = 0x17, /*!< \~russian Параметры переноса QUIC отсутствуют там, где обязательны, либо пришли туда, где запрещены \~english The QUIC transport parameters are absent where mandatory or came where forbidden \~ */
-			// Запись билета возобновления сложена не по правилам
+			// Записываем билет возобновления сложена не по правилам
 			TICKET      = 0x18, /*!< \~russian Запись билета возобновления сложена не по правилам \~english A record of a ticket of the resumption is composed not by the rules \~ */
 			// Цепочка сертификатов сжата алгоритмом, связью не объявлявшимся
 			COMPRESSION = 0x19, /*!< \~russian Цепочка сертификатов сжата алгоритмом, связью не объявлявшимся \~english The chain of the certificates is compressed by an algorithm not announced by the connection \~ */
@@ -530,17 +530,17 @@ namespace nts {
 			decompress_t decompress;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Codec
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Codec
 			 *
 			 * \~
 			 */
 			Codec() noexcept;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Codec
 			 *
 			 * @param algorithm  опознаватель алгоритма по реестру RFC 8879
 			 * @param compress   вызов сжатия цепочки сертификатов
@@ -548,7 +548,7 @@ namespace nts {
 			 * @param context    указатель контекста потребителя
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Codec
 			 *
 			 * @param algorithm  the identifier of the algorithm by the registry of RFC 8879
 			 * @param compress   the call of the compression of the chain of the certificates
@@ -656,23 +656,23 @@ namespace nts {
 			bool disclose;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Psk
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Psk
 			 *
 			 * \~
 			 */
 			Psk() noexcept;
 			/**
 			 * \~russian
-			 * @brief Деструктор
+			 * @brief Деструктор класса Psk
 			 *
 			 * @note Ключ затирается изменчивым циклом прежде освобождения; копии настроек
 			 *       (у связи своя) затирают каждая свой ключ, и копирование оставлено обычным
 			 *
 			 * \~english
-			 * @brief Destructor
+			 * @brief Destructor of the class Psk
 			 *
 			 * @note The key is wiped by the volatile loop before the release; the copies of the settings (the
 			 *       connection has its own) wipe each its own key, and the copying is left ordinary
@@ -794,23 +794,23 @@ namespace nts {
 			void * context;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Select
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Select
 			 *
 			 * \~
 			 */
 			Select() noexcept;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Select
 			 *
 			 * @param respond вызов выбора подлинности по имени узла
 			 * @param context указатель контекста потребителя
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Select
 			 *
 			 * @param respond the call of the selection of the authenticity by the name of the host
 			 * @param context the pointer of the context of the consumer
@@ -912,10 +912,10 @@ namespace nts {
 			vector <uint8_t> parameters;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Ticket
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Ticket
 			 *
 			 * \~
 			 */
@@ -1095,23 +1095,23 @@ namespace nts {
 			void * context;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Keylog
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Keylog
 			 *
 			 * \~
 			 */
 			Keylog() noexcept;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Keylog
 			 *
 			 * @param log     вызов журнала
 			 * @param context указатель контекста потребителя
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Keylog
 			 *
 			 * @param log     the log call
 			 * @param context the pointer of the context of the consumer

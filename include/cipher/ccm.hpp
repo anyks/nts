@@ -274,20 +274,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Ccm
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Ccm
 				 *
 				 * \~
 				 */
 				Ccm() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Ccm
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Ccm
 				 *
 				 * \~
 				 */

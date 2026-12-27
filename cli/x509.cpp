@@ -565,7 +565,7 @@ namespace {
 	 *
 	 */
 	static __NTS_INLINE__ bool __nts_write_record__(const char * path, const char * label, const vector <uint8_t> & der) noexcept {
-		// Запись PEM
+		// Записываем PEM
 		pem::block_t block;
 		// Тело записи
 		block.data = der;
@@ -606,7 +606,7 @@ namespace {
 		if(keys::decode(text, secret, key) != keys::error_t::NONE)
 			// Выводим отказ подготовки
 			return false;
-		// Запись секретного ключа в кодировке DER
+		// Записываем секретный ключ в кодировке DER
 		vector <uint8_t> der;
 		// Если секретный ключ в DER записать не удалось
 		if(keys::encodePrivateKeyInfo(key, der) != keys::error_t::NONE)
@@ -989,7 +989,7 @@ int32_t nts::cli::req(const int32_t argc, const char * const argv[]) noexcept {
 		// Сообщаем об отказе команды
 		return EXIT_FAILURE;
 	}
-	// Запись SubjectPublicKeyInfo ключа
+	// Записываем SubjectPublicKeyInfo ключа
 	vector <uint8_t> spki;
 	// Сведения об открытом ключе запроса
 	x509::key_t publicKey;
@@ -1011,7 +1011,7 @@ int32_t nts::cli::req(const int32_t argc, const char * const argv[]) noexcept {
 		// Сообщаем об отказе команды
 		return EXIT_FAILURE;
 	}
-	// Запись запроса в кодировке DER
+	// Записываем запрос в кодировке DER
 	vector <uint8_t> der;
 	// Если запрос записать не удалось
 	if(x509::encode(subject, publicKey, extensions, signer, hash, der) != x509::error_t::NONE){

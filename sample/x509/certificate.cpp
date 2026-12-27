@@ -145,7 +145,7 @@ int main(int argc, char * argv[]) noexcept {
 	(void) argc;
 	// Не используем параметры приложения
 	(void) argv;
-	// Запись сертификата набора в кодировке DER
+	// Записываем сертификат набора в кодировке DER
 	const vector <uint8_t> der = ::certified("ca-rsa.crt");
 	// Если запись сертификата не прочитана
 	if(der.empty()){
@@ -173,13 +173,13 @@ int main(int argc, char * argv[]) noexcept {
 	cout << "Version             : v" << (static_cast <uint32_t> (certificate.release()) + 1) << endl;
 	// Выводим порядковый номер сертификата
 	::__nts_print__("Serial number   ", certificate.number().data, certificate.number().size);
-	// Запись имени издателя строкой по RFC 4514
+	// Записываем имень издателя строкой по RFC 4514
 	string issuer;
 	// Собираем запись имени издателя
 	if(x509::text(certificate.issuers(), issuer) == x509::error_t::NONE)
 		// Выводим имя издателя сертификата
 		cout << "Issuer              : " << issuer << endl;
-	// Запись имени владельца строкой по RFC 4514
+	// Записываем имень владельца строкой по RFC 4514
 	string subject;
 	// Собираем запись имени владельца
 	if(x509::text(certificate.subjects(), subject) == x509::error_t::NONE)

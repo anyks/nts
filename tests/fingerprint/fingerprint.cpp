@@ -35,7 +35,7 @@
 #include "record/record.hpp"
 #include "client/client.hpp"
 #include "server/server.hpp"
-#include <handshake/handshake.hpp>
+#include "../../include/handshake/handshake.hpp"
 #include "extension/extension.hpp"
 #include "fingerprint/fingerprint.hpp"
 
@@ -235,7 +235,7 @@ namespace {
 		greeting.extensions.push_back(hello::extension_t(0x000A, view_t(groups.data(), groups.size())));
 		// Второе расширение GREASE с телом в один байт
 		greeting.extensions.push_back(hello::extension_t(0x3A3A, view_t(STUB, 1)));
-		// Заполнение последним
+		// Заполняем последнимы
 		greeting.extensions.push_back(hello::extension_t(0x0015, view_t(padding.data(), padding.size())));
 		// Выводим итог составления
 		return (hello::build(greeting, body) == hello::error_t::NONE);
@@ -559,7 +559,7 @@ TEST(FingerprintTest, Ja4){
 	vector <uint8_t> body;
 	// Составляем приветствие
 	ASSERT_TRUE(__nts_foxhello__(body));
-	// Запись рукопожатия
+	// Записываем рукопожатие
 	const vector <uint8_t> record = wrapped(body, false, 0x0301);
 	// Профиль приветствия
 	fingerprint::profile_t profile;
@@ -671,7 +671,7 @@ TEST(FingerprintTest, Ja3){
 	ASSERT_TRUE(__nts_oldhello__(body));
 	// Профиль приветствия из голого сообщения с заголовком
 	fingerprint::profile_t profile;
-	// Запись рукопожатия
+	// Записываем рукопожатие
 	const vector <uint8_t> record = wrapped(body, false, 0x0301);
 	// Голое сообщение: запись без заголовка
 	const vector <uint8_t> message(record.begin() + 5, record.end());
@@ -706,7 +706,7 @@ TEST(FingerprintTest, Datagram){
 	vector <uint8_t> body;
 	// Составляем приветствие
 	ASSERT_TRUE(__nts_oldhello__(body));
-	// Запись поверх дейтаграмм с меткой возврата: тело потокового устройства получает метку
+	// Записываем поверхи дейтаграмм с меткой возврата: тело потокового устройства получает метку
 	hello::client_t greeting;
 	// Разбираем тело потокового устройства
 	ASSERT_EQ(hello::parse(view_t(body.data(), body.size()), greeting), hello::error_t::NONE);
@@ -718,7 +718,7 @@ TEST(FingerprintTest, Datagram){
 	vector <uint8_t> datagram;
 	// Составляем тело
 	ASSERT_EQ(hello::build(greeting, datagram, true), hello::error_t::NONE);
-	// Запись поверх дейтаграмм
+	// Записываем поверхи дейтаграмм
 	const vector <uint8_t> record = wrapped(datagram, true, 0xFEFF);
 	// Профиль приветствия
 	fingerprint::profile_t profile;
@@ -764,9 +764,9 @@ TEST(FingerprintTest, Datagram){
 	vector <uint8_t> trailing(record);
 	// Лишний нулевой байт за записью
 	trailing.push_back(0);
-	// Разбор записи с хвостом отвергается кодом TRAILING
+	// Разбираем записю с хвостом отвергается кодом TRAILING
 	EXPECT_EQ(fingerprint::parse(view_t(trailing.data(), trailing.size()), profile), fingerprint::error_t::TRAILING);
-	// Запись поверх дейтаграмм под потоковым устройством отвергается
+	// Записываем поверхи дейтаграмм под потоковым устройством отвергается
 	EXPECT_EQ(fingerprint::parse(view_t(record.data(), record.size()), profile, false), fingerprint::error_t::RECORD);
 }
 
@@ -778,7 +778,7 @@ TEST(FingerprintTest, Refusals){
 	vector <uint8_t> body;
 	// Составляем приветствие
 	ASSERT_TRUE(__nts_foxhello__(body));
-	// Запись рукопожатия
+	// Записываем рукопожатие
 	const vector <uint8_t> record = wrapped(body, false, 0x0303);
 	// Профиль приветствия
 	fingerprint::profile_t profile;
@@ -796,11 +796,11 @@ TEST(FingerprintTest, Refusals){
 	longer.push_back(0x00);
 	// Запись с хвостом отвергается: запись обязана нести приветствие целиком, лишние байты за ней негодны (круг 4)
 	EXPECT_EQ(fingerprint::parse(view_t(longer.data(), longer.size()), profile), fingerprint::error_t::TRAILING);
-	// Запись чужого вида
+	// Записываем чужый вид
 	vector <uint8_t> broken = record;
 	// Портим вид записи
 	broken[0] = 0x17;
-	// Запись чужого вида отвергается
+	// Записываем чужый вид отвергается
 	EXPECT_EQ(fingerprint::parse(view_t(broken.data(), broken.size()), profile), fingerprint::error_t::RECORD);
 	// Возвращаем вид записи
 	broken[0] = 0x16;
@@ -864,7 +864,7 @@ TEST(FingerprintTest, Extensions){
 	ASSERT_TRUE(__nts_foxhello__(body));
 	// Разбираем тело
 	hello::client_t greeting;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(hello::parse(view_t(body.data(), body.size()), greeting), hello::error_t::NONE);
 	// Профиль приветствия
 	fingerprint::profile_t profile;
@@ -925,9 +925,9 @@ TEST(FingerprintTest, Extensions){
 	vector <uint8_t> withSrtp;
 	// Составляем тело
 	ASSERT_EQ(hello::build(greeting, withSrtp), hello::error_t::NONE);
-	// Запись с расширением SRTP
+	// Записываем с расширением SRTP
 	const vector <uint8_t> srtpRecord = wrapped(withSrtp, false, 0x0303);
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(fingerprint::parse(view_t(srtpRecord.data(), srtpRecord.size()), profile), fingerprint::error_t::NONE);
 	// Порченое тело профилей SRTP: короче длины перечня
 	EXPECT_EQ(attempt(0x000E, view_t(SHORT, sizeof(SHORT))), fingerprint::error_t::EXTENSION);
@@ -959,7 +959,7 @@ TEST(FingerprintTest, Extensions){
 	ASSERT_EQ(hello::build(greeting, withSecret), hello::error_t::NONE);
 	// Запись с расширением заранее разделённых ключей
 	const vector <uint8_t> secretRecord = wrapped(withSecret, false, 0x0303);
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(fingerprint::parse(view_t(secretRecord.data(), secretRecord.size()), profile), fingerprint::error_t::NONE);
 	// Порченое тело заранее разделённых ключей: перечень опознавателей оборван
 	EXPECT_EQ(attempt(0x0029, view_t(SHORT, sizeof(SHORT))), fingerprint::error_t::EXTENSION);
@@ -1158,7 +1158,7 @@ TEST(FingerprintTest, Starved){
 	vector <uint8_t> body;
 	// Составляем приветствие
 	ASSERT_TRUE(__nts_foxhello__(body));
-	// Запись рукопожатия
+	// Записываем рукопожатие
 	const vector <uint8_t> record = wrapped(body, false, 0x0303);
 	// Поток HTTP/2
 	const vector <uint8_t> data = chromestream();
@@ -1235,7 +1235,7 @@ TEST(ProfileTest, Loopback){
 	vector <uint8_t> body;
 	// Составляем приветствие
 	ASSERT_TRUE(__nts_foxhello__(body));
-	// Запись рукопожатия
+	// Записываем рукопожатие
 	const vector <uint8_t> record = wrapped(body, false, 0x0301);
 	// Профиль снимка
 	fingerprint::profile_t source;
@@ -1300,7 +1300,7 @@ TEST(ProfileTest, Loopback){
 	EXPECT_TRUE(fingerprint::grease(made.extensions[12].versions[0]));
 	// После GREASE идёт TLS 1.3 (0x0304)
 	EXPECT_EQ(made.extensions[12].versions[1], 0x0304);
-	// Заполнение на своём месте: приветствие ровно 512 байтов с обвязкой
+	// Заполняем н своём месте: приветствие ровно 512 байтов с обвязкой
 	EXPECT_EQ(made.extensions[17].type, 0x0015);
 	EXPECT_EQ(made.length + 4, static_cast <uint32_t> (512));
 	// Проводим рукопожатие
@@ -1333,7 +1333,7 @@ TEST(ProfileTest, Retry){
 	vector <uint8_t> body;
 	// Составляем приветствие
 	ASSERT_TRUE(__nts_foxhello__(body));
-	// Запись рукопожатия
+	// Записываем рукопожатие
 	const vector <uint8_t> record = wrapped(body, false, 0x0301);
 	// Профиль снимка
 	fingerprint::profile_t source;
@@ -1394,7 +1394,7 @@ TEST(ProfileTest, Refusals){
 	vector <uint8_t> body;
 	// Составляем приветствие
 	ASSERT_TRUE(__nts_foxhello__(body));
-	// Запись рукопожатия
+	// Записываем рукопожатие
 	const vector <uint8_t> record = wrapped(body, false, 0x0301);
 	// Профиль снимка
 	fingerprint::profile_t source;
@@ -1459,7 +1459,7 @@ TEST(ProfileTest, Refusals){
 	vector <uint8_t> plain;
 	// Составляем приветствие примера JA3
 	ASSERT_TRUE(__nts_oldhello__(plain));
-	// Запись рукопожатия
+	// Записываем рукопожатие
 	const vector <uint8_t> older = wrapped(plain, false, 0x0301);
 	// Профиль примера JA3
 	fingerprint::profile_t bare;
@@ -1487,7 +1487,7 @@ TEST(ProfileTest, Unknown){
 	vector <uint8_t> body;
 	// Составляем приветствие
 	ASSERT_TRUE(__nts_foxhello__(body));
-	// Запись рукопожатия
+	// Записываем рукопожатие
 	const vector <uint8_t> record = wrapped(body, false, 0x0301);
 	// Профиль снимка
 	fingerprint::profile_t source;
@@ -1568,7 +1568,7 @@ TEST(ProfileTest, Openssl){
 	vector <uint8_t> body;
 	// Составляем приветствие
 	ASSERT_TRUE(__nts_foxhello__(body));
-	// Запись рукопожатия
+	// Записываем рукопожатие
 	const vector <uint8_t> record = wrapped(body, false, 0x0301);
 	// Профиль снимка
 	fingerprint::profile_t source;
@@ -1670,7 +1670,7 @@ TEST(ProfileTest, Starved){
 	vector <uint8_t> body;
 	// Составляем приветствие
 	ASSERT_TRUE(__nts_foxhello__(body));
-	// Запись рукопожатия
+	// Записываем рукопожатие
 	const vector <uint8_t> record = wrapped(body, false, 0x0301);
 	// Профиль снимка
 	fingerprint::profile_t source;
@@ -1750,7 +1750,7 @@ TEST(ProfileTest, Alien){
 	vector <uint8_t> body;
 	// Составляем приветствие
 	ASSERT_TRUE(__nts_foxhello__(body));
-	// Запись рукопожатия
+	// Записываем рукопожатие
 	const vector <uint8_t> record = wrapped(body, false, 0x0301);
 	// Профиль снимка
 	fingerprint::profile_t source;

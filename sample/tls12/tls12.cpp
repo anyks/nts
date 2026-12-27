@@ -45,7 +45,7 @@
 #include "pem/pem.hpp"
 #include "hello/hello.hpp"
 #include "record/record.hpp"
-#include <handshake/handshake.hpp>
+#include "../../include/handshake/handshake.hpp"
 #include "extension/extension.hpp"
 #include "client/client.hpp"
 #include "server/server.hpp"
@@ -428,7 +428,7 @@ int main(int argc, char * argv[]) noexcept {
 		server::context_t server;
 		// Подлинность сервера
 		server.credential(credential);
-		// Запись приветствия чужого клиента
+		// Записываем приветствие чужого клиента
 		vector <uint8_t> wire;
 		// Если приветствие составить либо сервер завести не удалось
 		if(!__nts_greeting__(master == 1, wire) || (server.start() != context::error_t::NONE)){
@@ -467,7 +467,7 @@ int main(int argc, char * argv[]) noexcept {
 	cout << endl << "== Session ticket RFC 5077 ==" << endl;
 	// Секрет ключа билетов: общий у двух серверов
 	const vector <uint8_t> vault(reinterpret_cast <const uint8_t *> ("ticket vault secret shared by the servers"), reinterpret_cast <const uint8_t *> ("ticket vault secret shared by the servers") + 41);
-	// Запись билета октетами: так он уходит в другой процесс
+	// Записываем билет октетами: так он уходит в другой процесс
 	vector <uint8_t> octets;
 	{
 		// Связь стороны клиента

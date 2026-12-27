@@ -40,7 +40,7 @@
 #include "client/client.hpp"
 #include "server/server.hpp"
 #include "pem/pem.hpp"
-#include <alert/alert.hpp>
+#include "../../include/alert/alert.hpp"
 
 /**
  * Используем стандартное пространство имён

@@ -234,7 +234,7 @@ int main(int argc, char * argv[]) noexcept {
 	cout << "Decryption          : byte by byte, matched; without a tag the stream won't notice corruption - integrity is on the consumer here" << endl;
 	// Выводим заголовок прогона ChaCha20-Poly1305
 	cout << endl << "== ChaCha20-Poly1305: one-shot and streaming ==" << endl;
-	// Заполнение шифра: неповторимое для всякого сообщения на одном ключе
+	// Заполняем шифр: неповторимое для всякого сообщения на одном ключе
 	uint8_t nonce[cipher::CHACHA_NONCE];
 	// Если заполнение выработать не удалось
 	if(!entropy::bytes(nonce, sizeof(nonce))){

@@ -206,7 +206,7 @@ TEST(Sm2Test, Refusals){
 	ASSERT_FALSE(sign.check(view_t(reinterpret_cast <const uint8_t *> (MESSAGE), ::strlen(MESSAGE)), view_t(signature.data(), signature.size())));
 	// Нулевой ключ подписи: 32 нулевых байта
 	const uint8_t zero[32] = {0};
-	// Установка нулевого ключа подписи обязана отказать
+	// Устанавливаем нулевый ключ подписи обязана отказать
 	ASSERT_FALSE(sign.secret(view_t(zero, sizeof(zero)), view_t(reinterpret_cast <const uint8_t *> (ID), ::strlen(ID))));
 	// Проверяем отказ установки ключа подписи с пустым опознавателем
 	ASSERT_FALSE(sign.secret(view_t(secret.data(), secret.size()), view_t()));

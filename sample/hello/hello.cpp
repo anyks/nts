@@ -38,7 +38,7 @@
 #include "hello/hello.hpp"
 #include "entropy/entropy.hpp"
 #include "extension/extension.hpp"
-#include <handshake/handshake.hpp>
+#include "../../include/handshake/handshake.hpp"
 
 /**
  * Используем стандартное пространство имён

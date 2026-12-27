@@ -306,7 +306,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
-	// Запись имени издателя выданного сертификата строкой по RFC 4514
+	// Записываем имень издателя выданного сертификата строкой по RFC 4514
 	string name;
 	// Собираем запись имени издателя
 	if(x509::text(certificate.issuers(), name) == x509::error_t::NONE)

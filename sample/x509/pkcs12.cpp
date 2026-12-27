@@ -136,7 +136,7 @@ int main(int argc, char * argv[]) noexcept {
 	(void) argc;
 	// Не используем параметры приложения
 	(void) argv;
-	// Запись PKCS #12 набора в кодировке DER
+	// Записываем PKCS #12 набора в кодировке DER
 	const vector <uint8_t> der = ::corpus("test.p12");
 	// Если запись не прочитана
 	if(der.empty()){
@@ -178,7 +178,7 @@ int main(int argc, char * argv[]) noexcept {
 		x509::certificate_t certificate;
 		// Разбираем первого сертификата цепочки
 		if(certificate.parse(view_t(chain.front().data(), chain.front().size())) == x509::error_t::NONE){
-			// Запись имени владельца сертификата строкой по RFC 4514
+			// Записываем имень владельца сертификата строкой по RFC 4514
 			string subject;
 			// Собираем запись имени владельца
 			if(x509::text(certificate.subjects(), subject) == x509::error_t::NONE)

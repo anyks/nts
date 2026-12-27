@@ -95,7 +95,7 @@ bool nts::cipher::Stream::pass(const view_t & source, vector <uint8_t> & result)
 	}
 	// Если пропуск не удался
 	if(!passed){
-		// Затирание недописанного итога
+		// Затираем недописанный итог
 		sys::wipe(output, source.size);
 		// Возвращаем накопителю прежнюю длину
 		result.resize(offset);
@@ -149,7 +149,7 @@ bool nts::cipher::Stream::ready() const noexcept {
  *
  */
 bool nts::cipher::Stream::start(const direction_t direction, const block_t & block, const regime_t mode, const size_t tag) noexcept {
-	// Сброс прежнего потока
+	// Сбрасываем прежний поток
 	this->clear();
 	// Если направление не установлено
 	if((direction != direction_t::ENCRYPT) && (direction != direction_t::DECRYPT))
@@ -181,14 +181,14 @@ bool nts::cipher::Stream::start(const direction_t direction, const block_t & blo
 	if(direction == direction_t::ENCRYPT){
 		// Если вектор из энтропии выработать не удалось
 		if(!entropy::bytes(this->_vector, this->_head)){
-			// Сброс потока
+			// Сбрасываем поток
 			this->clear();
 			// Выводим отказ заведения
 			return false;
 		}
 		// Если режим на выработанном векторе не запустился
 		if(!this->launch()){
-			// Сброс потока
+			// Сбрасываем поток
 			this->clear();
 			// Выводим отказ заведения
 			return false;
@@ -205,7 +205,7 @@ bool nts::cipher::Stream::start(const direction_t direction, const block_t & blo
 		 * Выполняем перехват ошибок
 		 */
 		} catch(const bad_alloc &) {
-			// Сброс потока
+			// Сбрасываем поток
 			this->clear();
 			// Выводим отказ заведения
 			return false;
@@ -235,19 +235,19 @@ void nts::cipher::Stream::clear() noexcept {
 	this->_mode = regime_t::NONE;
 	// Сбрасываем направление потока
 	this->_direction = direction_t::NONE;
-	// Затирание вектора
+	// Затираем вектор
 	sys::wipe(this->_vector, sizeof(this->_vector));
 	// Если удерживаемый хвост непуст
 	if(!this->_tail.empty())
-		// Затирание удерживаемого хвоста
+		// Затираем удерживаемый хвост
 		sys::wipe(this->_tail.data(), this->_tail.size());
 	// Сбрасываем удерживаемый хвост, память остаётся за ним
 	this->_tail.clear();
 	// Сбрасываем базовый шифр
 	this->_block = block_t();
-	// Сброс режима гаммирования с обратной связью
+	// Сбрасываем режим гаммирования с обратной связью
 	this->_feedback.clear();
-	// Сброс режима GCM
+	// Сбрасываем режим GCM
 	this->_gcm.clear();
 }
 /**
@@ -377,7 +377,7 @@ bool nts::cipher::Stream::update(const view_t & source, vector <uint8_t> & resul
 	if(held < this->_tail.size())
 		// Сдвигаем остаток хвоста к началу
 		::memmove(this->_tail.data(), this->_tail.data() + held, this->_tail.size() - held);
-	// Затирание выданной части хвоста
+	// Затираем выданную часть хвоста
 	sys::wipe(this->_tail.data() + (this->_tail.size() - held), held);
 	// Укорачиваем хвост на выданное
 	this->_tail.resize(this->_tail.size() - held);
@@ -435,7 +435,7 @@ bool nts::cipher::Stream::finish(vector <uint8_t> & result) noexcept {
 		}
 		// Если метки у режима нет
 		if(this->_tag == 0)
-			// Завершение сводится к закрытию потока
+			// Завершаем сводитсь к закрытию потока
 			finished = true;
 		// Иначе метка дописывается в хвост
 		else {
@@ -459,40 +459,40 @@ bool nts::cipher::Stream::finish(vector <uint8_t> & result) noexcept {
 					finished = false;
 				}
 			}
-			// Затирание метки
+			// Затираем метку
 			sys::wipe(tag, sizeof(tag));
 		}
 	// Иначе поток на расшифрование
 	} else {
 		// Если вектор собран и метки у режима нет
 		if((this->_gathered == this->_head) && (this->_tag == 0))
-			// Завершение сводится к закрытию потока
+			// Завершаем сводитсь к закрытию потока
 			finished = true;
 		// Если вектор собран и удержана вся метка
 		else if((this->_gathered == this->_head) && (this->_tail.size() == this->_tag))
 			// Сличаем удержанную метку
 			finished = this->_gcm.verify(view_t(this->_tail.data(), this->_tail.size()));
 	}
-	// Сброс потока: завершение закрывает его
+	// Сбрасываем поток: завершение закрывает его
 	this->clear();
 	// Выводим признак успешности завершения
 	return finished;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Stream
  *
  */
 nts::cipher::Stream::Stream() noexcept :
  _ready(false), _headed(false), _direction(direction_t::NONE),
  _mode(regime_t::NONE), _tag(0), _head(0), _gathered(0) {
-	// Затирание вектора
+	// Затираем вектор
 	sys::wipe(this->_vector, sizeof(this->_vector));
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Stream
  *
  */
 nts::cipher::Stream::~Stream() noexcept {
-	// Сброс потока
+	// Сбрасываем поток
 	this->clear();
 }

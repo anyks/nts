@@ -188,7 +188,7 @@ namespace {
 			}
 		public:
 			/**
-			 * @brief Конструктор
+			 * @brief Конструктор класса Sandbox
 			 *
 			 */
 			Sandbox() {
@@ -200,7 +200,7 @@ namespace {
 					this->_path = pattern;
 			}
 			/**
-			 * @brief Деструктор
+			 * @brief Деструктор класса Sandbox
 			 *
 			 */
 			~Sandbox() {

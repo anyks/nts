@@ -424,12 +424,12 @@ bool nts::noise::generate(const dh_t dhKind, uint8_t * secret, uint8_t * result)
 }
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Suite
  *
  */
 nts::noise::Suite::Suite() noexcept : dh(dh_t::NONE), aead(aead_t::NONE), hash(digest::hash_t::NONE), kem(kem_t::NONE) {}
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Suite
  *
  * @param dhKind функция обмена ключами
  * @param aead   функция шифрования с подлинностью

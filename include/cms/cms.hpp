@@ -176,10 +176,10 @@ namespace nts {
 			string algorithm;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Signer
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Signer
 			 *
 			 * \~
 			 */
@@ -242,10 +242,10 @@ namespace nts {
 			string algorithm;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Recipient
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Recipient
 			 *
 			 * \~
 			 */
@@ -396,20 +396,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Signed
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Signed
 				 *
 				 * \~
 				 */
 				explicit Signed() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Signed
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Signed
 				 *
 				 * \~
 				 */
@@ -573,20 +573,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Enveloped
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Enveloped
 				 *
 				 * \~
 				 */
 				explicit Enveloped() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Enveloped
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Enveloped
 				 *
 				 * \~
 				 */
@@ -708,20 +708,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Digested
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Digested
 				 *
 				 * \~
 				 */
 				explicit Digested() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Digested
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Digested
 				 *
 				 * \~
 				 */
@@ -837,20 +837,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Encrypted
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Encrypted
 				 *
 				 * \~
 				 */
 				explicit Encrypted() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Encrypted
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Encrypted
 				 *
 				 * \~
 				 */
@@ -966,20 +966,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Authenticated
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Authenticated
 				 *
 				 * \~
 				 */
 				explicit Authenticated() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Authenticated
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Authenticated
 				 *
 				 * \~
 				 */

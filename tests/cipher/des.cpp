@@ -217,7 +217,7 @@ TEST(DesTest, Refusals){
 	// Пустые блоки отвергаются
 	EXPECT_FALSE(cipher.encrypt(nullptr, result));
 	EXPECT_FALSE(cipher.encrypt(block, nullptr));
-	// Затирание сбрасывает готовность
+	// Затираем сбрасываеты готовность
 	cipher.clear();
 	// После затирания готовность сброшена
 	EXPECT_FALSE(cipher.ready());

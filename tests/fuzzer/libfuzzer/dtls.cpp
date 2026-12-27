@@ -31,9 +31,9 @@
 /**
  * Подключаем заголовочные файлы проекта
  */
-#include <alert/alert.hpp>
+#include "../../../include/alert/alert.hpp"
 #include "hello/hello.hpp"
-#include <message/message.hpp>
+#include "../../../include/message/message.hpp"
 #include "datagram/datagram.hpp"
 
 /**
@@ -55,7 +55,7 @@ namespace {
 	void __nts_parse_fragment__(const datagram::fragment_t & fragment, const view_t & payload) noexcept {
 		// Если кусок не несёт целое сообщение с нулевого смещения
 		if((fragment.offset != 0) || (fragment.length != fragment.size))
-			// Сборка разрозненных кусков относится к состоянию связи, а не к этому разбору
+			// Собираем разрозненные кусоква относится к состоянию связи, а не к этому разбору
 			return;
 		/**
 		 * Разбираем целого тела его собственным разборщиком

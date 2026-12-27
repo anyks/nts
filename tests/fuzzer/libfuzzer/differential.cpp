@@ -90,7 +90,7 @@ namespace {
 	static constexpr uint16_t CLIENT_UPDATE = 0x0020;
 	// Смена ключей сервером издания TLS 1.3
 	static constexpr uint16_t SERVER_UPDATE = 0x0040;
-	// Закрытие связи после прикладного обмена
+	// Закрываем связю после прикладного обмена
 	static constexpr uint16_t CLOSE         = 0x0080;
 	/**
 	 * Управляющие разряды сценария старшего байта
@@ -841,12 +841,12 @@ namespace {
 			bool closed;
 		public:
 			/**
-			 * @brief Конструктор
+			 * @brief Конструктор класса Secure
 			 *
 			 */
 			Secure() noexcept : ssl(nullptr), reading(nullptr), writing(nullptr), failed(false), closed(false) {}
 			/**
-			 * @brief Деструктор
+			 * @brief Деструктор класса Secure
 			 *
 			 */
 			~Secure() noexcept {
@@ -865,12 +865,12 @@ namespace {
 			SSL_SESSION * value;
 		public:
 			/**
-			 * @brief Конструктор
+			 * @brief Конструктор класса Session
 			 *
 			 */
 			Session() noexcept : value(nullptr) {}
 			/**
-			 * @brief Деструктор
+			 * @brief Деструктор класса Session
 			 *
 			 */
 			~Session() noexcept {

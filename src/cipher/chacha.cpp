@@ -516,11 +516,11 @@ namespace {
 		static __NTS_INLINE__ void __nts_quarter_word__(uint32_t & a, uint32_t & b, uint32_t & c, uint32_t & d) noexcept {
 			// Первая половина четвертьраунда: вращения на шестнадцать и двенадцать
 			a += b; d ^= a; d = __nts_rotate__(d, 16);
-			// Завершение первой половины четвертьраунда
+			// Завершаем первую половину четвертьраунда
 			c += d; b ^= c; b = __nts_rotate__(b, 12);
 			// Вторая половина четвертьраунда: вращения на восемь и семь
 			a += b; d ^= a; d = __nts_rotate__(d, 8);
-			// Завершение второй половины четвертьраунда
+			// Завершаем вторую половину четвертьраунда
 			c += d; b ^= c; b = __nts_rotate__(b, 7);
 		}
 		/**
@@ -1161,7 +1161,7 @@ void nts::cipher::Chacha::generate(uint8_t * result) const noexcept {
 	for(size_t i = 0; i < 16; i++)
 		// Записываем очередное слово блока гаммы
 		::__nts_store__(work[i] + this->_state[i], result + (i * 4));
-	// Затирание рабочего состояния
+	// Затираем рабочее состояние
 	wipe(work, sizeof(work));
 }
 /**
@@ -1257,7 +1257,7 @@ void nts::cipher::Chacha::pack([[maybe_unused]] const uint8_t * & cursor, [[mayb
 			}
 			// Если ядро вызывалось
 			if(used)
-				// Затирание кадра: в столе лежат слова ключа
+				// Затираем кадр: в столе лежат слова ключа
 				wipe(frame, sizeof(frame));
 		}
 	/**
@@ -1414,7 +1414,7 @@ uint32_t nts::cipher::Chacha::counter() const noexcept {
  *
  */
 bool nts::cipher::Chacha::start(const view_t & key, const view_t & nonce, const uint32_t counter) noexcept {
-	// Сброс прежнего состояния
+	// Сбрасываем прежнее состояние
 	this->clear();
 	// Если ключ либо заполнение не той длины либо не переданы
 	if((key.data == nullptr) || (key.size != CHACHA_KEY) || (nonce.data == nullptr) || ((nonce.size != CHACHA_NONCE) && (nonce.size != CHACHA_XNONCE)))
@@ -1428,7 +1428,7 @@ bool nts::cipher::Chacha::start(const view_t & key, const view_t & nonce, const 
 		if(!hchacha(key, view_t(nonce.data, HCHACHA_NONCE), subkey))
 			// Выводим отказ запуска
 			return false;
-		// Заполнение ChaCha20: четыре нулевых байта и последние восемь байтов
+		// Заполняем блок ChaCha20: четыре нулевых байта и последние восемь байтов
 		uint8_t shorter[CHACHA_NONCE];
 		// Обнуляем первые четыре байта заполнения ChaCha20
 		::memset(shorter, 0, 4);
@@ -1436,7 +1436,7 @@ bool nts::cipher::Chacha::start(const view_t & key, const view_t & nonce, const 
 		::memcpy(shorter + 4, nonce.data + HCHACHA_NONCE, 8);
 		// Запускаем ChaCha20 на подключе
 		const bool started = this->start(view_t(subkey, sizeof(subkey)), view_t(shorter, sizeof(shorter)), counter);
-		// Затирание подключа
+		// Затираем подключ
 		wipe(subkey, sizeof(subkey));
 		// Выводим итог запуска
 		return started;
@@ -1481,9 +1481,9 @@ void nts::cipher::Chacha::clear() noexcept {
 	this->_rest = 0;
 	// Если шифр был запущен
 	if(ready){
-		// Затирание состояния
+		// Затираем состояние
 		wipe(this->_state, sizeof(this->_state));
-		// Затирание остатка блока гаммы
+		// Затираем остаток блока гаммы
 		wipe(this->_gamma, sizeof(this->_gamma));
 	}
 }
@@ -1501,7 +1501,7 @@ bool nts::cipher::Chacha::block(uint8_t * result) noexcept {
 		return false;
 	// Отбрасываем неизрасходованный остаток прежнего блока
 	this->_rest = 0;
-	// Затирание остатка блока гаммы
+	// Затираем остаток блока гаммы
 	wipe(this->_gamma, sizeof(this->_gamma));
 	// Выработка блока гаммы
 	this->generate(result);
@@ -1659,26 +1659,26 @@ bool nts::cipher::Chacha::hchacha(const view_t & key, const view_t & nonce, uint
 		// Вторая половина
 		::__nts_store__(work[12 + i], result + 16 + (i * 4));
 	}
-	// Затирание рабочих слов потока
+	// Затираем рабочие слова потока
 	wipe(work, sizeof(work));
 	// Сообщаем об успешном выводе подключа
 	return true;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Chacha
  *
  */
 nts::cipher::Chacha::Chacha() noexcept : _ready(false), _exhausted(false), _rest(0) {
-	// Затирание состояния
+	// Затираем состояние
 	wipe(this->_state, sizeof(this->_state));
-	// Затирание остатка блока гаммы
+	// Затираем остаток блока гаммы
 	wipe(this->_gamma, sizeof(this->_gamma));
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Chacha
  *
  */
 nts::cipher::Chacha::~Chacha() noexcept {
-	// Сброс шифра
+	// Сбрасываем шифр
 	this->clear();
 }

@@ -46,10 +46,10 @@
 #include "hello/hello.hpp"
 #include "record/record.hpp"
 #include "protect/protect.hpp"
-#include <session/session.hpp>
+#include "../../include/session/session.hpp"
 #include "schedule/schedule.hpp"
 #include "datagram/datagram.hpp"
-#include <handshake/handshake.hpp>
+#include "../../include/handshake/handshake.hpp"
 #include "extension/extension.hpp"
 #include "digest/hash.hpp"
 #include "digest/hmac.hpp"
@@ -165,7 +165,7 @@ namespace {
 		// Наибольшая длина перенесённой дейтаграммы
 		size_t largest;
 		/**
-		 * @brief Конструктор
+		 * @brief Конструктор класса Bond
 		 *
 		 */
 		Bond() noexcept : period(0), seed(0), initial(0), reverse(false), duplicate(false), dropped(0), moved(0), largest(0) {
@@ -824,15 +824,15 @@ TEST(DtlsTest, Window){
 	ASSERT_EQ(window.expected(), static_cast <uint64_t> (101));
 	// Повтор отбрасывается
 	ASSERT_TRUE(window.stale(100));
-	// Запись позади окна годна
+	// Записываем позадю окна годна
 	ASSERT_FALSE(window.stale(99));
 	// Отмечаем запись позади
 	window.mark(99);
 	// Повтор отбрасывается
 	ASSERT_TRUE(window.stale(99));
-	// Запись на краю окна годна
+	// Записываем н краю окна годна
 	ASSERT_FALSE(window.stale(100 - datagram::DATAGRAM_WINDOW + 1));
-	// Запись за окном отбрасывается
+	// Записываем з окном отбрасывается
 	ASSERT_TRUE(window.stale(100 - datagram::DATAGRAM_WINDOW));
 	// Сдвиг окна далеко вперёд
 	window.mark(1000);
@@ -840,7 +840,7 @@ TEST(DtlsTest, Window){
 	ASSERT_TRUE(window.stale(101));
 	// Новая запись впереди годна
 	ASSERT_FALSE(window.stale(1001));
-	// Сброс окна
+	// Сбрасываем окн
 	window.clear();
 	// Всё годно вновь
 	ASSERT_FALSE(window.stale(100));
@@ -1441,7 +1441,7 @@ TEST(DtlsTest, Replay){
 		crafted[1] ^= mask[0];
 		// Подаём запись серверу
 		ASSERT_EQ(server.push(view_t(crafted.data(), crafted.size())), context::error_t::NONE);
-		// Запись снята по восстановленному номеру
+		// Записываем снят по восстановленному номеру
 		ASSERT_EQ(server.read(received), context::error_t::NONE);
 		// Снятые данные совпадают с зашифрованными
 		ASSERT_EQ(received, data);
@@ -1486,7 +1486,7 @@ TEST(DtlsTest, KeyUpdate){
 		__nts_converse__(client, server, bond);
 		// Проверяем установленность связи
 		ASSERT_TRUE(client.established() && server.established()) << s;
-		// Запись прежней поры, откладываемая до смены ключей
+		// Записываем прежня поры, откладываемая до смены ключей
 		ASSERT_EQ(client.write(view_t(reinterpret_cast <const uint8_t *> ("late"), 4)), context::error_t::NONE);
 		// Дейтаграмма прежней поры
 		const vector <uint8_t> late(client.output().data, client.output().data + client.output().size);
@@ -1642,7 +1642,7 @@ TEST(DtlsTest, Discard){
 	ASSERT_EQ(server.push(view_t(numbered.data(), numbered.size())), context::error_t::NONE);
 	// Отброшено открытой записью
 	ASSERT_EQ(server.discarded(datagram::reason_t::PLAIN), static_cast <uint64_t> (2));
-	// Запись неведомой поры: младшие разряды поры 1 - первая пора не заводится вовсе
+	// Записываем неведомойы поры: младшие разряды поры 1 - первая пора не заводится вовсе
 	vector <uint8_t> epoch = decode("2D0001002A");
 	// Дополняем содержимое
 	epoch.resize(epoch.size() + 0x2A, 0x11);
@@ -1650,7 +1650,7 @@ TEST(DtlsTest, Discard){
 	ASSERT_EQ(server.push(view_t(epoch.data(), epoch.size())), context::error_t::NONE);
 	// Отброшена порой
 	ASSERT_EQ(server.discarded(datagram::reason_t::EPOCH), static_cast <uint64_t> (2));
-	// Запись третьей поры до второй тоже неведома: откладывается лишь следующая
+	// Записываем третьи поры до второй тоже неведома: откладывается лишь следующая
 	epoch[0] = 0x2F;
 	// Подаём запись третьей поры
 	ASSERT_EQ(server.push(view_t(epoch.data(), epoch.size())), context::error_t::NONE);
@@ -1828,7 +1828,7 @@ TEST(DtlsTest, Discard){
 	ASSERT_EQ(string(got.begin(), got.end()), "early");
 	// Ничего не отброшено
 	ASSERT_EQ(patient.discarded(), static_cast <uint64_t> (0));
-	// Запись той же поры, но повторно поданная, отброшена окном
+	// Записываем тойы же поры, но повторно поданная, отброшена окном
 	ASSERT_EQ(patient.push(view_t(eager.data(), eager.size())), context::error_t::NONE);
 	// Отброшена повтором
 	ASSERT_EQ(patient.discarded(datagram::reason_t::REPLAY), static_cast <uint64_t> (1));
@@ -1966,7 +1966,7 @@ TEST(DtlsTest, Refusals){
 		stream.groups(vector <extension::group_t> {extension::group_t::X25519});
 		// Заводим клиента по записям
 		ASSERT_EQ(stream.start(), context::error_t::NONE);
-		// Запись TLS с приветствием
+		// Записываем TLS с приветствием
 		const view_t record = stream.output();
 		// Приветствие без заголовка записи и обвязки TLS
 		vector <uint8_t> body(record.data + record::RECORD_HEADER + handshake::HANDSHAKE_HEADER, record.data + record.size);
@@ -2423,7 +2423,7 @@ TEST(DtlsTest, Deferral){
 	ASSERT_TRUE(client.established());
 	// Ничего не отброшено
 	ASSERT_EQ(client.discarded(), static_cast <uint64_t> (0));
-	// Завершение клиента серверу
+	// Завершаем клиент серверу
 	ASSERT_TRUE(__nts_carry__(client, server, bond, 0));
 	// Связь установлена
 	ASSERT_TRUE(server.established());
@@ -2469,7 +2469,7 @@ TEST(DtlsTest, Deferral){
 	ASSERT_EQ(datagram::parse(view_t(content.data(), content.size()), numbers), datagram::error_t::NONE);
 	// Подтверждена одна запись
 	ASSERT_EQ(numbers.size(), static_cast <size_t> (1));
-	// Запись нулевой поры: приветствие сервера
+	// Записываем нулевойы поры: приветствие сервера
 	ASSERT_EQ(numbers[0].epoch, static_cast <uint64_t> (0));
 	// Второй номер нулевой поры сервера: просьба о повторе шла первым
 	ASSERT_EQ(numbers[0].sequence, static_cast <uint64_t> (1));
@@ -2530,7 +2530,7 @@ TEST(DtlsTest, Unacked){
 		ASSERT_FALSE(secret.empty());
 		// Кусок сообщения далеко впереди ожидаемого второй порой
 		const vector <uint8_t> ahead = sealed(SUITES[s], secret, 2, 0, handshake::type_t::CERTIFICATE, decode("00"), 10);
-		// Запись сложена
+		// Записываем сложен
 		ASSERT_FALSE(ahead.empty());
 		// Подаём кусок серверу
 		ASSERT_EQ(server.push(view_t(ahead.data(), ahead.size())), context::error_t::NONE);
@@ -2542,7 +2542,7 @@ TEST(DtlsTest, Unacked){
 		ASSERT_EQ(server.state(), context::state_t::HANDSHAKE);
 		// Раздел 5.6 RFC 9147: конца упреждающих данных не бывает, сообщение ожидаемым номером
 		const vector <uint8_t> early = sealed(SUITES[s], secret, 2, 1, handshake::type_t::EARLY, vector <uint8_t> (), 2);
-		// Запись сложена
+		// Записываем сложен
 		ASSERT_FALSE(early.empty());
 		// Подаём сообщение серверу: связь обрывается порядком сообщений
 		ASSERT_EQ(server.push(view_t(early.data(), early.size())), context::error_t::ORDER);
@@ -2741,7 +2741,7 @@ TEST(DtlsTest, Ordered){
 	ASSERT_EQ(client.push(view_t(reversed.data(), reversed.size())), context::error_t::NONE);
 	// Оба билета приняты
 	ASSERT_EQ(client.tickets().size(), static_cast <size_t> (2));
-	// Подтверждение клиента
+	// Подтверждаем клиент
 	const vector <uint8_t> ack(client.output().data, client.output().data + client.output().size);
 	// Вид содержимого вскрытого подтверждения
 	record::type_t type = record::type_t::NONE;
@@ -2809,11 +2809,11 @@ TEST(DtlsTest, Timer){
 	ASSERT_TRUE(__nts_carry__(client, server, bond, 0));
 	// Залп сервера доходит: повторное приветствие подтверждено без повторов
 	ASSERT_TRUE(__nts_carry__(server, client, bond, 1));
-	// Завершение клиента ждёт начальным сроком: срок возвращён
+	// Завершаем клиент ждёт начальным сроком: срок возвращён
 	ASSERT_EQ(client.timeout(), datagram::DATAGRAM_TIMEOUT);
-	// Завершение доходит
+	// Завершаем доходиты
 	ASSERT_TRUE(__nts_carry__(client, server, bond, 0));
-	// Подтверждение доходит
+	// Подтверждаем доходиты
 	ASSERT_TRUE(__nts_carry__(server, client, bond, 1));
 	// Повторять нечего: ноль
 	ASSERT_EQ(client.timeout(), static_cast <uint32_t> (0));
@@ -2825,7 +2825,7 @@ TEST(DtlsTest, Timer){
 	ASSERT_EQ(client.update(false), context::error_t::NONE);
 	// Срок начальный
 	ASSERT_EQ(client.timeout(), datagram::DATAGRAM_TIMEOUT);
-	// Подтверждение теряется, срок истекает
+	// Подтверждаем теряетсь, срок истекает
 	ASSERT_TRUE(__nts_drain__(client, lost));
 	// Срок истёк
 	ASSERT_EQ(client.elapsed(), context::error_t::NONE);
@@ -3027,7 +3027,7 @@ TEST(DtlsTest, CookieForgery){
 	ASSERT_TRUE(flight.address(view_t(address, sizeof(address))));
 	// Секрет потребителя метки
 	flight.stamp(vector <uint8_t> {'s', 'e', 'c', 'r', 'e', 't'});
-	// Подготовка полёта после задания секрета проходит
+	// Готовим полёт после задания секрета проходит
 	ASSERT_TRUE(flight.prepare());
 	// Имитация ClientHello для выпуска метки
 	uint8_t hello[40];

@@ -1959,7 +1959,7 @@ context::error_t nts::internal::Engine::abort(const context::error_t error, cons
 	this->_state = context::state_t::FAILED;
 	// Оборванной связи залп повторять некому: часы переноса дейтаграммами останавливаются
 	this->_flight.halt();
-	// Затирание ключевого материала оборванной связи
+	// Затираем ключевый материал оборванной связи
 	this->shred();
 	// Сообщаем в сток журнала об обрыве связи: отказ кодом и извещение именем, без тайн
 	sys::log::emitf(sys::log::level_t::CRITICAL, "A-NTS: %s: connection aborted, error %u, alert %s", (this->_server ? "server" : "client"), static_cast <unsigned> (error), alert::name(description));
@@ -1971,25 +1971,25 @@ context::error_t nts::internal::Engine::abort(const context::error_t error, cons
  *
  */
 void nts::internal::Engine::shred() noexcept {
-	// Сброс защиты принимаемых записей
+	// Сбрасываем защиту принимаемых записей
 	this->_input.clear();
-	// Сброс защиты упреждающих данных
+	// Сбрасываем защиту упреждающих данных
 	this->_early.clear();
 	// Состояния HPKE зашифрованного приветствия: ключ AEAD и нонс ECH оборванной связи ни к чему
 	this->_sealer.clear();
-	// Сброс состояния HPKE получателя
+	// Сбрасываем состояние HPKE получателя
 	this->_opener.clear();
-	// Сброс защиты отправляемых записей
+	// Сбрасываем защиту отправляемых записей
 	this->_output.clear();
-	// Сброс секретов связи
+	// Сбрасываем секреты связи
 	this->_secrets.clear();
-	// Затирание ключевого материала пор поверх дейтаграмм
+	// Затираем ключевый материал пор поверх дейтаграмм
 	this->_flight.shred();
 	// Если укрытая память ключей заведена
 	if(this->_keys != nullptr)
-		// Затирание ключевого материала связи целиком: главный секрет, ключи завершения, ключи, векторы, имитовставки и направления
+		// Затираем ключевый материал связи целиком: главный секрет, ключи завершения, ключи, векторы, имитовставки и направления
 		this->_shelter.wipe();
-	// Сброс признаков готовности значений направлений
+	// Сбрасываем признаки готовности значений направлений
 	::memset(this->_ready, 0, sizeof(this->_ready));
 	/**
 	 * Перебираем мимолётные пары ключей своей стороны
@@ -1997,28 +1997,28 @@ void nts::internal::Engine::shred() noexcept {
 	for(size_t i = 0; i < this->_exchanges.size(); i++){
 		// Если секретный мимолётный ключ пары выработан
 		if(!this->_exchanges[i].secret.empty())
-			// Затирание секретного мимолётного ключа
+			// Затираем секретный мимолётный ключ
 			this->purge(this->_exchanges[i].secret.data(), this->_exchanges[i].secret.size());
 		// Если общий секрет инкапсуляции есть
 		if(!this->_exchanges[i].shared.empty())
-			// Затирание общего секрета инкапсуляции
+			// Затираем общий секрет инкапсуляции
 			this->purge(this->_exchanges[i].shared.data(), this->_exchanges[i].shared.size());
 	}
-	// Сброс мимолётных пар ключей своей стороны
+	// Сбрасываем мимолётные пары ключей своей стороны
 	this->_exchanges.clear();
 	// Если привязка билета возобновления выработана
 	if(!this->_binding.empty())
-		// Затирание привязки билета возобновления
+		// Затираем привязку билета возобновления
 		this->purge(this->_binding.data(), this->_binding.size());
-	// Сброс привязки билета возобновления
+	// Сбрасываем привязку билета возобновления
 	this->_binding.clear();
 	// Если обещанный билет несёт копию главного секрета
 	if(!this->_promise.secret.empty())
-		// Затирание копии главного секрета в обещанном билете
+		// Затираем копиу главного секрета в обещанном билете
 		this->purge(this->_promise.secret.data(), this->_promise.secret.size());
-	// Сброс обещанного билета
+	// Сбрасываем обещанный билет
 	this->_promise = context::ticket_t();
-	// Затирание секретов издания TLS 1
+	// Затираем секреты издания TLS 1
 	this->scrub();
 }
 /**
@@ -2028,15 +2028,15 @@ void nts::internal::Engine::shred() noexcept {
 void nts::internal::Engine::scrub() noexcept {
 	// Если общее значение обмена ключами ещё не израсходовано
 	if(!this->_premaster.empty())
-		// Затирание общего значения обмена ключами
+		// Затираем общее значение обмена ключами
 		this->purge(this->_premaster.data(), this->_premaster.size());
-	// Сброс общего значения обмена ключами
+	// Сбрасываем общее значение обмена ключами
 	this->_premaster.clear();
 	// Если заранее разделённый ключ связи выработан
 	if(!this->_preshared.empty())
-		// Затирание заранее разделённого ключа связи
+		// Затираем заранее разделённый ключ связи
 		this->purge(this->_preshared.data(), this->_preshared.size());
-	// Сброс заранее разделённого ключа связи
+	// Сбрасываем заранее разделённый ключ связи
 	this->_preshared.clear();
 }
 /**
@@ -2049,7 +2049,7 @@ void nts::internal::Engine::scrub() noexcept {
 void nts::internal::Engine::purge(void * data, const size_t size) const noexcept {
 	// Если класс SECRETS объявлен потребителем
 	if(this->_scrubbing)
-		// Затирание области памяти
+		// Затираем областю памяти
 		wipe(data, size);
 }
 /**
@@ -2059,7 +2059,7 @@ void nts::internal::Engine::purge(void * data, const size_t size) const noexcept
  *
  */
 void nts::internal::Engine::cleanse(vector <uint8_t> & data) const noexcept {
-	// Затирание содержимого накопителя по классу PLAINTEXT
+	// Затираем содержимый накопитель по классу PLAINTEXT
 	this->cleanse(data.data(), data.size());
 }
 /**
@@ -2072,7 +2072,7 @@ void nts::internal::Engine::cleanse(vector <uint8_t> & data) const noexcept {
 void nts::internal::Engine::cleanse(uint8_t * data, const size_t size) const noexcept {
 	// Если класс PLAINTEXT объявлен потребителем и область не пуста
 	if(this->_cleansing && (data != nullptr) && (size > 0))
-		// Затирание области
+		// Затираем областю
 		wipe(data, size);
 }
 /**
@@ -2084,7 +2084,7 @@ void nts::internal::Engine::cleanse(uint8_t * data, const size_t size) const noe
 void nts::internal::Engine::retract(const size_t size) noexcept {
 	// Если за отметкой в накопителе есть содержимое вскрытой записи
 	if(this->_plain.size() > size){
-		// Затирание содержимого записи по классу PLAINTEXT
+		// Затираем содержимое записи по классу PLAINTEXT
 		this->cleanse(this->_plain.data() + size, this->_plain.size() - size);
 		// Возвращаем накопитель к длине до вскрытия записи
 		this->_plain.resize(size);
@@ -2400,7 +2400,7 @@ context::error_t nts::internal::Engine::send(const handshake::type_t type, const
 	if(this->_legacy || (!this->_server && (type == handshake::type_t::CLIENT) && (this->_transport != context::transport_t::LEVELS))){
 		// Приветствие клиента начинает переписку заново: прежней у издания 1.2 нет
 		if(type == handshake::type_t::CLIENT)
-			// Сброс переписки подряд
+			// Сбрасываем переписку подряд
 			this->_history.clear();
 		// Если рукопожатие ещё не завершено
 		if(this->_phase != phase_t::ESTABLISHED){
@@ -2979,12 +2979,12 @@ context::error_t nts::internal::Engine::agree(const extension::group_t group, co
 			::memcpy(point, key.data, key.size);
 		// Если общее значение обмена мимолётными ключами выработать не удалось
 		if(!agreement::ecdhe(curve, view_t(own->secret.data(), own->secret.size()), view_t(point, size * 2), shared)){
-			// Затирание записи точки
+			// Затираем записю точки
 			this->purge(point, sizeof(point));
 			// Выводим отказ выработки общего значения обмена
 			return context::error_t::EXCHANGE;
 		}
-		// Затирание записи точки
+		// Затираем записю точки
 		this->purge(point, sizeof(point));
 		// Если группа обмена - кривая NIST
 		if(classic(group)){
@@ -2997,7 +2997,7 @@ context::error_t nts::internal::Engine::agree(const extension::group_t group, co
 			::__nts_reverse__(shared, straight, size);
 			// Переносим общее значение прямой записью на место итога
 			::memcpy(shared, straight, size);
-			// Затирание общего значения прямой записи
+			// Затираем общее значение прямой записи
 			this->purge(straight, sizeof(straight));
 		}
 		// Запоминаем длину общего значения
@@ -3035,7 +3035,7 @@ context::error_t nts::internal::Engine::derive(const extension::group_t group, c
 		const context::error_t agreed = this->agree(group, key, shared, length);
 		// Если общее значение выработать не удалось
 		if(agreed != context::error_t::NONE){
-			// Затирание общего значения обмена мимолётными ключами
+			// Затираем общее значение обмена мимолётными ключами
 			this->purge(shared, sizeof(shared));
 			// Выводим отказ выработки общего значения
 			return agreed;
@@ -3068,9 +3068,9 @@ context::error_t nts::internal::Engine::derive(const extension::group_t group, c
 			ok = false;
 		// Если начальная ступень расписания ключей заведена
 		if(ok)
-			// Вывод ступени рукопожатия расписания ключей
+			// Выводим ступень рукопожатия расписания ключей
 			ok = (this->_secrets.handshake(view_t(shared, length), view_t(transcript, this->_transcript.size())) == session::error_t::NONE);
-		// Затирание общего значения обмена мимолётными ключами
+		// Затираем общее значение обмена мимолётными ключами
 		this->purge(shared, sizeof(shared));
 		// Если ступень рукопожатия расписания ключей вывести не удалось
 		if(!ok)
@@ -3115,9 +3115,9 @@ context::error_t nts::internal::Engine::derive(const extension::group_t group, c
 				(this->_transport == context::transport_t::LEVELS) ||
 				protection.start(this->_suite, view_t(material, protect::key(this->_suite)), view_t(element, protect::block(this->_suite)))
 			);
-			// Затирание вектора замены направления связи
+			// Затираем вектор замены направления связи
 			this->purge(element, sizeof(element));
-			// Затирание корневого ключа направления связи
+			// Затираем корневый ключ направления связи
 			this->purge(material, sizeof(material));
 			// Если ключевой материал направления связи установить не удалось
 			if(!installed)
@@ -3270,13 +3270,13 @@ context::error_t nts::internal::Engine::earliest() noexcept {
 		bool ok = (session::material(view_t(traffic, width), this->_ticket, material, element) == session::error_t::NONE);
 		// Если ключевой материал упреждающих данных выведен
 		if(ok)
-			// Установка ключевого материала упреждающих данных
+			// Устанавливаем ключевый материал упреждающих данных
 			ok = this->_early.start(this->_ticket, view_t(material, protect::key(this->_ticket)), view_t(element, protect::block(this->_ticket)));
-		// Затирание вектора замены упреждающих данных
+		// Затираем вектор замены упреждающих данных
 		this->purge(element, sizeof(element));
-		// Затирание корневого ключа упреждающих данных
+		// Затираем корневый ключ упреждающих данных
 		this->purge(material, sizeof(material));
-		// Затирание значения упреждающих данных связи
+		// Затираем значение упреждающих данных связи
 		this->purge(traffic, sizeof(traffic));
 		// Если ключевой материал упреждающих данных установить не удалось
 		if(!ok)
@@ -3467,7 +3467,7 @@ context::error_t nts::internal::Engine::exchange(const extension::group_t group)
 			);
 			// Если открытый мимолётный ключ выработать не удалось
 			if(!produced){
-				// Затирание секретного мимолётного ключа
+				// Затираем секретный мимолётный ключ
 				this->purge(item.secret.data(), item.secret.size());
 				// Выводим отказ выработки мимолётной пары ключей
 				return context::error_t::EXCHANGE;
@@ -3482,7 +3482,7 @@ context::error_t nts::internal::Engine::exchange(const extension::group_t group)
 			item.opened.assign(size, 0);
 			// Если пару ключей группы выработать не удалось
 			if(!agreement::pairffdhe(size, item.secret.data(), item.opened.data())){
-				// Затирание секретного показателя
+				// Затираем секретный показатель
 				this->purge(item.secret.data(), item.secret.size());
 				// Выводим отказ выработки мимолётной пары ключей
 				return context::error_t::EXCHANGE;
@@ -3503,7 +3503,7 @@ context::error_t nts::internal::Engine::exchange(const extension::group_t group)
 			uint8_t point[math::NUMBER_SIZE * 2];
 			// Если мимолётную пару ключей своей стороны выработать не удалось
 			if(!agreement::generate(curve, item.secret.data(), point)){
-				// Затирание секретного мимолётного ключа
+				// Затираем секретный мимолётный ключ
 				this->purge(item.secret.data(), item.secret.size());
 				// Выводим отказ выработки мимолётной пары ключей
 				return context::error_t::EXCHANGE;
@@ -3522,7 +3522,7 @@ context::error_t nts::internal::Engine::exchange(const extension::group_t group)
 			} else
 				// Переносим координаты точки обратной записью как есть
 				item.opened.assign(point, point + (size * 2));
-			// Затирание координат открытого ключа
+			// Затираем координаты открытого ключа
 			this->purge(point, sizeof(point));
 		}
 		// Добавляем пару ключей к парам своей стороны
@@ -3919,7 +3919,7 @@ context::error_t nts::internal::Engine::greeting() noexcept {
 				return failure;
 			// Добавляем расширение способов обмена заранее разделённым ключом
 			greeting.extensions.push_back(hello::extension_t(static_cast <uint16_t> (extension::type_t::MODES), view_t(modes.data(), modes.size())));
-			// Обнуление привязки предъявляемого билета
+			// Обнуляем привязку предъявляемого билета
 			::memset(empty, 0, sizeof(empty));
 			// Если упреждающие данные связью предлагаются и дозволены билетом
 			if(this->_advance && !this->_retried && (this->_resume.advance > 0) && (this->_transport != context::transport_t::DATAGRAMS) && this->inheritable(this->_resume)){
@@ -4046,7 +4046,7 @@ context::error_t nts::internal::Engine::greeting() noexcept {
 		 * Выполняем перехват ошибок
 		 */
 		try {
-			// Сброс прежнего перечня предложенных расширений
+			// Сбрасываем прежний перечнь предложенных расширений
 			this->_offered.clear();
 			/**
 			 * Перебираем расширения составленного приветствия клиента
@@ -4379,7 +4379,7 @@ context::error_t nts::internal::Engine::authenticate() noexcept {
 				return failure;
 			// Составляемая запись цепочки сертификатов
 			message::entry_t entry;
-			// Запись несёт открытый ключ своего листа целиком
+			// Записываем несёты открытый ключ своего листа целиком
 			entry.data = leaf.key().element;
 			// Добавляем запись в цепочку сертификатов
 			certificate.entries.push_back(entry);
@@ -4524,7 +4524,7 @@ context::error_t nts::internal::Engine::authenticate() noexcept {
 		verify.scheme = item;
 		// Устанавливаем значение подписи владения ключом
 		verify.signature = view_t(signeded.data(), signeded.size());
-		// Сброс накопителя тела сообщения
+		// Сбрасываем накопитель тела сообщения
 		body.clear();
 		// Отказ составления сообщения подписи владения ключом
 		failure = ::__nts_translate__(message::build(verify, body), context::error_t::MESSAGE);
@@ -4684,7 +4684,7 @@ context::error_t nts::internal::Engine::requesting(const view_t & body) noexcept
 				// Запоминаем тело вида сертификата клиента
 				certtype = content;
 		}
-		// Сброс перечня доверенных центров собеседника
+		// Сбрасываем перечнь доверенных центров собеседника
 		this->_authorities.clear();
 		// Раздел 4.2.4 RFC 8446: перечень имён разбирается по виду и хранится как записан - выбор сертификата по нему за потребителем
 		if(naming.data != nullptr){
@@ -4695,7 +4695,7 @@ context::error_t nts::internal::Engine::requesting(const view_t & body) noexcept
 				// Выводим отказ разбора запроса подлинности
 				return named;
 		}
-		// Сброс признака запроса состояния прежним запросом подлинности
+		// Сбрасываем признак запроса состояния прежним запросом подлинности
 		this->_inquired = false;
 		/**
 		 * Раздел 4.4.2.1 RFC 8446: сервер просит у клиента ответ OCSP ПУСТЫМ расширением
@@ -4749,7 +4749,7 @@ context::error_t nts::internal::Engine::requesting(const view_t & body) noexcept
 		if(failure != context::error_t::NONE)
 			// Выводим отказ разбора запроса подлинности клиента
 			return failure;
-		// Сброс алгоритмов сжатия, объявленных собеседником
+		// Сбрасываем алгоритомва сжатия, объявленных собеседником
 		this->_compressible.clear();
 		/**
 		 * Раздел 3 RFC 8879: перечень алгоритмов в запросе подлинности говорит, какую
@@ -4867,7 +4867,7 @@ context::error_t nts::internal::Engine::chain(const view_t & body) noexcept {
 		 * Выполняем перехват ошибок
 		 */
 		try {
-			// Сброс прежней цепочки сертификатов собеседника
+			// Сбрасываем прежня цепочки сертификатов собеседника
 			this->_peer.clear();
 			/**
 			 * Перебираем записи принятой цепочки сертификатов
@@ -4885,9 +4885,9 @@ context::error_t nts::internal::Engine::chain(const view_t & body) noexcept {
 			// Выводим отказ нехватки памяти
 			return context::error_t::MEMORY;
 		}
-		// Сброс прежнего ответа о состоянии сертификата собеседника
+		// Сбрасываем прежний ответ о состоянии сертификата собеседника
 		this->_status.clear();
-		// Сброс прежнего состояния сертификата собеседника
+		// Сбрасываем прежнее состояние сертификата собеседника
 		this->_certified = ocsp::status_t::NONE;
 		// Если задан закреплённый сырой открытый ключ
 		if(!this->_pinned.empty()){
@@ -4909,7 +4909,7 @@ context::error_t nts::internal::Engine::chain(const view_t & body) noexcept {
 		}
 		// Расширение состояния сертификата собеседника
 		const hello::extension_t * extension = nullptr;
-		// Сброс прежних ответов о состоянии сертификатов цепочки
+		// Сбрасываем прежние ответы о состоянии сертификатов цепочки
 		this->_statuses.clear();
 		// Занимаем место под ответы по количеству записей цепочки
 		this->_statuses.resize(certificate.entries.size());
@@ -4920,9 +4920,9 @@ context::error_t nts::internal::Engine::chain(const view_t & body) noexcept {
 		 * из своей цепочки, а не на первую запись
 		 */
 		for(size_t i = 0; (i < certificate.entries.size()) && (extension == nullptr); i++){
-			// Запись цепочки
+			// Берём очередной сертификат цепочки
 			const view_t & data = certificate.entries[i].data;
-			// Запись первого сертификата цепочки
+			// Берём первый сертификат цепочки
 			const view_t & first = certificate.entries[0].data;
 			// Если запись несёт не сертификат собеседника
 			if((i > 0) && ((data.size != first.size) || (::memcmp(data.data, first.data, data.size) != 0)))
@@ -4959,7 +4959,7 @@ context::error_t nts::internal::Engine::chain(const view_t & body) noexcept {
 				if(scanner.number(type, 1) != field::error_t::NONE)
 					// Переходим к следующей записи
 					continue;
-				// Запись ответа о состоянии
+				// Записываем ответ о состоянии
 				view_t response;
 				// Если запись ответа прочитать не удалось
 				if(scanner.vector(response, 3) != field::error_t::NONE)
@@ -4973,7 +4973,7 @@ context::error_t nts::internal::Engine::chain(const view_t & body) noexcept {
 				this->_statuses[i].assign(response.data, response.data + response.size);
 			}
 		}
-		// Сброс перечня меток времени сертификата собеседника
+		// Сбрасываем перечнь меток времени сертификата собеседника
 		this->_timestamps.clear();
 		/**
 		 * Раздел 4.4.2.1 RFC 8446 и раздел 3.3 RFC 6962: перечень меток времени берётся с
@@ -5075,7 +5075,7 @@ context::error_t nts::internal::Engine::unpack(const view_t & body, vector <uint
 	 * Выполняем перехват ошибок
 	 */
 	try {
-		// Сброс накопителя цепочки после распаковки
+		// Сбрасываем накопитель цепочки после распаковки
 		result.clear();
 		// Распаковка цепочки вызовом потребителя
 		inflated = codec->decompress(packed, static_cast <size_t> (length), result, codec->context);
@@ -5165,7 +5165,7 @@ context::error_t nts::internal::Engine::stapled(const view_t & data) noexcept {
 	if(scanner.number(type, 1) != field::error_t::NONE)
 		// Выводим отказ разбора ответа о состоянии
 		return context::error_t::STATUS;
-	// Запись ответа о состоянии
+	// Записываем ответ о состоянии
 	view_t response;
 	// Если запись ответа прочитать не удалось
 	if(scanner.vector(response, 3) != field::error_t::NONE)
@@ -5210,7 +5210,7 @@ context::error_t nts::internal::Engine::stapled(const view_t & data) noexcept {
 	if(failure != ocsp::error_t::NONE)
 		// Выводим отказ разбора ответа о состоянии
 		return context::error_t::STATUS;
-	// Запись сертификата издателя собеседника
+	// Записываем сертификат издателя собеседника
 	view_t issuer(nullptr, 0);
 	// Объект разбора сертификата собеседника
 	x509::certificate_t leaf;
@@ -5289,7 +5289,7 @@ context::error_t nts::internal::Engine::stapled(const view_t & data) noexcept {
 		return context::error_t::STATUS;
 	// Состояние сертификата собеседника
 	ocsp::status_t status = ocsp::status_t::NONE;
-	// Проверка ответа против сертификата собеседника и его издателя
+	// Проверяем ответ против сертификата собеседника и его издателя
 	failure = ocsp::verify(parsed, view_t(this->_peer[0].data(), this->_peer[0].size()), issuer, this->_moment, this->_leeway, view_t(nullptr, 0), status);
 	// Если памяти под проверку не хватило
 	if(failure == ocsp::error_t::MEMORY)
@@ -5605,7 +5605,7 @@ context::error_t nts::internal::Engine::signing(const view_t & content, extensio
 					// Выработка подписи владения ключом
 					made = sm2Sign.make(content, view_t(random, sizeof(random)), raw);
 				}
-				// Затирание случайного числа выработки подписи
+				// Затираем случайное число выработки подписи
 				this->purge(random, sizeof(random));
 				// Если подпись выработать не удалось
 				if(!made)
@@ -6016,9 +6016,9 @@ context::error_t nts::internal::Engine::confirm(const view_t & body) noexcept {
  *
  */
 context::error_t nts::internal::Engine::offered(const vector <hello::extension_t> & extensions, const vector <uint16_t> & proposed, const view_t & message) noexcept {
-	// Сброс места выбранного ключа в предложении
+	// Сбрасываем место выбранного ключа в предложении
 	this->_chosen = 0;
-	// Сброс предела упреждающих данных билета
+	// Сбрасываем предел упреждающих данных билета
 	this->_granted = 0;
 	/**
 	 * Раздел 4.1.2 RFC 8446: второе приветствие за просьбой о повторе вправе снять либо
@@ -6027,17 +6027,17 @@ context::error_t nts::internal::Engine::offered(const vector <hello::extension_t
 	 * втором предложении нет, а ступень секретов оставалась бы заведённой его ключом
 	 */
 	this->_shared = false;
-	// Сброс признака отвергнутого возрастом упреждения
+	// Сбрасываем признак отвергнутого возрастом упреждения
 	this->_misaged = false;
-	// Сброс набора шифрования билета
+	// Сбрасываем набор шифрования билета
 	this->_ticket = protect::suite_t::NONE;
-	// Сброс значений расписания ключей
+	// Сбрасываем значения расписания ключей
 	this->_secrets.clear();
-	// Сброс своих прикладных настроек выдавшей билет связи
+	// Сбрасываем своие прикладные настроки выдавшей билет связи
 	this->_bequest.clear();
-	// Сброс прикладного протокола выдавшей билет связи
+	// Сбрасываем прикладный протокол выдавшей билет связи
 	this->_previous.clear();
-	// Сброс настроек собеседника выдавшей билет связи
+	// Сбрасываем настроки собеседника выдавшей билет связи
 	this->_heritage.clear();
 	/**
 	 * Выполняем перехват ошибок
@@ -6244,7 +6244,7 @@ context::error_t nts::internal::Engine::offered(const vector <hello::extension_t
 		 * ожидаемая привязка, а с нею и подделка владения билетом
 		 */
 		if(!message::compare(binders[chosen], view_t(expected, digest::length(algorithm)))){
-			// Сброс значений расписания ключей связи
+			// Сбрасываем значения расписания ключей связи
 			this->_secrets.clear();
 			// Выводим отказ схождения привязки предъявленного билета
 			return this->abort(context::error_t::SIGNATURE, alert::description_t::DECRYPT);
@@ -6430,7 +6430,7 @@ context::error_t nts::internal::Engine::incoming(const view_t & body, const view
 		 * отбрасывается молча - извещение неподтверждённому адресу слать нельзя
 		 */
 		if((this->_transport == context::transport_t::DATAGRAMS) && this->_retried && ((returned == nullptr) || !this->_flight.verify(view_t(this->_label.data(), this->_label.size())))){
-			// Сброс отвергнутой метки
+			// Сбрасываем отвергнутойы метки
 			this->_label.clear();
 			// Считаем отброшенное приветствие
 			this->_flight.discard(datagram::reason_t::COOKIE);
@@ -6669,29 +6669,29 @@ context::error_t nts::internal::Engine::incoming(const view_t & body, const view
 		 * иначе сервер отвечал бы расширениями, которых второе приветствие не предлагало
 		 */
 		if(this->_retried){
-			// Сброс признака действующего расширения предела
+			// Сбрасываем признак действующего расширения предела
 			this->_sizing = 0;
-			// Сброс присланного первым приветствием record_size_limit
+			// Сбрасываем присланного первым приветствием record_size_limit
 			this->_bounding = 0;
-			// Сброс присланного первым приветствием max_fragment_length
+			// Сбрасываем присланного первым приветствием max_fragment_length
 			this->_fragmenting = 0;
-			// Сброс признака согласования настроек ALPS
+			// Сбрасываем признак согласования настроек ALPS
 			this->_settled = false;
-			// Сброс дозволения запросов сердцебиения первого приветствия
+			// Сбрасываем дозволение запросов сердцебиения первого приветствия
 			this->_permitted = false;
-			// Сброс признаков сердцебиения первого приветствия
+			// Сбрасываем признаки сердцебиения первого приветствия
 			this->_heartbeating = false;
-			// Сброс имени узла, запрошенного первым приветствием
+			// Сбрасываем имень узла, запрошенного первым приветствием
 			this->_name.clear();
-			// Сброс настроек ALPS, принятых по первому приветствию
+			// Сбрасываем настроки ALPS, принятых по первому приветствию
 			this->_applied.clear();
-			// Сброс схем подписи первого приветствия
+			// Сбрасываем схемы подписи первого приветствия
 			this->_schemes.clear();
-			// Сброс протокола приложения, выбранного по первому приветствию
+			// Сбрасываем протокол приложения, выбранного по первому приветствию
 			this->_protocol.clear();
-			// Сброс своего предела приёма
+			// Сбрасываем своий предел приёма
 			this->_incoming = record::RECORD_PLAINTEXT;
-			// Сброс пределов длины записей первого приветствия (RFC 8449 §4, RFC 6066 §4)
+			// Сбрасываем пределы длины записей первого приветствия (RFC 8449 §4, RFC 6066 §4)
 			this->_outgoing = record::RECORD_PLAINTEXT;
 			// Переносим предел собеседника переносу дейтаграммами: записи режутся по нему (RFC 8449, RFC 6066)
 			this->_flight.limit(this->_outgoing);
@@ -6910,7 +6910,7 @@ context::error_t nts::internal::Engine::incoming(const view_t & body, const view
 		} else if(extension != nullptr)
 			// Выводим отказ объявления расширения, связи не положенного
 			return this->abort(context::error_t::PARAMETERS, alert::description_t::EXTENSION);
-		// Сброс алгоритмов сжатия, объявленных прежним приветствием
+		// Сбрасываем алгоритомва сжатия, объявленных прежним приветствием
 		this->_compressible.clear();
 		// Разыскиваем расширение алгоритмов сжатия цепочки сертификатов клиента
 		extension = hello::extension(greeting.extensions, static_cast <uint16_t> (extension::type_t::COMPRESS));
@@ -6926,9 +6926,9 @@ context::error_t nts::internal::Engine::incoming(const view_t & body, const view
 				// Выводим отказ разбора расширения приветствия
 				return this->abort(failure, ::__nts_blame__(failure, alert::description_t::DECODE));
 		}
-		// Сброс признака запроса меток времени сертификата
+		// Сбрасываем признак запроса меток времени сертификата
 		this->_stamped = false;
-		// Сброс признака запроса состояния прежним приветствием
+		// Сбрасываем признак запроса состояния прежним приветствием
 		this->_inquired = false;
 		// Разыскиваем расширение запроса меток времени сертификата
 		extension = hello::extension(greeting.extensions, static_cast <uint16_t> (extension::type_t::TIMESTAMPS));
@@ -7009,7 +7009,7 @@ context::error_t nts::internal::Engine::incoming(const view_t & body, const view
 				this->_clientraw = (!types.empty() && (types[0] == extension::cert_t::RAW));
 			}
 		}
-		// Разбор предложения заранее разделённых ключей клиента
+		// Разбираем предложение заранее разделённых ключей клиента
 		const context::error_t offered = this->offered(greeting.extensions, greeting.suites, message);
 		// Если предложение заранее разделённых ключей разобрать не удалось
 		if(offered != context::error_t::NONE)
@@ -7297,7 +7297,7 @@ context::error_t nts::internal::Engine::incoming(const view_t & body, const view
 			if(this->_transcript.replace() != session::error_t::NONE)
 				// Выводим отказ ведения переписки рукопожатия
 				return this->abort(context::error_t::MESSAGE, alert::description_t::INTERNAL);
-			// Отправка просьбы о повторе приветствия клиента
+			// Отправляем просьбу о повторе приветствия клиента
 			const context::error_t error = this->answer(greeting.session, true);
 			// Если просьбу о повторе приветствия отправить не удалось
 			if(error != context::error_t::NONE)
@@ -7332,7 +7332,7 @@ context::error_t nts::internal::Engine::incoming(const view_t & body, const view
 		const vector <uint8_t> key(selected->key.data, selected->key.data + selected->key.size);
 		// Группа обмена ключами, выбранная сервером
 		const extension::group_t group = selected->group;
-		// Сброс мимолётных пар ключей своей стороны
+		// Сбрасываем мимолётные пары ключей своей стороны
 		this->_exchanges.clear();
 		// Выработка своей доли: у гибрида и группы HQC инкапсуляцией на долю клиента, иначе своей парой ключей
 		context::error_t error = ((extension::hybrid(group) || ::__nts_hqc__(group)) ? this->encapsulating(group, view_t(key.data(), key.size())) : this->exchange(group));
@@ -7344,13 +7344,13 @@ context::error_t nts::internal::Engine::incoming(const view_t & body, const view
 		if(!entropy::bytes(this->_random, sizeof(this->_random)))
 			// Выводим отказ выработки случайного значения приветствия
 			return this->abort(context::error_t::SETTINGS, alert::description_t::INTERNAL);
-		// Отправка приветствия сервера
+		// Отправляем приветствие сервера
 		error = this->answer(greeting.session, false);
 		// Если приветствие сервера отправить не удалось
 		if(error != context::error_t::NONE)
 			// Выводим отказ отправки приветствия сервера
 			return this->abort(error, alert::description_t::INTERNAL);
-		// Вывод ключей рукопожатия связи
+		// Выводим ключи рукопожатия связи
 		error = this->derive(group, view_t(key.data(), key.size()));
 		// Если ключи рукопожатия связи вывести не удалось
 		if(error != context::error_t::NONE)
@@ -7446,7 +7446,7 @@ context::error_t nts::internal::Engine::incoming(const view_t & body, const view
 		if(failure != context::error_t::NONE)
 			// Выводим отказ составления сообщения защищённых расширений
 			return this->abort(failure, alert::description_t::INTERNAL);
-		// Отправка защищённых расширений сервера
+		// Отправляем защищённые расширения сервера
 		error = this->send(handshake::type_t::EXTENSIONS, view_t(extensions.data(), extensions.size()));
 		// Если защищённые расширения отправить не удалось
 		if(error != context::error_t::NONE)
@@ -7577,7 +7577,7 @@ context::error_t nts::internal::Engine::incoming(const view_t & body, const view
 				return this->abort(failure, alert::description_t::INTERNAL);
 			// Получаем составленное тело запроса подлинности клиента
 			const view_t request = builder.data();
-			// Отправка запроса подлинности клиента
+			// Отправляем запрос подлинности клиента
 			error = this->send(handshake::type_t::REQUEST, request);
 			// Если запрос подлинности клиента отправить не удалось
 			if(error != context::error_t::NONE)
@@ -7590,7 +7590,7 @@ context::error_t nts::internal::Engine::incoming(const view_t & body, const view
 		 * стороны уже опознали друг друга прошлой связью
 		 */
 		if(!this->_shared){
-			// Отправка подтверждения подлинности сервера
+			// Отправляем подтверждение подлинности сервера
 			error = this->authenticate();
 			// Если подтверждение подлинности сервера отправить не удалось
 			if(error != context::error_t::NONE)
@@ -7600,13 +7600,13 @@ context::error_t nts::internal::Engine::incoming(const view_t & body, const view
 				 */
 				return this->abort(error, ::__nts_blame__(error, ((error == context::error_t::SCHEME) ? alert::description_t::HANDSHAKE : alert::description_t::INTERNAL)));
 		}
-		// Отправка завершения рукопожатия сервером
+		// Отправляем завершение рукопожатия сервером
 		error = this->complete();
 		// Если завершение рукопожатия сервером отправить не удалось
 		if(error != context::error_t::NONE)
 			// Выводим отказ отправки завершения рукопожатия
 			return this->abort(error, alert::description_t::INTERNAL);
-		// Вывод ключей прикладных данных связи
+		// Выводим ключи прикладных данных связи
 		error = this->mature();
 		// Если ключи прикладных данных вывести не удалось
 		if(error != context::error_t::NONE)
@@ -7937,7 +7937,7 @@ context::error_t nts::internal::Engine::outgoing(const view_t & body, const view
 					// Затираем общее значение доли
 					this->purge(this->_exchanges[i].shared.data(), this->_exchanges[i].shared.size());
 				}
-				// Сброс мимолётных пар ключей своей стороны
+				// Сбрасываем мимолётные пары ключей своей стороны
 				this->_exchanges.clear();
 				// Выработка мимолётной пары ключей на выбранной кривой
 				error = this->exchange(group);
@@ -7956,7 +7956,7 @@ context::error_t nts::internal::Engine::outgoing(const view_t & body, const view
 			this->_earlying = false;
 			// Сбрасываем признак приёма упреждающих данных
 			this->_accepted = false;
-			// Отправка повторного приветствия клиента
+			// Отправляем повторное приветствие клиента
 			error = this->greeting();
 			// Если повторное приветствие клиента отправить не удалось
 			if(error != context::error_t::NONE)
@@ -8021,7 +8021,7 @@ context::error_t nts::internal::Engine::outgoing(const view_t & body, const view
 		 * начальная ступень расписания заводится заново - уже без ключа билета
 		 */
 		} else if(this->_secrets.stage() != session::stage_t::NONE)
-			// Сброс значений расписания ключей связи
+			// Сбрасываем значения расписания ключей связи
 			this->_secrets.clear();
 		// Открытая часть ключа обмена сервера
 		extension::share_t share;
@@ -8055,7 +8055,7 @@ context::error_t nts::internal::Engine::outgoing(const view_t & body, const view
 		if(this->_machine.accept(handshake::type_t::SERVER, session::side_t::SERVER) != flow::error_t::NONE)
 			// Выводим отказ объявления сообщения не в свой черёд
 			return this->abort(context::error_t::ORDER, alert::description_t::UNEXPECTED);
-		// Вывод ключей рукопожатия связи
+		// Выводим ключи рукопожатия связи
 		const context::error_t error = this->derive(share.group, view_t(key.data(), key.size()));
 		// Если ключи рукопожатия связи вывести не удалось
 		if(error != context::error_t::NONE)
@@ -8110,9 +8110,9 @@ context::error_t nts::internal::Engine::rotate(const session::side_t side) noexc
 		 * 5.3 RFC 8446 велит считать записи заново от смены ключей
 		 */
 		const bool installed = protection.start(this->_suite, view_t(material, protect::key(this->_suite)), view_t(element, protect::block(this->_suite)));
-		// Затирание вектора замены направления связи
+		// Затираем вектор замены направления связи
 		this->purge(element, sizeof(element));
-		// Затирание корневого ключа направления связи
+		// Затираем корневый ключ направления связи
 		this->purge(material, sizeof(material));
 		// Если ключевой материал установить не удалось
 		if(!installed)
@@ -8346,7 +8346,7 @@ context::error_t nts::internal::Engine::accept(const view_t & body) noexcept {
 			 * хранятся последние шестнадцать, старейший вытесняется с затиранием ключа
 			 */
 			if(this->_tickets.size() >= 16){
-				// Затирание ключа вытесняемого билета
+				// Затираем ключ вытесняемого билета
 				this->purge(this->_tickets.front().secret.data(), this->_tickets.front().secret.size());
 				// Вытеснение старейшего билета
 				this->_tickets.erase(this->_tickets.begin());
@@ -8357,12 +8357,12 @@ context::error_t nts::internal::Engine::accept(const view_t & body) noexcept {
 		 * Выполняем перехват ошибок
 		 */
 		} catch(const bad_alloc &) {
-			// Затирание ключа принятого билета
+			// Затираем ключ принятого билета
 			this->purge(secret, sizeof(secret));
 			// Выводим отказ нехватки памяти: сообщение уже снято со сборщика, связь обрывается
 			return this->abort(context::error_t::MEMORY, alert::description_t::INTERNAL);
 		}
-		// Затирание ключа принятого билета
+		// Затираем ключ принятого билета
 		this->purge(secret, sizeof(secret));
 		// Выводим успешность разбора билета возобновления связи
 		return context::error_t::NONE;
@@ -8415,7 +8415,7 @@ context::error_t nts::internal::Engine::notice(const view_t & data) noexcept {
 			this->_error = context::error_t::ALERT;
 			// Переводим связь в состояние обрыва
 			this->_state = context::state_t::FAILED;
-			// Затирание ключевого материала оборванной связи
+			// Затираем ключевый материал оборванной связи
 			this->shred();
 			// Выводим отказ обрыва связи собеседником
 			return context::error_t::ALERT;
@@ -8939,7 +8939,7 @@ context::error_t nts::internal::Engine::handle(const handshake::type_t type, con
 				if(this->_shared)
 					// Выводим отказ запроса подлинности на заранее разделённом ключе
 					return this->abort(context::error_t::ORDER, alert::description_t::UNEXPECTED);
-				// Разбор запроса подлинности клиента
+				// Разбираем запрос подлинности клиента
 				error = this->requesting(body);
 				// Если запрос подлинности клиента разобрать не удалось
 				if(error != context::error_t::NONE)
@@ -9008,7 +9008,7 @@ context::error_t nts::internal::Engine::handle(const handshake::type_t type, con
 				if(this->_shared)
 					// Выводим отказ цепочки на заранее разделённом ключе
 					return this->abort(context::error_t::ORDER, alert::description_t::UNEXPECTED);
-				// Разбор цепочки сертификатов собеседника
+				// Разбираем цепочку сертификатов собеседника
 				error = this->chain(body);
 				// Если цепочку сертификатов собеседника разобрать не удалось
 				if(error != context::error_t::NONE)
@@ -9092,7 +9092,7 @@ context::error_t nts::internal::Engine::handle(const handshake::type_t type, con
 			return context::error_t::NONE;
 		// Если связь ведётся стороной клиента
 		if(!this->_server){
-			// Вывод ключей прикладных данных связи
+			// Выводим ключи прикладных данных связи
 			error = this->mature();
 			// Если ключи прикладных данных вывести не удалось
 			if(error != context::error_t::NONE)
@@ -9112,7 +9112,7 @@ context::error_t nts::internal::Engine::handle(const handshake::type_t type, con
 				 * посылается (раздел 8.3 RFC 9001): поток упреждения закрывает сам перенос
 				 */
 				if(this->_transport == context::transport_t::RECORDS){
-					// Отправка конца упреждающих данных
+					// Отправляем конец упреждающих данных
 					error = this->send(handshake::type_t::EARLY, view_t(nullptr, 0));
 					// Если конец упреждающих данных отправить не удалось
 					if(error != context::error_t::NONE)
@@ -9124,7 +9124,7 @@ context::error_t nts::internal::Engine::handle(const handshake::type_t type, con
 			}
 			// Если прикладные настройки согласованы и упреждение не принято
 			if(this->_settled && !this->_accepted){
-				// Отправка защищённых расширений клиента
+				// Отправляем защищённые расширения клиента
 				error = this->stating();
 				// Если защищённые расширения клиента отправить не удалось
 				if(error != context::error_t::NONE)
@@ -9133,7 +9133,7 @@ context::error_t nts::internal::Engine::handle(const handshake::type_t type, con
 			}
 			// Если подлинность клиента запрошена сервером
 			if(this->_requested){
-				// Отправка подтверждения подлинности клиента
+				// Отправляем подтверждение подлинности клиента
 				error = this->authenticate();
 				// Если подтверждение подлинности клиента отправить не удалось
 				if(error != context::error_t::NONE)
@@ -9143,13 +9143,13 @@ context::error_t nts::internal::Engine::handle(const handshake::type_t type, con
 					 */
 					return this->abort(error, ::__nts_blame__(error, ((error == context::error_t::SCHEME) ? alert::description_t::HANDSHAKE : alert::description_t::INTERNAL)));
 			}
-			// Отправка завершения рукопожатия клиентом
+			// Отправляем завершение рукопожатия клиентом
 			error = this->complete();
 			// Если завершение рукопожатия клиентом отправить не удалось
 			if(error != context::error_t::NONE)
 				// Выводим отказ отправки завершения рукопожатия
 				return this->abort(error, alert::description_t::INTERNAL);
-			// Вывод значения возобновления связи
+			// Выводим значение возобновления связи
 			error = this->keeping();
 			// Если значение возобновления связи вывести не удалось
 			if(error != context::error_t::NONE)
@@ -9170,7 +9170,7 @@ context::error_t nts::internal::Engine::handle(const handshake::type_t type, con
 			if(error != context::error_t::NONE)
 				// Выводим отказ согласования ключевого материала
 				return this->abort(error, alert::description_t::INTERNAL);
-			// Вывод значения возобновления связи
+			// Выводим значение возобновления связи
 			error = this->keeping();
 			// Если значение возобновления связи вывести не удалось
 			if(error != context::error_t::NONE)
@@ -9393,7 +9393,7 @@ void nts::internal::Engine::timestamps(const vector <uint8_t> & list) noexcept {
 	 * Выполняем перехват ошибок
 	 */
 	} catch(const bad_alloc &) {
-		// Сброс перечня
+		// Сбрасываем перечнь
 		this->_stamps.clear();
 		// Запоминаем, что настройкам связи памяти не хватило
 		this->_starved = true;
@@ -9426,7 +9426,7 @@ void nts::internal::Engine::authorities(const vector <vector <uint8_t>> & names)
 	 * Выполняем перехват ошибок
 	 */
 	} catch(const bad_alloc &) {
-		// Сброс перечня
+		// Сбрасываем перечнь
 		this->_trusted.clear();
 		// Запоминаем, что настройкам связи памяти не хватило
 		this->_starved = true;
@@ -9983,7 +9983,7 @@ void nts::internal::Engine::suites(const vector <protect::suite_t> & suites) noe
 	 * Выполняем перехват ошибок
 	 */
 	} catch(const bad_alloc &) {
-		// Сброс предлагаемые наборы шифрования
+		// Сбрасываем предлагаемые наборы шифрования
 		this->_suites.clear();
 		// Запоминаем, что настройкам связи памяти не хватило
 		this->_starved = true;
@@ -10008,7 +10008,7 @@ void nts::internal::Engine::groups(const vector <extension::group_t> & groups) n
 	 * Выполняем перехват ошибок
 	 */
 	} catch(const bad_alloc &) {
-		// Сброс предлагаемые кривые обмена ключами
+		// Сбрасываем предлагаемые кривые обмена ключами
 		this->_groups.clear();
 		// Запоминаем, что настройкам связи памяти не хватило
 		this->_starved = true;
@@ -10031,7 +10031,7 @@ void nts::internal::Engine::shares(const vector <extension::group_t> & shares) n
 	 * Выполняем перехват ошибок
 	 */
 	} catch(const bad_alloc &) {
-		// Сброс групп долей ключа
+		// Сбрасываем группы долей ключа
 		this->_shares.clear();
 		// Запоминаем, что настройкам связи памяти не хватило
 		this->_starved = true;
@@ -10056,7 +10056,7 @@ void nts::internal::Engine::schemes(const vector <extension::scheme_t> & schemes
 	 * Выполняем перехват ошибок
 	 */
 	} catch(const bad_alloc &) {
-		// Сброс схем подписи связи
+		// Сбрасываем схемы подписи связи
 		this->_signatures.clear();
 		// Запоминаем, что настройкам связи памяти не хватило
 		this->_starved = true;
@@ -10120,7 +10120,7 @@ void nts::internal::Engine::codecs(const vector <context::codec_t> & codecs, con
 	 * Выполняем перехват ошибок
 	 */
 	} catch(const bad_alloc &) {
-		// Сброс алгоритмов сжатия
+		// Сбрасываем алгоритомва сжатия
 		this->_codecs.clear();
 		// Запоминаем, что настройкам связи памяти не хватило
 		this->_starved = true;
@@ -10156,7 +10156,7 @@ void nts::internal::Engine::credential(const context::credential_t & credential)
 	try {
 		// Если прежняя подлинность несёт секретный ключ
 		if(!this->_credential.secret.empty())
-			// Затирание прежнего секретного ключа
+			// Затираем прежний секретный ключ
 			this->purge(this->_credential.secret.data(), this->_credential.secret.size());
 		// Запоминаем подлинность своей стороны связи
 		this->_credential = credential;
@@ -10164,7 +10164,7 @@ void nts::internal::Engine::credential(const context::credential_t & credential)
 	 * Выполняем перехват ошибок
 	 */
 	} catch(const bad_alloc &) {
-		// Сброс подлинность своей стороны связи
+		// Сбрасываем подлинностьы своей стороны связи
 		this->_credential = context::credential_t();
 		// Запоминаем, что настройкам связи памяти не хватило
 		this->_starved = true;
@@ -10195,7 +10195,7 @@ context::error_t nts::internal::Engine::choosing() noexcept {
 		return context::error_t::NONE;
 	// Если выданная подлинность не несёт цепочки своего сертификата
 	if(candidate.chain.empty()){
-		// Затирание выданного секретного ключа
+		// Затираем выданный секретный ключ
 		this->purge(candidate.secret.data(), candidate.secret.size());
 		// Выводим отказ негодной выданной подлинности
 		return this->abort(context::error_t::CERTIFICATE, alert::description_t::INTERNAL);
@@ -10204,14 +10204,14 @@ context::error_t nts::internal::Engine::choosing() noexcept {
 	const context::error_t failure = candidate.prepare();
 	// Если выданную подлинность подготовить не удалось: ключ не читается либо сертификату не отвечает
 	if(failure != context::error_t::NONE){
-		// Затирание выданного секретного ключа
+		// Затираем выданный секретный ключ
 		this->purge(candidate.secret.data(), candidate.secret.size());
 		// Выводим отказ негодной выданной подлинности
 		return this->abort(failure, alert::description_t::INTERNAL);
 	}
 	// Устанавливаем выданную подлинность своей стороны связи: прежний ключ затирается установкой
 	this->credential(candidate);
-	// Затирание выданного секретного ключа
+	// Затираем выданный секретный ключ
 	this->purge(candidate.secret.data(), candidate.secret.size());
 	// Снимаем прошивки состояния, привязанные к прежней цепочке своего сертификата
 	this->_staples.clear();
@@ -10265,7 +10265,7 @@ void nts::internal::Engine::name(const string & name) noexcept {
 	 * Выполняем перехват ошибок
 	 */
 	} catch(const bad_alloc &) {
-		// Сброс имя узла, запрашиваемое у сервера
+		// Сбрасываем имь узла, запрашиваемое у сервера
 		this->_name.clear();
 		// Запоминаем, что настройкам связи памяти не хватило
 		this->_starved = true;
@@ -10288,7 +10288,7 @@ void nts::internal::Engine::protocols(const vector <string> & protocols) noexcep
 	 * Выполняем перехват ошибок
 	 */
 	} catch(const bad_alloc &) {
-		// Сброс предлагаемые прикладные протоколы связи
+		// Сбрасываем предлагаемые прикладные протоколы связи
 		this->_protocols.clear();
 		// Запоминаем, что настройкам связи памяти не хватило
 		this->_starved = true;
@@ -10330,7 +10330,7 @@ void nts::internal::Engine::settings(const string & protocol, const vector <uint
 	 * Выполняем перехват ошибок
 	 */
 	} catch(const bad_alloc &) {
-		// Сброс объявленных настроек
+		// Сбрасываем объявленные настроки
 		this->_settings.clear();
 		// Запоминаем, что настройкам связи памяти не хватило
 		this->_starved = true;
@@ -10480,7 +10480,7 @@ void nts::internal::Engine::cookie(const vector <uint8_t> & cookie) noexcept {
 	 * Выполняем перехват ошибок
 	 */
 	} catch(const bad_alloc &) {
-		// Сброс метку возврата состояния
+		// Сбрасываем метку возврата состояния
 		this->_cookie.clear();
 		// Запоминаем, что настройкам связи памяти не хватило
 		this->_starved = true;
@@ -10540,7 +10540,7 @@ void nts::internal::Engine::resume(const context::ticket_t & ticket) noexcept {
 	 * Выполняем перехват ошибок
 	 */
 	} catch(const bad_alloc &) {
-		// Сброс билет возобновления связи
+		// Сбрасываем билеты возобновления связи
 		this->_resume = context::ticket_t();
 		// Запоминаем, что настройкам связи памяти не хватило
 		this->_starved = true;
@@ -10563,7 +10563,7 @@ void nts::internal::Engine::resume(const vector <context::ticket_t> & tickets) n
 	 * Выполняем перехват ошибок
 	 */
 	} catch(const bad_alloc &) {
-		// Сброс признаваемые билеты возобновления связи
+		// Сбрасываем признаваемые билеты возобновления связи
 		this->_store.clear();
 		// Запоминаем, что настройкам связи памяти не хватило
 		this->_starved = true;
@@ -10709,7 +10709,7 @@ void nts::internal::Engine::parameters(const vector <uint8_t> & parameters) noex
 	 * Выполняем перехват ошибок
 	 */
 	} catch(const bad_alloc &) {
-		// Сброс своих параметров переноса
+		// Сбрасываем своие параметорва переноса
 		this->_parameters.clear();
 		// Запоминаем, что настройкам связи памяти не хватило
 		this->_starved = true;
@@ -10803,7 +10803,7 @@ context::error_t nts::internal::Engine::push(const context::level_t level, const
 		if(level != this->layer(side))
 			// Выводим отказ сообщения не на своём уровне
 			return this->abort(context::error_t::LEVEL, alert::description_t::UNEXPECTED);
-		// Разбор принятого сообщения рукопожатия
+		// Разбираем принятое сообщение рукопожатия
 		const context::error_t error = this->handle(item.type, body, this->_messages.message());
 		// Если сообщение рукопожатия разобрать не удалось
 		if(error != context::error_t::NONE)
@@ -10862,7 +10862,7 @@ void nts::internal::Engine::consume(const context::level_t level, const size_t s
 	vector <uint8_t> & storage = this->_levels[static_cast <uint8_t> (level) - 1];
 	// Если снимается весь накопитель уровня
 	if(size >= storage.size())
-		// Сброс накопителя уровня
+		// Сбрасываем накопитель уровня
 		storage.clear();
 	// Если снимается часть накопителя уровня
 	else storage.erase(storage.begin(), storage.begin() + size);
@@ -11091,7 +11091,7 @@ context::error_t nts::internal::Engine::start() noexcept {
 			return context::error_t::SETTINGS;
 		// Признак успешности заведения ключа билетов из случайного секрета
 		const bool stashed = this->_keeper.stash(view_t(secret, sizeof(secret)));
-		// Затирание случайного секрета
+		// Затираем случайный секрет
 		this->purge(secret, sizeof(secret));
 		// Если ключ билетов завести не удалось
 		if(!stashed)
@@ -11309,7 +11309,7 @@ context::error_t nts::internal::Engine::start() noexcept {
 			// Выводим отказ выработки мимолётной пары ключей
 			return this->abort(error, alert::description_t::INTERNAL);
 	}
-	// Отправка приветствия клиента
+	// Отправляем приветствие клиента
 	const context::error_t outcome = this->greeting();
 	// Если приветствие клиента отправить не удалось
 	if(outcome != context::error_t::NONE)
@@ -11332,11 +11332,11 @@ context::error_t nts::internal::Engine::start() noexcept {
  *
  */
 void nts::internal::Engine::clear() noexcept {
-	// Сброс состояния связи: без укрытой памяти ключей связь негодна
+	// Сбрасываем состояние связи: без укрытой памяти ключей связь негодна
 	this->_state = ((this->_keys != nullptr) ? context::state_t::NONE : context::state_t::FAILED);
 	// Если укрытая память ключей заведена: без участка (отказ хранилища под demand) затирать нечего
 	if(this->_keys != nullptr)
-		// Затирание ключевого материала связи целиком: главный секрет, ключи завершения, ключи, векторы, имитовставки и направления
+		// Затираем ключевый материал связи целиком: главный секрет, ключи завершения, ключи, векторы, имитовставки и направления
 		this->_shelter.wipe();
 	/**
 	 * Перебираем мимолётные пары ключей своей стороны
@@ -11344,31 +11344,31 @@ void nts::internal::Engine::clear() noexcept {
 	for(size_t i = 0; i < this->_exchanges.size(); i++){
 		// Если секретный мимолётный ключ пары выработан
 		if(!this->_exchanges[i].secret.empty())
-			// Затирание секретного мимолётного ключа
+			// Затираем секретный мимолётный ключ
 			this->purge(this->_exchanges[i].secret.data(), this->_exchanges[i].secret.size());
 		// Если общий секрет инкапсуляции есть
 		if(!this->_exchanges[i].shared.empty())
-			// Затирание общего секрета инкапсуляции
+			// Затираем общий секрет инкапсуляции
 			this->purge(this->_exchanges[i].shared.data(), this->_exchanges[i].shared.size());
 	}
-	// Затирание принятых прикладных данных по классу PLAINTEXT
+	// Затираем принятые прикладные данныхи по классу PLAINTEXT
 	this->cleanse(this->_plain);
-	// Затирание накопителя открытого содержимого записи по классу PLAINTEXT
+	// Затираем накопитель открытого содержимого записи по классу PLAINTEXT
 	this->cleanse(this->_opened);
 	/**
 	 * Перебираем накопители сообщений по уровням защиты
 	 */
 	for(size_t i = 0; i < (sizeof(this->_levels) / sizeof(this->_levels[0])); i++)
-		// Сброс накопителя сообщений очередного уровня
+		// Сбрасываем накопитель сообщений очередного уровня
 		this->_levels[i].clear();
-	// Сброс признаков готовности значений направлений
+	// Сбрасываем признаки готовности значений направлений
 	::memset(this->_ready, 0, sizeof(this->_ready));
 	/**
 	 * Имя узла сбрасывается лишь стороной сервера: у клиента оно объявляет, за каким
 	 * узлом он идёт, и настройкой этой связь распоряжаться не вправе
 	 */
 	if(this->_server)
-		// Сброс имени узла, запрошенного клиентом
+		// Сбрасываем имень узла, запрошенного клиентом
 		this->_name.clear();
 	/**
 	 * Метка возврата состояния сбрасывается лишь стороной клиента: у сервера она
@@ -11376,61 +11376,61 @@ void nts::internal::Engine::clear() noexcept {
 	 * доставшееся от просьбы о повторе приветствия
 	 */
 	if(!this->_server)
-		// Сброс метки возврата состояния сервера
+		// Сбрасываем метку возврата состояния сервера
 		this->_cookie.clear();
 	/**
 	 * Перебираем билеты возобновления связи
 	 */
 	for(size_t i = 0; i < this->_tickets.size(); i++)
-		// Затирание ключа очередного билета возобновления связи
+		// Затираем ключ очередного билета возобновления связи
 		this->purge(this->_tickets[i].secret.data(), this->_tickets[i].secret.size());
-	// Затирание случайного значения внутреннего приветствия
+	// Затираем случайное значение внутреннего приветствия
 	this->purge(this->_innerandom, sizeof(this->_innerandom));
-	// Затирание случайного значения своего приветствия
+	// Затираем случайное значение своего приветствия
 	this->purge(this->_random, sizeof(this->_random));
-	// Затирание случайного значения собеседника
+	// Затираем случайное значение собеседника
 	this->purge(this->_foreign, sizeof(this->_foreign));
-	// Затирание секретов издания TLS 1
+	// Затираем секреты издания TLS 1
 	this->scrub();
 	// Если ожидавший билет сеанса принят
 	if(!this->_promise.secret.empty())
-		// Затирание главного секрета ожидавшего билета
+		// Затираем главный секрет ожидавшего билета
 		this->purge(this->_promise.secret.data(), this->_promise.secret.size());
-	// Сброс извещения, которым связь оборвана
+	// Сбрасываем извещение, которым связь оборвана
 	this->_alert = alert::alert_t();
-	// Сброс ожидавшего билета сеанса
+	// Сбрасываем ожидавший билет сеанса
 	this->_promise = context::ticket_t();
 	// Сбрасываем порядок «шифрование, затем имитовставка»
 	this->_etm = false;
-	// Сброс признака задолженной смены ключей
+	// Сбрасываем признак задолженной смены ключей
 	this->_owed = false;
-	// Сброс признака испрошенной у собеседника смены ключей
+	// Сбрасываем признак испрошенной у собеседника смены ключей
 	this->_asked = false;
-	// Сброс признака решения сервера об упреждающих данных
+	// Сбрасываем признак решения сервера об упреждающих данных
 	this->_judged = false;
-	// Сброс признака прохождения защищённых расширений клиента
+	// Сбрасываем признак прохождения защищённых расширений клиента
 	this->_stated = false;
 	// Сбрасываем признак завершения своей передачи
 	this->_closed = false;
-	// Сброс признака возобновления связи билетом
+	// Сбрасываем признак возобновления связи билетом
 	this->_shared = false;
-	// Сброс признака издания TLS 1
+	// Сбрасываем признак издания TLS 1
 	this->_legacy = false;
 	// Сбрасываем признак просьбы о доле ключа
 	this->_reshare = true;
-	// Сброс признака издания DTLS 1
+	// Сбрасываем признак издания DTLS 1
 	this->_ancient = false;
-	// Сброс признака согласования прикладных настроек
+	// Сбрасываем признак согласования прикладных настроек
 	this->_settled = false;
-	// Сброс признака повтора приветствия клиента
+	// Сбрасываем признак повтора приветствия клиента
 	this->_retried = false;
 	// Сбрасываем признак завершения передачи собеседником
 	this->_drained = false;
 	// Сбрасываем признак запроса сердцебиения в пути
 	this->_beating = false;
-	// Сброс признака отвергнутого возрастом упреждения
+	// Сбрасываем признак отвергнутого возрастом упреждения
 	this->_misaged = false;
-	// Сброс признака запроса меток времени сертификата собеседником
+	// Сбрасываем признак запроса меток времени сертификата собеседником
 	this->_stamped = false;
 	// Сбрасываем признак защиты своих записей издания TLS 1.2
 	this->_sealing = false;
@@ -11438,19 +11438,19 @@ void nts::internal::Engine::clear() noexcept {
 	this->_opening = false;
 	// Сбрасываем признак сокращённого рукопожатия
 	this->_resumed = false;
-	// Сброс признака предложения упреждающих данных
+	// Сбрасываем признак предложения упреждающих данных
 	this->_ventured = false;
-	// Сброс признака приёма параметров переноса собеседника
+	// Сбрасываем признак приёма параметров переноса собеседника
 	this->_acquired = false;
-	// Сброс признака запроса состояния собеседником
+	// Сбрасываем признак запроса состояния собеседником
 	this->_inquired = false;
-	// Сброс признака приёма упреждающих данных
+	// Сбрасываем признак приёма упреждающих данных
 	this->_accepted = false;
-	// Сброс признака хода упреждающих данных
+	// Сбрасываем признак хода упреждающих данных
 	this->_earlying = false;
-	// Сброс признака смены набора, ждущей своего черёда
+	// Сбрасываем признак смены набора, ждущей своего черёда
 	this->_switched = false;
-	// Сброс признака предложения издания TLS 1
+	// Сбрасываем признак предложения издания TLS 1
 	this->_proposed = false;
 	// Сбрасываем признак отдельного сообщения состояния сертификата
 	this->_stapling = false;
@@ -11458,167 +11458,167 @@ void nts::internal::Engine::clear() noexcept {
 	this->_ticketing = false;
 	// Сбрасываем признак предъявленного билета сеанса
 	this->_presented = false;
-	// Сброс признака расширенного главного секрета связи
+	// Сбрасываем признак расширенного главного секрета связи
 	this->_extending = false;
-	// Сброс признака прохождения NextProtocol
+	// Сбрасываем признак прохождения NextProtocol
 	this->_announced = false;
-	// Сброс признака запроса подлинности клиента
+	// Сбрасываем признак запроса подлинности клиента
 	this->_requested = false;
 	// Сбрасываем дозволение слать собеседнику запросы сердцебиения
 	this->_permitted = false;
 	// Сбрасываем свой режим heartbeat
 	this->_answering = false;
-	// Сброс признака подтверждённого адреса собеседника
+	// Сбрасываем признак подтверждённого адреса собеседника
 	this->_confirmed = false;
-	// Сброс признака согласования настроек у выдавшей билет связи
+	// Сбрасываем признак согласования настроек у выдавшей билет связи
 	this->_bequeathed = false;
-	// Сброс признака выработки NPN
+	// Сбрасываем признак выработки NPN
 	this->_negotiated = false;
-	// Сброс признаков сервера
+	// Сбрасываем признаки сервера
 	this->_echaccepted = false;
 	// Сбрасываем признак отказа сервером ECH
 	this->_echrejected = false;
 	// Сбрасываем признак разбора восстановленного внутреннего приветствия
 	this->_unshrouding = false;
-	// Сброс признака предложенного heartbeat
+	// Сбрасываем признак предложенного heartbeat
 	this->_heartbeating = false;
-	// Сброс длины значений направлений связи
+	// Сбрасываем длину значений направлений связи
 	this->_width = 0;
-	// Сброс размера прошедших упреждающих данных
+	// Сбрасываем размер прошедших упреждающих данных
 	this->_passed = 0;
-	// Сброс признака действующего расширения предела и присланных клиентом значений
+	// Сбрасываем признак действующего расширения предела и присланных клиентом значений
 	this->_sizing = 0;
 	// Сбрасываем количество принятых ответов на свои запросы сердцебиения
 	this->_pulses = 0;
-	// Сброс места выбранного ключа в предложении
+	// Сбрасываем место выбранного ключа в предложении
 	this->_chosen = 0;
-	// Сброс издания заголовка приветствия клиента
+	// Сбрасываем издание заголовка приветствия клиента
 	this->_claimed = 0;
-	// Сброс согласованного издания протокола
+	// Сбрасываем согласованное издание протокола
 	this->_version = 0;
-	// Сброс количества принятых просьб о подтверждении адреса
+	// Сбрасываем количеств принятых просьб о подтверждении адреса
 	this->_queries = 0;
-	// Сброс предела упреждающих данных билета
+	// Сбрасываем предел упреждающих данных билета
 	this->_granted = 0;
-	// Сброс количества пропущенных записей упреждающих данных
+	// Сбрасываем количеств пропущенных записей упреждающих данных
 	this->_skipped = 0;
-	// Сброс алгоритма сжатия отправленной цепочки
+	// Сбрасываем алгоритм сжатия отправленной цепочки
 	this->_squeezed = 0;
-	// Сброс алгоритма сжатия принятой цепочки
+	// Сбрасываем алгоритм сжатия принятой цепочки
 	this->_inflated = 0;
 	// Сбрасываем присланное клиентом значение record_size_limit
 	this->_bounding = 0;
-	// Сброс номера последнего выданного сообщения
+	// Сбрасываем номер последнего выданного сообщения
 	this->_delivered = 0;
 	// Сбрасываем присланный клиентом код max_fragment_length
 	this->_fragmenting = 0;
-	// Сброс мига первичного удостоверения
+	// Сбрасываем миг первичного удостоверения
 	this->_authenticated = 0;
-	// Сброс состояния зашифрованного приветствия ECH: конфигурации и ключ - настройки, они остаются
+	// Сбрасываем состояние зашифрованного приветствия ECH: конфигурации и ключ - настройки, они остаются
 	this->_ech = ech_t::NONE;
-	// Сброс ступени рукопожатия издания TLS 1
+	// Сбрасываем ступень рукопожатия издания TLS 1
 	this->_phase = phase_t::NONE;
-	// Сброс отказа, которым связь оборвана
+	// Сбрасываем отказ, которым связь оборвана
 	this->_error = context::error_t::NONE;
-	// Сброс набора шифрования связи
+	// Сбрасываем набор шифрования связи
 	this->_suite = protect::suite_t::NONE;
-	// Сброс кривой обмена ключами связи
+	// Сбрасываем кривойы обмена ключами связи
 	this->_group = extension::group_t::NONE;
-	// Сброс уровня недособранного сообщения
+	// Сбрасываем уровнь недособранного сообщения
 	this->_pushed = context::level_t::NONE;
-	// Сброс поры ключей записей клиента
+	// Сбрасываем пору ключей записей клиента
 	this->_epoch[0] = flow::epoch_t::PLAIN;
-	// Сброс поры ключей записей сервера
+	// Сбрасываем пору ключей записей сервера
 	this->_epoch[1] = flow::epoch_t::PLAIN;
-	// Сброс набора шифрования билета возобновления связи
+	// Сбрасываем набор шифрования билета возобновления связи
 	this->_ticket = protect::suite_t::NONE;
-	// Сброс состояния сертификата собеседника
+	// Сбрасываем состояние сертификата собеседника
 	this->_certified = ocsp::status_t::NONE;
-	// Сброс пределов длины записей к умолчанию протокола: пределы договариваются заново каждым рукопожатием (раздел 4 RFC 8449)
+	// Сбрасываем пределы длины записей к умолчанию протокола: пределы договариваются заново каждым рукопожатием (раздел 4 RFC 8449)
 	this->_outgoing = record::RECORD_PLAINTEXT;
-	// Сброс предела длины принимаемых записей
+	// Сбрасываем предел длины принимаемых записей
 	this->_incoming = record::RECORD_PLAINTEXT;
-	// Сброс накопителя отправляемых байтов связи
+	// Сбрасываем накопитель отправляемых байтов связи
 	this->_wire.clear();
-	// Сброс цепочки сертификатов собеседника
+	// Сбрасываем цепочку сертификатов собеседника
 	this->_peer.clear();
-	// Сброс защиты принимаемых записей связи
+	// Сбрасываем защиту принимаемых записей связи
 	this->_input.clear();
 	// Сбрасываем нагрузку запроса сердцебиения в пути
 	this->_pulse.clear();
-	// Сброс метки возврата состояния, принятой от собеседника
+	// Сбрасываем метку возврата состояния, принятой от собеседника
 	this->_label.clear();
-	// Сброс защиты записей упреждающих данных
+	// Сбрасываем защиту записей упреждающих данных
 	this->_early.clear();
-	// Сброс накопителя принятых прикладных данных
+	// Сбрасываем накопитель принятых прикладных данных
 	this->_plain.clear();
-	// Сброс метки возврата состояния DTLS 1
+	// Сбрасываем метку возврата состояния DTLS 1
 	this->_token.clear();
-	// Сброс внутреннего приветствия
+	// Сбрасываем внутреннее приветствие
 	this->_inner.clear();
 	// Сбрасываем накопитель открытого содержимого записи
 	this->_opened.clear();
-	// Сброс защиты отправляемых записей связи
+	// Сбрасываем защиту отправляемых записей связи
 	this->_output.clear();
-	// Сброс ответа о состоянии сертификата собеседника
+	// Сбрасываем ответ о состоянии сертификата собеседника
 	this->_status.clear();
-	// Сброс видов расширений внутреннего приветствия
+	// Сбрасываем виды расширений внутреннего приветствия
 	this->_hidden.clear();
-	// Сброс состояний HPKE
+	// Сбрасываем состояния HPKE
 	this->_sealer.clear();
-	// Сброс состояния HPKE получателя
+	// Сбрасываем состояние HPKE получателя
 	this->_opener.clear();
-	// Сброс переноса дейтаграммами
+	// Сбрасываем перенос дейтаграммами
 	this->_flight.clear();
-	// Сброс переписки подряд издания TLS 1
+	// Сбрасываем переписку подряд издания TLS 1
 	this->_history.clear();
-	// Сброс запасных конфигураций
+	// Сбрасываем запасные конфигураци
 	this->_retries.clear();
-	// Сброс значений расписания ключей связи
+	// Сбрасываем значения расписания ключей связи
 	this->_secrets.clear();
-	// Сброс сборщика входящих записей связи
+	// Сбрасываем сборщик входящих записей связи
 	this->_records.clear();
-	// Сброс своих настроек выдавшей билет связи
+	// Сбрасываем своие настроки выдавшей билет связи
 	this->_bequest.clear();
-	// Сброс перечня расширений, предложенных приветствием
+	// Сбрасываем перечнь расширений, предложенных приветствием
 	this->_offered.clear();
-	// Сброс своих прикладных настроек связи
+	// Сбрасываем своие прикладные настроки связи
 	this->_applied.clear();
-	// Сброс схем подписи, признаваемых собеседником
+	// Сбрасываем схемы подписи, признаваемых собеседником
 	this->_schemes.clear();
-	// Сброс опознавателя принятого запроса подлинности
+	// Сбрасываем опознаватель принятого запроса подлинности
 	this->_binding.clear();
-	// Сброс хода рукопожатия связи
+	// Сбрасываем ход рукопожатия связи
 	this->_machine.clear();
-	// Сброс билетов возобновления связи
+	// Сбрасываем билеты возобновления связи
 	this->_tickets.clear();
-	// Сброс опознавателя связи
+	// Сбрасываем опознаватель связи
 	this->_session.clear();
-	// Сброс прикладного протокола, выбранного сторонами
+	// Сбрасываем прикладный протокол, выбранного сторонами
 	this->_protocol.clear();
-	// Сброс сборщика входящих сообщений рукопожатия
+	// Сбрасываем сборщик входящих сообщений рукопожатия
 	this->_messages.clear();
-	// Сброс прикладных настроек собеседника
+	// Сбрасываем прикладные настроки собеседника
 	this->_obtained.clear();
-	// Сброс настроек собеседника выдавшей билет связи
+	// Сбрасываем настроки собеседника выдавшей билет связи
 	this->_heritage.clear();
-	// Сброс прикладного протокола связи, выдавшей билет
+	// Сбрасываем прикладный протокол связи, выдавшей билет
 	this->_previous.clear();
-	// Сброс опознавателя заранее разделённого ключа связи
+	// Сбрасываем опознаватель заранее разделённого ключа связи
 	this->_identity.clear();
-	// Сброс параметров переноса собеседника
+	// Сбрасываем параметорва переноса собеседника
 	this->_received.clear();
-	// Сброс мимолётных пар ключей своей стороны
+	// Сбрасываем мимолётные пары ключей своей стороны
 	this->_exchanges.clear();
-	// Сброс принятого приветствия клиента
+	// Сбрасываем принятое приветствие клиента
 	this->_salutation.clear();
-	// Сброс переписки рукопожатия связи
+	// Сбрасываем переписку рукопожатия связи
 	this->_transcript.clear();
-	// Сброс перечня меток времени сертификата собеседника
+	// Сбрасываем перечнь меток времени сертификата собеседника
 	this->_timestamps.clear();
-	// Сброс перечня доверенных центров собеседника
+	// Сбрасываем перечнь доверенных центров собеседника
 	this->_authorities.clear();
-	// Сброс алгоритмов сжатия, объявленных собеседником
+	// Сбрасываем алгоритомва сжатия, объявленных собеседником
 	this->_compressible.clear();
 	// Переносим предел собеседника переносу дейтаграммами: записи режутся по нему (RFC 8449, RFC 6066)
 	this->_flight.limit(this->_outgoing);
@@ -11672,7 +11672,7 @@ context::error_t nts::internal::Engine::push(const view_t & data) noexcept {
 	 * Перебираем принятые записи связи
 	 */
 	for(;;){
-		// Сборка очередной принятой записи связи
+		// Собираем очереднойы принятой записи связи
 		const record::error_t taken = this->_records.next(header, payload);
 		// Если данных для целой записи ещё не набралось
 		if(taken == record::error_t::HUNGRY)
@@ -11741,7 +11741,7 @@ context::error_t nts::internal::Engine::push(const view_t & data) noexcept {
 		const session::side_t side = (this->_server ? session::side_t::CLIENT : session::side_t::SERVER);
 		// Вид содержимого принятой записи связи
 		record::type_t type = header.type;
-		// Затирание открытого содержимого предыдущей записи по классу PLAINTEXT
+		// Затираем открытое содержимое предыдущей записи по классу PLAINTEXT
 		this->cleanse(this->_opened);
 		// Опустошаем накопитель открытого содержимого записи: память его остаётся с движком
 		this->_opened.clear();
@@ -11913,7 +11913,7 @@ context::error_t nts::internal::Engine::push(const view_t & data) noexcept {
 		switch(static_cast <uint8_t> (type)){
 			// Если принято извещение собеседника
 			case static_cast <uint8_t> (record::type_t::ALERT): {
-				// Разбор принятого извещения собеседника
+				// Разбираем принятое извещение собеседника
 				error = this->notice(content);
 				// Если связь оборвана извещением собеседника
 				if(error != context::error_t::NONE)
@@ -11945,7 +11945,7 @@ context::error_t nts::internal::Engine::push(const view_t & data) noexcept {
 				 * Перебираем принятые сообщения рукопожатия
 				 */
 				while((outcome = this->_messages.next(item, body)) == handshake::error_t::NONE){
-					// Разбор принятого сообщения рукопожатия
+					// Разбираем принятое сообщение рукопожатия
 					error = this->handle(item.type, body, this->_messages.message());
 					// Если сообщение рукопожатия разобрать не удалось
 					if(error != context::error_t::NONE)
@@ -12048,7 +12048,7 @@ context::error_t nts::internal::Engine::push(const view_t & data) noexcept {
 			} break;
 			// Если принята запись сердцебиения (RFC 6520)
 			case static_cast <uint8_t> (record::type_t::HEARTBEAT): {
-				// Разбор сердцебиения: запрос отвечается, ответ сличается, негодное роняется молча
+				// Разбираем сердцебиение: запрос отвечается, ответ сличается, негодное роняется молча
 				error = this->pulse(content);
 				// Если связь оборвана
 				if(error != context::error_t::NONE)
@@ -12063,7 +12063,7 @@ context::error_t nts::internal::Engine::push(const view_t & data) noexcept {
 			default: return this->abort(context::error_t::RECORD, alert::description_t::UNEXPECTED);
 		}
 	}
-	// Затирание открытого содержимого последней записи по классу PLAINTEXT
+	// Затираем открытое содержимое последней записи по классу PLAINTEXT
 	this->cleanse(this->_opened);
 	// Если ответная смена ключей задолжена собеседнику и своя смена подтверждена
 	if(this->_owed && (this->_state == context::state_t::ESTABLISHED) && !this->rotating()){
@@ -12109,7 +12109,7 @@ void nts::internal::Engine::consume(const size_t size) noexcept {
 	}
 	// Если снимается весь накопитель отправляемых байтов
 	if(size >= this->_wire.size())
-		// Сброс накопителя отправляемых байтов
+		// Сбрасываем накопитель отправляемых байтов
 		this->_wire.clear();
 	// Если снимается часть накопителя отправляемых байтов
 	else this->_wire.erase(this->_wire.begin(), this->_wire.begin() + size);
@@ -12232,9 +12232,9 @@ context::error_t nts::internal::Engine::read(vector <uint8_t> & result) noexcept
 	 * следующие записи и затирается по классу PLAINTEXT
 	 */
 	result.swap(this->_plain);
-	// Затирание прежнего содержимого накопителя потребителя по классу PLAINTEXT
+	// Затираем прежний содержимый накопитель потребителя по классу PLAINTEXT
 	this->cleanse(this->_plain);
-	// Сброс накопителя принятых прикладных данных
+	// Сбрасываем накопитель принятых прикладных данных
 	this->_plain.clear();
 	// Выводим успешность получения принятых прикладных данных
 	return context::error_t::NONE;
@@ -12433,7 +12433,7 @@ context::error_t nts::internal::Engine::issue() noexcept {
 			failure = ::__nts_translate__(extension::early(item.advance, advance), context::error_t::MESSAGE);
 			// Если предел упреждающих данных составить не удалось
 			if(failure != context::error_t::NONE){
-				// Затирание ключа выдаваемого билета
+				// Затираем ключ выдаваемого билета
 				this->purge(secret, sizeof(secret));
 				// Выводим отказ составления сообщения билета
 				return failure;
@@ -12451,7 +12451,7 @@ context::error_t nts::internal::Engine::issue() noexcept {
 		failure = ::__nts_translate__(message::build(ticket, body), context::error_t::MESSAGE);
 		// Если тело сообщения билета составить не удалось
 		if(failure != context::error_t::NONE){
-			// Затирание ключа выдаваемого билета
+			// Затираем ключ выдаваемого билета
 			this->purge(secret, sizeof(secret));
 			// Выводим отказ составления сообщения билета
 			return failure;
@@ -12462,7 +12462,7 @@ context::error_t nts::internal::Engine::issue() noexcept {
 		failure = ::__nts_translate__(writer.push(handshake::type_t::TICKET, view_t(body.data(), body.size())), context::error_t::MESSAGE);
 		// Если сообщение билета возобновления связи составить не удалось
 		if(failure != context::error_t::NONE){
-			// Затирание ключа выдаваемого билета
+			// Затираем ключ выдаваемого билета
 			this->purge(secret, sizeof(secret));
 			// Выводим отказ составления сообщения билета
 			return failure;
@@ -12471,7 +12471,7 @@ context::error_t nts::internal::Engine::issue() noexcept {
 		const context::error_t error = this->emit(record::type_t::HANDSHAKE, writer.data());
 		// Если сообщение билета отправить не удалось
 		if(error != context::error_t::NONE){
-			// Затирание ключа выдаваемого билета
+			// Затираем ключ выдаваемого билета
 			this->purge(secret, sizeof(secret));
 			// Выводим отказ отправки сообщения билета
 			return error;
@@ -12514,12 +12514,12 @@ context::error_t nts::internal::Engine::issue() noexcept {
 		 * Выполняем перехват ошибок
 		 */
 		} catch(const bad_alloc &) {
-			// Затирание ключа выданного билета
+			// Затираем ключ выданного билета
 			this->purge(secret, sizeof(secret));
 			// Выводим отказ нехватки памяти: сообщение уже снято со сборщика, связь обрывается
 			return this->abort(context::error_t::MEMORY, alert::description_t::INTERNAL);
 		}
-		// Затирание ключа выданного билета
+		// Затираем ключ выданного билета
 		this->purge(secret, sizeof(secret));
 		// Если связь ведётся поверх дейтаграмм
 		if(this->_transport == context::transport_t::DATAGRAMS)
@@ -12705,7 +12705,7 @@ context::error_t nts::internal::Engine::legacy(const handshake::type_t type, con
 				if(this->_phase != (this->_server ? phase_t::ANSWER : phase_t::CERTIFICATE))
 					// Выводим отказ сообщения не в свой черёд
 					return this->abort(context::error_t::ORDER, alert::description_t::UNEXPECTED);
-				// Разбор цепочки сертификатов собеседника
+				// Разбираем цепочку сертификатов собеседника
 				error = this->presented(body);
 				// Если цепочку сертификатов разобрать не удалось
 				if(error != context::error_t::NONE)
@@ -12716,7 +12716,7 @@ context::error_t nts::internal::Engine::legacy(const handshake::type_t type, con
 			} break;
 			// Если принят билет сеанса
 			case static_cast <uint8_t> (handshake::type_t::TICKET): {
-				// Разбор билета сеанса
+				// Разбираем билет сеанса
 				error = this->granted(body);
 				// Если билет сеанса разобрать не удалось
 				if(error != context::error_t::NONE)
@@ -12740,7 +12740,7 @@ context::error_t nts::internal::Engine::legacy(const handshake::type_t type, con
 				if(this->_server || (this->_phase != phase_t::STATUS))
 					// Выводим отказ сообщения не в свой черёд
 					return this->abort(context::error_t::ORDER, alert::description_t::UNEXPECTED);
-				// Разбор состояния сертификата сервера: запись та же, что у расширения TLS 1
+				// Разбираем состояние сертификата сервера: запись та же, что у расширения TLS 1
 				error = this->stapled(body);
 				// Если состояние сертификата разобрать либо проверить не удалось
 				if(error != context::error_t::NONE)
@@ -12755,7 +12755,7 @@ context::error_t nts::internal::Engine::legacy(const handshake::type_t type, con
 				if(this->_server || ((this->_phase != phase_t::STATUS) && (this->_phase != phase_t::AGREEMENT)))
 					// Выводим отказ сообщения не в свой черёд
 					return this->abort(context::error_t::ORDER, alert::description_t::UNEXPECTED);
-				// Разбор обмена ключами сервера
+				// Разбираем обмен ключами сервера
 				error = this->agreed(body);
 				// Если обмен ключами сервера разобрать не удалось
 				if(error != context::error_t::NONE)
@@ -12778,7 +12778,7 @@ context::error_t nts::internal::Engine::legacy(const handshake::type_t type, con
 				if(::__nts_preshared__(this->_suite))
 					// Выводим отказ сообщения не в свой черёд
 					return this->abort(context::error_t::ORDER, alert::description_t::UNEXPECTED);
-				// Разбор запроса подлинности клиента
+				// Разбираем запрос подлинности клиента
 				error = this->demanded(body);
 				// Если запрос подлинности разобрать не удалось
 				if(error != context::error_t::NONE)
@@ -12801,14 +12801,14 @@ context::error_t nts::internal::Engine::legacy(const handshake::type_t type, con
 					return this->abort(context::error_t::MESSAGE, alert::description_t::DECODE);
 				// Если подлинность клиента запрошена сервером
 				if(this->_requested){
-					// Отправка цепочки сертификатов клиента, пустой без подлинности
+					// Отправляем цепочку сертификатов клиента, пустой без подлинности
 					error = this->presenting();
 					// Если цепочку сертификатов отправить не удалось
 					if(error != context::error_t::NONE)
 						// Выводим отказ отправки цепочки сертификатов
 						return this->abort(error, alert::description_t::INTERNAL);
 				}
-				// Отправка обмена ключами клиента с выводом ключевого материала
+				// Отправляем обмен ключами клиента с выводом ключевого материала
 				error = this->exchanging();
 				// Если обмен ключами клиента отправить не удалось
 				if(error != context::error_t::NONE)
@@ -12816,26 +12816,26 @@ context::error_t nts::internal::Engine::legacy(const handshake::type_t type, con
 					return this->abort(error, ::__nts_blame__(error, alert::description_t::INTERNAL));
 				// Если подлинность клиента запрошена и предъявлена
 				if(this->_requested && !this->_credential.chain.empty()){
-					// Отправка подписи владения ключом клиента
+					// Отправляем подписю владения ключом клиента
 					error = this->attesting();
 					// Если подпись владения ключом отправить не удалось
 					if(error != context::error_t::NONE)
 						// Раздел 7.4.8 RFC 5246: отсутствие общей схемы подписи - несхождение сторон
 						return this->abort(error, ::__nts_blame__(error, ((error == context::error_t::SCHEME) ? alert::description_t::HANDSHAKE : alert::description_t::INTERNAL)));
 				}
-				// Отправка смены набора шифрования
+				// Отправляем смену набора шифрования
 				error = this->switching();
 				// Если смену набора шифрования отправить не удалось
 				if(error != context::error_t::NONE)
 					// Выводим отказ отправки смены набора шифрования
 					return this->abort(error, alert::description_t::INTERNAL);
-				// Отправка выбранного протокола выработки NPN
+				// Отправляем выбранный протокол выработки NPN
 				error = this->announcing();
 				// Если выбранный протокол отправить не удалось
 				if(error != context::error_t::NONE)
 					// Выводим отказ отправки выбранного протокола
 					return this->abort(error, alert::description_t::INTERNAL);
-				// Отправка завершения рукопожатия клиентом
+				// Отправляем завершение рукопожатия клиентом
 				error = this->finishing();
 				// Если завершение рукопожатия отправить не удалось
 				if(error != context::error_t::NONE)
@@ -12850,7 +12850,7 @@ context::error_t nts::internal::Engine::legacy(const handshake::type_t type, con
 				if(!this->_server || (this->_phase != phase_t::PREMASTER))
 					// Выводим отказ сообщения не в свой черёд
 					return this->abort(context::error_t::ORDER, alert::description_t::UNEXPECTED);
-				// Разбор обмена ключами клиента с выводом ключевого материала
+				// Разбираем обмен ключами клиента с выводом ключевого материала
 				error = this->exchanged(body);
 				// Если обмен ключами клиента разобрать не удалось
 				if(error != context::error_t::NONE)
@@ -12877,7 +12877,7 @@ context::error_t nts::internal::Engine::legacy(const handshake::type_t type, con
 				if(!this->_server || (this->_phase != phase_t::VERIFY))
 					// Выводим отказ сообщения не в свой черёд
 					return this->abort(context::error_t::ORDER, alert::description_t::UNEXPECTED);
-				// Проверка подписи владения ключом клиента
+				// Проверяем подписю владения ключом клиента
 				error = this->attested(body);
 				// Если подпись владения ключом не сошлась
 				if(error != context::error_t::NONE)
@@ -12950,7 +12950,7 @@ context::error_t nts::internal::Engine::legacy(const handshake::type_t type, con
 				if(this->_server && this->_negotiated && !this->_announced)
 					// Выводим отказ сообщения не в свой черёд
 					return this->abort(context::error_t::ORDER, alert::description_t::UNEXPECTED);
-				// Проверка завершения рукопожатия собеседником
+				// Проверяем завершение рукопожатия собеседником
 				error = this->finished(body);
 				// Если завершение рукопожатия не сошлось
 				if(error != context::error_t::NONE)
@@ -12979,7 +12979,7 @@ context::error_t nts::internal::Engine::legacy(const handshake::type_t type, con
 		 * завершением клиента; сторона, отвечающая последней, шлёт свой залп здесь
 		 */
 		if(this->_server != this->_resumed){
-			// Отправка заключительного залпа: билет (лишь сервером и лишь обещанный), смена набора, завершение
+			// Отправляем заключительный залп: билет (лишь сервером и лишь обещанный), смена набора, завершение
 			error = this->concluding();
 			// Если заключительный залп отправить не удалось
 			if(error != context::error_t::NONE)
@@ -12997,9 +12997,9 @@ context::error_t nts::internal::Engine::legacy(const handshake::type_t type, con
 		if(!this->_server && !this->_promise.identity.empty()){
 			// Добавляем принятый билет в перечень билетов связи
 			this->_tickets.push_back(::move(this->_promise));
-			// Затирание главного секрета ожидавшего билета
+			// Затираем главный секрет ожидавшего билета
 			this->purge(this->_promise.secret.data(), this->_promise.secret.size());
-			// Сброс ожидавшего билета
+			// Сбрасываем ожидавший билет
 			this->_promise = context::ticket_t();
 		}
 		// Рукопожатие издания TLS 1.2 завершено обеими сторонами
@@ -13010,7 +13010,7 @@ context::error_t nts::internal::Engine::legacy(const handshake::type_t type, con
 		this->_messages.limit(AFTERMATH);
 		// Переписка подряд более не нужна: подписей владения ключом за рукопожатием нет
 		this->_history.clear();
-		// Затирание главного секрета: завершения сторон сличены, и выводить из него более нечего
+		// Затираем главный секрет: завершения сторон сличены, и выводить из него более нечего
 		this->scrub();
 		// Выводим успешность разбора сообщения рукопожатия
 		return context::error_t::NONE;
@@ -13199,7 +13199,7 @@ context::error_t nts::internal::Engine::welcome(const hello::client_t & greeting
 			// Раздел 2 RFC 6520: запросы клиенту шлются лишь при peer_allowed_to_send (1)
 			this->_permitted = ((beat != nullptr) && (beat->data.data[0] == 1));
 		}
-		// Сброс признака выработки NPN
+		// Сбрасываем признак выработки NPN
 		this->_negotiated = false;
 		// Разыскиваем расширение выработки NPN
 		extension = hello::extension(greeting.extensions, static_cast <uint16_t> (extension::type_t::NEGOTIATION));
@@ -13212,9 +13212,9 @@ context::error_t nts::internal::Engine::welcome(const hello::client_t & greeting
 			// NPN объявляется лишь по настройке потребителя и лишь когда ALPN не выбран (как у BoringSSL)
 			this->_negotiated = (this->_negotiating && this->_protocol.empty());
 		}
-		// Сброс признака запроса меток времени сертификата
+		// Сбрасываем признак запроса меток времени сертификата
 		this->_stamped = false;
-		// Сброс признака запроса состояния прежним приветствием
+		// Сбрасываем признак запроса состояния прежним приветствием
 		this->_inquired = false;
 		// Разыскиваем расширение запроса меток времени сертификата
 		extension = hello::extension(greeting.extensions, static_cast <uint16_t> (extension::type_t::TIMESTAMPS));
@@ -13287,7 +13287,7 @@ context::error_t nts::internal::Engine::welcome(const hello::client_t & greeting
 				// Запоминаем, что связь возобновлена билетом
 				this->_shared = true;
 			}
-			// Сброс состояния билета с затиранием главного секрета
+			// Сбрасываем состояние билета с затиранием главного секрета
 			recalled.clear();
 		}
 		// Если рукопожатие полное: подлинность выбирается по имени узла приветствия
@@ -13576,7 +13576,7 @@ context::error_t nts::internal::Engine::welcome(const hello::client_t & greeting
 		if(failure != context::error_t::NONE)
 			// Выводим отказ составления приветствия сервера
 			return this->abort(failure, alert::description_t::INTERNAL);
-		// Отправка приветствия сервера
+		// Отправляем приветствие сервера
 		failure = this->send(handshake::type_t::SERVER, view_t(body.data(), body.size()));
 		// Если приветствие сервера отправить не удалось
 		if(failure != context::error_t::NONE)
@@ -13588,13 +13588,13 @@ context::error_t nts::internal::Engine::welcome(const hello::client_t & greeting
 		 * завершение сервера первым; клиент отвечает своими сменой набора и завершением
 		 */
 		if(this->_resumed){
-			// Вывод ключевого материала связи из главного секрета билета
+			// Выводим ключевый материал связи из главного секрета билета
 			failure = this->keying();
 			// Если ключевой материал вывести не удалось
 			if(failure != context::error_t::NONE)
 				// Выводим отказ вывода ключевого материала
 				return this->abort(failure, alert::description_t::INTERNAL);
-			// Отправка заключительного залпа: билет (коли обещан), смена набора, завершение
+			// Отправляем заключительный залп: билет (коли обещан), смена набора, завершение
 			failure = this->concluding();
 			// Если заключительный залп отправить не удалось
 			if(failure != context::error_t::NONE)
@@ -13607,7 +13607,7 @@ context::error_t nts::internal::Engine::welcome(const hello::client_t & greeting
 		}
 		// RFC 4279 и RFC 5489: наборы PSK ведут рукопожатие без сертификата сервера
 		if(!::__nts_preshared__(this->_suite)){
-			// Отправка цепочки сертификатов сервера
+			// Отправляем цепочку сертификатов сервера
 			failure = this->presenting();
 			// Если цепочку сертификатов отправить не удалось
 			if(failure != context::error_t::NONE)
@@ -13642,7 +13642,7 @@ context::error_t nts::internal::Engine::welcome(const hello::client_t & greeting
 			if(failure != context::error_t::NONE)
 				// Выводим отказ составления состояния сертификата
 				return this->abort(failure, alert::description_t::INTERNAL);
-			// Отправка состояния сертификата сервера
+			// Отправляем состояние сертификата сервера
 			failure = this->send(handshake::type_t::STATUS, builder.data());
 			// Если состояние сертификата отправить не удалось
 			if(failure != context::error_t::NONE)
@@ -13655,7 +13655,7 @@ context::error_t nts::internal::Engine::welcome(const hello::client_t & greeting
 		 * подсказки его нет
 		 */
 		if(::__nts_ephemeral__(this->_suite) || ((protect::exchange(this->_suite) == protect::exchange_t::PSK) && !this->_psk.identity.empty())){
-			// Отправка обмена ключами сервера
+			// Отправляем обмен ключами сервера
 			failure = this->agreeing();
 			// Если обмен ключами сервера отправить не удалось
 			if(failure != context::error_t::NONE)
@@ -13664,14 +13664,14 @@ context::error_t nts::internal::Engine::welcome(const hello::client_t & greeting
 		}
 		// Раздел 2 RFC 4279: при наборах PSK запрос подлинности клиента не шлётся
 		if(this->_request && !::__nts_preshared__(this->_suite)){
-			// Отправка запроса подлинности клиента
+			// Отправляем запрос подлинности клиента
 			failure = this->demanding();
 			// Если запрос подлинности клиента отправить не удалось
 			if(failure != context::error_t::NONE)
 				// Выводим отказ отправки запроса подлинности клиента
 				return this->abort(failure, alert::description_t::INTERNAL);
 		}
-		// Отправка конца приветствия сервера
+		// Отправляем конец приветствия сервера
 		failure = this->send(handshake::type_t::DONE, view_t(nullptr, 0));
 		// Если конец приветствия сервера отправить не удалось
 		if(failure != context::error_t::NONE)
@@ -14243,7 +14243,7 @@ context::error_t nts::internal::Engine::presented(const view_t & body) noexcept 
 	 * Выполняем перехват ошибок
 	 */
 	try {
-		// Сброс прежней цепочки сертификатов собеседника
+		// Сбрасываем прежня цепочки сертификатов собеседника
 		this->_peer.clear();
 		/**
 		 * Перебираем сертификаты перечня
@@ -14265,9 +14265,9 @@ context::error_t nts::internal::Engine::presented(const view_t & body) noexcept 
 		// Выводим отказ нехватки памяти
 		return context::error_t::MEMORY;
 	}
-	// Сброс прежнего ответа о состоянии сертификата собеседника
+	// Сбрасываем прежний ответ о состоянии сертификата собеседника
 	this->_status.clear();
-	// Сброс прежнего состояния сертификата собеседника
+	// Сбрасываем прежнее состояние сертификата собеседника
 	this->_certified = ocsp::status_t::NONE;
 	/**
 	 * Раздел 7.4.2 RFC 5246: сервер шлёт цепочку непустой всегда, а клиент вправе слать
@@ -14308,7 +14308,7 @@ context::error_t nts::internal::Engine::presented(const view_t & body) noexcept 
 	const x509::extension_t * usage = leaf.extension(USAGE);
 	// Если назначение ключа сертификатом объявлено
 	if(usage != nullptr){
-		// Назначение открытого ключа
+		// Назначаем открытый ключ
 		uint16_t purpose = 0;
 		// Раздел 4.2.1.3 RFC 5280: назначение сложено не по правилам - сертификат непригоден
 		if(x509::usage(*usage, purpose) != x509::error_t::NONE)
@@ -14366,7 +14366,7 @@ context::error_t nts::internal::Engine::agreeing() noexcept {
 				// Выводим итог отправки обмена ключами сервера
 				return this->send(handshake::type_t::AGREEMENT, builder.data());
 		}
-		// Сброс мимолётных пар ключей своей стороны
+		// Сбрасываем мимолётные пары ключей своей стороны
 		this->_exchanges.clear();
 		// Выработка мимолётной пары ключей на выбранной кривой
 		context::error_t failure = this->exchange(this->_group);
@@ -14545,11 +14545,11 @@ context::error_t nts::internal::Engine::agreed(const view_t & body) noexcept {
 					this->_identity = ::move(identity);
 					// Если прежний ключ связи выработан
 					if(!this->_preshared.empty())
-						// Затирание прежнего ключа
+						// Затираем прежний ключ
 						this->purge(this->_preshared.data(), this->_preshared.size());
 					// Переносим выбранный ключ в укрытую память
 					this->_preshared.assign(key.begin(), key.end());
-					// Затирание ключа в обычной куче
+					// Затираем ключ в обычной куче
 					this->purge(key.data(), key.size());
 				}
 			}
@@ -14689,14 +14689,14 @@ context::error_t nts::internal::Engine::agreed(const view_t & body) noexcept {
 			content.insert(content.end(), this->_foreign, this->_foreign + sizeof(this->_foreign));
 			// Добавляем параметры обмена ключами
 			content.insert(content.end(), body.data + start, body.data + width);
-			// Проверка подписи обмена ключами ключом сертификата сервера
+			// Проверяем подписю обмена ключами ключом сертификата сервера
 			failure = this->checking(static_cast <extension::scheme_t> (scheme), view_t(content.data(), content.size()), signature);
 			// Если подпись обмена ключами не сошлась
 			if(failure != context::error_t::NONE)
 				// Выводим отказ проверки подписи обмена ключами
 				return failure;
 		}
-		// Сброс мимолётных пар ключей своей стороны: доли издания 1
+		// Сбрасываем мимолётные пары ключей своей стороны: доли издания 1
 		this->_exchanges.clear();
 		/**
 		 * Поле своего состава ведётся по своему модулю и образующей: именованные группы - порядком таблицы
@@ -14753,7 +14753,7 @@ context::error_t nts::internal::Engine::agreed(const view_t & body) noexcept {
 		if(group == extension::group_t::NONE){
 			// Выработка общего значения по модулю и образующей сервера
 			if(!agreement::ffdhe(modulus, generator, view_t(this->_exchanges.back().secret.data(), this->_exchanges.back().secret.size()), point, shared)){
-				// Затирание общего значения
+				// Затираем общее значение
 				this->purge(shared, sizeof(shared));
 				// Выводим отказ выработки общего значения
 				return context::error_t::EXCHANGE;
@@ -14766,7 +14766,7 @@ context::error_t nts::internal::Engine::agreed(const view_t & body) noexcept {
 			failure = this->agree(group, point, shared, length);
 			// Если общее значение выработать не удалось
 			if(failure != context::error_t::NONE){
-				// Затирание общего значения
+				// Затираем общее значение
 				this->purge(shared, sizeof(shared));
 				// Выводим отказ выработки общего значения
 				return failure;
@@ -14782,12 +14782,12 @@ context::error_t nts::internal::Engine::agreed(const view_t & body) noexcept {
 		 * Выполняем перехват ошибок
 		 */
 		} catch(const bad_alloc &) {
-			// Затирание общего значения
+			// Затираем общее значение
 			this->purge(shared, sizeof(shared));
 			// Выводим отказ нехватки памяти
 			return context::error_t::MEMORY;
 		}
-		// Затирание общего значения
+		// Затираем общее значение
 		this->purge(shared, sizeof(shared));
 		// Выводим успешность разбора обмена ключами сервера
 		return context::error_t::NONE;
@@ -14924,7 +14924,7 @@ context::error_t nts::internal::Engine::demanded(const view_t & body) noexcept {
 	if((scanner.vector(authorities, 2) != field::error_t::NONE) || (scanner.left() > 0))
 		// Выводим отказ разбора запроса подлинности
 		return context::error_t::MESSAGE;
-	// Сброс перечня доверенных центров собеседника
+	// Сбрасываем перечнь доверенных центров собеседника
 	this->_authorities.clear();
 	// Раздел 7.4.4 RFC 5246: непустой перечень издателей разбирается как тело расширения 47 и хранится как записан
 	if(authorities.size > 0){
@@ -15103,28 +15103,28 @@ context::error_t nts::internal::Engine::exchanging() noexcept {
 			sys::bytes_t other = ((exchange == protect::exchange_t::ECDHE_PSK) ? this->_premaster : sys::bytes_t(this->_preshared.size(), 0));
 			// Если прежнее общее значение выработано
 			if(!this->_premaster.empty())
-				// Затирание прежнего общего значения
+				// Затираем прежнее общее значение
 				this->purge(this->_premaster.data(), this->_premaster.size());
 			// Составляем общее значение обмена: len(other) ‖ other ‖ len(psk) ‖ psk
 			outcome = ::__nts_premastering__(view_t(other.data(), other.size()), view_t(this->_preshared.data(), this->_preshared.size()), this->_premaster);
-			// Затирание первой половины
+			// Затираем первойы половины
 			this->purge(other.data(), other.size());
 			// Если общее значение составить не удалось
 			if(outcome != field::error_t::NONE)
 				// Выводим отказ составления общего значения
 				return ::__nts_translate__(outcome, context::error_t::MESSAGE);
 		}
-		// Отправка обмена ключами клиента
+		// Отправляем обмен ключами клиента
 		failure = this->send(handshake::type_t::PREMASTER, builder.data());
 		// Если обмен ключами клиента отправить не удалось
 		if(failure != context::error_t::NONE)
 			// Выводим отказ отправки обмена ключами клиента
 			return failure;
-		// Вывод главного секрета и ключевого материала связи
+		// Выводим главный секрет и ключевого материала связи
 		const context::error_t expanded = this->expanding(view_t(this->_premaster.data(), this->_premaster.size()));
-		// Затирание общего значения обмена ключами
+		// Затираем общее значение обмена ключами
 		this->purge(this->_premaster.data(), this->_premaster.size());
-		// Сброс общего значения обмена ключами
+		// Сбрасываем общее значение обмена ключами
 		this->_premaster.clear();
 		// Выводим итог вывода ключевого материала связи
 		return expanded;
@@ -15172,9 +15172,9 @@ context::error_t nts::internal::Engine::exchanged(const view_t & body) noexcept 
 			this->_identity.assign(identity.data, identity.data + identity.size);
 			// Если прежний ключ связи выработан
 			if(!this->_preshared.empty())
-				// Затирание прежнего ключа
+				// Затираем прежний ключ
 				this->purge(this->_preshared.data(), this->_preshared.size());
-			// Сброс прежнего ключа
+			// Сбрасываем прежний ключ
 			this->_preshared.clear();
 			// Если вызов ключа по опознавателю не задан: набор не был бы выбран, заслон стоит обороною
 			if(this->_psk.respond == nullptr)
@@ -15186,13 +15186,13 @@ context::error_t nts::internal::Engine::exchanged(const view_t & body) noexcept 
 			const bool known = this->_psk.respond(identity, issued, this->_psk.context);
 			// Переносим выданный ключ в укрытую память
 			this->_preshared.assign(issued.begin(), issued.end());
-			// Затирание ключа в обычной куче
+			// Затираем ключ в обычной куче
 			this->purge(issued.data(), issued.size());
 			// Раздел 5.3 RFC 4279: выданный ключ не длиннее 64 байтов и непуст - иное есть отказ настроек потребителя, а не неизвестный опознаватель
 			if(known && (this->_preshared.empty() || (this->_preshared.size() > PRESHARED))){
-				// Затирание негодного ключа
+				// Затираем негодный ключ
 				this->purge(this->_preshared.data(), this->_preshared.size());
-				// Сброс негодного ключа
+				// Сбрасываем негодный ключ
 				this->_preshared.clear();
 				// Выводим отказ настроек связи
 				return context::error_t::SETTINGS;
@@ -15237,7 +15237,7 @@ context::error_t nts::internal::Engine::exchanged(const view_t & body) noexcept 
 			if(failure == context::error_t::NONE)
 				// Переносим общее значение обмена
 				other.assign(shared, shared + length);
-			// Затирание общего значения
+			// Затираем общее значение
 			this->purge(shared, sizeof(shared));
 			// Если общее значение выработать не удалось
 			if(failure != context::error_t::NONE)
@@ -15296,7 +15296,7 @@ context::error_t nts::internal::Engine::exchanged(const view_t & body) noexcept 
 			for(size_t i = 0; i < PREMASTER; i++)
 				// Выбираем очередной байт под маской
 				other[i] = static_cast <uint8_t> ((decrypted[i] & mask) | (other[i] & static_cast <uint8_t> (~mask)));
-			// Затирание расшифрованного значения
+			// Затираем расшифрованное значение
 			this->purge(decrypted.data(), decrypted.size());
 		// Если набор чистого PSK: за опознавателем ничего не идёт
 		} else if(scanner.left() > 0)
@@ -15312,7 +15312,7 @@ context::error_t nts::internal::Engine::exchanged(const view_t & body) noexcept 
 			sys::bytes_t composed;
 			// Составляем общее значение обмена: len(other) ‖ other ‖ len(psk) ‖ psk
 			const field::error_t outcome = ::__nts_premastering__(view_t(other.data(), other.size()), view_t(this->_preshared.data(), this->_preshared.size()), composed);
-			// Затирание первой половины
+			// Затираем первойы половины
 			this->purge(other.data(), other.size());
 			// Если общее значение составить не удалось
 			if(outcome != field::error_t::NONE)
@@ -15320,12 +15320,12 @@ context::error_t nts::internal::Engine::exchanged(const view_t & body) noexcept 
 				return ::__nts_translate__(outcome, context::error_t::MESSAGE);
 			// Переносим составленное общее значение: распределители разные, перенос идёт копией
 			other.assign(composed.begin(), composed.end());
-			// Затирание прежней первой половины, ушедшей обменом
+			// Затираем прежня первой половины, ушедшей обменом
 			this->purge(composed.data(), composed.size());
 		}
-		// Вывод главного секрета и ключевого материала связи
+		// Выводим главный секрет и ключевого материала связи
 		failure = this->expanding(view_t(other.data(), other.size()));
-		// Затирание общего значения
+		// Затираем общее значение
 		this->purge(other.data(), other.size());
 		// Выводим итог разбора обмена ключами клиента
 		return failure;
@@ -15639,7 +15639,7 @@ context::error_t nts::internal::Engine::keying() noexcept {
 	uint8_t material[(protect::PROTECT_MAC + protect::PROTECT_KEY + protect::PROTECT_VECTOR) * 2];
 	// Раздел 6.3 RFC 5246: ключевой материал из главного секрета меткой и затравкой
 	if(!this->sequencing(view_t(this->_keys->master, sizeof(this->_keys->master)), expansion, view_t(seed, sizeof(seed)), material, (stamp + width + size) * 2)){
-		// Затирание ключевого материала
+		// Затираем ключевый материал
 		this->purge(material, sizeof(material));
 		// Выводим отказ вывода ключевого материала
 		return context::error_t::SCHEDULE;
@@ -15681,7 +15681,7 @@ context::error_t nts::internal::Engine::keying() noexcept {
 	if(ok)
 		// Устанавливаем ключевой материал приёма
 		ok = this->_input.start(this->_suite, (this->_server ? clientKey : serverKey), (this->_server ? clientVector : serverVector), (this->_server ? clientMac : serverMac));
-	// Затирание ключевого материала
+	// Затираем ключевый материал
 	this->purge(material, sizeof(material));
 	// Если ключевой материал установить не удалось
 	if(!ok)
@@ -15745,7 +15745,7 @@ context::error_t nts::internal::Engine::granting() noexcept {
 		 * и сложившееся рукопожатие не обрывается
 		 */
 		if(minted == ticket::error_t::LENGTH)
-			// Сброс билета: сообщение идёт пустым
+			// Сбрасываем билет: сообщение идёт пустым
 			ticket.clear();
 		// Отказ отправки билета
 		context::error_t failure = context::error_t::NONE;
@@ -15769,7 +15769,7 @@ context::error_t nts::internal::Engine::granting() noexcept {
 		if(outcome != field::error_t::NONE)
 			// Выводим отказ составления сообщения билета
 			return ::__nts_translate__(outcome, context::error_t::MESSAGE);
-		// Отправка билета сеанса
+		// Отправляем билет сеанса
 		failure = this->send(handshake::type_t::TICKET, builder.data());
 		// Если билет сеанса отправить не удалось
 		if(failure != context::error_t::NONE)
@@ -15797,7 +15797,7 @@ context::error_t nts::internal::Engine::granting() noexcept {
 		item.secret.assign(this->_keys->master, this->_keys->master + sizeof(this->_keys->master));
 		// Добавляем выданный билет в перечень билетов связи
 		this->_tickets.push_back(::move(item));
-		// Затирание главного секрета в записи билета
+		// Затираем главный секрет в записи билета
 		this->purge(item.secret.data(), item.secret.size());
 		// Выводим успешность отправки билета сеанса
 		return context::error_t::NONE;
@@ -15951,7 +15951,7 @@ bool nts::internal::Engine::recalling(const hello::client_t & greeting, const bo
 		 * Выполняем перехват ошибок
 		 */
 		try {
-			// Сброс прежней цепочки собеседника
+			// Сбрасываем прежня цепочки собеседника
 			this->_peer.clear();
 			// Переносим сертификат клиента цепочкой собеседника
 			this->_peer.push_back(state.leaf);
@@ -15959,7 +15959,7 @@ bool nts::internal::Engine::recalling(const hello::client_t & greeting, const bo
 		 * Выполняем перехват ошибок
 		 */
 		} catch(const bad_alloc &) {
-			// Сброс цепочки собеседника
+			// Сбрасываем цепочку собеседника
 			this->_peer.clear();
 			// Выводим негодность билета
 			return false;
@@ -15985,20 +15985,20 @@ context::error_t nts::internal::Engine::concluding() noexcept {
 	context::error_t failure = context::error_t::NONE;
 	// Раздел 3.3 RFC 5077: билет сеанса шлёт лишь сервер, лишь обещанный приветствием и всегда перед сменой набора
 	if(this->_server && this->_ticketing){
-		// Отправка билета сеанса
+		// Отправляем билет сеанса
 		failure = this->granting();
 		// Если билет сеанса отправить не удалось
 		if(failure != context::error_t::NONE)
 			// Выводим отказ отправки билета сеанса
 			return failure;
 	}
-	// Отправка смены набора шифрования
+	// Отправляем смену набора шифрования
 	failure = this->switching();
 	// Если смену набора шифрования отправить не удалось
 	if(failure != context::error_t::NONE)
 		// Выводим отказ отправки смены набора шифрования
 		return failure;
-	// Отправка выбранного протокола выработки NPN (лишь клиентом)
+	// Отправляем выбранный протокол выработки NPN (лишь клиентом)
 	failure = this->announcing();
 	// Если выбранный протокол отправить не удалось
 	if(failure != context::error_t::NONE)
@@ -16020,7 +16020,7 @@ void nts::internal::Engine::psk(const context::psk_t & psk) noexcept {
 	try {
 		// Если прежний ключ задан
 		if(!this->_psk.key.empty())
-			// Затирание прежнего ключа
+			// Затираем прежний ключ
 			this->purge(this->_psk.key.data(), this->_psk.key.size());
 		// Запоминаем настройки заранее разделённого ключа
 		this->_psk = psk;
@@ -16028,7 +16028,7 @@ void nts::internal::Engine::psk(const context::psk_t & psk) noexcept {
 	 * Выполняем перехват ошибок
 	 */
 	} catch(const bad_alloc &) {
-		// Сброс настроек заранее разделённого ключа
+		// Сбрасываем настроки заранее разделённого ключа
 		this->_psk = context::psk_t();
 		// Запоминаем, что настройкам связи памяти не хватило
 		this->_starved = true;
@@ -16051,7 +16051,7 @@ void nts::internal::Engine::select(const context::select_t & select) noexcept {
 	 * Выполняем перехват ошибок
 	 */
 	} catch(const bad_alloc &) {
-		// Сброс настроек выбора подлинности по имени узла
+		// Сбрасываем настроки выбора подлинности по имени узла
 		this->_select = context::select_t();
 		// Запоминаем, что настройкам связи памяти не хватило
 		this->_starved = true;
@@ -16824,7 +16824,7 @@ context::error_t nts::internal::Engine::shrouding(hello::client_t & greeting, co
 		 *
 		 */
 		inner.extensions.insert(inner.extensions.end() - ((resume && !inner.extensions.empty() && (inner.extensions.back().type == static_cast <uint16_t> (extension::type_t::SECRET))) ? 1 : 0), hello::extension_t(ech::ECH_EXTENSION, view_t(INWARD, sizeof(INWARD))));
-		// Сброс видов расширений внутреннего приветствия
+		// Сбрасываем виды расширений внутреннего приветствия
 		this->_hidden.clear();
 		/**
 		 * Перебираем расширения внутреннего приветствия
@@ -16882,7 +16882,7 @@ context::error_t nts::internal::Engine::shrouding(hello::client_t & greeting, co
 				return context::error_t::SCHEDULE;
 			// Внутреннее приветствие с настоящей привязкой: тело без заголовка сообщения
 			const view_t patched(this->_inner.data() + 4, this->_inner.size() - 4);
-			// Разбор внутреннего приветствия с привязкой
+			// Разбираем внутреннее приветствие с привязкой
 			const hello::error_t patching = hello::parse(patched, inner, (this->_transport == context::transport_t::DATAGRAMS));
 			// Если внутреннее приветствие с привязкой разобрать не удалось: нехватка памяти не есть порча сообщения
 			if(patching != hello::error_t::NONE)
@@ -16922,7 +16922,7 @@ context::error_t nts::internal::Engine::shrouding(hello::client_t & greeting, co
 		if(ech::encode(inner, outsourced, 0, (this->_transport == context::transport_t::DATAGRAMS), encoded) != ech::error_t::NONE)
 			// Выводим отказ нехватки памяти
 			return context::error_t::MEMORY;
-		// Заполнение по разделу 6.1.3 RFC 9849
+		// Заполняем по разделу 6.1.3 RFC 9849
 		const size_t padding = ech::padding(this->_name.size(), config.length, encoded.size());
 		// Если закодировать с заполнением не удалось
 		if(ech::encode(inner, outsourced, padding, (this->_transport == context::transport_t::DATAGRAMS), encoded) != ech::error_t::NONE)
@@ -17299,7 +17299,7 @@ context::error_t nts::internal::Engine::unshrouding(const hello::client_t & gree
 			return context::error_t::MESSAGE;
 		// Восстановленное приветствие
 		hello::client_t restored;
-		// Разбор восстановленного приветствия
+		// Разбираем восстановленное приветствие
 		const hello::error_t restoring = hello::parse(view_t(inner.data(), inner.size()), restored, (this->_transport == context::transport_t::DATAGRAMS));
 		/**
 		 * Нехватка памяти при разборе не есть порча сообщения: собеседник ни при чём,
@@ -17316,7 +17316,7 @@ context::error_t nts::internal::Engine::unshrouding(const hello::client_t & gree
 		if(inward == nullptr)
 			// Выводим отказ сообщения
 			return context::error_t::MESSAGE;
-		// Разбор внутреннего расширения ECH
+		// Разбираем внутреннее расширение ECH
 		const ech::error_t marking = ech::parse(inward->data, mark);
 		// Если расширение не разобралось либо оно не внутреннего вида
 		if((marking != ech::error_t::NONE) || !mark.inner)
@@ -17392,7 +17392,7 @@ context::error_t nts::internal::Engine::marking(vector <uint8_t> & body, const b
 		if(this->_transcript.digest(writer.data(), transcript) != session::error_t::NONE)
 			// Выводим отказ сообщения
 			return context::error_t::MESSAGE;
-		// Подтверждение ECH
+		// Подтверждаем ECH
 		uint8_t confirmation[ech::ECH_CONFIRMATION];
 		// Если подтверждение вычислить не удалось
 		if(!ech::confirmation(this->_transcript.algorithm(), view_t(this->_innerandom, sizeof(this->_innerandom)), view_t(transcript, this->_transcript.size()), retry, confirmation))
@@ -17455,7 +17455,7 @@ context::error_t nts::internal::Engine::imitate(hello::client_t & greeting, cons
 	try {
 		// Зашифрованное приветствие: до появления настоящего ECH идёт значением GREASE случайным телом
 		static constexpr uint16_t ECH = 0xFE0D;
-		// Заполнение по RFC 7685
+		// Заполняем по RFC 7685
 		static constexpr uint16_t PADDING = 0x0015;
 		// Признак присутствия заполнения в профиле и его место
 		bool padded = false;
@@ -17477,7 +17477,7 @@ context::error_t nts::internal::Engine::imitate(hello::client_t & greeting, cons
 		this->_claimed = greeting.version;
 		// Устанавливаем способы сжатия профиля
 		greeting.methods = this->_profile.methods;
-		// Сброс наборов, сложенных умолчанием
+		// Сбрасываем наборы, сложенных умолчанием
 		greeting.suites.clear();
 		/**
 		 * Перебираем наборы профиля
@@ -17761,7 +17761,7 @@ context::error_t nts::internal::Engine::imitate(hello::client_t & greeting, cons
 			// Добавляем тело расширения
 			bodies.push_back(view_t(secret.data(), secret.size()));
 		}
-		// Сброс расширений, сложенных умолчанием
+		// Сбрасываем расширения, сложенных умолчанием
 		greeting.extensions.clear();
 		/**
 		 * Перебираем расширения профиля
@@ -17845,7 +17845,7 @@ context::error_t nts::internal::Engine::deciding(const bool resumed) noexcept {
 	this->_resumed = resumed;
 	// Если рукопожатие полное: билет сервером не признан, за приветствием идёт цепочка либо обмен ключами
 	if(!resumed){
-		// Затирание главного секрета билета: он не пригодился
+		// Затираем главный секрет билета: он не пригодился
 		this->purge(this->_keys->master, sizeof(this->_keys->master));
 		// Переходим к ожиданию цепочки сертификатов либо обмена ключами у наборов PSK
 		this->_phase = (::__nts_preshared__(this->_suite) ? phase_t::AGREEMENT : phase_t::CERTIFICATE);
@@ -18401,7 +18401,7 @@ context::error_t nts::internal::Engine::queried(const view_t & body) noexcept {
 	this->_queries++;
 	// Раздел 4.2.1 RFC 6347: ни просьба, ни первое приветствие в переписку не входят
 	this->_transcript.start();
-	// Сброс переписки подряд
+	// Сбрасываем переписку подряд
 	this->_history.clear();
 	// Рукопожатие начинается заново: ход рукопожатия ждёт приветствие клиента вновь
 	if(!this->_machine.start(flow::role_t::CLIENT))
@@ -18475,11 +18475,11 @@ context::error_t nts::internal::Engine::adopt(const session::side_t side, const 
 	const bool derived = schedule::derive(protect::hash(this->_suite), view_t(this->_keys->traffic[place][::__nts_index__(side)], this->_width), view_t(LABEL, sizeof(LABEL)), view_t(nullptr, 0), sn, protect::key(this->_suite));
 	// Отказ заведения поры ключей переносом
 	const context::error_t error = (derived ? this->_flight.adopt((side != own), (level == context::level_t::HANDSHAKE), this->_suite, view_t(material, protect::key(this->_suite)), view_t(element, protect::block(this->_suite)), view_t(sn, protect::key(this->_suite))) : context::error_t::SCHEDULE);
-	// Затирание ключа шифрования номера записи
+	// Затираем ключ шифрования номера записи
 	this->purge(sn, sizeof(sn));
-	// Затирание вектора замены направления связи
+	// Затираем вектор замены направления связи
 	this->purge(element, sizeof(element));
-	// Затирание корневого ключа направления связи
+	// Затираем корневый ключ направления связи
 	this->purge(material, sizeof(material));
 	// Выводим итог заведения поры ключей
 	return error;
@@ -18520,7 +18520,7 @@ context::error_t nts::internal::Engine::receive(const view_t & data) noexcept {
 			 * Перебираем снятые записи
 			 */
 			for(size_t i = 0; i < this->records.size(); i++)
-				// Затирание содержимого записи по классу PLAINTEXT
+				// Затираем содержимое записи по классу PLAINTEXT
 				this->engine.cleanse(this->records[i].content);
 		}
 	} guard{*this, records};
@@ -18562,7 +18562,7 @@ context::error_t nts::internal::Engine::receive(const view_t & data) noexcept {
 		switch(static_cast <uint8_t> (records[i].type)){
 			// Если принято извещение собеседника
 			case static_cast <uint8_t> (record::type_t::ALERT): {
-				// Разбор принятого извещения
+				// Разбираем принятое извещение
 				error = this->notice(content);
 				// Если связь оборвана извещением собеседника
 				if(error != context::error_t::NONE)
@@ -18571,7 +18571,7 @@ context::error_t nts::internal::Engine::receive(const view_t & data) noexcept {
 			} break;
 			// Если приняты куски сообщений рукопожатия
 			case static_cast <uint8_t> (record::type_t::HANDSHAKE): {
-				// Разбор кусков сообщений рукопожатия
+				// Разбираем кусоква сообщений рукопожатия
 				error = this->_flight.fragments(content, records[i].epoch, records[i].sequence, settled);
 				// Если куски сообщений разобрать не удалось: защищённый кусок порчен собеседником
 				if(error != context::error_t::NONE)
@@ -18596,7 +18596,7 @@ context::error_t nts::internal::Engine::receive(const view_t & data) noexcept {
 					 */
 					if((this->_state == context::state_t::HANDSHAKE) && (!this->_legacy || (type == handshake::type_t::CLIENT) ||
 					   (type == handshake::type_t::VERIFY_REQUEST) || (type == handshake::type_t::DONE) || (type == handshake::type_t::FINISHED)))
-						// Сброс подтверждённого залпа
+						// Сбрасываем подтверждённый залп
 						this->_flight.answered();
 					// Объект составителя сообщения рукопожатия с обвязкой TLS
 					handshake::writer_t writer;
@@ -18608,7 +18608,7 @@ context::error_t nts::internal::Engine::receive(const view_t & data) noexcept {
 						return this->abort(error, alert::description_t::INTERNAL);
 					// Получаем сообщение с обвязкой TLS: раздел 5.2 RFC 9147 ведёт переписку именно им
 					const view_t message = writer.data();
-					// Разбор собранного сообщения рукопожатия
+					// Разбираем собранное сообщение рукопожатия
 					error = this->handle(type, view_t(message.data + handshake::HANDSHAKE_HEADER, body.size()), message);
 					// Если сообщение рукопожатия разобрать не удалось
 					if(error != context::error_t::NONE)
@@ -18707,7 +18707,7 @@ context::error_t nts::internal::Engine::receive(const view_t & data) noexcept {
 			case static_cast <uint8_t> (record::type_t::ACK): {
 				// Признак вступления своей смены ключей
 				bool rotate = false;
-				// Разбор подтверждения записей
+				// Разбираем подтверждение записей
 				error = this->_flight.acknowledged(content, records[i].epoch, rotate);
 				// Если подтверждение разобрать не удалось
 				if(error != context::error_t::NONE)
@@ -18761,7 +18761,7 @@ context::error_t nts::internal::Engine::receive(const view_t & data) noexcept {
 				}
 				// Раздел 4.2.4 RFC 6347: прикладные данные собеседника подтверждают последний залп рукопожатия
 				if(this->_legacy)
-					// Сброс подтверждённого залпа
+					// Сбрасываем подтверждённый залп
 					this->_flight.answered();
 				// Отказ испрашивания смены ключей у собеседника: изданию 1.2 смена ключей неведома
 				error = (this->_legacy ? context::error_t::NONE : this->soliciting());
@@ -18772,7 +18772,7 @@ context::error_t nts::internal::Engine::receive(const view_t & data) noexcept {
 			} break;
 			// Если принята запись сердцебиения (RFC 6520): дейтаграммный перенос отвечает так же
 			case static_cast <uint8_t> (record::type_t::HEARTBEAT): {
-				// Разбор сердцебиения
+				// Разбираем сердцебиение
 				error = this->pulse(content);
 				// Если связь оборвана
 				if(error != context::error_t::NONE)
@@ -18808,7 +18808,7 @@ context::error_t nts::internal::Engine::receive(const view_t & data) noexcept {
 		 * Перебираем отложенные записи
 		 */
 		for(size_t i = 0; i < pending.size(); i++){
-			// Разбор отложенной записи как дейтаграммы
+			// Разбираем отложеннойы записи как дейтаграммы
 			error = this->receive(view_t(pending[i].data(), pending[i].size()));
 			// Если отложенную запись разобрать не удалось
 			if(error != context::error_t::NONE)
@@ -18924,7 +18924,7 @@ context::error_t nts::internal::Engine::resent(const context::error_t outcome) n
 		this->_error = context::error_t::TIMEOUT;
 		// Переводим связь в состояние обрыва
 		this->_state = context::state_t::FAILED;
-		// Затирание ключевого материала оборванной связи
+		// Затираем ключевый материал оборванной связи
 		this->shred();
 		// Выводим отказ исчерпания попыток
 		return context::error_t::TIMEOUT;
@@ -19023,7 +19023,7 @@ void nts::internal::Engine::restamp() noexcept {
 	this->_flight.restamp();
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Engine
  *
  * @param server признак того, что связь ведётся стороной сервера
  *
@@ -19066,19 +19066,19 @@ nts::internal::Engine::Engine(const bool server) noexcept :
 		// Запоминаем отказ памяти
 		this->_error = context::error_t::MEMORY;
 	}
-	// Сброс поры ключей записей клиента
+	// Сбрасываем пору ключей записей клиента
 	this->_epoch[0] = flow::epoch_t::PLAIN;
-	// Сброс поры ключей записей сервера
+	// Сбрасываем пору ключей записей сервера
 	this->_epoch[1] = flow::epoch_t::PLAIN;
-	// Обнуление зерна значений GREASE связи
+	// Обнуляем зерн значений GREASE связи
 	::memset(this->_seed, 0, sizeof(this->_seed));
-	// Обнуление признаков готовности значений направлений
+	// Обнуляем признаки готовности значений направлений
 	::memset(this->_ready, 0, sizeof(this->_ready));
-	// Обнуление случайного значения своего приветствия
+	// Обнуляем случайное значение своего приветствия
 	::memset(this->_random, 0, sizeof(this->_random));
-	// Обнуление случайного значения собеседника
+	// Обнуляем случайное значение собеседника
 	::memset(this->_foreign, 0, sizeof(this->_foreign));
-	// Обнуление случайного значения внутреннего приветствия ECH
+	// Обнуляем случайное значение внутреннего приветствия ECH
 	::memset(this->_innerandom, 0, sizeof(this->_innerandom));
 	/**
 	 * Выполняем перехват ошибок
@@ -19146,29 +19146,29 @@ nts::internal::Engine::Engine(const bool server) noexcept :
 	 * Выполняем перехват ошибок
 	 */
 	} catch(const bad_alloc &) {
-		// Сброс наборов шифрования связи
+		// Сбрасываем наборы шифрования связи
 		this->_suites.clear();
-		// Сброс кривых обмена ключами связи
+		// Сбрасываем кривые обмена ключами связи
 		this->_groups.clear();
-		// Сброс схем подписи связи
+		// Сбрасываем схемы подписи связи
 		this->_signatures.clear();
 		// Запоминаем, что настройкам связи памяти не хватило
 		this->_starved = true;
 	}
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Engine
  *
  */
 nts::internal::Engine::~Engine() noexcept {
-	// Сброс состояния связи
+	// Сбрасываем состояние связи
 	this->clear();
 	// Если подлинность несёт секретный ключ
 	if(!this->_credential.secret.empty())
-		// Затирание секретного ключа своей подлинности
+		// Затираем секретный ключ своей подлинности
 		this->purge(this->_credential.secret.data(), this->_credential.secret.size());
 	// Ключи билетов сеансов затирает их хранитель; если заранее разделённый ключ задан
 	if(!this->_psk.key.empty())
-		// Затирание заранее разделённого ключа
+		// Затираем заранее разделённый ключ
 		this->purge(this->_psk.key.data(), this->_psk.key.size());
 }

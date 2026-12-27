@@ -53,7 +53,7 @@ TEST(Base64Test, Vectors) {
 	 * Перебираем векторы
 	 */
 	for(const auto & row : ROWS){
-		// Запись вектора
+		// Записываем вектор
 		string text;
 		// Кодируем данные вектора
 		ASSERT_TRUE(codec::encode(view_t(reinterpret_cast <const uint8_t *> (row.data), ::strlen(row.data)), text));
@@ -72,7 +72,7 @@ TEST(Base64Test, Vectors) {
  *
  */
 TEST(Base64Test, Url) {
-	// Запись знаками URL
+	// Записываем знакамю URL
 	string text;
 	// Кодируем хвостовые значения алфавитом URL
 	ASSERT_TRUE(codec::encode(view_t(reinterpret_cast <const uint8_t *> (">?\xef"), 3), text, false, codec::alphabet_t::URL));
@@ -106,7 +106,7 @@ TEST(Base64Test, Refusals) {
 	ASSERT_EQ(bytes, vector <uint8_t>({'f', 'o', 'o', 'b', 'a', 'r'}));
 	// Длины с остатком один
 	ASSERT_FALSE(codec::decode(view_t(reinterpret_cast <const uint8_t *> ("Z"), 1), bytes));
-	// Заполнение неверного счёта
+	// Заполняем неверный счёт
 	ASSERT_FALSE(codec::decode(view_t(reinterpret_cast <const uint8_t *> ("Zg="), 3), bytes));
 	ASSERT_FALSE(codec::decode(view_t(reinterpret_cast <const uint8_t *> ("Zg==="), 5), bytes));
 	ASSERT_FALSE(codec::decode(view_t(reinterpret_cast <const uint8_t *> ("Zg==Zg=="), 8), bytes));
@@ -115,9 +115,9 @@ TEST(Base64Test, Refusals) {
 	// Ненулевые отброшенные разряды
 	ASSERT_FALSE(codec::decode(view_t(reinterpret_cast <const uint8_t *> ("Zh=="), 4), bytes));
 	ASSERT_FALSE(codec::decode(view_t(reinterpret_cast <const uint8_t *> ("Zn/"), 3), bytes));
-	// Заполнение отвергается целиком при запрете: издания вроде RFC 7515 велит запись без него
+	// Заполняем отвергаетсь целиком при запрете: издания вроде RFC 7515 велит запись без него
 	ASSERT_FALSE(codec::decode(view_t(reinterpret_cast <const uint8_t *> ("Zg=="), 4), bytes, codec::alphabet_t::STANDARD, false, false));
-	// Запись без заполнения разбирается и при запрете
+	// Записываем безы заполнения разбирается и при запрете
 	ASSERT_TRUE(codec::decode(view_t(reinterpret_cast <const uint8_t *> ("Zg"), 2), bytes, codec::alphabet_t::STANDARD, false, false));
 	// Сличаем байты
 	ASSERT_EQ(bytes, vector <uint8_t>({'f'}));
@@ -161,11 +161,11 @@ TEST(Base64Test, Roundtrip) {
 		ASSERT_TRUE(codec::decode(view_t(reinterpret_cast <const uint8_t *> (text.data()), text.size()), bytes)) << "длина " << size;
 		// Сличаем байты с данными
 		ASSERT_EQ(bytes, data) << "длина " << size;
-		// Запись без заполнения
+		// Записываем безы заполнения
 		string stripped;
 		// Кодируем данные без заполнения
 		ASSERT_TRUE(codec::encode(view_t(data.data(), data.size()), stripped, false)) << "длина " << size;
-		// Запись без заполнения короче на число знаков заполнения
+		// Записываем безы заполнения короче на число знаков заполнения
 		ASSERT_EQ(text.size() - stripped.size(), ((size % 3) ? (3 - (size % 3)) : 0)) << "длина " << size;
 		// Разбираем запись без заполнения
 		ASSERT_TRUE(codec::decode(view_t(reinterpret_cast <const uint8_t *> (stripped.data()), stripped.size()), bytes)) << "длина " << size;

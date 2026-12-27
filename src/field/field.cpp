@@ -81,9 +81,9 @@ void nts::field::Scanner::start(const view_t & data) noexcept {
  *
  */
 void nts::field::Scanner::clear() noexcept {
-	// Сброс разбираемой области байтов
+	// Сбрасываем разбираемойы области байтов
 	this->_data = view_t();
-	// Сброс места чтения в разбираемой области
+	// Сбрасываем место чтения в разбираемой области
 	this->_offset = 0;
 }
 /**
@@ -175,13 +175,13 @@ nts::field::error_t nts::field::Scanner::vector(view_t & result, const size_t wi
 	const size_t offset = this->_offset;
 	// Объявленная длина поля переменной длины
 	uint32_t length = 0;
-	// Чтение объявленной длины поля
+	// Читаем объявленнойы длины поля
 	const error_t error = this->number(length, width);
 	// Если длину поля прочитать не удалось
 	if(error != error_t::NONE)
 		// Выводим отказ чтения поля переменной длины
 		return error;
-	// Чтение содержимого поля объявленной длины
+	// Читаем содержимый поль объявленной длины
 	const error_t outcome = this->bytes(result, static_cast <size_t> (length));
 	// Если содержимое поля прочитать не удалось
 	if(outcome != error_t::NONE)
@@ -202,7 +202,7 @@ nts::field::error_t nts::field::Scanner::rest(view_t & result) noexcept {
 	return this->bytes(result, this->left());
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Scanner
  *
  */
 nts::field::Scanner::Scanner() noexcept : _offset(0) {}
@@ -245,11 +245,11 @@ nts::view_t nts::field::Builder::data() const noexcept {
  *
  */
 void nts::field::Builder::clear() noexcept {
-	// Затирание накопителя по длине записи: составитель хранит и секреты, и в освобождённой памяти им не место
+	// Затираем накопитель по длине записи: составитель хранит и секреты, и в освобождённой памяти им не место
 	sys::wipe(this->_buffer.data(), this->_buffer.size());
-	// Сброс накопителя составляемой записи
+	// Сбрасываем накопитель составляемой записи
 	this->_buffer.clear();
-	// Сброс мест отложенных длин полей переменной длины
+	// Сбрасываем месты отложенных длин полей переменной длины
 	this->_marks.clear();
 }
 /**
@@ -451,15 +451,15 @@ nts::field::error_t nts::field::Builder::close() noexcept {
 	return error_t::NONE;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Builder
  *
  */
 nts::field::Builder::Builder() noexcept = default;
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Builder
  *
  */
 nts::field::Builder::~Builder() noexcept {
-	// Сброс накопителя составляемой записи
+	// Сбрасываем накопитель составляемой записи
 	this->clear();
 }

@@ -3157,7 +3157,7 @@ namespace {
 				for(size_t i = 1; i < (TABLE / 4); i++)
 					// Накапливаем четвёрку под маской
 					sum = _mm256_or_si256(sum, _mm256_and_si256(_mm256_loadu_si256(column + i), masks[i]));
-				// Сложение половин
+				// Складываем половины
 				const __m128i half = _mm_or_si128(_mm256_castsi256_si128(sum), _mm256_extracti128_si256(sum, 1));
 				// Записываем слово
 				chosen[k] = static_cast <uint64_t> (_mm_cvtsi128_si64(_mm_or_si128(half, _mm_unpackhi_epi64(half, half))));
@@ -3635,7 +3635,7 @@ namespace {
 		static __NTS_INLINE__ void __nts_shrink1__(uint64_t * buffer, const uint64_t * modulus, const uint64_t inverse, const size_t count) noexcept {
 			// Множитель приведения ряда
 			const uint64_t reducer = (buffer[0] * inverse);
-			// Обнуление младшего слова
+			// Обнуляем младший слов
 			wide_t item = (static_cast <wide_t> (reducer) * modulus[0] + buffer[0]);
 			// Перенос ряда
 			uint64_t lift = static_cast <uint64_t> (item >> 64);
@@ -4117,12 +4117,12 @@ namespace {
 		// Слова величины числа
 		uint64_t words[SIGNED_WORDS];
 		/**
-		 * @brief Конструктор
+		 * @brief Конструктор класса Signed
 		 *
 		 */
 		explicit Signed() noexcept : negative(false), words{} {}
 		/**
-		 * @brief Деструктор
+		 * @brief Деструктор класса Signed
 		 *
 		 */
 		~Signed() noexcept {
@@ -4362,9 +4362,9 @@ namespace {
 			// Записываем знак коэффициента
 			inverse->negative = secondCoefX.negative;
 		}
-		// Затирание копии первого числа
+		// Затираем копиу первого числа
 		wipe(x, sizeof(x));
-		// Затирание копии второго числа
+		// Затираем копиу второго числа
 		wipe(y, sizeof(y));
 		// Выводим признак успешности
 		return true;
@@ -4955,7 +4955,7 @@ void nts::math::Integer::clear() noexcept {
  *
  */
 void nts::math::Integer::word(const uint64_t value) noexcept {
-	// Обнуляем число
+	// Обнуляем числоо
 	this->clear();
 	// Записываем младшее слово
 	this->_words[0] = value;
@@ -4984,7 +4984,7 @@ bool nts::math::Integer::load(const view_t & data) noexcept {
 	if((data.size - excess) > INTEGER_SIZE)
 		// Выводим отрицательный результат - число не уместилось
 		return false;
-	// Обнуляем число
+	// Обнуляем числоо
 	this->clear();
 	// Номер читаемого слова
 	size_t byte = 0;
@@ -5089,7 +5089,7 @@ bool nts::math::Integer::random(const size_t bits) noexcept {
 	if((bits == 0) || (bits > INTEGER_BITS))
 		// Выводим отрицательный результат - разрядов вне ёмкости
 		return false;
-	// Обнуляем число
+	// Обнуляем числоо
 	this->clear();
 	// Количество слов, покрывающих разряды
 	const size_t count = ((bits + 63) / 64);
@@ -5174,7 +5174,7 @@ void nts::math::Integer::left(const integer_t & value, const size_t count) noexc
 	uint64_t buffer[INTEGER_WORDS];
 	// Копируем исходное значение
 	::__nts_transfer__(value._words, buffer, INTEGER_WORDS);
-	// Обнуляем число
+	// Обнуляем числоо
 	this->clear();
 	// Сдвиг в словах
 	const size_t words = (count / 64);
@@ -5206,7 +5206,7 @@ void nts::math::Integer::right(const integer_t & value, const size_t count) noex
 	uint64_t buffer[INTEGER_WORDS];
 	// Копируем исходное значение
 	::__nts_transfer__(value._words, buffer, INTEGER_WORDS);
-	// Обнуляем число
+	// Обнуляем числоо
 	this->clear();
 	// Сдвиг в словах
 	const size_t words = (count / 64);
@@ -5283,7 +5283,7 @@ bool nts::math::Integer::reduce(const integer_t & value, const integer_t & modul
 	uint64_t buffer[INTEGER_WORDS + 1];
 	// Деление столбиком без частного
 	::__nts_divide__(value._words, INTEGER_WORDS, modulus._words, words, nullptr, buffer);
-	// Обнуляем число
+	// Обнуляем числоо
 	this->clear();
 	// Записываем остаток
 	::__nts_transfer__(buffer, this->_words, words);
@@ -5489,7 +5489,7 @@ bool nts::math::Integer::mulmod(const integer_t & first, const integer_t & secon
 		uint64_t entered[INTEGER_WORDS];
 		// Приводим первый сомножитель в область Монтгомери
 		::__nts_montgomery__(first._words, square, modulus._words, words, inverse, entered);
-		// Обнуляем число
+		// Обнуляем числоо
 		// Произведение в отдельное место: второй сомножитель вправе совпадать с итогом (алиасинг)
 		uint64_t product[INTEGER_WORDS];
 		// Умножаем Монтгомери с переводом в область
@@ -5516,7 +5516,7 @@ bool nts::math::Integer::mulmod(const integer_t & first, const integer_t & secon
 		uint64_t remainder[INTEGER_WORDS + 1];
 		// Деление столбиком без частного
 		::__nts_divide__(buffer, DOUBLE_WORDS, modulus._words, words, nullptr, remainder);
-		// Обнуляем число
+		// Обнуляем числоо
 		this->clear();
 		// Записываем остаток
 		::__nts_transfer__(remainder, this->_words, words);
@@ -5968,12 +5968,12 @@ bool nts::math::Integer::prime() const noexcept {
 	return true;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Integer
  *
  */
 nts::math::Integer::Integer() noexcept : _words{} {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Integer
  *
  */
 nts::math::Integer::~Integer() noexcept {
@@ -6483,13 +6483,13 @@ bool nts::math::Montgomery::invert(const integer_t & value, integer_t & result) 
 	return ((mask & 1) != 0);
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Montgomery
  *
  */
 nts::math::Montgomery::Montgomery() noexcept :
  _ready(false), _words(0), _inverse(0) {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Montgomery
  *
  */
 nts::math::Montgomery::~Montgomery() noexcept {

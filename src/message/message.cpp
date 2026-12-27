@@ -239,7 +239,7 @@ nts::message::error_t nts::message::parse(const view_t & data, certificate_t & r
 		if(reader.vector(area, 2) != field::error_t::NONE)
 			// Выводим отказ обрыва тела сообщения
 			return error_t::HUNGRY;
-		// Разбор перечня расширений записи цепочки
+		// Разбираем перечнь расширений записи цепочки
 		const error_t error = ::__nts_extensions__(area, entry.extensions);
 		// Если перечень расширений записи разобрать не удалось
 		if(error != error_t::NONE)
@@ -523,7 +523,7 @@ nts::message::error_t nts::message::parse(const view_t & data, ticket_t & result
 	if(body.size == 0)
 		// Выводим отказ пустого обязательного поля
 		return error_t::EMPTY;
-	// Разбор перечня расширений билета
+	// Разбираем перечнь расширений билета
 	const error_t error = ::__nts_extensions__(list, result.extensions);
 	// Если перечень расширений билета разобрать не удалось
 	if(error != error_t::NONE)
@@ -857,13 +857,13 @@ bool nts::message::compare(const view_t & first, const view_t & second) noexcept
 }
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Verify
  *
  */
 nts::message::Verify::Verify() noexcept : scheme(extension::scheme_t::NONE) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Ticket
  *
  */
 nts::message::Ticket::Ticket() noexcept : lifetime(0), age(0) {}

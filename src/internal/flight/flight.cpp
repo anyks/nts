@@ -193,11 +193,11 @@ namespace {
 };
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Era
  *
  */
 nts::internal::Era::Era() noexcept : held(false), epoch(0), next(0), forged(0) {
-	// Обнуление ключа шифрования номера записи
+	// Обнуляем ключ шифрования номера записи
 	::memset(this->sn, 0, sizeof(this->sn));
 }
 /**
@@ -207,11 +207,11 @@ nts::internal::Era::Era() noexcept : held(false), epoch(0), next(0), forged(0) {
  *
  */
 void nts::internal::Flight::refresh(era_t & era) noexcept {
-	// Сброс защиты записей поры
+	// Сбрасываем защиту записей поры
 	era.protection.clear();
-	// Затирание ключа шифрования номера поры: изданию 1
+	// Затираем ключ шифрования номера поры: изданию 1
 	wipe(era.sn, sizeof(era.sn));
-	// Сброс окна повторов поры
+	// Сбрасываем окн повторов поры
 	era.window.clear();
 	// Сбрасываем счёт записей поры
 	era.next = 0;
@@ -387,7 +387,7 @@ context::error_t nts::internal::Flight::shield(const record::type_t type, const 
 		}
 		// Если запись идёт нулевой порой ключей
 		if(era.epoch == 0){
-			// Запись идёт открытым заголовком
+			// Записываем идёты открытым заголовком
 			header.unified = false;
 			// Устанавливаем длину содержимого записи
 			header.size = data.size;
@@ -412,7 +412,7 @@ context::error_t nts::internal::Flight::shield(const record::type_t type, const 
 		if(!era.protection.ready())
 			// Выводим отказ негодного состояния связи
 			return context::error_t::STATE;
-		// Запись идёт объединённым заголовком
+		// Записываем идёты объединённым заголовком
 		header.unified = true;
 		// Устанавливаем длину защищённого содержимого: содержимое, вид и метка целостности
 		header.size = (data.size + 1 + protect::tag(this->_suite));
@@ -447,7 +447,7 @@ context::error_t nts::internal::Flight::shield(const record::type_t type, const 
 		result[offset + 1] ^= mask[0];
 		// Накладываем маску на младший байт номера записи
 		result[offset + 2] ^= mask[1];
-		// Затирание маски номера записи
+		// Затираем маску номера записи
 		wipe(mask, sizeof(mask));
 	/**
 	 * Выполняем перехват ошибок
@@ -568,7 +568,7 @@ bool nts::internal::Flight::unveil(const datagram::header_t & header, const view
 	if(header.bits == 16)
 		// Снимаем маску с младшего байта номера
 		associated[2] ^= mask[1];
-	// Затирание маски номера записи
+	// Затираем маску номера записи
 	wipe(mask, sizeof(mask));
 	// Младшие разряды номера записи
 	const uint64_t junior = ((header.bits == 16) ? ((static_cast <uint64_t> (associated[1]) << 8) | associated[2]) : associated[1]);
@@ -738,7 +738,7 @@ context::error_t nts::internal::Flight::settle() noexcept {
 		// Выводим отказ нехватки памяти
 		return context::error_t::MEMORY;
 	}
-	// Сброс собираемой дейтаграммы
+	// Сбрасываем собираемойы дейтаграммы
 	this->_packet.clear();
 	// Выводим успешность закрытия дейтаграммы
 	return context::error_t::NONE;
@@ -1077,7 +1077,7 @@ context::error_t nts::internal::Flight::adopt(const bool incoming, const bool ha
 	const uint8_t slot = static_cast <uint8_t> (1 - this->_slots[direction]);
 	// Новая пора ключей направления
 	era_t & fresh = this->_eras[direction][slot];
-	// Сброс новой поры перед заведением
+	// Сбрасываем новойы поры перед заведением
 	this->refresh(fresh);
 	// Если ключевой материал установить не удалось
 	if(!fresh.protection.start(suite, key, vector))
@@ -1127,7 +1127,7 @@ context::error_t nts::internal::Flight::adopt(const bool incoming, const protect
 	const uint8_t slot = static_cast <uint8_t> (1 - this->_slots[direction]);
 	// Новая пора ключей направления
 	era_t & fresh = this->_eras[direction][slot];
-	// Сброс новой поры перед заведением
+	// Сбрасываем новойы поры перед заведением
 	this->refresh(fresh);
 	// Если ключевой материал установить не удалось
 	if(!fresh.protection.start(suite, key, vector, mac))
@@ -1202,9 +1202,9 @@ context::error_t nts::internal::Flight::emit(const record::type_t type, const vi
 		 * записью нулевой поры и повторяется вместе с ним; изданию 1.3 она неведома
 		 */
 		if(this->_legacy && (type == record::type_t::CHANGE)){
-			// Запись залпа
+			// Записываем залп
 			dispatch_t item;
-			// Запись идёт сменой набора, а не сообщением
+			// Записываем идёты сменой набора, а не сообщением
 			item.change = true;
 			// Запоминаем пору ключей записи
 			item.epoch = keys.epoch;
@@ -1374,9 +1374,9 @@ context::error_t nts::internal::Flight::dispatch(const bool resend) noexcept {
 		 * сообщения у просьбы всегда нулевой
 		 */
 		if(this->_stateless){
-			// Сброс залпа
+			// Сбрасываем залп
 			this->_flight.clear();
-			// Сброс кусков залпа
+			// Сбрасываем кусоква залпа
 			this->_pieces.clear();
 			// Просьба о подтверждении адреса идёт нулевым номером всякий раз
 			this->_outgoing = 0;
@@ -1744,7 +1744,7 @@ context::error_t nts::internal::Flight::fragments(const view_t & content, const 
 				// Переходим к следующему куску
 				continue;
 			}
-			// Сборка сообщения куска
+			// Собираем сообщение куска
 			assembly_t * assembly = nullptr;
 			/**
 			 * Перебираем сборки принимаемых сообщений
@@ -1755,7 +1755,7 @@ context::error_t nts::internal::Flight::fragments(const view_t & content, const 
 					// Запоминаем найденную сборку
 					assembly = &this->_assemblies[i];
 			}
-			// Сборка привязана к поре: кусок иной поры к ней не подходит
+			// Собираем привязан к поре: кусок иной поры к ней не подходит
 			if((assembly != nullptr) && (assembly->epoch != epoch)){
 				// Считаем отброшенный кусок
 				this->discard(datagram::reason_t::EPOCH);
@@ -1804,7 +1804,7 @@ context::error_t nts::internal::Flight::fragments(const view_t & content, const 
 				item.epoch = epoch;
 				// Устанавливаем порядковый номер сообщения сборки
 				item.sequence = fragment.sequence;
-				// Сборка приветствия до подтверждения адреса привязывается к адресу собеседника (решение 13)
+				// Собираем приветствие до подтверждения адреса привязывается к адресу собеседника (решение 13)
 				item.greeting = this->_stateless;
 				// Если сборка ведёт приветствие до подтверждения адреса
 				if(item.greeting)
@@ -1927,7 +1927,7 @@ bool nts::internal::Flight::deliver(handshake::type_t & type, vector <uint8_t> &
 	if(place == this->_assemblies.size())
 		// Выводим признак того, что выдавать нечего
 		return false;
-	// Сборка ожидаемого сообщения
+	// Собираем ожидаемое сообщение
 	assembly_t & assembly = this->_assemblies[place];
 	// Признак того, что сообщение собрано целиком
 	const bool whole = (assembly.body.empty() ? !assembly.spans.empty() : ((assembly.spans.size() == 1) && (assembly.spans[0].offset == 0) && (assembly.spans[0].length == assembly.body.size())));
@@ -1973,9 +1973,9 @@ void nts::internal::Flight::outgoing(const uint16_t sequence) noexcept {
  *
  */
 void nts::internal::Flight::answered() noexcept {
-	// Сброс подтверждённого залпа
+	// Сбрасываем подтверждённый залп
 	this->_flight.clear();
-	// Сброс кусков подтверждённого залпа
+	// Сбрасываем кусоква подтверждённого залпа
 	this->_pieces.clear();
 	// Раздел 5.8.2 RFC 9147: залп, подтверждённый без повторов, возвращает срок к начальному
 	if(this->_timing && (this->_attempts == 0))
@@ -2003,9 +2003,9 @@ void nts::internal::Flight::retract() noexcept {
  *
  */
 void nts::internal::Flight::halt() noexcept {
-	// Сброс залпа: повторять его некому
+	// Сбрасываем залп: повторять его некому
 	this->_flight.clear();
-	// Сброс кусков залпа
+	// Сбрасываем кусоква залпа
 	this->_pieces.clear();
 	// Останавливаем часы повторной передачи
 	this->_timing = false;
@@ -2094,9 +2094,9 @@ context::error_t nts::internal::Flight::acknowledged(const view_t & body, const 
 	if(!whole)
 		// Выводим успешность разбора подтверждения
 		return context::error_t::NONE;
-	// Сброс подтверждённого залпа
+	// Сбрасываем подтверждённый залп
 	this->_flight.clear();
-	// Сброс кусков подтверждённого залпа
+	// Сбрасываем кусоква подтверждённого залпа
 	this->_pieces.clear();
 	// Раздел 5.8.2 RFC 9147: залп, подтверждённый без повторов, возвращает срок к начальному
 	if(this->_attempts == 0)
@@ -2377,7 +2377,7 @@ bool nts::internal::Flight::attest(const uint8_t generation, const uint8_t * dig
 	for(size_t i = 0; i < sizeof(expected); i++)
 		// Накапливаем расхождение очередного байта
 		difference |= static_cast <uint8_t> (expected[i] ^ mac[i]);
-	// Затирание ожидаемой имитовставки
+	// Затираем ожидаемойы имитовставки
 	wipe(expected, sizeof(expected));
 	// Выводим итог сличения
 	return (difference == 0);
@@ -2407,7 +2407,7 @@ context::error_t nts::internal::Flight::stamp(const view_t & message, vector <ui
 	 * Выполняем перехват ошибок
 	 */
 	try {
-		// Сброс накопителя метки
+		// Сбрасываем накопитель метки
 		result.clear();
 		// Записываем поколение секрета метки
 		result.push_back(this->_generation);
@@ -2419,12 +2419,12 @@ context::error_t nts::internal::Flight::stamp(const view_t & message, vector <ui
 	 * Выполняем перехват ошибок
 	 */
 	} catch(const bad_alloc &) {
-		// Затирание имитовставки
+		// Затираем имитовставку
 		wipe(mac, sizeof(mac));
 		// Выводим отказ нехватки памяти
 		return context::error_t::MEMORY;
 	}
-	// Затирание имитовставки
+	// Затираем имитовставку
 	wipe(mac, sizeof(mac));
 	// Выводим успешность составления метки
 	return context::error_t::NONE;
@@ -2454,7 +2454,7 @@ context::error_t nts::internal::Flight::token(const view_t & message, vector <ui
 	 * Выполняем перехват ошибок
 	 */
 	try {
-		// Сброс накопителя метки
+		// Сбрасываем накопитель метки
 		result.clear();
 		// Записываем поколение секрета метки
 		result.push_back(this->_generation);
@@ -2464,12 +2464,12 @@ context::error_t nts::internal::Flight::token(const view_t & message, vector <ui
 	 * Выполняем перехват ошибок
 	 */
 	} catch(const bad_alloc &) {
-		// Затирание имитовставки
+		// Затираем имитовставку
 		wipe(mac, sizeof(mac));
 		// Выводим отказ нехватки памяти
 		return context::error_t::MEMORY;
 	}
-	// Затирание имитовставки
+	// Затираем имитовставку
 	wipe(mac, sizeof(mac));
 	// Выводим успешность составления метки
 	return context::error_t::NONE;
@@ -2553,14 +2553,14 @@ void nts::internal::Flight::stamp(const vector <uint8_t> & secret) noexcept {
 	 * потребителя, и смена процесса не рвёт меток, выданных прежним
 	 */
 	if(!digest::hash(digest::hash_t::SHA256, view_t(digest, sizeof(digest)), this->_stamps[(this->_generation + 1) % 2], sizeof(digest))){
-		// Затирание свёрнутого секрета
+		// Затираем свёрнутый секрет
 		wipe(digest, sizeof(digest));
 		// Затираем нынешнее поколение: половинной установки быть не должно
 		wipe(this->_stamps[this->_generation % 2], sizeof(this->_stamps[0]));
 		// Выходим из метода
 		return;
 	}
-	// Затирание свёрнутого секрета
+	// Затираем свёрнутый секрет
 	wipe(digest, sizeof(digest));
 	// Отмечаем, что секрет метки задан
 	this->_stamped = true;
@@ -2625,7 +2625,7 @@ bool nts::internal::Flight::prepare() noexcept {
 bool nts::internal::Flight::address(const view_t & address) noexcept {
 	// Если адрес собеседника снимается
 	if((address.data == nullptr) || (address.size == 0)){
-		// Сброс адреса собеседника
+		// Сбрасываем адрес собеседника
 		this->_address.clear();
 		// Выводим успешность снятия адреса
 		return true;
@@ -2644,7 +2644,7 @@ bool nts::internal::Flight::address(const view_t & address) noexcept {
 	 * Выполняем перехват ошибок
 	 */
 	} catch(const bad_alloc &) {
-		// Сброс адреса собеседника
+		// Сбрасываем адрес собеседника
 		this->_address.clear();
 		// Выводим отказ установки адреса
 		return false;
@@ -2780,9 +2780,9 @@ void nts::internal::Flight::shred() noexcept {
 		 * Перебираем места пор ключей направления
 		 */
 		for(size_t j = 0; j < 2; j++){
-			// Сброс защиты записей поры
+			// Сбрасываем защиту записей поры
 			this->_eras[i][j].protection.clear();
-			// Затирание ключа шифрования номера поры
+			// Затираем ключ шифрования номера поры
 			wipe(this->_eras[i][j].sn, sizeof(this->_eras[i][j].sn));
 		}
 	}
@@ -2792,7 +2792,7 @@ void nts::internal::Flight::shred() noexcept {
  *
  */
 void nts::internal::Flight::clear() noexcept {
-	// Затирание ключевого материала пор
+	// Затираем ключевый материал пор
 	this->shred();
 	/**
 	 * Перебираем направления связи
@@ -2808,14 +2808,14 @@ void nts::internal::Flight::clear() noexcept {
 			this->_eras[i][j].epoch = 0;
 			// Защищённые поры пусты
 			this->_eras[i][j].held = false;
-			// Сброс окна повторов поры
+			// Сбрасываем окн повторов поры
 			this->_eras[i][j].window.clear();
 		}
 		// Сбрасываем место защищённой поры
 		this->_slots[i] = 0;
 		// Сбрасываем счёт записей нулевой поры
 		this->_plains[i].next = 0;
-		// Сброс окна повторов нулевой поры
+		// Сбрасываем окн повторов нулевой поры
 		this->_plains[i].window.clear();
 	}
 	// Сбрасываем пору ключей собираемой дейтаграммы
@@ -2836,7 +2836,7 @@ void nts::internal::Flight::clear() noexcept {
 	this->_legacy = false;
 	// Сбрасываем признак раннего повтора
 	this->_prodded = false;
-	// Сброс издания DTLS 1
+	// Сбрасываем издание DTLS 1
 	this->_ancient = false;
 	// Адрес собеседника считается подтверждённым, пока сервер не скажет иного
 	this->_verified = true;
@@ -2856,33 +2856,33 @@ void nts::internal::Flight::clear() noexcept {
 	this->_concluded = false;
 	// Сбрасываем признак залпа просьбы о повторе
 	this->_challenged = false;
-	// Сброс набора шифрования
+	// Сбрасываем набор шифрования
 	this->_suite = protect::suite_t::NONE;
 	// Сбрасываем срок ожидания повторной передачи
 	this->_timeout = datagram::DATAGRAM_TIMEOUT;
-	// Сброс залпа
+	// Сбрасываем залп
 	this->_flight.clear();
-	// Сброс кусков залпа
+	// Сбрасываем кусоква залпа
 	this->_pieces.clear();
-	// Сброс собираемой дейтаграммы
+	// Сбрасываем собираемойы дейтаграммы
 	this->_packet.clear();
-	// Сброс адреса собеседника: он принадлежит связи, а не настройкам
+	// Сбрасываем адрес собеседника: он принадлежит связи, а не настройкам
 	this->_address.clear();
-	// Сброс отложенных записей
+	// Сбрасываем отложенные записи
 	this->_deferred.clear();
-	// Сброс готовых дейтаграмм
+	// Сбрасываем готовые дейтаграммы
 	this->_datagrams.clear();
-	// Сброс сборок принимаемых сообщений
+	// Сбрасываем сбороки принимаемых сообщений
 	this->_assemblies.clear();
-	// Сброс номеров записей, ждущих подтверждения
+	// Сбрасываем номеры записей, ждущих подтверждения
 	this->_acknowledgeable.clear();
-	// Затирание хеша приветствия
+	// Затираем хеш приветствия
 	wipe(this->_digest, sizeof(this->_digest));
-	// Обнуление счётчиков отброшенного
+	// Обнуляем счётчики отброшенного
 	::memset(this->_discarded, 0, sizeof(this->_discarded));
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Flight
  *
  */
 nts::internal::Flight::Flight() noexcept :
@@ -2901,10 +2901,10 @@ nts::internal::Flight::Flight() noexcept :
 	this->_plains[0].held = true;
 	// Нулевая пора чтения заведена с самого начала
 	this->_plains[1].held = true;
-	// Обнуление секретов метки возврата состояния
+	// Обнуляем секреты метки возврата состояния
 	::memset(this->_stamps, 0, sizeof(this->_stamps));
-	// Обнуление хеша приветствия
+	// Обнуляем хеш приветствия
 	::memset(this->_digest, 0, sizeof(this->_digest));
-	// Обнуление счётчиков отброшенного
+	// Обнуляем счётчики отброшенного
 	::memset(this->_discarded, 0, sizeof(this->_discarded));
 }

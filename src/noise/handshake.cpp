@@ -1119,7 +1119,7 @@ void nts::noise::Handshake::clear() noexcept {
 	this->_pattern = pattern_t::NONE;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Handshake
  *
  */
 nts::noise::Handshake::Handshake() noexcept :
@@ -1137,7 +1137,7 @@ nts::noise::Handshake::Handshake() noexcept :
 	::memset(this->_sPublic, 0, sizeof(this->_sPublic));
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Handshake
  *
  */
 nts::noise::Handshake::~Handshake() noexcept {

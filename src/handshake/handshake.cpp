@@ -47,7 +47,7 @@
 /**
  * Подключаем заголовочный файл модуля
  */
-#include <handshake/handshake.hpp>
+#include "../../include/handshake/handshake.hpp"
 
 /**
  * Используем стандартное пространство имён
@@ -254,13 +254,13 @@ view_t nts::handshake::Reader::message() const noexcept {
 void nts::handshake::Reader::clear() noexcept {
 	// Если накопитель сборщика не пустой
 	if(!this->_buffer.empty())
-		// Затирание содержимого накопителя
+		// Затираем содержимый накопитель
 		sys::wipe(this->_buffer.data(), this->_buffer.size());
-	// Сброс накопителя сборщика
+	// Сбрасываем накопитель сборщика
 	this->_buffer.clear();
-	// Сброс смещения начала неразобранных данных
+	// Сбрасываем смещение начала неразобранных данных
 	this->_offset = 0;
-	// Сброс длины последнего выданного сообщения
+	// Сбрасываем длину последнего выданного сообщения
 	this->_length = 0;
 }
 /**
@@ -287,16 +287,16 @@ nts::handshake::error_t nts::handshake::Reader::push(const view_t & data) noexce
 			if(rest > 0)
 				// Перенос хвоста в начало накопителя (области могут перекрываться)
 				::memmove(this->_buffer.data(), this->_buffer.data() + this->_offset, rest);
-			// Затирание освободившегося места: копия хвоста не переживает уплотнения
+			// Затираем освободившегось места: копия хвоста не переживает уплотнения
 			sys::wipe(this->_buffer.data() + rest, this->_buffer.size() - rest);
 			// Усечение накопителя по хвосту
 			this->_buffer.resize(rest);
-			// Сброс смещения начала неразобранных данных
+			// Сбрасываем смещение начала неразобранных данных
 			this->_offset = 0;
-			// Сброс длины последнего выданного сообщения
+			// Сбрасываем длину последнего выданного сообщения
 			this->_length = 0;
 		}
-		// Добавление содержимого записи рукопожатия в накопитель
+		// Добавляем содержимое записи рукопожатия в накопитель
 		this->_buffer.insert(this->_buffer.end(), data.data, data.data + data.size);
 	/**
 	 * Выполняем перехват ошибок
@@ -325,7 +325,7 @@ nts::handshake::error_t nts::handshake::Reader::next(header_t & header, view_t &
 		return error_t::HUNGRY;
 	// Получаем указатель на начало неразобранных данных накопителя
 	const uint8_t * data = (this->_buffer.data() + this->_offset);
-	// Разбор обвязки очередного сообщения
+	// Разбираем обвязку очередного сообщения
 	const error_t error = nts::handshake::parse(view_t(data, pending), header);
 	// Если обвязку сообщения разобрать не удалось
 	if(error != error_t::NONE)
@@ -349,16 +349,16 @@ nts::handshake::error_t nts::handshake::Reader::next(header_t & header, view_t &
 	return error_t::NONE;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Reader
  *
  */
 nts::handshake::Reader::Reader() noexcept : _offset(0), _length(0), _limit(HANDSHAKE_LIMIT) {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Reader
  *
  */
 nts::handshake::Reader::~Reader() noexcept {
-	// Сброс состояния сборщика
+	// Сбрасываем состояние сборщика
 	this->clear();
 }
 /**
@@ -392,9 +392,9 @@ view_t nts::handshake::Writer::data() const noexcept {
 void nts::handshake::Writer::clear() noexcept {
 	// Если накопитель составителя не пустой
 	if(!this->_buffer.empty())
-		// Затирание содержимого накопителя
+		// Затираем содержимый накопитель
 		sys::wipe(this->_buffer.data(), this->_buffer.size());
-	// Сброс накопителя составленных сообщений
+	// Сбрасываем накопитель составленных сообщений
 	this->_buffer.clear();
 }
 /**
@@ -414,7 +414,7 @@ nts::handshake::error_t nts::handshake::Writer::push(const type_t type, const vi
 	header.size = ((data.data != nullptr) ? data.size : 0);
 	// Место, в которое записывается обвязка составляемого сообщения
 	uint8_t buffer[HANDSHAKE_HEADER];
-	// Запись обвязки составляемого сообщения
+	// Записываем обвязку составляемого сообщения
 	const error_t error = nts::handshake::build(header, buffer);
 	// Если обвязку сообщения составить не удалось
 	if(error != error_t::NONE)
@@ -424,11 +424,11 @@ nts::handshake::error_t nts::handshake::Writer::push(const type_t type, const vi
 	 * Выполняем перехват ошибок
 	 */
 	try {
-		// Добавление обвязки сообщения в накопитель
+		// Добавляем обвязку сообщения в накопитель
 		this->_buffer.insert(this->_buffer.end(), buffer, buffer + HANDSHAKE_HEADER);
 		// Если тело составляемого сообщения передано
 		if(header.size > 0)
-			// Добавление тела сообщения в накопитель
+			// Добавляем тел сообщения в накопитель
 			this->_buffer.insert(this->_buffer.end(), data.data, data.data + header.size);
 	/**
 	 * Выполняем перехват ошибок
@@ -441,21 +441,21 @@ nts::handshake::error_t nts::handshake::Writer::push(const type_t type, const vi
 	return error_t::NONE;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Writer
  *
  */
 nts::handshake::Writer::Writer() noexcept = default;
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Writer
  *
  */
 nts::handshake::Writer::~Writer() noexcept {
-	// Сброс накопителя составленных сообщений
+	// Сбрасываем накопитель составленных сообщений
 	this->clear();
 }
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Header
  *
  */
 nts::handshake::Header::Header() noexcept : type(type_t::NONE), size(0) {}

@@ -114,7 +114,7 @@ TEST(LmsTest, Refusals) {
 	std::vector <uint8_t> altered(message);
 	// Портим первый байт сообщения
 	altered[0] ^= 0x01;
-	// Проверка порченого сообщения обязана отказать
+	// Проверяем порченое сообщение обязана отказать
 	ASSERT_FALSE(sign::lms::verify(__nts_view__(key), __nts_view__(altered), __nts_view__(signature)));
 	// Усечённая подпись обязана отказать
 	ASSERT_FALSE(sign::lms::verify(__nts_view__(key), __nts_view__(message), view_t(signature.data(), signature.size() - 1)));
@@ -122,7 +122,7 @@ TEST(LmsTest, Refusals) {
 	std::vector <uint8_t> alien(key);
 	// Портим последний байт открытого ключа
 	alien[alien.size() - 1] ^= 0x01;
-	// Проверка чужим ключом обязана отказать
+	// Проверяем чужимы ключом обязана отказать
 	ASSERT_FALSE(sign::lms::verify(__nts_view__(alien), __nts_view__(message), __nts_view__(signature)));
 	// Непереданные записи обязаны отказать
 	ASSERT_FALSE(sign::lms::verify(view_t(nullptr, 0), __nts_view__(message), __nts_view__(signature)));

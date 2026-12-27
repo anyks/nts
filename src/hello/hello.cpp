@@ -222,19 +222,19 @@ namespace {
 };
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Client
  *
  */
 nts::hello::Client::Client() noexcept : version(0) {
-	// Обнуление случайного значения приветствия
+	// Обнуляем случайное значение приветствия
 	::memset(this->random, 0, sizeof(this->random));
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Server
  *
  */
 nts::hello::Server::Server() noexcept : version(0), suite(0), method(0) {
-	// Обнуление случайного значения приветствия
+	// Обнуляем случайное значение приветствия
 	::memset(this->random, 0, sizeof(this->random));
 }
 /**
@@ -359,7 +359,7 @@ nts::hello::error_t nts::hello::parse(const view_t & data, client_t & result, co
 		return error_t::TRAILING;
 	// Разобранный перечень расширений приветствия клиента
 	vector <extension_t> list;
-	// Разбор перечня расширений приветствия
+	// Разбираем перечнь расширений приветствия
 	const error_t error = ::__nts_extensions__(extensions, list);
 	// Если перечень расширений приветствия разобрать не удалось
 	if(error != error_t::NONE)
@@ -458,7 +458,7 @@ nts::hello::error_t nts::hello::parse(const view_t & data, server_t & result) no
 		return error_t::TRAILING;
 	// Разобранный перечень расширений приветствия сервера
 	vector <extension_t> list;
-	// Разбор перечня расширений приветствия
+	// Разбираем перечнь расширений приветствия
 	const error_t error = ::__nts_extensions__(extensions, list);
 	// Если перечень расширений приветствия разобрать не удалось
 	if(error != error_t::NONE)
@@ -692,12 +692,12 @@ nts::hello::error_t nts::hello::build(const server_t & hello, vector <uint8_t> &
 }
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Extension
  *
  */
 nts::hello::Extension::Extension() noexcept : type(0) {}
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Extension
  *
  * @param type вид расширения приветствия
  * @param data тело расширения приветствия

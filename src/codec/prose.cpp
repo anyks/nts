@@ -739,7 +739,7 @@ namespace {
 	 *
 	 */
 	static __NTS_INLINE__ bool __nts_raw_encode__(const view_t & data, string & result, const script_t & script) {
-		// Очистка прежней записи
+		// Очищаем прежня записи
 		result.clear();
 		// Длина вне диапазона заголовка потока
 		if(data.size >= ((static_cast <size_t> (1) << 31) - L))
@@ -839,7 +839,7 @@ namespace {
 	 *
 	 */
 	static __NTS_INLINE__ bool __nts_raw_decode__(const view_t & text, vector <uint8_t> & result, const script_t & script) {
-		// Очистка прежнего места
+		// Очищаем прежний мест
 		result.clear();
 		// Разобранные номера знаков записи
 		vector <uint8_t> syms;
@@ -1042,7 +1042,7 @@ namespace {
 	 *
 	 */
 	static __NTS_INLINE__ bool __nts_raw_wrap__(const string & text, string & result, const size_t width, const script_t & script) {
-		// Очистка прежней записи
+		// Очищаем прежня записи
 		result.clear();
 		// Ширина не менее одного знака
 		const size_t limit = (width == 0) ? 1 : width;
@@ -1145,9 +1145,9 @@ namespace {
 	 *
 	 */
 	static __NTS_INLINE__ bool __nts_raw_unwrap__(const view_t & text, string & result, const script_t & script) {
-		// Очистка прежней записи
+		// Очищаем прежня записи
 		result.clear();
-		// Запись заводится длиной входа
+		// Записываем заводитсь длиной входа
 		result.reserve(text.size);
 		/**
 		 * Перебираем байты записи

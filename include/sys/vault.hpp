@@ -98,10 +98,10 @@ namespace nts {
 			bool hidden;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Shelter
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Shelter
 			 *
 			 * \~
 			 */
@@ -174,13 +174,13 @@ namespace nts {
 					size_t offset;
 					/**
 					 * \~russian
-					 * @brief Конструктор
+					 * @brief Конструктор класса Span
 					 *
 					 * @param offset смещение участка от начала куска
 					 * @param size   длина участка в байтах
 					 *
 					 * \~english
-					 * @brief Constructor
+					 * @brief Constructor of the class Span
 					 *
 					 * @param offset the offset of the piece from the beginning of the chunk
 					 * @param size   the length of the piece in bytes
@@ -209,10 +209,10 @@ namespace nts {
 					uint8_t * base;
 					/**
 					 * \~russian
-					 * @brief Конструктор
+					 * @brief Конструктор класса Chunk
 					 *
 					 * \~english
-					 * @brief Constructor
+					 * @brief Constructor of the class Chunk
 					 *
 					 * \~
 					 */
@@ -400,20 +400,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Vault
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Vault
 				 *
 				 * \~
 				 */
 				explicit Vault() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Vault
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Vault
 				 *
 				 * \~
 				 */
@@ -582,20 +582,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Secret
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Secret
 				 *
 				 * \~
 				 */
 				explicit Secret() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Secret
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Secret
 				 *
 				 * \~
 				 */
@@ -635,8 +635,12 @@ namespace nts {
 		class Allocator {
 			public:
 				/**
+				 * \~russian
 				 * @brief Создаём тип значения распределителя (имя задано стандартом: allocator_traits)
+				 * \~english
+				 * @brief We create the type of the allocator value (the name is given by the standard: allocator_traits)
 				 *
+				 * \~
 				 */
 				using value_type = T;
 			public:
@@ -746,22 +750,22 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструкторы
+				 * @brief Конструктор класса Allocator
 				 *
 				 * \~english
-				 * @brief Constructors
+				 * @brief Constructor of the class Allocator
 				 *
 				 * \~
 				 */
 				explicit Allocator() noexcept = default;
 				/**
 				 * \~russian
-				 * @brief Шаблон конструктора копирования
+				 * @brief Шаблон конструктора класса Allocator
 				 *
 				 * @tparam U тип данных аллокатора
 				 *
 				 * \~english
-				 * @brief Copy constructor template
+				 * @brief Template constructor of the class Allocator
 				 *
 				 * @tparam U allocator data type
 				 *
@@ -770,10 +774,10 @@ namespace nts {
 				template <typename U>
 				/**
 				 * \~russian
-				 * @brief Конструктор копирования
+				 * @brief Конструктор копирования класса Allocator
 				 *
 				 * \~english
-				 * @brief Copy constructor
+				 * @brief Constructor of the class Allocator for copying
 				 *
 				 * \~
 				 */

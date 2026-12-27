@@ -122,7 +122,7 @@ typedef struct Sandbox {
 	// Путь к временному каталогу
 	std::string path;
 	/**
-	 * @brief Конструктор
+	 * @brief Конструктор класса Sandbox
 	 *
 	 */
 	Sandbox() {
@@ -134,7 +134,7 @@ typedef struct Sandbox {
 			this->path = pattern;
 	}
 	/**
-	 * @brief Деструктор
+	 * @brief Деструктор класса Sandbox
 	 *
 	 */
 	~Sandbox() {
@@ -374,7 +374,7 @@ TEST(ChachaTest, PolyKey){
 TEST(ChachaTest, Refusals){
 	// Ключ контрольного примера
 	const std::vector <uint8_t> key = bytes(KEY_SEQUENCE);
-	// Заполнение синхропосылки контрольного примера
+	// Заполняем синхропосылку контрольного примера
 	const std::vector <uint8_t> nonce = bytes("000000000000004a00000000");
 	// Объект шифра
 	cipher::chacha_t chacha;
@@ -448,7 +448,7 @@ TEST(ChachaTest, Refusals){
 TEST(ChachaTest, BlockDiscardsRest){
 	// Ключ контрольного примера
 	const std::vector <uint8_t> key = bytes(KEY_SEQUENCE);
-	// Заполнение синхропосылки контрольного примера
+	// Заполняем синхропосылку контрольного примера
 	const std::vector <uint8_t> nonce = bytes("000000000000004a00000000");
 	// Открытый текст раздела 2.4.2
 	const std::vector <uint8_t> plain = bytes(SUNSCREEN);
@@ -484,7 +484,7 @@ TEST(ChachaTest, BlockDiscardsRest){
 TEST(ChachaTest, Starved){
 	// Ключ контрольного примера
 	const std::vector <uint8_t> key = bytes(KEY_SEQUENCE);
-	// Заполнение синхропосылки контрольного примера
+	// Заполняем синхропосылку контрольного примера
 	const std::vector <uint8_t> nonce = bytes("000000000000004a00000000");
 	// Открытый текст
 	const std::vector <uint8_t> plain = bytes(IETF);

@@ -125,7 +125,7 @@ namespace {
 		 */
 		typedef struct Windows_Socket {
 			/**
-			 * @brief Конструктор
+			 * @brief Конструктор класса Windows_Socket
 			 *
 			 */
 			explicit Windows_Socket() noexcept {
@@ -135,7 +135,7 @@ namespace {
 				[[maybe_unused]] auto result = ::WSAStartup(MAKEWORD(2, 2), &data);
 			}
 			/**
-			 * @brief Деструктор
+			 * @brief Деструктор класса Windows_Socket
 			 *
 			 */
 			~Windows_Socket() noexcept {

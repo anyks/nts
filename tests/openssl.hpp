@@ -60,7 +60,7 @@
  */
 #include "hello/hello.hpp"
 #include "record/record.hpp"
-#include <handshake/handshake.hpp>
+#include "../include/handshake/handshake.hpp"
 #include "extension/extension.hpp"
 #include "client/client.hpp"
 #include "server/server.hpp"
@@ -138,14 +138,14 @@ namespace {
 				this->_path.clear();
 			}
 			/**
-			 * @brief Конструктор
+			 * @brief Конструктор класса Sentinel
 			 *
 			 * @param path путь к файлу с номером процесса
 			 *
 			 */
 			explicit Sentinel(const std::string & path) noexcept : _path(path) {}
 			/**
-			 * @brief Деструктор
+			 * @brief Деструктор класса Sentinel
 			 *
 			 */
 			~Sentinel() noexcept {
@@ -892,7 +892,7 @@ namespace {
 		result.clientCurves = __nts_listed__("s_client", "curves");
 		// Снимаем предел числа приёмов s_server
 		result.naccept = __nts_listed__("s_server", "naccept");
-		// Приём в виде host:port есть у OpenSSL с 1.1.0: справка так и говорит «host and port»
+		// Принимаем в виде host:port есть у OpenSSL с 1.1.0: справка так и говорит «host and port»
 		result.addressed = (__nts_shell__("(openssl s_server -help 2>&1 | grep -q 'host and port') >/dev/null 2>&1") == 0);
 		// Кривая X25519 появилась в 1.1.0: щупом служит порождение ключа
 		result.x25519 = (__nts_shell__("openssl genpkey -algorithm X25519 -out /dev/null >/dev/null 2>&1") == 0);

@@ -337,7 +337,7 @@ namespace {
 	static __NTS_INLINE__ void __nts_erase__(vector <uint8_t> & data) noexcept {
 		// Если набор байтов не пуст
 		if(!data.empty())
-			// Затирание содержимого набора байтов
+			// Затираем содержимое набора байтов
 			wipe(data.data(), data.size());
 		// Пустой набор, которым подменяется затёртый
 		vector <uint8_t> empty;
@@ -355,9 +355,9 @@ namespace {
 		const view_t data = writer.buffer();
 		// Если буфер записчика не пуст
 		if((data.data != nullptr) && (data.size > 0))
-			// Затирание буфера: память буфера принадлежит записчику и постоянной не является
+			// Затираем буфер: память буфера принадлежит записчику и постоянной не является
 			wipe(const_cast <uint8_t *> (data.data), data.size);
-		// Сброс записчика
+		// Сбрасываем записчик
 		writer.clear();
 	}
 	/**
@@ -374,7 +374,7 @@ namespace {
 		 * Выполняем перехват ошибок
 		 */
 		try {
-			// Копирование области байтов
+			// Копируем область байтов
 			result.assign(data, data + size);
 		/**
 		 * Выполняем перехват ошибок
@@ -549,9 +549,9 @@ namespace {
 			// Выводим отказ нехватки памяти
 			return error_t::MEMORY;
 		}
-		// Запись целого числа
+		// Записываем целое число
 		writer.element(asn1::cls_t::UNIVERSAL, false, static_cast <uint32_t> (asn1::tag_t::INTEGER), view_t(buffer.data(), buffer.size()));
-		// Затирание байтов числа: оно вправе быть секретным
+		// Затираем байты числа: оно вправе быть секретным
 		::__nts_erase__(buffer);
 		// Выводим итог записи
 		return ((writer.error() == asn1::error_t::NONE) ? error_t::NONE : ::__nts_translate__(writer.error()));
@@ -597,7 +597,7 @@ namespace {
 		 * Выполняем перехват ошибок
 		 */
 		try {
-			// Копирование опознавателя
+			// Копируем опознаватель
 			result.assign(value);
 		/**
 		 * Выполняем перехват ошибок
@@ -1135,7 +1135,7 @@ namespace {
 				if(!key.load(mldsa))
 					// Выводим отказ негодного значения
 					return error_t::VALUE;
-				// Запись выведенной открытой части
+				// Записываем выведенную открытую часть
 				uint8_t exposed[2592];
 				// Если открытую часть вывести не удалось
 				if(!mldsa.key(exposed, sizeof(exposed)))
@@ -1512,7 +1512,7 @@ namespace {
 		 * Выполняем перехват ошибок
 		 */
 		} catch(const bad_alloc &) {
-			// Затирание скаляра
+			// Затираем скаляр
 			::__nts_erase__(scalar);
 			// Выводим отказ нехватки памяти
 			return error_t::MEMORY;
@@ -1540,7 +1540,7 @@ namespace {
 		writer.close();
 		// Закрываем набор записи
 		writer.close();
-		// Затирание скаляра
+		// Затираем скаляр
 		::__nts_erase__(scalar);
 		// Выводим итог записи
 		return ((writer.error() == asn1::error_t::NONE) ? error_t::NONE : ::__nts_translate__(writer.error()));
@@ -1960,7 +1960,7 @@ namespace {
 			buffer[first.size() + i] = second[second.size() - i - 1];
 		// Записываем строку байтов
 		writer.octets(view_t(buffer.data(), buffer.size()));
-		// Затирание буфера: он вправе нести секрет
+		// Затираем буфер: он вправе нести секрет
 		::__nts_erase__(buffer);
 		// Выводим итог записи
 		return ((writer.error() == asn1::error_t::NONE) ? error_t::NONE : ::__nts_translate__(writer.error()));
@@ -2070,14 +2070,14 @@ namespace {
 				 * Выполняем перехват ошибок
 				 */
 				} catch(const bad_alloc &) {
-					// Затирание скаляра
+					// Затираем скаляр
 					::__nts_erase__(scalar);
 					// Выводим отказ нехватки памяти
 					return error_t::MEMORY;
 				}
 				// Итог записи скаляра порядком от младшего байта к старшему
 				const error_t written = ::__nts_reversed_octets__(writer, scalar, vector <uint8_t> ());
-				// Затирание скаляра
+				// Затираем скаляр
 				::__nts_erase__(scalar);
 				// Выводим итог записи
 				return written;
@@ -2366,11 +2366,11 @@ namespace {
 		if((length == 0) || (result == nullptr) || (size == 0))
 			// Выводим отказ выработки ключа
 			return false;
-		// Дополнение соли до кратного блоку
+		// Дополняем соль до кратного блоку
 		vector <uint8_t> salted;
-		// Дополнение пароля до кратного блоку
+		// Дополняем пароль до кратного блоку
 		vector <uint8_t> passkey;
-		// Дополнение признака назначения до блока
+		// Дополняем признак назначения до блока
 		vector <uint8_t> diversifier;
 		// Количество блоков хеша в материале
 		const size_t blocks = ((size + length - 1) / length);
@@ -2426,11 +2426,11 @@ namespace {
 			hasher.update(view_t(passkey.data(), passkey.size()));
 		// Если первый блок материала снять не удалось
 		if(!hasher.finish(item, length)){
-			// Затирание дополнений
+			// Затираем дополнения
 			::__nts_erase__(diversifier);
-			// Затирание дополнений
+			// Затираем дополнения
 			::__nts_erase__(salted);
-			// Затирание дополнений
+			// Затираем дополнения
 			::__nts_erase__(passkey);
 			// Выводим отказ выработки ключа
 			return false;
@@ -2441,7 +2441,7 @@ namespace {
 		for(uint32_t i = 1; i < iterations; i++){
 			// Если очередной оборот не удался
 			if(!digest::hash(algorithm, view_t(item, length), item, length)){
-				// Затирание текущего блока
+				// Затираем текущий блок
 				wipe(item, sizeof(item));
 				// Выводим отказ выработки ключа
 				return false;
@@ -2473,7 +2473,7 @@ namespace {
 				next.update(view_t(passkey.data(), passkey.size()));
 			// Если следующий блок снять не удалось
 			if(!next.finish(item, length)){
-				// Затирание текущего блока
+				// Затираем текущий блок
 				wipe(item, sizeof(item));
 				// Выводим отказ выработки ключа
 				return false;
@@ -2484,20 +2484,20 @@ namespace {
 			for(uint32_t i = 1; i < iterations; i++){
 				// Если очередной оборот не удался
 				if(!digest::hash(algorithm, view_t(item, length), item, length)){
-					// Затирание текущего блока
+					// Затираем текущий блок
 					wipe(item, sizeof(item));
 					// Выводим отказ выработки ключа
 					return false;
 				}
 			}
 		}
-		// Затирание текущего блока
+		// Затираем текущий блок
 		wipe(item, sizeof(item));
-		// Затирание дополнений
+		// Затираем дополнения
 		::__nts_erase__(diversifier);
-		// Затирание дополнений
+		// Затираем дополнения
 		::__nts_erase__(salted);
-		// Затирание дополнений
+		// Затираем дополнения
 		::__nts_erase__(passkey);
 		// Выводим успешность выработки ключа
 		return true;
@@ -2568,7 +2568,7 @@ namespace {
 		uint8_t secret[cipher::AES_KEY];
 		// Если ключ шифра из пароля вывести не удалось
 		if(!digest::pbkdf2(prf, password, salt, iterations, secret, bits / 8)){
-			// Затирание ключа шифра
+			// Затираем ключ шифра
 			wipe(secret, sizeof(secret));
 			// Выводим отказ схемы
 			return error_t::CIPHER;
@@ -2577,7 +2577,7 @@ namespace {
 		cipher::aes_t aes;
 		// Признак установки ключа шифра
 		const bool keyed = aes.key(view_t(secret, bits / 8));
-		// Затирание ключа шифра
+		// Затираем ключ шифра
 		wipe(secret, sizeof(secret));
 		// Режим сцепления блоков
 		cipher::chaining_t chaining;
@@ -2600,7 +2600,7 @@ namespace {
 		}
 		// Если расшифровать запись не удалось
 		if(!chaining.decrypt(encrypted, plain.data())){
-			// Затирание расшифрованной записи
+			// Затираем расшифрованную запись
 			::__nts_erase__(plain);
 			// Выводим отказ схемы
 			return error_t::CIPHER;
@@ -2617,7 +2617,7 @@ namespace {
 			padded = (plain[plain.size() - i - 1] == padding);
 		// Если дополнение негодно: пароль не подошёл
 		if(!padded){
-			// Затирание расшифрованной записи
+			// Затираем расшифрованную запись
 			::__nts_erase__(plain);
 			// Выводим отказ пароля
 			return error_t::PASSWORD;
@@ -2721,7 +2721,7 @@ namespace {
 				password[i] = bmp.data[(i * 2) + 1];
 			// Итог разбора EncryptedPrivateKeyInfo
 			outcome = decodeEncryptedPrivateKeyInfo(body.element, view_t(password.data(), password.size()), key);
-			// Затирание пароля октетами
+			// Затираем пароль октетами
 			::__nts_erase__(password);
 			// Если EncryptedPrivateKeyInfo разобрать не удалось
 			if(outcome != error_t::NONE)
@@ -2770,7 +2770,7 @@ namespace {
 			if(!certificate.next(asn1::tag_t::OCTET_STRING, element) || element.constructed)
 				// Выводим переведённый отказ разбора
 				return ::__nts_translate__(certificate.error());
-			// Запись сертификата
+			// Записываем сертификат
 			vector <uint8_t> record;
 			// Если запись сертификата скопировать не удалось
 			if(!::__nts_copy__(element.content.data, element.content.size, record))
@@ -2884,7 +2884,7 @@ void nts::keys::Key::clear() noexcept {
  *
  */
 bool nts::keys::Key::load(sign::rsa_t & rsa) const noexcept {
-	// Сброс примитива
+	// Сбрасываем примитив
 	rsa.clear();
 	// Если ключ не RSA
 	if(this->kind != kind_t::RSA)
@@ -2911,7 +2911,7 @@ bool nts::keys::Key::load(sign::rsa_t & rsa) const noexcept {
  *
  */
 bool nts::keys::Key::load(sign::ecdsa_t & ecdsa, curve::curve_t & curve) const noexcept {
-	// Сброс примитива
+	// Сбрасываем примитив
 	ecdsa.clear();
 	// Если ключ не EC либо кривую по опознавателю установить не удалось
 	if((this->kind != kind_t::EC) || (::__nts_curve_of__(* this, curve) != error_t::NONE))
@@ -2938,7 +2938,7 @@ bool nts::keys::Key::load(sign::ecdsa_t & ecdsa, curve::curve_t & curve) const n
  *
  */
 bool nts::keys::Key::load(sign::sm2_t & sm2Sign, curve::curve_t & curve, const view_t & id) const noexcept {
-	// Сброс примитива
+	// Сбрасываем примитив
 	sm2Sign.clear();
 	// Если ключ не SM2 либо кривую по опознавателю установить не удалось
 	if((this->kind != kind_t::SM2) || (::__nts_curve_of__(* this, curve) != error_t::NONE))
@@ -2963,7 +2963,7 @@ bool nts::keys::Key::load(sign::sm2_t & sm2Sign, curve::curve_t & curve, const v
  *
  */
 bool nts::keys::Key::load(sign::ed25519_t & ed25519) const noexcept {
-	// Сброс примитива
+	// Сбрасываем примитив
 	ed25519.clear();
 	// Если ключ не Ed25519
 	if(this->kind != kind_t::ED25519)
@@ -2984,7 +2984,7 @@ bool nts::keys::Key::load(sign::ed25519_t & ed25519) const noexcept {
  *
  */
 bool nts::keys::Key::load(sign::ed448_t & ed448) const noexcept {
-	// Сброс примитива
+	// Сбрасываем примитив
 	ed448.clear();
 	// Если ключ не Ed448
 	if(this->kind != kind_t::ED448)
@@ -3006,7 +3006,7 @@ bool nts::keys::Key::load(sign::ed448_t & ed448) const noexcept {
  *
  */
 bool nts::keys::Key::load(sign::gost_t & gost, curve::curve_t & curve) const noexcept {
-	// Сброс примитива
+	// Сбрасываем примитив
 	gost.clear();
 	// Если ключ не ГОСТ либо кривую по опознавателю установить не удалось
 	if((this->kind != kind_t::GOST) || (::__nts_curve_of__(* this, curve) != error_t::NONE))
@@ -3031,7 +3031,7 @@ bool nts::keys::Key::load(sign::gost_t & gost, curve::curve_t & curve) const noe
  *
  */
 bool nts::keys::Key::load(sign::mldsa_t & mldsa) const noexcept {
-	// Сброс примитива
+	// Сбрасываем примитив
 	mldsa.clear();
 	// Если ключ не ML-DSA
 	if(this->kind != kind_t::MLDSA)
@@ -3080,16 +3080,16 @@ bool nts::keys::Key::load(sign::mldsa_t & mldsa) const noexcept {
 	return mldsa.key(set, view_t(this->key.data(), this->key.size()));
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Key
  *
  */
 nts::keys::Key::Key() noexcept : kind(kind_t::NONE) {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Key
  *
  */
 nts::keys::Key::~Key() noexcept {
-	// Сброс ключа с затиранием секретных составляющих
+	// Сбрасываем ключ с затиранием секретных составляющих
 	this->clear();
 }
 
@@ -3256,7 +3256,7 @@ nts::keys::error_t nts::keys::Signer::prepare(const view_t & secret) noexcept {
 			outcome = decode(text, view_t(), key);
 			// Если текст записи непуст
 			if(!text.empty())
-				// Затирание текста записи секретного ключа
+				// Затираем текст записи секретного ключа
 				nts::sys::wipe(reinterpret_cast <uint8_t *> (&text[0]), text.size());
 		/**
 		 * Выполняем перехват ошибок
@@ -3460,12 +3460,12 @@ void nts::keys::Signer::clear() noexcept {
 	this->_ed25519.reset();
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Signer
  *
  */
 nts::keys::Signer::Signer() noexcept : _kind(kind_t::NONE) {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Signer
  *
  */
 nts::keys::Signer::~Signer() noexcept {
@@ -3482,7 +3482,7 @@ nts::keys::Signer::~Signer() noexcept {
  *
  */
 nts::keys::error_t nts::keys::decodeSubjectPublicKeyInfo(const view_t & der, key_t & result) noexcept {
-	// Сброс ключа
+	// Сбрасываем ключ
 	result.clear();
 	// Набор верхней записи
 	asn1::element_t sequence;
@@ -3538,7 +3538,7 @@ nts::keys::error_t nts::keys::decodeSubjectPublicKeyInfo(const view_t & der, key
 		if(!present || !::__nts_tagged__(params, asn1::cls_t::UNIVERSAL, static_cast <uint32_t> (asn1::tag_t::NOTHING), false) || (params.content.size != 0))
 			// Выводим отказ алгоритма
 			return error_t::ALGORITHM;
-		// Разбор RSAPublicKey
+		// Разбираем RSAPublicKey
 		outcome = ::__nts_rsa_public__(bytes, key);
 	// Если ключ id-RSASSA-PSS
 	} else if(algorithm.compare(OID_RSAPSS) == 0) {
@@ -3568,7 +3568,7 @@ nts::keys::error_t nts::keys::decodeSubjectPublicKeyInfo(const view_t & der, key
 			return outcome;
 		// Устанавливаем вид ключа: ключ на кривой curveSM2 есть ключ SM2, прочие EC - ECDSA
 		key.kind = ((key.oid.compare(OID_SM2) == 0) ? kind_t::SM2 : kind_t::EC);
-		// Разбор несжатой точки
+		// Разбираем несжатую точку
 		outcome = ::__nts_point_of__(bytes, curve, key.x, key.y);
 	// Если ключ SM2
 	} else if(algorithm.compare(OID_SM2) == 0) {
@@ -3588,7 +3588,7 @@ nts::keys::error_t nts::keys::decodeSubjectPublicKeyInfo(const view_t & der, key
 			return outcome;
 		// Устанавливаем вид ключа
 		key.kind = kind_t::SM2;
-		// Разбор несжатой точки
+		// Разбираем несжатую точку
 		outcome = ::__nts_point_of__(bytes, curve, key.x, key.y);
 	// Если ключ Ed25519 либо X25519
 	} else if((algorithm.compare(OID_ED25519) == 0) || (algorithm.compare(OID_X25519) == 0)) {
@@ -3602,7 +3602,7 @@ nts::keys::error_t nts::keys::decodeSubjectPublicKeyInfo(const view_t & der, key
 			return error_t::MEMORY;
 		// Устанавливаем вид ключа
 		key.kind = ((algorithm.compare(OID_ED25519) == 0) ? kind_t::ED25519 : kind_t::X25519);
-		// Проверка открытого ключа
+		// Проверяем открытый ключ
 		outcome = ::__nts_derive__(key);
 	// Если ключ Ed448
 	} else if(algorithm.compare(OID_ED448) == 0) {
@@ -3654,7 +3654,7 @@ nts::keys::error_t nts::keys::decodeSubjectPublicKeyInfo(const view_t & der, key
 		if(outcome != error_t::NONE)
 			// Выводим отказ разбора
 			return outcome;
-		// Разбор открытого ключа
+		// Разбираем открытый ключ
 		outcome = ::__nts_gost_public__(bytes, key);
 	// Если алгоритм ключа неизвестен
 	} else return error_t::ALGORITHM;
@@ -3795,7 +3795,7 @@ nts::keys::error_t nts::keys::encodeSubjectPublicKeyInfo(const key_t & key, vect
  *
  */
 nts::keys::error_t nts::keys::decodePrivateKeyInfo(const view_t & der, key_t & result) noexcept {
-	// Сброс ключа
+	// Сбрасываем ключ
 	result.clear();
 	// Набор верхней записи
 	asn1::element_t sequence;
@@ -3900,7 +3900,7 @@ nts::keys::error_t nts::keys::decodePrivateKeyInfo(const view_t & der, key_t & r
 		if(!present || !::__nts_tagged__(params, asn1::cls_t::UNIVERSAL, static_cast <uint32_t> (asn1::tag_t::NOTHING), false) || (params.content.size != 0))
 			// Выводим отказ алгоритма
 			return error_t::ALGORITHM;
-		// Разбор RSAPrivateKey
+		// Разбираем RSAPrivateKey
 		outcome = ::__nts_rsa_secret__(body, key);
 	// Если ключ id-RSASSA-PSS
 	} else if(algorithm.compare(OID_RSAPSS) == 0) {
@@ -3920,7 +3920,7 @@ nts::keys::error_t nts::keys::decodePrivateKeyInfo(const view_t & der, key_t & r
 		if(outcome != error_t::NONE)
 			// Выводим отказ разбора
 			return outcome;
-		// Разбор ECPrivateKey внутри обёртки
+		// Разбираем ECPrivateKey внутри обёртки
 		outcome = ::__nts_ec_secret__(body, true, key);
 		// Если ключ разобран, а кривая его - curveSM2: вид ключа есть SM2, а не ECDSA
 		if((outcome == error_t::NONE) && (key.oid.compare(OID_SM2) == 0))
@@ -3936,7 +3936,7 @@ nts::keys::error_t nts::keys::decodePrivateKeyInfo(const view_t & der, key_t & r
 			vector <uint8_t> x, y;
 			// Если кривая установлена
 			if(outcome == error_t::NONE)
-				// Разбор несжатой точки
+				// Разбираем несжатую точку
 				outcome = ::__nts_point_of__(opened, curve, x, y);
 			// Если точка разобрана, а с выведенной не сошлась
 			if((outcome == error_t::NONE) && (!::__nts_same__(x, key.x) || !::__nts_same__(y, key.y)))
@@ -3951,7 +3951,7 @@ nts::keys::error_t nts::keys::decodePrivateKeyInfo(const view_t & der, key_t & r
 			return error_t::ALGORITHM;
 		// Запоминаем опознаватель кривой curveSM2
 		key.oid = OID_SM2;
-		// Разбор ECPrivateKey внутри обёртки
+		// Разбираем ECPrivateKey внутри обёртки
 		outcome = ::__nts_ec_secret__(body, true, key);
 		// Если ключ разобран, вид его - SM2
 		if(outcome == error_t::NONE)
@@ -3967,7 +3967,7 @@ nts::keys::error_t nts::keys::decodePrivateKeyInfo(const view_t & der, key_t & r
 			vector <uint8_t> x, y;
 			// Если кривая установлена
 			if(outcome == error_t::NONE)
-				// Разбор несжатой точки
+				// Разбираем несжатую точку
 				outcome = ::__nts_point_of__(opened, curve, x, y);
 			// Если точка разобрана, а с выведенной не сошлась
 			if((outcome == error_t::NONE) && (!::__nts_same__(x, key.x) || !::__nts_same__(y, key.y)))
@@ -3987,7 +3987,7 @@ nts::keys::error_t nts::keys::decodePrivateKeyInfo(const view_t & der, key_t & r
 				// Выводим отказ нехватки памяти
 				return error_t::MEMORY;
 		}
-		// Разбор зерна
+		// Разбираем зерно
 		outcome = ::__nts_seed_secret__(body, ((algorithm.compare(OID_ED25519) == 0) ? kind_t::ED25519 : kind_t::X25519), key);
 	// Если ключ Ed448
 	} else if(algorithm.compare(OID_ED448) == 0) {
@@ -4034,7 +4034,7 @@ nts::keys::error_t nts::keys::decodePrivateKeyInfo(const view_t & der, key_t & r
 			return error_t::ALGORITHM;
 		// Устанавливаем опознаватель алгоритма: обмен памяти не выделяет
 		key.algorithm.swap(algorithm);
-		// Разбор секретного ключа
+		// Разбираем секретный ключ
 		outcome = ::__nts_mldsa_secret__(body, key.algorithm, key);
 		// Если ключ разобран, а обёртка несёт открытый ключ, а с выведенным не сошёлся
 		if((outcome == error_t::NONE) && (opened.data != nullptr) &&
@@ -4055,7 +4055,7 @@ nts::keys::error_t nts::keys::decodePrivateKeyInfo(const view_t & der, key_t & r
 		if(outcome != error_t::NONE)
 			// Выводим отказ разбора
 			return outcome;
-		// Разбор секретного ключа
+		// Разбираем секретный ключ
 		outcome = ::__nts_gost_secret__(body, key);
 		// Если ключ разобран, а опознаватель алгоритма с кривой не согласован
 		if((outcome == error_t::NONE) && !::__nts_gost_algorithm__(key))
@@ -4091,7 +4091,7 @@ nts::keys::error_t nts::keys::encodePrivateKeyInfo(const key_t & key, vector <ui
 	error_t outcome = ::__nts_secret_body__(key, body);
 	// Если тело секретного ключа собрать не удалось
 	if(outcome != error_t::NONE){
-		// Затирание буфера записчика
+		// Затираем буфер записчика
 		::__nts_scrub__(body);
 		// Выводим отказ сборки
 		return outcome;
@@ -4106,7 +4106,7 @@ nts::keys::error_t nts::keys::encodePrivateKeyInfo(const key_t & key, vector <ui
 	outcome = ::__nts_algorithm_identifier__(writer, key);
 	// Если набор алгоритма записать не удалось
 	if(outcome != error_t::NONE){
-		// Затирание буфера записчика
+		// Затираем буфер записчика
 		::__nts_scrub__(body);
 		// Выводим отказ записи
 		return outcome;
@@ -4115,11 +4115,11 @@ nts::keys::error_t nts::keys::encodePrivateKeyInfo(const key_t & key, vector <ui
 	writer.octets(body.data());
 	// Закрываем набор записи
 	writer.close();
-	// Затирание буфера тела
+	// Затираем буфер тела
 	::__nts_scrub__(body);
 	// Итог завершения записи
 	outcome = ::__nts_finish__(writer, result);
-	// Затирание буфера записи
+	// Затираем буфер записи
 	::__nts_scrub__(writer);
 	// Выводим итог завершения записи
 	return outcome;
@@ -4133,7 +4133,7 @@ nts::keys::error_t nts::keys::encodePrivateKeyInfo(const key_t & key, vector <ui
  *
  */
 nts::keys::error_t nts::keys::decodeECPrivateKey(const view_t & der, key_t & result) noexcept {
-	// Сброс ключа
+	// Сбрасываем ключ
 	result.clear();
 	// Разбираемый ключ
 	key_t key;
@@ -4163,9 +4163,9 @@ nts::keys::error_t nts::keys::encodeECPrivateKey(const key_t & key, vector <uint
 	error_t outcome = ::__nts_ec_secret__(key, true, writer);
 	// Если запись собрана
 	if(outcome == error_t::NONE)
-		// Завершение записи
+		// Завершаем запись
 		outcome = ::__nts_finish__(writer, result);
-	// Затирание буфера записи
+	// Затираем буфер записи
 	::__nts_scrub__(writer);
 	// Выводим итог записи
 	return outcome;
@@ -4179,7 +4179,7 @@ nts::keys::error_t nts::keys::encodeECPrivateKey(const key_t & key, vector <uint
  *
  */
 nts::keys::error_t nts::keys::decodeRSAPrivateKey(const view_t & der, key_t & result) noexcept {
-	// Сброс ключа
+	// Сбрасываем ключ
 	result.clear();
 	// Разбираемый ключ
 	key_t key;
@@ -4209,9 +4209,9 @@ nts::keys::error_t nts::keys::encodeRSAPrivateKey(const key_t & key, vector <uin
 	error_t outcome = ::__nts_rsa_integers__(key, true, writer);
 	// Если запись собрана
 	if(outcome == error_t::NONE)
-		// Завершение записи
+		// Завершаем запись
 		outcome = ::__nts_finish__(writer, result);
-	// Затирание буфера записи
+	// Затираем буфер записи
 	::__nts_scrub__(writer);
 	// Выводим итог записи
 	return outcome;
@@ -4225,7 +4225,7 @@ nts::keys::error_t nts::keys::encodeRSAPrivateKey(const key_t & key, vector <uin
  *
  */
 nts::keys::error_t nts::keys::decodeRSAPublicKey(const view_t & der, key_t & result) noexcept {
-	// Сброс ключа
+	// Сбрасываем ключ
 	result.clear();
 	// Разбираемый ключ
 	key_t key;
@@ -4270,7 +4270,7 @@ nts::keys::error_t nts::keys::encodeRSAPublicKey(const key_t & key, vector <uint
  *
  */
 nts::keys::error_t nts::keys::decodeEncryptedPrivateKeyInfo(const view_t & der, const view_t & password, key_t & result) noexcept {
-	// Сброс ключа
+	// Сбрасываем ключ
 	result.clear();
 	// Набор верхней записи
 	asn1::element_t sequence;
@@ -4334,7 +4334,7 @@ nts::keys::error_t nts::keys::decodeEncryptedPrivateKeyInfo(const view_t & der, 
 	uint8_t secret[cipher::AES_KEY];
 	// Если ключ шифра из пароля вывести не удалось
 	if(!digest::pbkdf2(prf, password, salt, iterations, secret, bits / 8)){
-		// Затирание ключа шифра
+		// Затираем ключ шифра
 		wipe(secret, sizeof(secret));
 		// Выводим отказ схемы
 		return error_t::CIPHER;
@@ -4343,7 +4343,7 @@ nts::keys::error_t nts::keys::decodeEncryptedPrivateKeyInfo(const view_t & der, 
 	cipher::aes_t aes;
 	// Признак установки ключа шифра
 	const bool keyed = aes.key(view_t(secret, bits / 8));
-	// Затирание ключа шифра
+	// Затираем ключ шифра
 	wipe(secret, sizeof(secret));
 	// Режим сцепления блоков
 	cipher::chaining_t chaining;
@@ -4368,7 +4368,7 @@ nts::keys::error_t nts::keys::decodeEncryptedPrivateKeyInfo(const view_t & der, 
 	}
 	// Если расшифровать запись не удалось
 	if(!chaining.decrypt(encrypted, plain.data())){
-		// Затирание расшифрованной записи
+		// Затираем расшифрованную запись
 		::__nts_erase__(plain);
 		// Выводим отказ схемы
 		return error_t::CIPHER;
@@ -4385,14 +4385,14 @@ nts::keys::error_t nts::keys::decodeEncryptedPrivateKeyInfo(const view_t & der, 
 		padded = (plain[plain.size() - i - 1] == padding);
 	// Если дополнение негодно: пароль не подошёл
 	if(!padded){
-		// Затирание расшифрованной записи
+		// Затираем расшифрованную запись
 		::__nts_erase__(plain);
 		// Выводим отказ пароля
 		return error_t::PASSWORD;
 	}
-	// Разбор расшифрованной записи
+	// Разбираем расшифрованную запись
 	outcome = decodePrivateKeyInfo(view_t(plain.data(), plain.size() - padding), result);
-	// Затирание расшифрованной записи
+	// Затираем расшифрованную запись
 	::__nts_erase__(plain);
 	// Если запись разобрать не удалось и это не нехватка памяти: расшифровано не то
 	if((outcome != error_t::NONE) && (outcome != error_t::MEMORY))
@@ -4412,9 +4412,9 @@ nts::keys::error_t nts::keys::decodeEncryptedPrivateKeyInfo(const view_t & der, 
  *
  */
 nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & password, key_t & key, vector <vector <uint8_t>> & chain) noexcept {
-	// Сброс ключа
+	// Сбрасываем ключ
 	key.clear();
-	// Сброс цепочки сертификатов
+	// Сбрасываем цепочку сертификатов
 	chain.clear();
 	// Набор верхней записи PFX
 	asn1::element_t pfx;
@@ -4591,7 +4591,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 		const size_t width = digest::length(macHash);
 		// Если ключ имитовставки вывести не удалось: назначение 3 - имитовставка записи
 		if(!::__nts_pkcs12kdf__(macHash, view_t(bmp.data(), bmp.size()), macSalt, macIterations, 3, secret, width)){
-			// Затирание строки пароля
+			// Затираем строку пароля
 			::__nts_erase__(bmp);
 			// Выводим отказ схемы
 			return error_t::CIPHER;
@@ -4602,9 +4602,9 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 		digest::mac_t macer;
 		// Если ключ имитовставки установить не удалось
 		if(!macer.start(macHash, view_t(secret, width))){
-			// Затирание ключа имитовставки
+			// Затираем ключ имитовставки
 			wipe(secret, sizeof(secret));
-			// Затирание строки пароля
+			// Затираем строку пароля
 			::__nts_erase__(bmp);
 			// Выводим отказ схемы
 			return error_t::CIPHER;
@@ -4613,25 +4613,25 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 		macer.update(safe);
 		// Снимаем выработанную имитовставку
 		const bool made = macer.finish(computed, width);
-		// Затирание ключа имитовставки
+		// Затираем ключ имитовставки
 		wipe(secret, sizeof(secret));
 		// Если имитовставку выработать не удалось
 		if(!made){
-			// Затирание строки пароля
+			// Затираем строку пароля
 			::__nts_erase__(bmp);
 			// Выводим отказ схемы
 			return error_t::CIPHER;
 		}
 		// Если имитовставка записи не сошлась: пароль не подошёл
 		if((macValue.size != width) || (::memcmp(macValue.data, computed, width) != 0)){
-			// Затирание выработанной имитовставки
+			// Затираем выработанную имитовставку
 			wipe(computed, sizeof(computed));
-			// Затирание строки пароля
+			// Затираем строку пароля
 			::__nts_erase__(bmp);
 			// Выводим отказ пароля
 			return error_t::PASSWORD;
 		}
-		// Затирание выработанной имитовставки
+		// Затираем выработанную имитовставку
 		wipe(computed, sizeof(computed));
 	}
 	// Набор записи AuthenticatedSafe
@@ -4640,7 +4640,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 	outcome = ::__nts_outer__(safe, sequence);
 	// Если запись AuthenticatedSafe разобрать не удалось
 	if(outcome != error_t::NONE){
-		// Затирание строки пароля
+		// Затираем строку пароля
 		::__nts_erase__(bmp);
 		// Выводим отказ разбора
 		return outcome;
@@ -4655,7 +4655,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 	while(!contents.empty()){
 		// Если очередные сведения о содержимом разобрать не удалось
 		if(!contents.next(asn1::tag_t::SEQUENCE, content) || !content.constructed){
-			// Затирание строки пароля
+			// Затираем строку пароля
 			::__nts_erase__(bmp);
 			// Выводим переведённый отказ разбора
 			return ::__nts_translate__(contents.error());
@@ -4666,7 +4666,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 		asn1::reader_t inner(content.content);
 		// Если опознаватель вида содержимого разобрать не удалось
 		if(!inner.next(asn1::tag_t::OBJECT, element)){
-			// Затирание строки пароля
+			// Затираем строку пароля
 			::__nts_erase__(bmp);
 			// Выводим переведённый отказ разбора
 			return ::__nts_translate__(inner.error());
@@ -4675,7 +4675,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 		outcome = ::__nts_identifier__(element, bag);
 		// Если опознаватель вида содержимого разобрать не удалось
 		if(outcome != error_t::NONE){
-			// Затирание строки пароля
+			// Затираем строку пароля
 			::__nts_erase__(bmp);
 			// Выводим отказ разбора
 			return outcome;
@@ -4686,7 +4686,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 		if(bag.compare(OID_DATA) == 0){
 			// Если содержимое данных не записано явным образом
 			if(!inner.next(element) || !::__nts_tagged__(element, asn1::cls_t::CONTEXT, 0, true)){
-				// Затирание строки пароля
+				// Затираем строку пароля
 				::__nts_erase__(bmp);
 				// Выводим переведённый отказ разбора
 				return ::__nts_translate__(inner.error());
@@ -4695,7 +4695,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 			asn1::reader_t holder(element.content);
 			// Если строку байтов SafeContents разобрать не удалось
 			if(!holder.next(asn1::tag_t::OCTET_STRING, element) || element.constructed){
-				// Затирание строки пароля
+				// Затираем строку пароля
 				::__nts_erase__(bmp);
 				// Выводим переведённый отказ разбора
 				return ::__nts_translate__(holder.error());
@@ -4706,7 +4706,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 		} else if(bag.compare(OID_ENCRYPTED) == 0) {
 			// Если содержимое не записано явным образом
 			if(!inner.next(element) || !::__nts_tagged__(element, asn1::cls_t::CONTEXT, 0, true)){
-				// Затирание строки пароля
+				// Затираем строку пароля
 				::__nts_erase__(bmp);
 				// Выводим переведённый отказ разбора
 				return ::__nts_translate__(inner.error());
@@ -4717,7 +4717,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 			asn1::element_t encrypted;
 			// Если сведения зашифрованного содержимого разобрать не удалось
 			if(!holder.next(asn1::tag_t::SEQUENCE, encrypted) || !encrypted.constructed){
-				// Затирание строки пароля
+				// Затираем строку пароля
 				::__nts_erase__(bmp);
 				// Выводим переведённый отказ разбора
 				return ::__nts_translate__(holder.error());
@@ -4726,7 +4726,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 			asn1::reader_t body(encrypted.content);
 			// Если издание зашифрованного содержимого разобрать не удалось: EncryptedData несёт его первым
 			if(!body.next(asn1::tag_t::INTEGER, element)){
-				// Затирание строки пароля
+				// Затираем строку пароля
 				::__nts_erase__(bmp);
 				// Выводим переведённый отказ разбора
 				return ::__nts_translate__(body.error());
@@ -4735,7 +4735,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 			asn1::element_t contentInfo;
 			// Если сведения о зашифрованном содержимом разобрать не удалось
 			if(!body.next(asn1::tag_t::SEQUENCE, contentInfo) || !contentInfo.constructed){
-				// Затирание строки пароля
+				// Затираем строку пароля
 				::__nts_erase__(bmp);
 				// Выводим переведённый отказ разбора
 				return ::__nts_translate__(body.error());
@@ -4746,7 +4746,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 			string view;
 			// Если опознаватель вида разобрать не удалось
 			if(!info.next(asn1::tag_t::OBJECT, element)){
-				// Затирание строки пароля
+				// Затираем строку пароля
 				::__nts_erase__(bmp);
 				// Выводим переведённый отказ разбора
 				return ::__nts_translate__(info.error());
@@ -4755,14 +4755,14 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 			outcome = ::__nts_identifier__(element, view);
 			// Если опознаватель вида разобрать не удалось
 			if(outcome != error_t::NONE){
-				// Затирание строки пароля
+				// Затираем строку пароля
 				::__nts_erase__(bmp);
 				// Выводим отказ разбора
 				return outcome;
 			}
 			// Если зашифрованное содержимое не данные
 			if(view.compare(OID_DATA) != 0){
-				// Затирание строки пароля
+				// Затираем строку пароля
 				::__nts_erase__(bmp);
 				// Выводим отказ устройства записи
 				return error_t::STRUCTURE;
@@ -4777,14 +4777,14 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 			outcome = ::__nts_algorithm_identifier__(info, scheme, params, present);
 			// Если схему защиты разобрать не удалось
 			if(outcome != error_t::NONE){
-				// Затирание строки пароля
+				// Затираем строку пароля
 				::__nts_erase__(bmp);
 				// Выводим отказ разбора
 				return outcome;
 			}
 			// Если схема защиты не PBES2 либо настроек нет
 			if((scheme.compare(OID_PBES2) != 0) || !present){
-				// Затирание строки пароля
+				// Затираем строку пароля
 				::__nts_erase__(bmp);
 				// Выводим отказ схемы
 				return error_t::CIPHER;
@@ -4794,7 +4794,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 			 * содержимое его есть сам шифртекст (раздел 13.3 RFC 2315)
 			 */
 			if(!info.next(element) || (element.cls != asn1::cls_t::CONTEXT) || (element.tag != 0)){
-				// Затирание строки пароля
+				// Затираем строку пароля
 				::__nts_erase__(bmp);
 				// Выводим переведённый отказ разбора
 				return ::__nts_translate__(info.error());
@@ -4805,7 +4805,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 			outcome = ::__nts_undress__(params, element.content, password, plain);
 			// Если содержимое расшифровать не удалось
 			if(outcome != error_t::NONE){
-				// Затирание строки пароля
+				// Затираем строку пароля
 				::__nts_erase__(bmp);
 				// Выводим отказ расшифрования
 				return outcome;
@@ -4816,9 +4816,9 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 			outcome = ::__nts_outer__(view_t(plain.data(), plain.size()), unwrapped);
 			// Если расшифрованную запись разобрать не удалось: пароль не подошёл
 			if(outcome != error_t::NONE){
-				// Затирание расшифрованной записи
+				// Затираем расшифрованную запись
 				::__nts_erase__(plain);
-				// Затирание строки пароля
+				// Затираем строку пароля
 				::__nts_erase__(bmp);
 				// Выводим отказ пароля
 				return error_t::PASSWORD;
@@ -4833,9 +4833,9 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 			while(!reader.empty()){
 				// Если очередной мешок разобрать не удалось
 				if(!reader.next(asn1::tag_t::SEQUENCE, element) || !element.constructed){
-					// Затирание расшифрованной записи
+					// Затираем расшифрованную запись
 					::__nts_erase__(plain);
-					// Затирание строки пароля
+					// Затираем строку пароля
 					::__nts_erase__(bmp);
 					// Выводим переведённый отказ разбора
 					return ::__nts_translate__(reader.error());
@@ -4844,21 +4844,21 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 				outcome = ::__nts_pkcs12bag__(element, view_t(bmp.data(), bmp.size()), key, chain, keyed);
 				// Если мешок разобрать не удалось
 				if(outcome != error_t::NONE){
-					// Затирание расшифрованной записи
+					// Затираем расшифрованную запись
 					::__nts_erase__(plain);
-					// Затирание строки пароля
+					// Затираем строку пароля
 					::__nts_erase__(bmp);
 					// Выводим отказ разбора
 					return outcome;
 				}
 			}
-			// Затирание расшифрованной записи
+			// Затираем расшифрованную запись
 			::__nts_erase__(plain);
 			// Переходим к следующим сведениям о содержимом
 			continue;
 		// Иначе вид содержимого неведом
 		} else {
-			// Затирание строки пароля
+			// Затираем строку пароля
 			::__nts_erase__(bmp);
 			// Выводим отказ устройства записи
 		return error_t::STRUCTURE;
@@ -4869,7 +4869,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 		outcome = ::__nts_outer__(bags, unwrapped);
 		// Если запись SafeContents разобрать не удалось
 		if(outcome != error_t::NONE){
-			// Затирание строки пароля
+			// Затираем строку пароля
 			::__nts_erase__(bmp);
 			// Выводим отказ разбора
 			return outcome;
@@ -4882,7 +4882,7 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 		while(!reader.empty()){
 			// Если очередной мешок разобрать не удалось
 			if(!reader.next(asn1::tag_t::SEQUENCE, element) || !element.constructed){
-				// Затирание строки пароля
+				// Затираем строку пароля
 				::__nts_erase__(bmp);
 				// Выводим переведённый отказ разбора
 				return ::__nts_translate__(reader.error());
@@ -4891,14 +4891,14 @@ nts::keys::error_t nts::keys::decodePkcs12(const view_t & der, const view_t & pa
 			outcome = ::__nts_pkcs12bag__(element, view_t(bmp.data(), bmp.size()), key, chain, keyed);
 			// Если мешок разобрать не удалось
 			if(outcome != error_t::NONE){
-				// Затирание строки пароля
+				// Затираем строку пароля
 				::__nts_erase__(bmp);
 				// Выводим отказ разбора
 				return outcome;
 			}
 		}
 	}
-	// Затирание строки пароля
+	// Затираем строку пароля
 	::__nts_erase__(bmp);
 	// Если ключ так и не разобран
 	if(!keyed)
@@ -4934,7 +4934,7 @@ nts::keys::error_t nts::keys::encodeEncryptedPrivateKeyInfo(const key_t & key, c
 	if((oid == nullptr) || (iterations == 0))
 		// Выводим отказ схемы
 		return error_t::CIPHER;
-	// Запись PrivateKeyInfo ровно по длине
+	// Записываем PrivateKeyInfo ровно по длине
 	vector <uint8_t> exact;
 	// Итог записи PrivateKeyInfo
 	error_t outcome = encodePrivateKeyInfo(key, exact);
@@ -4960,20 +4960,20 @@ nts::keys::error_t nts::keys::encodeEncryptedPrivateKeyInfo(const key_t & key, c
 	 * Выполняем перехват ошибок
 	 */
 	} catch(const bad_alloc &) {
-		// Затирание записи ровно по длине
+		// Затираем запись ровно по длине
 		::__nts_erase__(exact);
-		// Затирание открытой записи
+		// Затираем открытую запись
 		::__nts_erase__(plain);
 		// Выводим отказ нехватки памяти
 		return error_t::MEMORY;
 	}
-	// Затирание записи ровно по длине
+	// Затираем запись ровно по длине
 	::__nts_erase__(exact);
 	// Соль и синхропосылка
 	uint8_t salt[SALT], synchro[BLOCK];
 	// Если случайные байты выработать не удалось
 	if(!entropy::bytes(salt, sizeof(salt)) || !entropy::bytes(synchro, sizeof(synchro))){
-		// Затирание открытой записи
+		// Затираем открытую запись
 		::__nts_erase__(plain);
 		// Выводим отказ случайности
 		return error_t::RANDOM;
@@ -4986,7 +4986,7 @@ nts::keys::error_t nts::keys::encodeEncryptedPrivateKeyInfo(const key_t & key, c
 	cipher::aes_t aes;
 	// Учитываем установку ключа шифра
 	ready = (ready && aes.key(view_t(secret, bits / 8)));
-	// Затирание ключа шифра
+	// Затираем ключ шифра
 	wipe(secret, sizeof(secret));
 	// Зашифрованная запись
 	vector <uint8_t> encrypted;
@@ -5000,7 +5000,7 @@ nts::keys::error_t nts::keys::encodeEncryptedPrivateKeyInfo(const key_t & key, c
 	 * Выполняем перехват ошибок
 	 */
 	} catch(const bad_alloc &) {
-		// Затирание открытой записи
+		// Затираем открытую запись
 		::__nts_erase__(plain);
 		// Выводим отказ нехватки памяти
 		return error_t::MEMORY;
@@ -5009,7 +5009,7 @@ nts::keys::error_t nts::keys::encodeEncryptedPrivateKeyInfo(const key_t & key, c
 	cipher::chaining_t chaining;
 	// Учитываем запуск режима и зашифрование записи
 	ready = (ready && chaining.start(cipher::block_t(aes), view_t(synchro, sizeof(synchro))) && chaining.encrypt(view_t(plain.data(), plain.size()), encrypted.data()));
-	// Затирание открытой записи
+	// Затираем открытую запись
 	::__nts_erase__(plain);
 	// Если запись зашифровать не удалось
 	if(!ready)
@@ -5076,7 +5076,7 @@ nts::keys::error_t nts::keys::encodeEncryptedPrivateKeyInfo(const key_t & key, c
  *
  */
 nts::keys::error_t nts::keys::decode(const string & text, const view_t & password, key_t & result) noexcept {
-	// Сброс ключа
+	// Сбрасываем ключ
 	result.clear();
 	// Разобранные записи текста
 	vector <pem::block_t> blocks;
@@ -5099,9 +5099,9 @@ nts::keys::error_t nts::keys::decode(const string & text, const view_t & passwor
 	for(auto & block : blocks){
 		// Признак известной метки записи
 		bool known = false;
-		// Разбор записи по её метке
+		// Разбираем запись по её метке
 		outcome = ::__nts_labeled__(block.label, view_t(block.data.data(), block.data.size()), password, result, known);
-		// Затирание тела записи: оно вправе нести секрет
+		// Затираем тело записи: оно вправе нести секрет
 		::__nts_erase__(block.data);
 		// Если метка записи известна
 		if(known)
@@ -5130,7 +5130,7 @@ nts::keys::error_t nts::keys::decode(const string & text, const view_t & passwor
  *
  */
 nts::keys::error_t nts::keys::encode(const key_t & key, const container_t container, string & result, const view_t & password, const size_t bits, const uint32_t iterations) noexcept {
-	// Сброс текста: обёртка дописывается к нему, а не заменяет его
+	// Сбрасываем текст: обёртка дописывается к нему, а не заменяет его
 	result.clear();
 	// Записываемая запись
 	pem::block_t block;
@@ -5146,21 +5146,21 @@ nts::keys::error_t nts::keys::encode(const key_t & key, const container_t contai
 		case static_cast <uint8_t> (container_t::PRIVATE): {
 			// Устанавливаем метку записи
 			label = pem::PEM_SECRET;
-			// Запись PrivateKeyInfo
+			// Записываем PrivateKeyInfo
 			outcome = encodePrivateKeyInfo(key, block.data);
 		} break;
 		// Если записывается EncryptedPrivateKeyInfo
 		case static_cast <uint8_t> (container_t::ENCRYPTED): {
 			// Устанавливаем метку записи
 			label = pem::PEM_ENCRYPTED;
-			// Запись EncryptedPrivateKeyInfo
+			// Записываем EncryptedPrivateKeyInfo
 			outcome = encodeEncryptedPrivateKeyInfo(key, password, block.data, bits, iterations);
 		} break;
 		// Если записывается SubjectPublicKeyInfo
 		case static_cast <uint8_t> (container_t::PUBLIC): {
 			// Устанавливаем метку записи
 			label = LABEL_PUBLIC;
-			// Запись SubjectPublicKeyInfo
+			// Записываем SubjectPublicKeyInfo
 			outcome = encodeSubjectPublicKeyInfo(key, block.data);
 		} break;
 		// Если вид записи неизвестен
@@ -5170,21 +5170,21 @@ nts::keys::error_t nts::keys::encode(const key_t & key, const container_t contai
 	}
 	// Если запись в кодировке DER не удалась
 	if(outcome != error_t::NONE){
-		// Затирание тела записи
+		// Затираем тело записи
 		::__nts_erase__(block.data);
 		// Выводим отказ записи
 		return outcome;
 	}
 	// Если метку записи скопировать не удалось
 	if(!::__nts_store__(label, block.label)){
-		// Затирание тела записи
+		// Затираем тело записи
 		::__nts_erase__(block.data);
 		// Выводим отказ нехватки памяти
 		return error_t::MEMORY;
 	}
 	// Итог записи обёртки
 	const pem::error_t wrapped = pem::encode(block, result);
-	// Затирание тела записи
+	// Затираем тело записи
 	::__nts_erase__(block.data);
 	// Если обёртку записать не удалось
 	if(wrapped != pem::error_t::NONE)

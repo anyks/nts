@@ -57,7 +57,7 @@ int main(int argc, char * argv[]) noexcept {
 	(void) argv;
 	// Кодируемые данные образца
 	const uint8_t data[] = " Man is distinguished by his reason";
-	// Запись основания с заполнением
+	// Записываем основание с заполнением
 	string standard;
 	// Кодируем данные алфавитом раздела 4 RFC 4648
 	if(!codec::encode(view_t(data, sizeof(data) - 1), standard)){
@@ -68,7 +68,7 @@ int main(int argc, char * argv[]) noexcept {
 	}
 	// Печатаем запись с заполнением
 	cout << "Record: " << standard << endl;
-	// Запись без заполнения
+	// Записываем безы заполнения
 	string stripped;
 	// Кодируем данные без заполнения хвоста
 	if(!codec::encode(view_t(data, sizeof(data) - 1), stripped, false)){
@@ -79,7 +79,7 @@ int main(int argc, char * argv[]) noexcept {
 	}
 	// Печатаем запись без заполнения
 	cout << "Without padding: " << stripped << endl;
-	// Запись основания URL
+	// Записываем основание URL
 	string url;
 	// Кодируем данные алфавитом раздела 5 RFC 4648
 	if(!codec::encode(view_t(data, sizeof(data) - 1), url, false, codec::alphabet_t::URL)){

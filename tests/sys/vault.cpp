@@ -60,7 +60,7 @@ TEST(VaultTest, Take) {
 	EXPECT_EQ((reinterpret_cast <uintptr_t> (data) % 16), 0u);
 	// Пишем в участок
 	::memset(data, 0x5A, 48);
-	// Запись держится
+	// Записываем держитсь
 	EXPECT_EQ(data[0], 0x5A);
 	EXPECT_EQ(data[47], 0x5A);
 	// Пустого запроса нет

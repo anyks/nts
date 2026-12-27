@@ -370,7 +370,7 @@ void nts::noise::Symmetric::clear() noexcept {
 	this->_hash = digest::hash_t::NONE;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Symmetric
  *
  */
 nts::noise::Symmetric::Symmetric() noexcept : _hash(digest::hash_t::NONE), _aead(aead_t::NONE), _length(0) {
@@ -379,7 +379,7 @@ nts::noise::Symmetric::Symmetric() noexcept : _hash(digest::hash_t::NONE), _aead
 	::memset(this->_digest, 0, HASH_MAX);
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Symmetric
  *
  */
 nts::noise::Symmetric::~Symmetric() noexcept {

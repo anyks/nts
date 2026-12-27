@@ -61,7 +61,7 @@ TEST(ProseTest, Vectors) {
 		for(size_t i = 0; i < row.size; i++)
 			// Очередной байт данных
 			data[i] = static_cast <uint8_t> ((i * 37 + 11) % 256);
-		// Запись кодирования
+		// Записываем кодирование
 		string text;
 		// Кодируем данные вектора
 		ASSERT_TRUE(codec::prose::encode(view_t(data.data(), data.size()), text));
@@ -109,7 +109,7 @@ TEST(ProseTest, Roundtrip) {
 				// Очередной байт данных
 				data[i] = static_cast <uint8_t> ((mix ^ (mix >> 14)) >> 24);
 			}
-			// Запись кодирования
+			// Записываем кодирование
 			string text;
 			// Кодируем данные
 			ASSERT_TRUE(codec::prose::encode(view_t(data.data(), data.size()), text));
@@ -149,7 +149,7 @@ TEST(ProseTest, Patterns) {
 		 * Перебираем узоры
 		 */
 		for(const auto & data : {zeros, ones, counter}){
-			// Запись кодирования
+			// Записываем кодирование
 			string text;
 			// Кодируем узор
 			ASSERT_TRUE(codec::prose::encode(view_t(data.data(), data.size()), text));
@@ -175,7 +175,7 @@ TEST(ProseTest, Wrap) {
 	for(size_t i = 0; i < data.size(); i++)
 		// Очередной байт данных
 		data[i] = static_cast <uint8_t> ((i * 131 + 7) % 256);
-	// Запись кодирования
+	// Записываем кодирование
 	string text;
 	// Кодируем данные
 	ASSERT_TRUE(codec::prose::encode(view_t(data.data(), data.size()), text));
@@ -187,7 +187,7 @@ TEST(ProseTest, Wrap) {
 		string wrapped;
 		// Переносим запись
 		ASSERT_TRUE(codec::prose::wrap(text, wrapped, width));
-		// Запись без переносов
+		// Записываем безы переносов
 		string unwrapped;
 		// Снимаем переносы
 		ASSERT_TRUE(codec::prose::unwrap(view_t(reinterpret_cast <const uint8_t *> (wrapped.data()), wrapped.size()), unwrapped));
@@ -206,7 +206,7 @@ TEST(ProseTest, Wrap) {
  *
  */
 TEST(ProseTest, Rejects) {
-	// Запись вектора длины 16
+	// Готовим вектор длины 16
 	const string good = "о , м. пами в вколюбр кцинсзвсвншчйй";
 	// Разобранные байты
 	vector <uint8_t> back;
@@ -252,7 +252,7 @@ TEST(ProseTest, Rejects) {
  *
  */
 TEST(ProseTest, Nullptr) {
-	// Запись кодирования
+	// Записываем кодирование
 	string text;
 	// Отказ кодирования без данных
 	ASSERT_FALSE(codec::prose::encode(view_t(nullptr, 4), text));
@@ -260,7 +260,7 @@ TEST(ProseTest, Nullptr) {
 	vector <uint8_t> back;
 	// Отказ разбора без записи
 	ASSERT_FALSE(codec::prose::decode(view_t(nullptr, 4), back));
-	// Запись без переносов
+	// Записываем безы переносов
 	string unwrapped;
 	// Отказ снятия переносов без записи
 	ASSERT_FALSE(codec::prose::unwrap(view_t(nullptr, 4), unwrapped));
@@ -290,7 +290,7 @@ TEST(ProseTest, VectorsLatin) {
 		for(size_t i = 0; i < row.size; i++)
 			// Очередной байт данных
 			data[i] = static_cast <uint8_t> ((i * 37 + 11) % 256);
-		// Запись кодирования
+		// Записываем кодирование
 		string text;
 		// Кодируем данные латиницей
 		ASSERT_TRUE(codec::prose::encode(view_t(data.data(), data.size()), text, codec::prose::alphabet_t::LATIN));
@@ -329,7 +329,7 @@ TEST(ProseTest, VectorsKana) {
 		for(size_t i = 0; i < row.size; i++)
 			// Очередной байт данных
 			data[i] = static_cast <uint8_t> ((i * 37 + 11) % 256);
-		// Запись кодирования
+		// Записываем кодирование
 		string text;
 		// Кодируем данные каной
 		ASSERT_TRUE(codec::prose::encode(view_t(data.data(), data.size()), text, codec::prose::alphabet_t::KANA));
@@ -368,7 +368,7 @@ TEST(ProseTest, VectorsArabic) {
 		for(size_t i = 0; i < row.size; i++)
 			// Очередной байт данных
 			data[i] = static_cast <uint8_t> ((i * 37 + 11) % 256);
-		// Запись кодирования
+		// Записываем кодирование
 		string text;
 		// Кодируем данные арабским
 		ASSERT_TRUE(codec::prose::encode(view_t(data.data(), data.size()), text, codec::prose::alphabet_t::ARABIC));
@@ -425,7 +425,7 @@ TEST(ProseTest, RoundtripAll) {
 					// Очередной байт данных
 					data[i] = static_cast <uint8_t> ((mix ^ (mix >> 14)) >> 24);
 				}
-				// Запись кодирования
+				// Записываем кодирование
 				string text;
 				// Кодируем данные выбранным алфавитом
 				ASSERT_TRUE(codec::prose::encode(view_t(data.data(), data.size()), text, alphabet));
@@ -461,7 +461,7 @@ TEST(ProseTest, WrapAll) {
 	 * Перебираем алфавиты
 	 */
 	for(const auto alphabet : ALPHABETS){
-		// Запись кодирования
+		// Записываем кодирование
 		string text;
 		// Кодируем данные выбранным алфавитом
 		ASSERT_TRUE(codec::prose::encode(view_t(data.data(), data.size()), text, alphabet));
@@ -473,7 +473,7 @@ TEST(ProseTest, WrapAll) {
 			string wrapped;
 			// Переносим запись выбранным алфавитом
 			ASSERT_TRUE(codec::prose::wrap(text, wrapped, width, alphabet));
-			// Запись без переносов
+			// Записываем безы переносов
 			string unwrapped;
 			// Снимаем переносы выбранным алфавитом
 			ASSERT_TRUE(codec::prose::unwrap(view_t(reinterpret_cast <const uint8_t *> (wrapped.data()), wrapped.size()), unwrapped, alphabet));
@@ -510,7 +510,7 @@ TEST(ProseTest, Switch) {
 	 * Перебираем алфавиты
 	 */
 	for(const auto alphabet : ALPHABETS){
-		// Запись кодирования
+		// Записываем кодирование
 		string text;
 		// Кодируем данные выбранным алфавитом
 		ASSERT_TRUE(codec::prose::encode(view_t(data.data(), data.size()), text, alphabet));
@@ -538,7 +538,7 @@ TEST(ProseTest, BadAlphabet) {
 	const auto bad = static_cast <codec::prose::alphabet_t> (9);
 	// Данные проверки
 	vector <uint8_t> data(4, 7);
-	// Запись кодирования
+	// Записываем кодирование
 	string text;
 	// Отказ кодирования неверным алфавитом
 	ASSERT_FALSE(codec::prose::encode(view_t(data.data(), data.size()), text, bad));
@@ -550,7 +550,7 @@ TEST(ProseTest, BadAlphabet) {
 	string wrapped;
 	// Отказ переноса неверным алфавитом
 	ASSERT_FALSE(codec::prose::wrap("оагыиз", wrapped, 80, bad));
-	// Запись без переносов
+	// Записываем безы переносов
 	string unwrapped;
 	// Отказ снятия переносов неверным алфавитом
 	ASSERT_FALSE(codec::prose::unwrap(view_t(reinterpret_cast <const uint8_t *> ("оагыиз"), ::strlen("оагыиз")), unwrapped, bad));

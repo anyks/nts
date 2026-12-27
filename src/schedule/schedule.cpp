@@ -178,7 +178,7 @@ bool nts::schedule::expand(const digest::hash_t algorithm, const view_t & secret
 	::memcpy(key, secret.data, secret.size);
 	// Растяжение значения расписания ключей
 	const bool ok = digest::expand(algorithm, view_t(key, width), (((info.data != nullptr) && (info.size > 0)) ? info : view_t()), result, size);
-	// Затирание ключа растяжения
+	// Затираем ключ растяжения
 	sys::wipe(key, sizeof(key));
 	// Выводим признак успешности растяжения значения расписания ключей
 	return ok;
@@ -260,7 +260,7 @@ bool nts::schedule::derive(const digest::hash_t algorithm, const view_t & secret
 	}
 	// Растяжение значения расписания ключей
 	const bool ok = nts::schedule::expand(algorithm, secret, view_t(info, offset), result, size);
-	// Затирание описания назначения выводимого значения
+	// Затираем описание назначения выводимого значения
 	sys::wipe(info, sizeof(info));
 	// Выводим признак успешности вывода значения расписания ключей
 	return ok;

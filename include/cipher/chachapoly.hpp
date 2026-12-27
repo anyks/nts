@@ -453,20 +453,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Chachapoly
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Chachapoly
 				 *
 				 * \~
 				 */
 				Chachapoly() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Chachapoly
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Chachapoly
 				 *
 				 * \~
 				 */

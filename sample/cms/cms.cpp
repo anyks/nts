@@ -166,7 +166,7 @@ int main(int argc, char * argv[]) noexcept {
 	(void) argc;
 	// Не используем параметры приложения
 	(void) argv;
-	// Запись сертификата подписывающего в кодировке DER
+	// Записываем сертификат подписывающего в кодировке DER
 	vector <uint8_t> der;
 	// Сертификат подписывающего
 	x509::certificate_t certificate;

@@ -176,7 +176,7 @@ namespace {
 	 *
 	 */
 	static __NTS_INLINE__ void __nts_wipe__(math::number_t & value) noexcept {
-		// Затирание слов числа
+		// Затираем солва числа
 		wipe(value.words, sizeof(value.words));
 	}
 	/**
@@ -519,7 +519,7 @@ namespace {
 			 *
 			 */
 			__NTS_FORCE_INLINE__ void store(const value_t & value, math::number_t & number) const noexcept {
-				// Обнуляем число: слова выше ширины поля нулевые
+				// Обнуляем числоо: слова выше ширины поля нулевые
 				number = math::number_t();
 				// Записываем слова значения
 				math::kernel::put <WORDS> (value, number.words);
@@ -1744,7 +1744,7 @@ namespace {
 		__nts_multiplying__(f, shortened, coefficient, item, factor, bits, product);
 		// Записываем произведение
 		__nts_leave__(f, product, result);
-		// Затирание произведения на значениях: оно выведено из секретного множителя
+		// Затираем произведение на значениях: оно выведено из секретного множителя
 		wipe(&product, sizeof(product));
 	}
 	/**
@@ -1777,7 +1777,7 @@ namespace {
 		__nts_producing__(f, multiples, one, factor, product);
 		// Записываем произведение
 		__nts_leave__(f, product, result);
-		// Затирание произведения на значениях: оно выведено из секретного множителя
+		// Затираем произведение на значениях: оно выведено из секретного множителя
 		wipe(&product, sizeof(product));
 	}
 };
@@ -2106,11 +2106,11 @@ bool nts::curve::Curve::coordinates(const point_t & value, uint8_t * x, uint8_t 
 		// Записываем вторую координату точки
 		ok = ((y == nullptr) || this->_field.store(item2, y, size));
 	}
-	// Затирание выведенной координаты точки
+	// Затираем выведеннойы координаты точки
 	::__nts_wipe__(item2);
-	// Затирание степеней обратного значения
+	// Затираем степеня обратного значения
 	::__nts_wipe__(square);
-	// Затирание обратного значения третьей координаты
+	// Затираем обратное значение третьей координаты
 	::__nts_wipe__(item);
 	// Выводим признак успешности записи координат точки
 	return ok;
@@ -2350,12 +2350,12 @@ void nts::curve::Curve::combine(const point_t & first, const math::number_t & si
 	this->add(left, right, result);
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Curve
  *
  */
 nts::curve::Curve::Curve() noexcept : _ready(false), _shortened(false), _cofactor(1), _multiples(nullptr) {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Curve
  *
  */
 nts::curve::Curve::~Curve() noexcept {

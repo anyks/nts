@@ -569,20 +569,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Handshake
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Handshake
 				 *
 				 * \~
 				 */
 				Handshake() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Handshake
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Handshake
 				 *
 				 * \~
 				 */

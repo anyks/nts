@@ -37,10 +37,10 @@
  */
 #include "hello/hello.hpp"
 #include "entropy/entropy.hpp"
-#include <session/session.hpp>
-#include <message/message.hpp>
+#include "../../include/session/session.hpp"
+#include "../../include/message/message.hpp"
 #include "protect/protect.hpp"
-#include <handshake/handshake.hpp>
+#include "../../include/handshake/handshake.hpp"
 
 /**
  * Используем стандартное пространство имён

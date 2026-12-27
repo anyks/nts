@@ -59,7 +59,7 @@ bool nts::digest::extract(const hash_t algorithm, const view_t & salt, const vie
 		return false;
 	// Нулевая соль в длину хеша: раздел 2.2 RFC 5869
 	uint8_t zeros[64];
-	// Обнуление нулевой соли
+	// Обнуляем нулевую соль
 	::memset(zeros, 0, sizeof(zeros));
 	// Соль, идущая ключом имитовставки: переданная либо нулевая
 	const view_t key = ((salt.size > 0) ? salt : view_t(zeros, length));
@@ -129,11 +129,11 @@ bool nts::digest::expand(const hash_t algorithm, const view_t & key, const view_
 		// Запоминаем длину прежнего блока: в цепочку идёт весь блок
 		previous = length;
 	}
-	// Затирание блока
+	// Затираем блок
 	 sys::wipe(block, sizeof(block));
 	// Если вывод не удался
 	if(!ok)
-		// Затирание недовыведенного материала
+		// Затираем недовыведенный материал
 		 sys::wipe(result, size);
 	// Выводим признак успешности развёртывания
 	return ok;
@@ -165,7 +165,7 @@ bool nts::digest::label(const hash_t algorithm, const view_t & secret, const vie
 		return false;
 	// Приставка метки
 	static const uint8_t PREFIX[6] = {'t', 'l', 's', '1', '3', ' '};
-	// Запись HkdfLabel: длина, метка с приставкой, привязка
+	// Записываем HkdfLabel: длина, метка с приставкой, привязка
 	uint8_t info[2 + 1 + 6 + 249 + 1 + 255];
 	// Длина записи
 	size_t offset = 0;
@@ -194,7 +194,7 @@ bool nts::digest::label(const hash_t algorithm, const view_t & secret, const vie
 	}
 	// Развёртывание секрета с записью HkdfLabel привязкой
 	const bool ok = expand(algorithm, secret, view_t(info, offset), result, size);
-	// Затирание записи: в ней нет секрета, но есть привязка к переписке
+	// Затираем запись: в ней нет секрета, но есть привязка к переписке
 	 sys::wipe(info, sizeof(info));
 	// Выводим признак успешности развёртывания
 	return ok;
@@ -220,7 +220,7 @@ bool nts::digest::hkdf(const hash_t algorithm, const view_t & salt, const view_t
 	if(ok)
 		// Развёртывание ключа в материал
 		ok = expand(algorithm, view_t(key, digest::length(algorithm)), info, result, size);
-	// Затирание псевдослучайного ключа
+	// Затираем псевдослучайный ключ
 	 sys::wipe(key, sizeof(key));
 	// Выводим признак успешности вывода
 	return ok;

@@ -51,8 +51,8 @@
 #include "x509/x509.hpp"
 #include "trust/trust.hpp"
 #include "digest/hash.hpp"
-#include <handshake/handshake.hpp>
-#include <message/message.hpp>
+#include "../../include/handshake/handshake.hpp"
+#include "../../include/message/message.hpp"
 #include "client/client.hpp"
 #include "server/server.hpp"
 
@@ -249,11 +249,11 @@ namespace {
 	 *
 	 */
 	ocsp::error_t __nts_judge__(const char * name, const char * certificate, const char * issuer, const int64_t moment, const int64_t leeway, const view_t & nonce, ocsp::status_t & status) noexcept {
-		// Запись ответа
+		// Записываем ответ
 		const vector <uint8_t> data = vectored(name);
-		// Запись проверяемого сертификата
+		// Записываем проверяемый сертификат
 		const vector <uint8_t> subject = certified(certificate);
-		// Запись сертификата издателя
+		// Записываем сертификат издателя
 		const vector <uint8_t> authority = certified(issuer);
 		// Если что-то из набора не прочитано
 		if(data.empty() || subject.empty() || authority.empty())
@@ -702,10 +702,10 @@ namespace {
 		bool downstream;
 		// Вид искажаемого сообщения рукопожатия
 		handshake::type_t type;
-		// Преобразование тела сообщения; выводимый вид заменяет прежний
+		// Преобразуем тел сообщения; выводимый вид заменяет прежний
 		std::function <handshake::type_t (vector <uint8_t> &)> apply;
 		/**
-		 * @brief Конструктор
+		 * @brief Конструктор класса Mutation
 		 *
 		 */
 		Mutation() noexcept : downstream(true), type(handshake::type_t::NONE) {}
@@ -901,7 +901,7 @@ namespace {
  */
 TEST(OcspTest, Parse){
 	{
-		// Запись ответа good
+		// Записываем ответ good
 		const vector <uint8_t> data = vectored("leaf-ec.good.der");
 		// Проверяем чтение набора
 		ASSERT_FALSE(data.empty());
@@ -945,7 +945,7 @@ TEST(OcspTest, Parse){
 		ASSERT_FALSE(hashed);
 		// Объект разбора сертификата издателя
 		x509::certificate_t issuer;
-		// Запись сертификата издателя
+		// Записываем сертификат издателя
 		const vector <uint8_t> authority = certified("mid-ec.crt");
 		// Проверяем разбор сертификата издателя
 		ASSERT_EQ(issuer.parse(view_t(authority.data(), authority.size())), x509::error_t::NONE);
@@ -969,7 +969,7 @@ TEST(OcspTest, Parse){
 		ASSERT_TRUE(response.responses().empty());
 	}
 	{
-		// Запись ответа revoked
+		// Записываем ответ revoked
 		const vector <uint8_t> data = vectored("leaf-ec.revoked.der");
 		// Объект разбора ответа
 		ocsp::response_t response;
@@ -981,7 +981,7 @@ TEST(OcspTest, Parse){
 		ASSERT_EQ(response.responses()[0].revocation, REVOKED);
 	}
 	{
-		// Запись ответа unknown
+		// Записываем ответ unknown
 		const vector <uint8_t> data = vectored("leaf-ec.unknown.der");
 		// Объект разбора ответа
 		ocsp::response_t response;
@@ -991,7 +991,7 @@ TEST(OcspTest, Parse){
 		ASSERT_EQ(response.responses()[0].status, ocsp::status_t::UNKNOWN);
 	}
 	{
-		// Запись ответа без nextUpdate
+		// Записываем ответ без nextUpdate
 		const vector <uint8_t> data = vectored("leaf-ec.open.der");
 		// Объект разбора ответа
 		ocsp::response_t response;
@@ -1001,7 +1001,7 @@ TEST(OcspTest, Parse){
 		ASSERT_EQ(response.responses()[0].next, static_cast <int64_t> (0));
 	}
 	{
-		// Запись ответа с неповторимым значением
+		// Записываем ответ с неповторимым значением
 		const vector <uint8_t> data = vectored("leaf-ec.nonce.der");
 		// Объект разбора ответа
 		ocsp::response_t response;
@@ -1025,7 +1025,7 @@ TEST(OcspTest, Parse){
 		ASSERT_EQ(nonce.size, static_cast <size_t> (0));
 	}
 	{
-		// Запись ответа делегированного ответчика, названного хешем ключа
+		// Записываем ответ делегированного ответчика, названного хешем ключа
 		const vector <uint8_t> data = vectored("leaf-ec.delegated.rid.der");
 		// Объект разбора ответа
 		ocsp::response_t response;
@@ -1061,7 +1061,7 @@ TEST(OcspTest, Parse){
 		ASSERT_EQ(response.parse(view_t(nullptr, 0)), ocsp::error_t::ENCODING);
 	}
 	{
-		// Запись ответа good
+		// Записываем ответ good
 		vector <uint8_t> data = vectored("leaf-ec.good.der");
 		// Объект разбора ответа
 		ocsp::response_t response;
@@ -1202,7 +1202,7 @@ TEST(OcspTest, Verify){
 		ASSERT_EQ(status, ocsp::status_t::NONE);
 		// Порченый сертификат
 		const vector <uint8_t> broken(subject.begin(), subject.begin() + 40);
-		// Запись ответа good
+		// Записываем ответ good
 		const vector <uint8_t> data = vectored("leaf-ec.good.der");
 		// Проверяем разбор ответа
 		ASSERT_EQ(response.parse(view_t(data.data(), data.size())), ocsp::error_t::NONE);
@@ -1214,7 +1214,7 @@ TEST(OcspTest, Verify){
 	{
 		// Записи сертификатов
 		const vector <uint8_t> subject = certified("leaf-ec.crt"), authority = certified("mid-ec.crt");
-		// Запись ответа good
+		// Записываем ответ good
 		vector <uint8_t> data = vectored("leaf-ec.good.der");
 		// Объект разбора ответа
 		ocsp::response_t response;
@@ -1269,7 +1269,7 @@ TEST(OcspTest, Request){
 	ASSERT_EQ(ocsp::request(view_t(subject.data(), subject.size()), view_t(authority.data(), authority.size()), digest::hash_t::SHA1, view_t(NONCE, sizeof(NONCE)), request), ocsp::error_t::NONE);
 	// Проверяем совпадение с запросом openssl байт в байт
 	ASSERT_EQ(request, vectored("leaf-ec.nonce.req.der"));
-	// Запись самоподписанного сертификата
+	// Записываем самоподписанный сертификат
 	const vector <uint8_t> self = certified("ec256.crt");
 	// Проверяем составление запроса по самоподписанному ключу
 	ASSERT_EQ(ocsp::request(view_t(self.data(), self.size()), view_t(self.data(), self.size()), digest::hash_t::SHA1, view_t(nullptr, 0), request), ocsp::error_t::NONE);
@@ -1342,7 +1342,7 @@ TEST(OcspTest, Request){
  * Проверка извлечения адреса ответчика из расширения сведений о доступе к издателю
  */
 TEST(OcspTest, Responder){
-	// Запись сертификата с адресом ответчика
+	// Записываем сертификат с адресом ответчика
 	const vector <uint8_t> aia = certified("ocsp/aia-ec.crt");
 	// Проверяем чтение набора
 	ASSERT_FALSE(aia.empty());
@@ -1352,7 +1352,7 @@ TEST(OcspTest, Responder){
 	ASSERT_EQ(ocsp::responder(view_t(aia.data(), aia.size()), address), ocsp::error_t::NONE);
 	// Проверяем адрес
 	ASSERT_EQ(address, "http://ocsp.anyks.com/ec");
-	// Запись сертификата без адреса
+	// Записываем сертификат без адреса
 	const vector <uint8_t> plain = certified("leaf-ec.crt");
 	// Проверяем извлечение адреса из сертификата без него
 	ASSERT_EQ(ocsp::responder(view_t(plain.data(), plain.size()), address), ocsp::error_t::NONE);
@@ -1372,7 +1372,7 @@ TEST(OcspTest, Gost){
 	context::credential_t credential;
 	// Вырабатываем подлинность ГОСТ
 	ASSERT_TRUE(__nts_identity__("anyks.com", credential));
-	// Запись ответа
+	// Записываем ответ
 	vector <uint8_t> data;
 	// Вырабатываем ответ good
 	ASSERT_TRUE(__nts_gosted__(credential, ocsp::status_t::GOOD, data));
@@ -1621,7 +1621,7 @@ TEST(OcspTest, Loopback){
 			__nts_arrange__(client, server, protect::suite_t::AES_256_GCM_SHA384, extension::group_t::X25519, credential, false, (t == 1));
 			// Запас доверия с издателем листа
 			trust::store_t store;
-			// Запись издателя
+			// Записываем издатель
 			const vector <uint8_t> issuer = certified("mid-ec.crt");
 			// Добавляем издателя в запас
 			ASSERT_TRUE(store.add(view_t(issuer.data(), issuer.size())));
@@ -2137,7 +2137,7 @@ TEST(OcspTest, Refusals){
 			handshake::type_t type;
 			// Ожидаемое извещение клиента
 			alert::description_t description;
-			// Преобразование тела сообщения
+			// Преобразуем тел сообщения
 			std::function <handshake::type_t (vector <uint8_t> &)> apply;
 		} twist_t;
 		// Ответ good
@@ -2173,7 +2173,7 @@ TEST(OcspTest, Refusals){
 				__nts_retouch__(body, [answer](vector <uint8_t> & status){
 					// Вид ocsp
 					status.assign({0x01, static_cast <uint8_t> (answer.size() >> 16), static_cast <uint8_t> (answer.size() >> 8), static_cast <uint8_t> (answer.size())});
-					// Запись ответа
+					// Записываем ответ
 					status.insert(status.end(), answer.begin(), answer.end());
 				});
 				// Вид сообщения прежний
@@ -2222,7 +2222,7 @@ TEST(OcspTest, Refusals){
 			mutation.downstream = true;
 			// Вид искажаемого сообщения
 			mutation.type = TWISTS[i].type;
-			// Преобразование очередного искажения
+			// Преобразуем очередное искажение
 			mutation.apply = TWISTS[i].apply;
 			// Проводим рукопожатие с искажением
 			ASSERT_TRUE(__nts_converse__(client, server, &mutation)) << TWISTS[i].name;
@@ -2451,7 +2451,7 @@ TEST(OcspTest, Alone){
  * либо обрыв внутренним извещением
  */
 TEST(OcspTest, Starved){
-	// Запись ответа good
+	// Записываем ответ good
 	const vector <uint8_t> data = vectored("leaf-ec.delegated.der");
 	// Записи сертификатов
 	const vector <uint8_t> subject = certified("leaf-ec.crt"), authority = certified("mid-ec.crt");
@@ -2604,7 +2604,7 @@ TEST(OcspTest, SameNameResponder){
 	 * Перебираем ответы
 	 */
 	for(size_t i = 0; i < 3; i++){
-		// Запись ответа
+		// Записываем ответ
 		const vector <uint8_t> der = corpus(RESPONSES[i]);
 		// Проверяем чтение ответа
 		ASSERT_FALSE(der.empty()) << RESPONSES[i];
@@ -2651,7 +2651,7 @@ TEST(OcspTest, ResponderRefusals){
 	const uint8_t broken[] = {0x02, 0x01, 0x00};
 	// Проверяем отказ порченой записи
 	ASSERT_EQ(ocsp::responder(view_t(broken, sizeof(broken)), address), ocsp::error_t::KEY);
-	// Запись сертификата без адреса ответчика
+	// Записываем сертификат без адреса ответчика
 	const vector <uint8_t> plain = certified("leaf-rsa.crt");
 	// Проверяем чтение набора
 	ASSERT_FALSE(plain.empty());
@@ -2669,7 +2669,7 @@ TEST(OcspTest, VerifyRefusals){
 	const vector <uint8_t> subject = certified("leaf-ec.crt"), authority = certified("mid-ec.crt");
 	// Проверяем чтение набора
 	ASSERT_FALSE(subject.empty() || authority.empty());
-	// Запись ответа
+	// Записываем ответ
 	const vector <uint8_t> der = vectored("leaf-ec.good.der");
 	// Проверяем чтение ответа
 	ASSERT_FALSE(der.empty());

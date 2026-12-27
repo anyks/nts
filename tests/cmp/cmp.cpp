@@ -254,7 +254,7 @@ TEST(CmpTest, RequestSignRoundtrip) {
 	 * Перебираем записи набора
 	 */
 	for(size_t i = 0; i < (sizeof(CASES) / sizeof(CASES[0])); i++){
-		// Запись сертификата и набор блоков PEM
+		// Записываем сертификат и набор блоков PEM
 		std::string text;
 		// Набор блоков PEM
 		std::vector <pem::block_t> blocks;
@@ -271,17 +271,17 @@ TEST(CmpTest, RequestSignRoundtrip) {
 		// Собираем имена отправителя и получателя
 		__nts_name_of__("cmp-client", sender);
 		__nts_name_of__("cmp-ca", recipient);
-		// Запись шаблона сертификата
+		// Записываем шаблон сертификата
 		std::vector <uint8_t> certTemplate;
 		// Собираем шаблон сертификата: имя владельца и открытый ключ из сертификата
 		ASSERT_EQ(cmp::certTemplate(certificate.subjects().element, certificate.key().element, certTemplate), cmp::error_t::NONE);
-		// Запись сообщения
+		// Записываем сообщение
 		std::vector <uint8_t> record;
 		// Собираем запрос ir с защитой подписью
 		ASSERT_EQ(cmp::request(cmp::body_t::IR, __nts_view__(sender), __nts_view__(recipient), {__nts_view__(certTemplate)}, signer, CASES[i].hash, record), cmp::error_t::NONE);
 		// Разбираем запись сообщения
 		cmp::message_t parsed;
-		// Разбор обязан удаться
+		// Разбираем обязаны удаться
 		ASSERT_EQ(parsed.parse(__nts_view__(record)), cmp::error_t::NONE);
 		// Вид тела обязан быть ir
 		ASSERT_EQ(parsed.kind(), cmp::body_t::IR);
@@ -298,7 +298,7 @@ TEST(CmpTest, RequestSignRoundtrip) {
 		ASSERT_TRUE(parsed.protection().size > 0);
 		// Разбираем запросы тела
 		std::vector <cmp::request_t> requests;
-		// Разбор обязан удаться
+		// Разбираем обязаны удаться
 		ASSERT_EQ(cmp::requests(parsed.body(), requests), cmp::error_t::NONE);
 		// Запрос обязан быть один
 		ASSERT_EQ(requests.size(), 1);
@@ -307,9 +307,9 @@ TEST(CmpTest, RequestSignRoundtrip) {
 		// Шаблон обязан совпасть
 		ASSERT_EQ(requests[0].certTemplate.size, certTemplate.size());
 		ASSERT_EQ(::memcmp(requests[0].certTemplate.data, certTemplate.data(), certTemplate.size()), 0);
-		// Подтверждение владения обязано быть записано
+		// Подтверждаем владение обязано быть записано
 		ASSERT_TRUE(requests[0].popo.size > 0);
-		// Проверка защиты ключом владельца обязана удаться
+		// Проверяем защиту ключом владельца обязана удаться
 		ASSERT_EQ(cmp::verify(parsed, certificate.key()), cmp::error_t::NONE);
 		// Чужой сертификат того же вида ключа
 		std::string otherText;
@@ -319,7 +319,7 @@ TEST(CmpTest, RequestSignRoundtrip) {
 		x509::certificate_t other;
 		// Разбираем чужой сертификат
 		__nts_load__(std::string(CORPUS) + ((CASES[i].key[5] == 'r') ? "/mid-rsa.crt" : "/mid-ec.crt"), otherText, otherBlocks, other);
-		// Проверка чужим ключом обязана отказать
+		// Проверяем чужимы ключом обязана отказать
 		ASSERT_EQ(cmp::verify(parsed, other.key()), cmp::error_t::PROTECTION);
 	}
 }
@@ -335,7 +335,7 @@ TEST(CmpTest, RequestPbmRoundtrip) {
 	static const char * KID = "client-1";
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата и набор блоков PEM
+	// Записываем сертификат и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -348,17 +348,17 @@ TEST(CmpTest, RequestPbmRoundtrip) {
 	// Собираем имена отправителя и получателя
 	__nts_name_of__("cmp-client", sender);
 	__nts_name_of__("cmp-ca", recipient);
-	// Запись шаблона сертификата
+	// Записываем шаблон сертификата
 	std::vector <uint8_t> certTemplate;
 	// Собираем шаблон сертификата
 	ASSERT_EQ(cmp::certTemplate(certificate.subjects().element, certificate.key().element, certTemplate), cmp::error_t::NONE);
-	// Запись сообщения
+	// Записываем сообщение
 	std::vector <uint8_t> record;
 	// Собираем запрос cr с защитой PBM
 	ASSERT_EQ(cmp::request(cmp::body_t::CR, __nts_view__(sender), __nts_view__(recipient), {__nts_view__(certTemplate)}, __nts_view__(std::string(KID)), __nts_view__(std::string(PASSWORD)), digest::hash_t::SHA256, record), cmp::error_t::NONE);
 	// Разбираем запись сообщения
 	cmp::message_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cmp::error_t::NONE);
 	// Вид тела обязан быть cr
 	ASSERT_EQ(parsed.kind(), cmp::body_t::CR);
@@ -369,13 +369,13 @@ TEST(CmpTest, RequestPbmRoundtrip) {
 	ASSERT_EQ(::memcmp(parsed.header().senderKID.data, KID, ::strlen(KID)), 0);
 	// Разбираем запросы тела
 	std::vector <cmp::request_t> requests;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(cmp::requests(parsed.body(), requests), cmp::error_t::NONE);
 	// Запрос обязан быть один
 	ASSERT_EQ(requests.size(), 1);
-	// Проверка защиты паролем обязана удаться
+	// Проверяем защиту паролем обязана удаться
 	ASSERT_EQ(cmp::verify(parsed, __nts_view__(std::string(PASSWORD))), cmp::error_t::NONE);
-	// Проверка чужим паролем обязана отказать
+	// Проверяем чужимы паролем обязана отказать
 	ASSERT_EQ(cmp::verify(parsed, __nts_view__(std::string("foreign-secret"))), cmp::error_t::PROTECTION);
 }
 
@@ -386,7 +386,7 @@ TEST(CmpTest, RequestPbmRoundtrip) {
 TEST(CmpTest, ResponseRoundtrip) {
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата ЦС и набор блоков PEM
+	// Записываем сертификат ЦС и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -409,15 +409,15 @@ TEST(CmpTest, ResponseRoundtrip) {
 	response.id = 0;
 	// Статус принятия
 	response.status.status = cmp::status_t::ACCEPTED;
-	// Запись выданного сертификата
+	// Записываем выданный сертификат
 	response.certificate = __nts_view__(blocks[0].data);
-	// Запись сообщения
+	// Записываем сообщение
 	std::vector <uint8_t> record;
 	// Собираем ответ ip с защитой подписью
 	ASSERT_EQ(cmp::respond(cmp::body_t::IP, __nts_view__(sender), __nts_view__(recipient), {response}, signer, digest::hash_t::SHA256, record), cmp::error_t::NONE);
 	// Разбираем запись сообщения
 	cmp::message_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cmp::error_t::NONE);
 	// Вид тела обязан быть ip
 	ASSERT_EQ(parsed.kind(), cmp::body_t::IP);
@@ -425,7 +425,7 @@ TEST(CmpTest, ResponseRoundtrip) {
 	std::vector <view_t> caPubs;
 	// Ответы о сертификатах
 	std::vector <cmp::response_t> responses;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(cmp::response(parsed.body(), caPubs, responses), cmp::error_t::NONE);
 	// Сертификатов ЦС быть не должно
 	ASSERT_TRUE(caPubs.empty());
@@ -435,10 +435,10 @@ TEST(CmpTest, ResponseRoundtrip) {
 	ASSERT_EQ(responses[0].id, 0);
 	// Статус обязан быть принятием
 	ASSERT_EQ(responses[0].status.status, cmp::status_t::ACCEPTED);
-	// Запись сертификата обязана совпасть
+	// Записываем сертификат обязана совпасть
 	ASSERT_EQ(responses[0].certificate.size, blocks[0].data.size());
 	ASSERT_EQ(::memcmp(responses[0].certificate.data, blocks[0].data.data(), blocks[0].data.size()), 0);
-	// Проверка защиты ключом ЦС обязана удаться
+	// Проверяем защиту ключом ЦС обязана удаться
 	ASSERT_EQ(cmp::verify(parsed, certificate.key()), cmp::error_t::NONE);
 }
 
@@ -449,7 +449,7 @@ TEST(CmpTest, ResponseRoundtrip) {
 TEST(CmpTest, ConfirmRoundtrip) {
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата и набор блоков PEM
+	// Записываем сертификат и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -470,29 +470,29 @@ TEST(CmpTest, ConfirmRoundtrip) {
 	uint8_t hash[32];
 	// Вырабатываем хеш записи сертификата
 	ASSERT_TRUE(digest::hash(digest::hash_t::SHA256, __nts_view__(blocks[0].data), hash, sizeof(hash)));
-	// Запись сообщения certConf
+	// Записываем сообщение certConf
 	std::vector <uint8_t> record;
 	// Собираем подтверждение сертификата
 	ASSERT_EQ(cmp::certConfirm(__nts_view__(sender), __nts_view__(recipient), {view_t(hash, sizeof(hash))}, signer, digest::hash_t::SHA256, record), cmp::error_t::NONE);
 	// Разбираем запись сообщения
 	cmp::message_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cmp::error_t::NONE);
 	// Вид тела обязан быть certConf
 	ASSERT_EQ(parsed.kind(), cmp::body_t::CERTCONF);
-	// Проверка защиты ключом владельца обязана удаться
+	// Проверяем защиту ключом владельца обязана удаться
 	ASSERT_EQ(cmp::verify(parsed, certificate.key()), cmp::error_t::NONE);
-	// Запись сообщения pkiConf
+	// Записываем сообщение pkiConf
 	std::vector <uint8_t> pkiConf;
 	// Собираем подтверждение
 	ASSERT_EQ(cmp::confirm(__nts_view__(sender), __nts_view__(recipient), signer, digest::hash_t::SHA256, pkiConf), cmp::error_t::NONE);
 	// Разбираем запись сообщения
 	cmp::message_t parsedConf;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsedConf.parse(__nts_view__(pkiConf)), cmp::error_t::NONE);
 	// Вид тела обязан быть pkiconf
 	ASSERT_EQ(parsedConf.kind(), cmp::body_t::PKICONF);
-	// Проверка защиты ключом владельца обязана удаться
+	// Проверяем защиту ключом владельца обязана удаться
 	ASSERT_EQ(cmp::verify(parsedConf, certificate.key()), cmp::error_t::NONE);
 }
 
@@ -503,7 +503,7 @@ TEST(CmpTest, ConfirmRoundtrip) {
 TEST(CmpTest, RevokeRoundtrip) {
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата и набор блоков PEM
+	// Записываем сертификат и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -520,17 +520,17 @@ TEST(CmpTest, RevokeRoundtrip) {
 	// Собираем имена отправителя и получателя
 	__nts_name_of__("cmp-client", sender);
 	__nts_name_of__("cmp-ca", recipient);
-	// Запись сообщения
+	// Записываем сообщение
 	std::vector <uint8_t> record;
 	// Собираем запрос отзыва
 	ASSERT_EQ(cmp::revoke(__nts_view__(sender), __nts_view__(recipient), certificate.issuers().element, certificate.number(), signer, digest::hash_t::SHA256, record), cmp::error_t::NONE);
 	// Разбираем запись сообщения
 	cmp::message_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cmp::error_t::NONE);
 	// Вид тела обязан быть rr
 	ASSERT_EQ(parsed.kind(), cmp::body_t::RR);
-	// Проверка защиты ключом владельца обязана удаться
+	// Проверяем защиту ключом владельца обязана удаться
 	ASSERT_EQ(cmp::verify(parsed, certificate.key()), cmp::error_t::NONE);
 }
 
@@ -541,7 +541,7 @@ TEST(CmpTest, RevokeRoundtrip) {
 TEST(CmpTest, GeneralRoundtrip) {
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата и набор блоков PEM
+	// Записываем сертификат и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -562,19 +562,19 @@ TEST(CmpTest, GeneralRoundtrip) {
 	cmp::info_t info;
 	// Опознаватель вида сведений
 	info.oid = "1.3.6.1.5.5.7.4.17";
-	// Запись сообщения
+	// Записываем сообщение
 	std::vector <uint8_t> record;
 	// Собираем общее сообщение
 	ASSERT_EQ(cmp::general(__nts_view__(sender), __nts_view__(recipient), {info}, signer, digest::hash_t::SHA256, record), cmp::error_t::NONE);
 	// Разбираем запись сообщения
 	cmp::message_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cmp::error_t::NONE);
 	// Вид тела обязан быть genm
 	ASSERT_EQ(parsed.kind(), cmp::body_t::GENM);
 	// Разбираем сведения тела
 	std::vector <cmp::info_t> infos;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(cmp::infos(parsed.body(), infos), cmp::error_t::NONE);
 	// Сведения обязаны быть одни
 	ASSERT_EQ(infos.size(), 1);
@@ -582,7 +582,7 @@ TEST(CmpTest, GeneralRoundtrip) {
 	ASSERT_EQ(infos[0].oid, info.oid);
 	// Значения быть не должно
 	ASSERT_TRUE(infos[0].value.size == 0);
-	// Проверка защиты ключом владельца обязана удаться
+	// Проверяем защиту ключом владельца обязана удаться
 	ASSERT_EQ(cmp::verify(parsed, certificate.key()), cmp::error_t::NONE);
 }
 
@@ -593,7 +593,7 @@ TEST(CmpTest, GeneralRoundtrip) {
 TEST(CmpTest, FailureRoundtrip) {
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата и набор блоков PEM
+	// Записываем сертификат и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -618,17 +618,17 @@ TEST(CmpTest, FailureRoundtrip) {
 	status.strings.push_back("bad request");
 	// Сведения об отказе: бит badRequest (2)
 	status.failure.assign({0x20, 0x00, 0x00});
-	// Запись сообщения
+	// Записываем сообщение
 	std::vector <uint8_t> record;
 	// Собираем сообщение об отказе
 	ASSERT_EQ(cmp::failure(__nts_view__(sender), __nts_view__(recipient), status, signer, digest::hash_t::SHA256, record), cmp::error_t::NONE);
 	// Разбираем запись сообщения
 	cmp::message_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cmp::error_t::NONE);
 	// Вид тела обязан быть error
 	ASSERT_EQ(parsed.kind(), cmp::body_t::ERROR);
-	// Проверка защиты ключом ЦС обязана удаться
+	// Проверяем защиту ключом ЦС обязана удаться
 	ASSERT_EQ(cmp::verify(parsed, certificate.key()), cmp::error_t::NONE);
 }
 
@@ -655,7 +655,7 @@ TEST(CmpTest, OpensslPbmRequest) {
 		GTEST_SKIP() << "openssl cmp produced no record";
 	// Разбираем запись сообщения
 	cmp::message_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cmp::error_t::NONE);
 	// Вид тела обязан быть ir
 	ASSERT_EQ(parsed.kind(), cmp::body_t::IR);
@@ -672,13 +672,13 @@ TEST(CmpTest, OpensslPbmRequest) {
 	ASSERT_TRUE(parsed.header().transaction.size > 0);
 	// Разбираем запросы тела
 	std::vector <cmp::request_t> requests;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(cmp::requests(parsed.body(), requests), cmp::error_t::NONE);
 	// Запрос обязан быть один
 	ASSERT_EQ(requests.size(), 1);
-	// Проверка защиты паролем обязана удаться
+	// Проверяем защиту паролем обязана удаться
 	ASSERT_EQ(cmp::verify(parsed, __nts_view__(std::string(PASSWORD))), cmp::error_t::NONE);
-	// Проверка чужим паролем обязана отказать
+	// Проверяем чужимы паролем обязана отказать
 	ASSERT_EQ(cmp::verify(parsed, __nts_view__(std::string("foreign"))), cmp::error_t::PROTECTION);
 }
 
@@ -704,13 +704,13 @@ TEST(CmpTest, OpensslSignRequest) {
 		GTEST_SKIP() << "openssl cmp produced no record";
 	// Разбираем запись сообщения
 	cmp::message_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cmp::error_t::NONE);
 	// Вид тела обязан быть ir
 	ASSERT_EQ(parsed.kind(), cmp::body_t::IR);
 	// Алгоритм защиты обязан быть подписью RSA с SHA-256
 	ASSERT_EQ(parsed.header().protection, "1.2.840.113549.1.1.11");
-	// Запись сертификата и набор блоков PEM
+	// Записываем сертификат и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -718,11 +718,11 @@ TEST(CmpTest, OpensslSignRequest) {
 	x509::certificate_t certificate;
 	// Разбираем сертификат
 	__nts_load__(std::string(CORPUS) + "/leaf-rsa.crt", text, blocks, certificate);
-	// Проверка защиты ключом владельца обязана удаться
+	// Проверяем защиту ключом владельца обязана удаться
 	ASSERT_EQ(cmp::verify(parsed, certificate.key()), cmp::error_t::NONE);
 	// Разбираем запросы тела
 	std::vector <cmp::request_t> requests;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(cmp::requests(parsed.body(), requests), cmp::error_t::NONE);
 	// Запрос обязан быть один
 	ASSERT_EQ(requests.size(), 1);
@@ -754,29 +754,29 @@ TEST(CmpTest, OpensslMockResponse) {
 		GTEST_SKIP() << "openssl cmp produced no record";
 	// Разбираем запись сообщения
 	cmp::message_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cmp::error_t::NONE);
 	// Вид тела обязан быть ip
 	ASSERT_EQ(parsed.kind(), cmp::body_t::IP);
 	// Алгоритм защиты обязан быть PBM
 	ASSERT_EQ(parsed.header().protection, "1.2.840.113533.7.66.13");
-	// Проверка защиты паролем обязана удаться
+	// Проверяем защиту паролем обязана удаться
 	ASSERT_EQ(cmp::verify(parsed, __nts_view__(std::string(PASSWORD))), cmp::error_t::NONE);
 	// Разбираем ответ тела
 	std::vector <view_t> caPubs;
 	// Ответы о сертификатах
 	std::vector <cmp::response_t> responses;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(cmp::response(parsed.body(), caPubs, responses), cmp::error_t::NONE);
 	// Ответ обязан быть один
 	ASSERT_EQ(responses.size(), 1);
 	// Статус обязан быть принятием
 	ASSERT_EQ(responses[0].status.status, cmp::status_t::ACCEPTED);
-	// Запись сертификата обязана быть
+	// Записываем сертификат обязана быть
 	ASSERT_TRUE(responses[0].certificate.size > 0);
 	// Разбираем выданный сертификат
 	x509::certificate_t issued;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(issued.parse(responses[0].certificate), x509::error_t::NONE);
 }
 
@@ -804,7 +804,7 @@ TEST(CmpTest, OpensslAcceptsOurs) {
 		GTEST_SKIP() << "openssl cmp без -use_mock_srv";
 	// Пароль общего секрета
 	static const char * PASSWORD = "12345";
-	// Запись сертификата и набор блоков PEM
+	// Записываем сертификат и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -817,11 +817,11 @@ TEST(CmpTest, OpensslAcceptsOurs) {
 	// Собираем имена отправителя и получателя
 	__nts_name_of__("cmp-test", sender);
 	__nts_name_of__("ca-rsa", recipient);
-	// Запись шаблона сертификата
+	// Записываем шаблон сертификата
 	std::vector <uint8_t> certTemplate;
 	// Собираем шаблон сертификата
 	ASSERT_EQ(cmp::certTemplate(certificate.subjects().element, certificate.key().element, certTemplate), cmp::error_t::NONE);
-	// Запись сообщения
+	// Записываем сообщение
 	std::vector <uint8_t> record;
 	// Собираем запрос ir с защитой PBM
 	ASSERT_EQ(cmp::request(cmp::body_t::IR, __nts_view__(sender), __nts_view__(recipient), {__nts_view__(certTemplate)}, __nts_view__(std::string("client1")), __nts_view__(std::string(PASSWORD)), digest::hash_t::SHA256, record), cmp::error_t::NONE);
@@ -855,17 +855,17 @@ TEST(CmpTest, Refusals) {
 	ASSERT_EQ(parsed.parse(view_t()), cmp::error_t::EMPTY);
 	// Запись не SEQUENCE отвергается
 	static const uint8_t INTEGER_RECORD[] = {0x02, 0x01, 0x00};
-	// Разбор отвергается
+	// Разбираем отвергаетсь
 	ASSERT_EQ(parsed.parse(view_t(INTEGER_RECORD, sizeof(INTEGER_RECORD))), cmp::error_t::STRUCTURE);
 	// Обрезанная запись отвергается
 	static const uint8_t TRUNCATED[] = {0x30, 0x82, 0x01, 0x00, 0x02};
-	// Разбор отвергается
+	// Разбираем отвергаетсь
 	ASSERT_EQ(parsed.parse(view_t(TRUNCATED, sizeof(TRUNCATED))), cmp::error_t::STRUCTURE);
-	// Проверка неразобранного сообщения отвергается
+	// Проверяем неразобранное сообщение отвергается
 	x509::certificate_t certificate;
-	// Проверка отвергается
+	// Проверяем отвергаетсь
 	ASSERT_EQ(cmp::verify(parsed, certificate.key()), cmp::error_t::EMPTY);
-	// Проверка паролем отвергается
+	// Проверяем паролемы отвергается
 	ASSERT_EQ(cmp::verify(parsed, view_t()), cmp::error_t::EMPTY);
 }
 
@@ -874,7 +874,7 @@ TEST(CmpTest, Refusals) {
  *
  */
 TEST(CmpTest, DeepRefusals) {
-	// Проверка обрезков и побайтовых мутаций сообщения выбранного вида
+	// Проверяем обрезоква и побайтовых мутаций сообщения выбранного вида
 	auto refuse = [](const std::vector <uint8_t> & record, const cmp::body_t kind){
 		// Разборщик сообщения
 		cmp::message_t parsed;
@@ -902,7 +902,7 @@ TEST(CmpTest, DeepRefusals) {
 			else if(kind == cmp::body_t::IR){
 				// Запросы из порченого тела
 				std::vector <cmp::request_t> requests;
-				// Разбор тела обязан ответить исходом без прерывания
+				// Разбираем тел обязан ответить исходом без прерывания
 				(void) cmp::requests(parsed.body(), requests);
 			// Иначе разбираем ответы тела
 			} else {
@@ -910,14 +910,14 @@ TEST(CmpTest, DeepRefusals) {
 				std::vector <view_t> caPubs;
 				// Ответы из порченого тела
 				std::vector <cmp::response_t> responses;
-				// Разбор тела обязан ответить исходом без прерывания
+				// Разбираем тел обязан ответить исходом без прерывания
 				(void) cmp::response(parsed.body(), caPubs, responses);
 			}
 		}
 		// Хотя бы часть порченых форм обязана быть отвергнута
 		ASSERT_GT(rejected, static_cast <size_t> (0));
 	};
-	// Запись сертификата и набор блоков PEM
+	// Записываем сертификат и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -934,7 +934,7 @@ TEST(CmpTest, DeepRefusals) {
 	// Собираем имена отправителя и получателя
 	__nts_name_of__("cmp-client", sender);
 	__nts_name_of__("cmp-ca", recipient);
-	// Запись шаблона сертификата
+	// Записываем шаблон сертификата
 	std::vector <uint8_t> certTemplate;
 	// Собираем шаблон сертификата
 	ASSERT_EQ(cmp::certTemplate(certificate.subjects().element, certificate.key().element, certTemplate), cmp::error_t::NONE);
@@ -988,7 +988,7 @@ TEST(CmpTest, OpensslRefusals) {
 		GTEST_SKIP() << "openssl cmp без -use_mock_srv";
 	// Пароль общего секрета
 	static const char * PASSWORD = "12345";
-	// Запись сертификата и набор блоков PEM
+	// Записываем сертификат и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -1001,11 +1001,11 @@ TEST(CmpTest, OpensslRefusals) {
 	// Собираем имена отправителя и получателя
 	__nts_name_of__("cmp-test", sender);
 	__nts_name_of__("ca-rsa", recipient);
-	// Запись шаблона сертификата
+	// Записываем шаблон сертификата
 	std::vector <uint8_t> certTemplate;
 	// Собираем шаблон сертификата
 	ASSERT_EQ(cmp::certTemplate(certificate.subjects().element, certificate.key().element, certTemplate), cmp::error_t::NONE);
-	// Запись запроса инициализации
+	// Записываем запрос инициализации
 	std::vector <uint8_t> record;
 	// Собираем годный запрос ir с защитой PBM
 	ASSERT_EQ(cmp::request(cmp::body_t::IR, __nts_view__(sender), __nts_view__(recipient), {__nts_view__(certTemplate)}, __nts_view__(std::string("client1")), __nts_view__(std::string(PASSWORD)), digest::hash_t::SHA256, record), cmp::error_t::NONE);
@@ -1041,7 +1041,7 @@ TEST(CmpTest, OpensslRefusals) {
 TEST(CmpTest, Pkcs10Roundtrip) {
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата и набор блоков PEM
+	// Записываем сертификат и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -1068,20 +1068,20 @@ TEST(CmpTest, Pkcs10Roundtrip) {
 	// Собираем имена отправителя и получателя
 	__nts_name_of__("cmp-client", sender);
 	__nts_name_of__("cmp-ca", recipient);
-	// Запись сообщения
+	// Записываем сообщение
 	std::vector <uint8_t> record;
 	// Собираем запрос p10cr с защитой подписью
 	ASSERT_EQ(cmp::requestPkcs10(__nts_view__(sender), __nts_view__(recipient), __nts_view__(csr), signer, digest::hash_t::SHA256, record), cmp::error_t::NONE);
 	// Разбираем запись сообщения
 	cmp::message_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cmp::error_t::NONE);
 	// Вид тела обязан быть p10cr
 	ASSERT_EQ(parsed.kind(), cmp::body_t::P10CR);
-	// Запись запроса обязана совпасть
+	// Записываем запрос обязана совпасть
 	ASSERT_EQ(parsed.body().size, csr.size());
 	ASSERT_EQ(::memcmp(parsed.body().data, csr.data(), csr.size()), 0);
-	// Проверка защиты ключом владельца обязана удаться
+	// Проверяем защиту ключом владельца обязана удаться
 	ASSERT_EQ(cmp::verify(parsed, certificate.key()), cmp::error_t::NONE);
 }
 
@@ -1092,7 +1092,7 @@ TEST(CmpTest, Pkcs10Roundtrip) {
 TEST(CmpTest, ChallengeRoundtrip) {
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата и набор блоков PEM
+	// Записываем сертификат и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -1119,19 +1119,19 @@ TEST(CmpTest, ChallengeRoundtrip) {
 	challenge.witness = view_t(WITNESS, sizeof(WITNESS));
 	// Байты вызова заносим в поле challenge записи
 	challenge.challenge = view_t(CHALLENGE, sizeof(CHALLENGE));
-	// Запись сообщения
+	// Записываем сообщение
 	std::vector <uint8_t> record;
 	// Собираем вызовы popdecc
 	ASSERT_EQ(cmp::challenge(__nts_view__(sender), __nts_view__(recipient), {challenge}, signer, digest::hash_t::SHA256, record), cmp::error_t::NONE);
 	// Разбираем запись сообщения
 	cmp::message_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cmp::error_t::NONE);
 	// Вид тела обязан быть popdecc
 	ASSERT_EQ(parsed.kind(), cmp::body_t::POPDECC);
 	// Разбираем вызовы тела
 	std::vector <cmp::challenge_t> challenges;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(cmp::challenges(parsed.body(), challenges), cmp::error_t::NONE);
 	// Вызов обязан быть один
 	ASSERT_EQ(challenges.size(), 1);
@@ -1140,21 +1140,21 @@ TEST(CmpTest, ChallengeRoundtrip) {
 	ASSERT_EQ(::memcmp(challenges[0].witness.data, WITNESS, sizeof(WITNESS)), 0);
 	ASSERT_EQ(challenges[0].challenge.size, sizeof(CHALLENGE));
 	ASSERT_EQ(::memcmp(challenges[0].challenge.data, CHALLENGE, sizeof(CHALLENGE)), 0);
-	// Проверка защиты ключом ЦС обязана удаться
+	// Проверяем защиту ключом ЦС обязана удаться
 	ASSERT_EQ(cmp::verify(parsed, certificate.key()), cmp::error_t::NONE);
-	// Запись ответа popdecr
+	// Записываем ответ popdecr
 	std::vector <uint8_t> reply;
 	// Собираем ответы popdecr
 	ASSERT_EQ(cmp::challengeReply(__nts_view__(recipient), __nts_view__(sender), {42, 7}, signer, digest::hash_t::SHA256, reply), cmp::error_t::NONE);
 	// Разбираем запись ответа
 	cmp::message_t parsedReply;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsedReply.parse(__nts_view__(reply)), cmp::error_t::NONE);
 	// Вид тела обязан быть popdecr
 	ASSERT_EQ(parsedReply.kind(), cmp::body_t::POPDECR);
 	// Разбираем ответы тела
 	std::vector <int64_t> answers;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(cmp::challengeAnswers(parsedReply.body(), answers), cmp::error_t::NONE);
 	// Ответов обязано быть два
 	ASSERT_EQ(answers.size(), 2);
@@ -1170,7 +1170,7 @@ TEST(CmpTest, ChallengeRoundtrip) {
 TEST(CmpTest, RecoveryRoundtrip) {
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата ЦС и набор блоков PEM
+	// Записываем сертификат ЦС и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -1191,31 +1191,31 @@ TEST(CmpTest, RecoveryRoundtrip) {
 	cmp::recovery_t recovery;
 	// Статус принятия
 	recovery.status.status = cmp::status_t::ACCEPTED;
-	// Запись нового сертификата подписи
+	// Записываем новый сертификат подписи
 	recovery.certificate = __nts_view__(blocks[0].data);
 	// Записи сертификатов ЦС
 	recovery.caCertificates.push_back(__nts_view__(blocks[0].data));
-	// Запись сообщения
+	// Записываем сообщение
 	std::vector <uint8_t> record;
 	// Собираем ответ krp
 	ASSERT_EQ(cmp::recovered(__nts_view__(sender), __nts_view__(recipient), recovery, signer, digest::hash_t::SHA256, record), cmp::error_t::NONE);
 	// Разбираем запись сообщения
 	cmp::message_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cmp::error_t::NONE);
 	// Вид тела обязан быть krp
 	ASSERT_EQ(parsed.kind(), cmp::body_t::KRP);
 	// Разбираем ответ тела
 	cmp::recovery_t parsedRecovery;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(cmp::recovery(parsed.body(), parsedRecovery), cmp::error_t::NONE);
 	// Статус обязан быть принятием
 	ASSERT_EQ(parsedRecovery.status.status, cmp::status_t::ACCEPTED);
-	// Запись сертификата обязана совпасть
+	// Записываем сертификат обязана совпасть
 	ASSERT_EQ(parsedRecovery.certificate.size, blocks[0].data.size());
 	// Сертификат ЦС обязан быть один
 	ASSERT_EQ(parsedRecovery.caCertificates.size(), 1);
-	// Проверка защиты ключом ЦС обязана удаться
+	// Проверяем защиту ключом ЦС обязана удаться
 	ASSERT_EQ(cmp::verify(parsed, certificate.key()), cmp::error_t::NONE);
 }
 
@@ -1226,7 +1226,7 @@ TEST(CmpTest, RecoveryRoundtrip) {
 TEST(CmpTest, RevokedRoundtrip) {
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата ЦС и набор блоков PEM
+	// Записываем сертификат ЦС и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -1247,25 +1247,25 @@ TEST(CmpTest, RevokedRoundtrip) {
 	cmp::status_info_t status;
 	// Статус принятия
 	status.status = cmp::status_t::ACCEPTED;
-	// Запись сообщения
+	// Записываем сообщение
 	std::vector <uint8_t> record;
 	// Собираем ответ rp
 	ASSERT_EQ(cmp::revoked(__nts_view__(sender), __nts_view__(recipient), {status}, signer, digest::hash_t::SHA256, record), cmp::error_t::NONE);
 	// Разбираем запись сообщения
 	cmp::message_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cmp::error_t::NONE);
 	// Вид тела обязан быть rp
 	ASSERT_EQ(parsed.kind(), cmp::body_t::RP);
 	// Разбираем ответ тела
 	cmp::revoked_t revoked;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(cmp::revoked(parsed.body(), revoked), cmp::error_t::NONE);
 	// Статус обязан быть один
 	ASSERT_EQ(revoked.statuses.size(), 1);
 	// Статус обязан быть принятием
 	ASSERT_EQ(revoked.statuses[0].status, cmp::status_t::ACCEPTED);
-	// Проверка защиты ключом ЦС обязана удаться
+	// Проверяем защиту ключом ЦС обязана удаться
 	ASSERT_EQ(cmp::verify(parsed, certificate.key()), cmp::error_t::NONE);
 }
 
@@ -1276,7 +1276,7 @@ TEST(CmpTest, RevokedRoundtrip) {
 TEST(CmpTest, AnnouncementsRoundtrip) {
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата ЦС и набор блоков PEM
+	// Записываем сертификат ЦС и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -1293,41 +1293,41 @@ TEST(CmpTest, AnnouncementsRoundtrip) {
 	// Собираем имена отправителя и получателя
 	__nts_name_of__("cmp-ca", sender);
 	__nts_name_of__("cmp-client", recipient);
-	// Запись сообщения ckuann
+	// Записываем сообщение ckuann
 	std::vector <uint8_t> ckuann;
 	// Собираем объявление обновления ключа ЦС
 	ASSERT_EQ(cmp::caKeyUpdate(__nts_view__(sender), __nts_view__(recipient), __nts_view__(blocks[0].data), __nts_view__(blocks[0].data), __nts_view__(blocks[0].data), signer, digest::hash_t::SHA256, ckuann), cmp::error_t::NONE);
 	// Разбираем запись сообщения
 	cmp::message_t parsedCkuann;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsedCkuann.parse(__nts_view__(ckuann)), cmp::error_t::NONE);
 	// Вид тела обязан быть ckuann
 	ASSERT_EQ(parsedCkuann.kind(), cmp::body_t::CKUANN);
 	// Разбираем объявление тела
 	view_t oldWithNew, newWithOld, newWithNew;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(cmp::caKeyUpdate(parsedCkuann.body(), oldWithNew, newWithOld, newWithNew), cmp::error_t::NONE);
 	// Записи сертификатов обязаны совпасть
 	ASSERT_EQ(oldWithNew.size, blocks[0].data.size());
 	ASSERT_EQ(newWithOld.size, blocks[0].data.size());
 	ASSERT_EQ(newWithNew.size, blocks[0].data.size());
-	// Проверка защиты ключом ЦС обязана удаться
+	// Проверяем защиту ключом ЦС обязана удаться
 	ASSERT_EQ(cmp::verify(parsedCkuann, certificate.key()), cmp::error_t::NONE);
-	// Запись сообщения cann
+	// Записываем сообщение cann
 	std::vector <uint8_t> cann;
 	// Собираем объявление сертификата
 	ASSERT_EQ(cmp::announce(__nts_view__(sender), __nts_view__(recipient), __nts_view__(blocks[0].data), signer, digest::hash_t::SHA256, cann), cmp::error_t::NONE);
 	// Разбираем запись сообщения
 	cmp::message_t parsedCann;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsedCann.parse(__nts_view__(cann)), cmp::error_t::NONE);
 	// Вид тела обязан быть cann
 	ASSERT_EQ(parsedCann.kind(), cmp::body_t::CANN);
-	// Запись сертификата обязана совпасть
+	// Записываем сертификат обязана совпасть
 	ASSERT_EQ(parsedCann.body().size, blocks[0].data.size());
-	// Проверка защиты ключом ЦС обязана удаться
+	// Проверяем защиту ключом ЦС обязана удаться
 	ASSERT_EQ(cmp::verify(parsedCann, certificate.key()), cmp::error_t::NONE);
-	// Запись сообщения crlann
+	// Записываем сообщение crlann
 	std::vector <uint8_t> crlann;
 	// Читаем запись списка отзыва набора
 	const std::string crlText = __nts_slurp__(std::string(CORPUS) + "/ca-rsa.crl");
@@ -1341,19 +1341,19 @@ TEST(CmpTest, AnnouncementsRoundtrip) {
 	ASSERT_EQ(cmp::announceCrls(__nts_view__(sender), __nts_view__(recipient), {__nts_view__(crlBlocks[0].data)}, signer, digest::hash_t::SHA256, crlann), cmp::error_t::NONE);
 	// Разбираем запись сообщения
 	cmp::message_t parsedCrlann;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsedCrlann.parse(__nts_view__(crlann)), cmp::error_t::NONE);
 	// Вид тела обязан быть crlann
 	ASSERT_EQ(parsedCrlann.kind(), cmp::body_t::CRLANN);
 	// Разбираем объявление тела
 	std::vector <view_t> crls;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(cmp::crlAnnouncement(parsedCrlann.body(), crls), cmp::error_t::NONE);
 	// Список обязан быть один
 	ASSERT_EQ(crls.size(), 1);
-	// Запись списка обязана совпасть
+	// Записываем список обязана совпасть
 	ASSERT_EQ(crls[0].size, crlBlocks[0].data.size());
-	// Проверка защиты ключом ЦС обязана удаться
+	// Проверяем защиту ключом ЦС обязана удаться
 	ASSERT_EQ(cmp::verify(parsedCrlann, certificate.key()), cmp::error_t::NONE);
 }
 
@@ -1364,7 +1364,7 @@ TEST(CmpTest, AnnouncementsRoundtrip) {
 TEST(CmpTest, RevAnnouncementRoundtrip) {
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата ЦС и набор блоков PEM
+	// Записываем сертификат ЦС и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -1390,7 +1390,7 @@ TEST(CmpTest, RevAnnouncementRoundtrip) {
 	// Время компрометации ключа сертификата
 	announcement.badSinceDate = 1770000000;
 	// Опознаватель сертификата CertId: собираем записью issuer+serial
-	// Запись опознавателя сертификата (хранится вне блока записчика)
+	// Записываем опознаватель сертификата (хранится вне блока записчика)
 	std::vector <uint8_t> certIdRecord;
 	{
 		// Записчик записи CertId
@@ -1403,7 +1403,7 @@ TEST(CmpTest, RevAnnouncementRoundtrip) {
 		asn1::reader_t reader(certificate.issuers().element);
 		// Элемент записи имени
 		asn1::element_t name;
-		// Разбор обязан удаться
+		// Разбираем обязаны удаться
 		ASSERT_TRUE(reader.next(name));
 		// Переносим содержимое имени
 		ASSERT_TRUE(certId.element(name.cls, name.constructed, name.tag, name.content));
@@ -1418,26 +1418,26 @@ TEST(CmpTest, RevAnnouncementRoundtrip) {
 	}
 	// Запоминаем запись опознавателя
 	announcement.certificate = __nts_view__(certIdRecord);
-	// Запись сообщения
+	// Записываем сообщение
 	std::vector <uint8_t> record;
 	// Собираем объявление отзыва
 	ASSERT_EQ(cmp::announceRevocation(__nts_view__(sender), __nts_view__(recipient), announcement, signer, digest::hash_t::SHA256, record), cmp::error_t::NONE);
 	// Разбираем запись сообщения
 	cmp::message_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cmp::error_t::NONE);
 	// Вид тела обязан быть rann
 	ASSERT_EQ(parsed.kind(), cmp::body_t::RANN);
 	// Разбираем объявление тела
 	cmp::announcement_t parsedAnnouncement;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(cmp::announcement(parsed.body(), parsedAnnouncement), cmp::error_t::NONE);
 	// Статус обязан быть извещением об отзыве
 	ASSERT_EQ(parsedAnnouncement.status, cmp::status_t::REVOCATION_NOTIFICATION);
 	// Время обязано совпасть
 	ASSERT_EQ(parsedAnnouncement.willBeRevokedAt, 1780000000);
 	ASSERT_EQ(parsedAnnouncement.badSinceDate, 1770000000);
-	// Проверка защиты ключом ЦС обязана удаться
+	// Проверяем защиту ключом ЦС обязана удаться
 	ASSERT_EQ(cmp::verify(parsed, certificate.key()), cmp::error_t::NONE);
 }
 
@@ -1448,7 +1448,7 @@ TEST(CmpTest, RevAnnouncementRoundtrip) {
 TEST(CmpTest, NestedRoundtrip) {
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата и набор блоков PEM
+	// Записываем сертификат и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -1465,39 +1465,39 @@ TEST(CmpTest, NestedRoundtrip) {
 	// Собираем имена отправителя и получателя
 	__nts_name_of__("cmp-client", sender);
 	__nts_name_of__("cmp-ca", recipient);
-	// Запись шаблона сертификата
+	// Записываем шаблон сертификата
 	std::vector <uint8_t> certTemplate;
 	// Собираем шаблон сертификата
 	ASSERT_EQ(cmp::certTemplate(certificate.subjects().element, certificate.key().element, certTemplate), cmp::error_t::NONE);
-	// Запись вложенного сообщения ir
+	// Записываем вложенное сообщение ir
 	std::vector <uint8_t> inner;
 	// Собираем запрос ir
 	ASSERT_EQ(cmp::request(cmp::body_t::IR, __nts_view__(sender), __nts_view__(recipient), {__nts_view__(certTemplate)}, signer, digest::hash_t::SHA256, inner), cmp::error_t::NONE);
-	// Запись сообщения nested
+	// Записываем сообщение nested
 	std::vector <uint8_t> record;
 	// Собираем вложенное сообщение
 	ASSERT_EQ(cmp::nest(__nts_view__(sender), __nts_view__(recipient), {__nts_view__(inner)}, signer, digest::hash_t::SHA256, record), cmp::error_t::NONE);
 	// Разбираем запись сообщения
 	cmp::message_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cmp::error_t::NONE);
 	// Вид тела обязан быть nested
 	ASSERT_EQ(parsed.kind(), cmp::body_t::NESTED);
 	// Разбираем вложенные сообщения
 	std::vector <view_t> messages;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(cmp::nested(parsed.body(), messages), cmp::error_t::NONE);
 	// Вложенное сообщение обязано быть одно
 	ASSERT_EQ(messages.size(), 1);
 	// Разбираем вложенное сообщение
 	cmp::message_t parsedInner;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsedInner.parse(messages[0]), cmp::error_t::NONE);
 	// Вид тела вложенного обязан быть ir
 	ASSERT_EQ(parsedInner.kind(), cmp::body_t::IR);
-	// Проверка защиты вложенного обязана удаться
+	// Проверяем защиту вложенного обязана удаться
 	ASSERT_EQ(cmp::verify(parsedInner, certificate.key()), cmp::error_t::NONE);
-	// Проверка защиты внешнего обязана удаться
+	// Проверяем защиту внешнего обязана удаться
 	ASSERT_EQ(cmp::verify(parsed, certificate.key()), cmp::error_t::NONE);
 }
 
@@ -1508,7 +1508,7 @@ TEST(CmpTest, NestedRoundtrip) {
 TEST(CmpTest, PollRoundtrip) {
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата и набор блоков PEM
+	// Записываем сертификат и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -1525,28 +1525,28 @@ TEST(CmpTest, PollRoundtrip) {
 	// Собираем имена отправителя и получателя
 	__nts_name_of__("cmp-client", sender);
 	__nts_name_of__("cmp-ca", recipient);
-	// Запись сообщения pollReq
+	// Записываем сообщение pollReq
 	std::vector <uint8_t> pollReq;
 	// Собираем запрос опроса
 	ASSERT_EQ(cmp::pollRequest(__nts_view__(sender), __nts_view__(recipient), {0, 1}, signer, digest::hash_t::SHA256, pollReq), cmp::error_t::NONE);
 	// Разбираем запись сообщения
 	cmp::message_t parsedReq;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsedReq.parse(__nts_view__(pollReq)), cmp::error_t::NONE);
 	// Вид тела обязан быть pollReq
 	ASSERT_EQ(parsedReq.kind(), cmp::body_t::POLLREQ);
 	// Разбираем опрос тела
 	std::vector <cmp::poll_t> reqs;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(cmp::poll(parsedReq.body(), reqs), cmp::error_t::NONE);
 	// Записей обязано быть две
 	ASSERT_EQ(reqs.size(), 2);
 	// Опознаватели обязаны совпасть
 	ASSERT_EQ(reqs[0].id, 0);
 	ASSERT_EQ(reqs[1].id, 1);
-	// Запись сообщения pollRep
+	// Записываем сообщение pollRep
 	std::vector <uint8_t> pollRep;
-	// Запись опроса ответа
+	// Записываем опрос ответа
 	cmp::poll_t poll;
 	// Опознаватель и время ожидания
 	poll.id = 0;
@@ -1558,22 +1558,22 @@ TEST(CmpTest, PollRoundtrip) {
 	ASSERT_EQ(cmp::pollReply(__nts_view__(recipient), __nts_view__(sender), {poll}, signer, digest::hash_t::SHA256, pollRep), cmp::error_t::NONE);
 	// Разбираем запись сообщения
 	cmp::message_t parsedRep;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsedRep.parse(__nts_view__(pollRep)), cmp::error_t::NONE);
 	// Вид тела обязан быть pollRep
 	ASSERT_EQ(parsedRep.kind(), cmp::body_t::POLLREP);
 	// Разбираем опрос тела
 	std::vector <cmp::poll_t> reps;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(cmp::poll(parsedRep.body(), reps), cmp::error_t::NONE);
-	// Запись обязана быть одна
+	// Записываем обязан быть одна
 	ASSERT_EQ(reps.size(), 1);
 	// Поля обязаны совпасть
 	ASSERT_EQ(reps[0].id, 0);
 	ASSERT_EQ(reps[0].checkAfter, 60);
 	ASSERT_EQ(reps[0].reason.size(), 1);
 	ASSERT_EQ(reps[0].reason[0], "waiting");
-	// Проверка защиты обязана удаться
+	// Проверяем защиту обязана удаться
 	ASSERT_EQ(cmp::verify(parsedRep, certificate.key()), cmp::error_t::NONE);
 }
 
@@ -1600,17 +1600,17 @@ TEST(CmpTest, StatusInfo) {
 	ASSERT_TRUE(writer.bits(view_t(failure, sizeof(failure))));
 	// Закрываем запись сведений о статусе
 	ASSERT_TRUE(writer.close());
-	// Сборка обязана удаться
+	// Собираем обязан удаться
 	ASSERT_EQ(writer.error(), asn1::error_t::NONE);
 	// Разборщик собранной записи
 	asn1::reader_t reader(writer.data());
 	// Элемент записи сведений о статусе
 	asn1::element_t element;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_TRUE(reader.next(element));
 	// Сведения о статусе
 	cmp::status_info_t info;
-	// Разбор сведений обязан удаться
+	// Разбираем сведения обязан удаться
 	ASSERT_EQ(cmp::statusInfo(element, info), cmp::error_t::NONE);
 	// Статус обязан быть отклонением
 	ASSERT_EQ(info.status, cmp::status_t::REJECTION);
@@ -1620,7 +1620,7 @@ TEST(CmpTest, StatusInfo) {
 	// Сведения об отказе обязаны совпасть с записанными
 	ASSERT_EQ(info.failure.size(), sizeof(failure));
 	ASSERT_EQ(::memcmp(info.failure.data(), failure, sizeof(failure)), 0);
-	// Запись статуса без строк и сведений об отказе
+	// Записываем статус без строк и сведений об отказе
 	asn1::writer_t brief;
 	// Открываем запись сведений о статусе
 	ASSERT_TRUE(brief.open(asn1::tag_t::SEQUENCE));
@@ -1632,11 +1632,11 @@ TEST(CmpTest, StatusInfo) {
 	asn1::reader_t briefReader(brief.data());
 	// Элемент записи сведений о статусе
 	asn1::element_t briefElement;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_TRUE(briefReader.next(briefElement));
 	// Сведения о статусе
 	cmp::status_info_t briefInfo;
-	// Разбор сведений обязан удаться
+	// Разбираем сведения обязан удаться
 	ASSERT_EQ(cmp::statusInfo(briefElement, briefInfo), cmp::error_t::NONE);
 	// Статус за пределами перечня обязан быть неизвестным
 	ASSERT_EQ(briefInfo.status, cmp::status_t::UNKNOWN);
@@ -1645,7 +1645,7 @@ TEST(CmpTest, StatusInfo) {
 	ASSERT_TRUE(briefInfo.failure.empty());
 	// Элемент простого вида отвергается: запись статуса составная
 	asn1::element_t plain;
-	// Разбор обязан отказать устройством записи
+	// Разбираем обязаны отказать устройством записи
 	ASSERT_EQ(cmp::statusInfo(plain, briefInfo), cmp::error_t::STRUCTURE);
 }
 
@@ -1675,7 +1675,7 @@ TEST(CmpTest, RequestSignHashes) {
 	 * Перебираем записи набора
 	 */
 	for(size_t i = 0; i < (sizeof(CASES) / sizeof(CASES[0])); i++){
-		// Запись сертификата и набор блоков PEM
+		// Записываем сертификат и набор блоков PEM
 		std::string text;
 		// Набор блоков PEM
 		std::vector <pem::block_t> blocks;
@@ -1692,19 +1692,19 @@ TEST(CmpTest, RequestSignHashes) {
 		// Собираем имена отправителя и получателя
 		__nts_name_of__("cmp-client", sender);
 		__nts_name_of__("cmp-ca", recipient);
-		// Запись шаблона сертификата
+		// Записываем шаблон сертификата
 		std::vector <uint8_t> certTemplate;
 		// Собираем шаблон сертификата
 		ASSERT_EQ(cmp::certTemplate(certificate.subjects().element, certificate.key().element, certTemplate), cmp::error_t::NONE);
-		// Запись сообщения
+		// Записываем сообщение
 		std::vector <uint8_t> record;
 		// Собираем запрос ir с защитой подписью
 		ASSERT_EQ(cmp::request(cmp::body_t::IR, __nts_view__(sender), __nts_view__(recipient), {__nts_view__(certTemplate)}, signer, CASES[i].hash, record), cmp::error_t::NONE);
 		// Разбираем запись сообщения
 		cmp::message_t parsed;
-		// Разбор обязан удаться
+		// Разбираем обязаны удаться
 		ASSERT_EQ(parsed.parse(__nts_view__(record)), cmp::error_t::NONE);
-		// Проверка защиты ключом владельца обязана удаться
+		// Проверяем защиту ключом владельца обязана удаться
 		ASSERT_EQ(cmp::verify(parsed, certificate.key()), cmp::error_t::NONE);
 	}
 }
@@ -1720,7 +1720,7 @@ TEST(CmpTest, RequestPbmHashes) {
 	static const char * KID = "client-1";
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата и набор блоков PEM
+	// Записываем сертификат и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -1733,7 +1733,7 @@ TEST(CmpTest, RequestPbmHashes) {
 	// Собираем имена отправителя и получателя
 	__nts_name_of__("cmp-client", sender);
 	__nts_name_of__("cmp-ca", recipient);
-	// Запись шаблона сертификата
+	// Записываем шаблон сертификата
 	std::vector <uint8_t> certTemplate;
 	// Собираем шаблон сертификата
 	ASSERT_EQ(cmp::certTemplate(certificate.subjects().element, certificate.key().element, certTemplate), cmp::error_t::NONE);
@@ -1748,15 +1748,15 @@ TEST(CmpTest, RequestPbmHashes) {
 	 * Перебираем алгоритмы хешей
 	 */
 	for(size_t i = 0; i < (sizeof(HASHES) / sizeof(HASHES[0])); i++){
-		// Запись сообщения
+		// Записываем сообщение
 		std::vector <uint8_t> record;
 		// Собираем запрос cr с защитой PBM
 		ASSERT_EQ(cmp::request(cmp::body_t::CR, __nts_view__(sender), __nts_view__(recipient), {__nts_view__(certTemplate)}, __nts_view__(std::string(KID)), __nts_view__(std::string(PASSWORD)), HASHES[i], record), cmp::error_t::NONE);
 		// Разбираем запись сообщения
 		cmp::message_t parsed;
-		// Разбор обязан удаться
+		// Разбираем обязаны удаться
 		ASSERT_EQ(parsed.parse(__nts_view__(record)), cmp::error_t::NONE);
-		// Проверка защиты паролем обязана удаться
+		// Проверяем защиту паролем обязана удаться
 		ASSERT_EQ(cmp::verify(parsed, __nts_view__(std::string(PASSWORD))), cmp::error_t::NONE);
 	}
 }
@@ -1768,7 +1768,7 @@ TEST(CmpTest, RequestPbmHashes) {
 TEST(CmpTest, ResponseRefusals) {
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата ЦС и набор блоков PEM
+	// Записываем сертификат ЦС и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -1791,15 +1791,15 @@ TEST(CmpTest, ResponseRefusals) {
 	response.id = 0;
 	// Статус принятия
 	response.status.status = cmp::status_t::ACCEPTED;
-	// Запись выданного сертификата
+	// Записываем выданный сертификат
 	response.certificate = __nts_view__(blocks[0].data);
-	// Запись сообщения
+	// Записываем сообщение
 	std::vector <uint8_t> record;
 	// Собираем ответ ip с защитой подписью
 	ASSERT_EQ(cmp::respond(cmp::body_t::IP, __nts_view__(sender), __nts_view__(recipient), {response}, signer, digest::hash_t::SHA256, record), cmp::error_t::NONE);
 	// Разбираем запись сообщения
 	cmp::message_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cmp::error_t::NONE);
 	// Пустое тело отвергается
 	{
@@ -1807,7 +1807,7 @@ TEST(CmpTest, ResponseRefusals) {
 		std::vector <view_t> caPubs;
 		// Ответы, собираемые из тела
 		std::vector <cmp::response_t> responses;
-		// Разбор обязан отказать пустой записью
+		// Разбираем обязаны отказать пустой записью
 		ASSERT_EQ(cmp::response(view_t(), caPubs, responses), cmp::error_t::EMPTY);
 	}
 	// Обрезанное тело отвергается
@@ -1818,7 +1818,7 @@ TEST(CmpTest, ResponseRefusals) {
 		std::vector <cmp::response_t> responses;
 		// Обрезанная запись тела
 		view_t truncated(parsed.body().data, parsed.body().size / 2);
-		// Разбор обязан отказать
+		// Разбираем обязаны отказать
 		ASSERT_NE(cmp::response(truncated, caPubs, responses), cmp::error_t::NONE);
 	}
 	// Тело не SEQUENCE отвергается
@@ -1829,7 +1829,7 @@ TEST(CmpTest, ResponseRefusals) {
 		std::vector <cmp::response_t> responses;
 		// Запись не SEQUENCE
 		static const uint8_t INTEGER_BODY[] = {0x02, 0x01, 0x00};
-		// Разбор обязан отказать
+		// Разбираем обязаны отказать
 		ASSERT_NE(cmp::response(view_t(INTEGER_BODY, sizeof(INTEGER_BODY)), caPubs, responses), cmp::error_t::NONE);
 	}
 }
@@ -1841,7 +1841,7 @@ TEST(CmpTest, ResponseRefusals) {
 TEST(CmpTest, RequestsRefusals) {
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата и набор блоков PEM
+	// Записываем сертификат и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -1858,23 +1858,23 @@ TEST(CmpTest, RequestsRefusals) {
 	// Собираем имена отправителя и получателя
 	__nts_name_of__("cmp-client", sender);
 	__nts_name_of__("cmp-ca", recipient);
-	// Запись шаблона сертификата
+	// Записываем шаблон сертификата
 	std::vector <uint8_t> certTemplate;
 	// Собираем шаблон сертификата
 	ASSERT_EQ(cmp::certTemplate(certificate.subjects().element, certificate.key().element, certTemplate), cmp::error_t::NONE);
-	// Запись сообщения
+	// Записываем сообщение
 	std::vector <uint8_t> record;
 	// Собираем запрос ir с защитой подписью
 	ASSERT_EQ(cmp::request(cmp::body_t::IR, __nts_view__(sender), __nts_view__(recipient), {__nts_view__(certTemplate)}, signer, digest::hash_t::SHA256, record), cmp::error_t::NONE);
 	// Разбираем запись сообщения
 	cmp::message_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cmp::error_t::NONE);
 	// Пустое тело отвергается
 	{
 		// Запросы, собираемые из тела
 		std::vector <cmp::request_t> requests;
-		// Разбор обязан отказать пустой записью
+		// Разбираем обязаны отказать пустой записью
 		ASSERT_EQ(cmp::requests(view_t(), requests), cmp::error_t::EMPTY);
 	}
 	// Обрезанное тело отвергается
@@ -1883,7 +1883,7 @@ TEST(CmpTest, RequestsRefusals) {
 		std::vector <cmp::request_t> requests;
 		// Обрезанная запись тела
 		view_t truncated(parsed.body().data, parsed.body().size / 2);
-		// Разбор обязан отказать
+		// Разбираем обязаны отказать
 		ASSERT_NE(cmp::requests(truncated, requests), cmp::error_t::NONE);
 	}
 	// Тело не SEQUENCE отвергается
@@ -1892,7 +1892,7 @@ TEST(CmpTest, RequestsRefusals) {
 		std::vector <cmp::request_t> requests;
 		// Запись не SEQUENCE
 		static const uint8_t INTEGER_BODY[] = {0x02, 0x01, 0x00};
-		// Разбор обязан отказать
+		// Разбираем обязаны отказать
 		ASSERT_NE(cmp::requests(view_t(INTEGER_BODY, sizeof(INTEGER_BODY)), requests), cmp::error_t::NONE);
 	}
 }
@@ -1904,7 +1904,7 @@ TEST(CmpTest, RequestsRefusals) {
 TEST(CmpTest, RevokedRefusals) {
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата ЦС и набор блоков PEM
+	// Записываем сертификат ЦС и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -1925,19 +1925,19 @@ TEST(CmpTest, RevokedRefusals) {
 	cmp::status_info_t status;
 	// Статус принятия
 	status.status = cmp::status_t::ACCEPTED;
-	// Запись сообщения
+	// Записываем сообщение
 	std::vector <uint8_t> record;
 	// Собираем ответ rp
 	ASSERT_EQ(cmp::revoked(__nts_view__(sender), __nts_view__(recipient), {status}, signer, digest::hash_t::SHA256, record), cmp::error_t::NONE);
 	// Разбираем запись сообщения
 	cmp::message_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cmp::error_t::NONE);
 	// Пустое тело отвергается
 	{
 		// Ответ отзыва
 		cmp::revoked_t revoked;
-		// Разбор обязан отказать пустой записью
+		// Разбираем обязаны отказать пустой записью
 		ASSERT_EQ(cmp::revoked(view_t(), revoked), cmp::error_t::EMPTY);
 	}
 	// Обрезанное тело отвергается
@@ -1946,7 +1946,7 @@ TEST(CmpTest, RevokedRefusals) {
 		cmp::revoked_t revoked;
 		// Обрезанная запись тела
 		view_t truncated(parsed.body().data, parsed.body().size / 2);
-		// Разбор обязан отказать
+		// Разбираем обязаны отказать
 		ASSERT_NE(cmp::revoked(truncated, revoked), cmp::error_t::NONE);
 	}
 	// Тело не SEQUENCE отвергается
@@ -1955,7 +1955,7 @@ TEST(CmpTest, RevokedRefusals) {
 		cmp::revoked_t revoked;
 		// Запись не SEQUENCE
 		static const uint8_t INTEGER_BODY[] = {0x02, 0x01, 0x00};
-		// Разбор обязан отказать
+		// Разбираем обязаны отказать
 		ASSERT_NE(cmp::revoked(view_t(INTEGER_BODY, sizeof(INTEGER_BODY)), revoked), cmp::error_t::NONE);
 	}
 }
@@ -1967,7 +1967,7 @@ TEST(CmpTest, RevokedRefusals) {
 TEST(CmpTest, RecoveryRefusals) {
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата ЦС и набор блоков PEM
+	// Записываем сертификат ЦС и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -1988,21 +1988,21 @@ TEST(CmpTest, RecoveryRefusals) {
 	cmp::recovery_t recovery;
 	// Статус принятия
 	recovery.status.status = cmp::status_t::ACCEPTED;
-	// Запись нового сертификата подписи
+	// Записываем новый сертификат подписи
 	recovery.certificate = __nts_view__(blocks[0].data);
-	// Запись сообщения
+	// Записываем сообщение
 	std::vector <uint8_t> record;
 	// Собираем ответ krp
 	ASSERT_EQ(cmp::recovered(__nts_view__(sender), __nts_view__(recipient), recovery, signer, digest::hash_t::SHA256, record), cmp::error_t::NONE);
 	// Разбираем запись сообщения
 	cmp::message_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cmp::error_t::NONE);
 	// Пустое тело отвергается
 	{
 		// Ответ восстановления
 		cmp::recovery_t parsedRecovery;
-		// Разбор обязан отказать пустой записью
+		// Разбираем обязаны отказать пустой записью
 		ASSERT_EQ(cmp::recovery(view_t(), parsedRecovery), cmp::error_t::EMPTY);
 	}
 	// Обрезанное тело отвергается
@@ -2011,7 +2011,7 @@ TEST(CmpTest, RecoveryRefusals) {
 		cmp::recovery_t parsedRecovery;
 		// Обрезанная запись тела
 		view_t truncated(parsed.body().data, parsed.body().size / 2);
-		// Разбор обязан отказать
+		// Разбираем обязаны отказать
 		ASSERT_NE(cmp::recovery(truncated, parsedRecovery), cmp::error_t::NONE);
 	}
 	// Тело не SEQUENCE отвергается
@@ -2020,7 +2020,7 @@ TEST(CmpTest, RecoveryRefusals) {
 		cmp::recovery_t parsedRecovery;
 		// Запись не SEQUENCE
 		static const uint8_t INTEGER_BODY[] = {0x02, 0x01, 0x00};
-		// Разбор обязан отказать
+		// Разбираем обязаны отказать
 		ASSERT_NE(cmp::recovery(view_t(INTEGER_BODY, sizeof(INTEGER_BODY)), parsedRecovery), cmp::error_t::NONE);
 	}
 }
@@ -2032,7 +2032,7 @@ TEST(CmpTest, RecoveryRefusals) {
 TEST(CmpTest, InfosRefusals) {
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата и набор блоков PEM
+	// Записываем сертификат и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -2053,19 +2053,19 @@ TEST(CmpTest, InfosRefusals) {
 	cmp::info_t info;
 	// Опознаватель вида сведений
 	info.oid = "1.3.6.1.5.5.7.4.17";
-	// Запись сообщения
+	// Записываем сообщение
 	std::vector <uint8_t> record;
 	// Собираем общее сообщение
 	ASSERT_EQ(cmp::general(__nts_view__(sender), __nts_view__(recipient), {info}, signer, digest::hash_t::SHA256, record), cmp::error_t::NONE);
 	// Разбираем запись сообщения
 	cmp::message_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cmp::error_t::NONE);
 	// Пустое тело отвергается
 	{
 		// Сведения, собираемые из тела
 		std::vector <cmp::info_t> infos;
-		// Разбор обязан отказать пустой записью
+		// Разбираем обязаны отказать пустой записью
 		ASSERT_EQ(cmp::infos(view_t(), infos), cmp::error_t::EMPTY);
 	}
 	// Обрезанное тело отвергается
@@ -2074,7 +2074,7 @@ TEST(CmpTest, InfosRefusals) {
 		std::vector <cmp::info_t> infos;
 		// Обрезанная запись тела
 		view_t truncated(parsed.body().data, parsed.body().size / 2);
-		// Разбор обязан отказать
+		// Разбираем обязаны отказать
 		ASSERT_NE(cmp::infos(truncated, infos), cmp::error_t::NONE);
 	}
 	// Тело не SEQUENCE отвергается
@@ -2083,7 +2083,7 @@ TEST(CmpTest, InfosRefusals) {
 		std::vector <cmp::info_t> infos;
 		// Запись не SEQUENCE
 		static const uint8_t INTEGER_BODY[] = {0x02, 0x01, 0x00};
-		// Разбор обязан отказать
+		// Разбираем обязаны отказать
 		ASSERT_NE(cmp::infos(view_t(INTEGER_BODY, sizeof(INTEGER_BODY)), infos), cmp::error_t::NONE);
 	}
 }
@@ -2095,7 +2095,7 @@ TEST(CmpTest, InfosRefusals) {
 TEST(CmpTest, ChallengesRefusals) {
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата и набор блоков PEM
+	// Записываем сертификат и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -2122,19 +2122,19 @@ TEST(CmpTest, ChallengesRefusals) {
 	challenge.witness = view_t(WITNESS, sizeof(WITNESS));
 	// Байты вызова заносим в поле challenge записи
 	challenge.challenge = view_t(CHALLENGE, sizeof(CHALLENGE));
-	// Запись сообщения
+	// Записываем сообщение
 	std::vector <uint8_t> record;
 	// Собираем вызовы popdecc
 	ASSERT_EQ(cmp::challenge(__nts_view__(sender), __nts_view__(recipient), {challenge}, signer, digest::hash_t::SHA256, record), cmp::error_t::NONE);
 	// Разбираем запись сообщения
 	cmp::message_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cmp::error_t::NONE);
 	// Пустое тело отвергается
 	{
 		// Вызовы, собираемые из тела
 		std::vector <cmp::challenge_t> challenges;
-		// Разбор обязан отказать пустой записью
+		// Разбираем обязаны отказать пустой записью
 		ASSERT_EQ(cmp::challenges(view_t(), challenges), cmp::error_t::EMPTY);
 	}
 	// Обрезанное тело отвергается
@@ -2143,7 +2143,7 @@ TEST(CmpTest, ChallengesRefusals) {
 		std::vector <cmp::challenge_t> challenges;
 		// Обрезанная запись тела
 		view_t truncated(parsed.body().data, parsed.body().size / 2);
-		// Разбор обязан отказать
+		// Разбираем обязаны отказать
 		ASSERT_NE(cmp::challenges(truncated, challenges), cmp::error_t::NONE);
 	}
 	// Тело не SEQUENCE отвергается
@@ -2152,7 +2152,7 @@ TEST(CmpTest, ChallengesRefusals) {
 		std::vector <cmp::challenge_t> challenges;
 		// Запись не SEQUENCE
 		static const uint8_t INTEGER_BODY[] = {0x02, 0x01, 0x00};
-		// Разбор обязан отказать
+		// Разбираем обязаны отказать
 		ASSERT_NE(cmp::challenges(view_t(INTEGER_BODY, sizeof(INTEGER_BODY)), challenges), cmp::error_t::NONE);
 	}
 }
@@ -2164,7 +2164,7 @@ TEST(CmpTest, ChallengesRefusals) {
 TEST(CmpTest, AnnouncementRefusals) {
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата ЦС и набор блоков PEM
+	// Записываем сертификат ЦС и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -2189,7 +2189,7 @@ TEST(CmpTest, AnnouncementRefusals) {
 	announcement.willBeRevokedAt = 1780000000;
 	// Время компрометации ключа сертификата
 	announcement.badSinceDate = 1770000000;
-	// Запись опознавателя сертификата (хранится вне блока записчика)
+	// Записываем опознаватель сертификата (хранится вне блока записчика)
 	std::vector <uint8_t> certIdRecord;
 	{
 		// Записчик записи CertId
@@ -2202,7 +2202,7 @@ TEST(CmpTest, AnnouncementRefusals) {
 		asn1::reader_t reader(certificate.issuers().element);
 		// Элемент записи имени
 		asn1::element_t name;
-		// Разбор обязан удаться
+		// Разбираем обязаны удаться
 		ASSERT_TRUE(reader.next(name));
 		// Переносим содержимое имени
 		ASSERT_TRUE(certId.element(name.cls, name.constructed, name.tag, name.content));
@@ -2217,19 +2217,19 @@ TEST(CmpTest, AnnouncementRefusals) {
 	}
 	// Запоминаем запись опознавателя
 	announcement.certificate = __nts_view__(certIdRecord);
-	// Запись сообщения
+	// Записываем сообщение
 	std::vector <uint8_t> record;
 	// Собираем объявление отзыва
 	ASSERT_EQ(cmp::announceRevocation(__nts_view__(sender), __nts_view__(recipient), announcement, signer, digest::hash_t::SHA256, record), cmp::error_t::NONE);
 	// Разбираем запись сообщения
 	cmp::message_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cmp::error_t::NONE);
 	// Пустое тело отвергается
 	{
 		// Объявление, разбираемое из тела
 		cmp::announcement_t parsedAnnouncement;
-		// Разбор обязан отказать пустой записью
+		// Разбираем обязаны отказать пустой записью
 		ASSERT_EQ(cmp::announcement(view_t(), parsedAnnouncement), cmp::error_t::EMPTY);
 	}
 	// Обрезанное тело отвергается
@@ -2238,7 +2238,7 @@ TEST(CmpTest, AnnouncementRefusals) {
 		cmp::announcement_t parsedAnnouncement;
 		// Обрезанная запись тела
 		view_t truncated(parsed.body().data, parsed.body().size / 2);
-		// Разбор обязан отказать
+		// Разбираем обязаны отказать
 		ASSERT_NE(cmp::announcement(truncated, parsedAnnouncement), cmp::error_t::NONE);
 	}
 	// Тело не SEQUENCE отвергается
@@ -2247,7 +2247,7 @@ TEST(CmpTest, AnnouncementRefusals) {
 		cmp::announcement_t parsedAnnouncement;
 		// Запись не SEQUENCE
 		static const uint8_t INTEGER_BODY[] = {0x02, 0x01, 0x00};
-		// Разбор обязан отказать
+		// Разбираем обязаны отказать
 		ASSERT_NE(cmp::announcement(view_t(INTEGER_BODY, sizeof(INTEGER_BODY)), parsedAnnouncement), cmp::error_t::NONE);
 	}
 }
@@ -2259,7 +2259,7 @@ TEST(CmpTest, AnnouncementRefusals) {
 TEST(CmpTest, PollRefusals) {
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата и набор блоков PEM
+	// Записываем сертификат и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -2276,19 +2276,19 @@ TEST(CmpTest, PollRefusals) {
 	// Собираем имена отправителя и получателя
 	__nts_name_of__("cmp-client", sender);
 	__nts_name_of__("cmp-ca", recipient);
-	// Запись сообщения pollReq
+	// Записываем сообщение pollReq
 	std::vector <uint8_t> pollReq;
 	// Собираем запрос опроса
 	ASSERT_EQ(cmp::pollRequest(__nts_view__(sender), __nts_view__(recipient), {0, 1}, signer, digest::hash_t::SHA256, pollReq), cmp::error_t::NONE);
 	// Разбираем запись сообщения
 	cmp::message_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(pollReq)), cmp::error_t::NONE);
 	// Пустое тело отвергается
 	{
 		// Записи опроса
 		std::vector <cmp::poll_t> reqs;
-		// Разбор обязан отказать пустой записью
+		// Разбираем обязаны отказать пустой записью
 		ASSERT_EQ(cmp::poll(view_t(), reqs), cmp::error_t::EMPTY);
 	}
 	// Обрезанное тело отвергается
@@ -2297,7 +2297,7 @@ TEST(CmpTest, PollRefusals) {
 		std::vector <cmp::poll_t> reqs;
 		// Обрезанная запись тела
 		view_t truncated(parsed.body().data, parsed.body().size / 2);
-		// Разбор обязан отказать
+		// Разбираем обязаны отказать
 		ASSERT_NE(cmp::poll(truncated, reqs), cmp::error_t::NONE);
 	}
 	// Тело не SEQUENCE отвергается
@@ -2306,7 +2306,7 @@ TEST(CmpTest, PollRefusals) {
 		std::vector <cmp::poll_t> reqs;
 		// Запись не SEQUENCE
 		static const uint8_t INTEGER_BODY[] = {0x02, 0x01, 0x00};
-		// Разбор обязан отказать
+		// Разбираем обязаны отказать
 		ASSERT_NE(cmp::poll(view_t(INTEGER_BODY, sizeof(INTEGER_BODY)), reqs), cmp::error_t::NONE);
 	}
 }
@@ -2318,7 +2318,7 @@ TEST(CmpTest, PollRefusals) {
 TEST(CmpTest, RespondRefusals) {
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата ЦС и набор блоков PEM
+	// Записываем сертификат ЦС и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -2341,9 +2341,9 @@ TEST(CmpTest, RespondRefusals) {
 	response.id = 0;
 	// Статус принятия
 	response.status.status = cmp::status_t::ACCEPTED;
-	// Запись выданного сертификата
+	// Записываем выданный сертификат
 	response.certificate = __nts_view__(blocks[0].data);
-	// Запись сообщения
+	// Записываем сообщение
 	std::vector <uint8_t> record;
 	// Вид тела не из ответов отвергается
 	ASSERT_EQ(cmp::respond(cmp::body_t::IR, __nts_view__(sender), __nts_view__(recipient), {response}, signer, digest::hash_t::SHA256, record), cmp::error_t::EMPTY);
@@ -2358,7 +2358,7 @@ TEST(CmpTest, RespondRefusals) {
 TEST(CmpTest, Starved) {
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата ЦС и набор блоков PEM
+	// Записываем сертификат ЦС и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -2375,7 +2375,7 @@ TEST(CmpTest, Starved) {
 	// Собираем имена отправителя и получателя
 	__nts_name_of__("cmp-ca", sender);
 	__nts_name_of__("cmp-client", recipient);
-	// Запись шаблона сертификата
+	// Записываем шаблон сертификата
 	std::vector <uint8_t> certTemplate;
 	// Собираем шаблон сертификата: имя владельца и открытый ключ из сертификата
 	ASSERT_EQ(cmp::certTemplate(certificate.subjects().element, certificate.key().element, certTemplate), cmp::error_t::NONE);
@@ -2394,7 +2394,7 @@ TEST(CmpTest, Starved) {
 	for(size_t budget = 0; budget < 256; budget++){
 		// Итог сборки при отмеренном запасе
 		cmp::error_t built = cmp::error_t::NONE;
-		// Запись собранного сообщения
+		// Записываем собранное сообщение
 		std::vector <uint8_t> made;
 		{
 			// Отмеряем запас выделений на время сборки

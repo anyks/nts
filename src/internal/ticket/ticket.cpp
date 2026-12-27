@@ -277,7 +277,7 @@ namespace {
 		 * Выполняем перехват ошибок
 		 */
 		} catch(const bad_alloc &) {
-			// Сброс состояния
+			// Сбрасываем состояние
 			result.clear();
 			// Выводим негодность записи
 			return false;
@@ -310,7 +310,7 @@ namespace {
 void nts::internal::ticket::State::clear() noexcept {
 	// Сбрасываем набор шифрования
 	this->suite = protect::suite_t::NONE;
-	// Затирание главного секрета
+	// Затираем главный секрет
 	wipe(this->master, sizeof(this->master));
 	// Сбрасываем порядок защиты записей
 	this->etm = false;
@@ -332,22 +332,22 @@ void nts::internal::ticket::State::clear() noexcept {
 	this->protocol.clear();
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса State
  *
  */
 nts::internal::ticket::State::State() noexcept : 
  etm(false), ancient(false), verified(false),
  lifetime(0), moment(0), authenticated(0),
  suite(protect::suite_t::NONE), name{""}, protocol{""} {
-	// Обнуление главного секрета
+	// Обнуляем главный секрет
 	::memset(this->master, 0, sizeof(this->master));
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса State
  *
  */
 nts::internal::ticket::State::~State() noexcept {
-	// Затирание главного секрета
+	// Затираем главный секрет
 	wipe(this->master, sizeof(this->master));
 }
 /**
@@ -376,7 +376,7 @@ bool nts::internal::ticket::Keeper::stash(const view_t & secret) noexcept {
 	uint8_t fresh[TICKET_VAULT];
 	// Если ключ из секрета вывести не удалось
 	if(!__nts_keyring__(secret, fresh)){
-		// Затирание места ключа
+		// Затираем место ключа
 		wipe(fresh, sizeof(fresh));
 		// Выводим отказ заведения ключа
 		return false;
@@ -391,7 +391,7 @@ bool nts::internal::ticket::Keeper::stash(const view_t & secret) noexcept {
 	::memcpy(this->_keys->vault[0], fresh, sizeof(this->_keys->vault[0]));
 	// Отмечаем заведённость нынешнего поколения
 	this->_vaulted[0] = true;
-	// Затирание места ключа
+	// Затираем место ключа
 	wipe(fresh, sizeof(fresh));
 	// Выводим успешность заведения ключа
 	return true;
@@ -451,7 +451,7 @@ nts::internal::ticket::error_t nts::internal::ticket::Keeper::mint(const state_t
 		plain.assign(record.size + 1 + padding, static_cast <uint8_t> (padding));
 		// Переносим состояние билета
 		::memcpy(plain.data(), record.data, record.size);
-		// Сброс накопителя билета
+		// Сбрасываем накопитель билета
 		result.clear();
 		// Записываем имя ключа билета
 		result.insert(result.end(), vault, vault + TICKET_NAME);
@@ -491,15 +491,15 @@ nts::internal::ticket::error_t nts::internal::ticket::Keeper::mint(const state_t
 	}
 	// Если открытый текст состояния занят
 	if(!plain.empty())
-		// Затирание открытого текста состояния
+		// Затираем открытый текст состояния
 		wipe(plain.data(), plain.size());
 	// Если билет запечатать не удалось
 	if(failure != error_t::NONE)
-		// Сброс накопителя билета
+		// Сбрасываем накопитель билета
 		result.clear();
 	// Раздел 3.3 RFC 5077: билет идёт с двухбайтовой длиной
 	else if(result.size() > TICKET_LONGEST){
-		// Сброс накопителя билета
+		// Сбрасываем накопитель билета
 		result.clear();
 		// Запоминаем отказ длины
 		failure = error_t::LENGTH;
@@ -516,7 +516,7 @@ nts::internal::ticket::error_t nts::internal::ticket::Keeper::mint(const state_t
  *
  */
 bool nts::internal::ticket::Keeper::redeem(const view_t & ticket, state_t & result) noexcept {
-	// Сброс состояния
+	// Сбрасываем состояние
 	result.clear();
 	// Раздел 4 RFC 5077: имя ключа, вектор, длина, хоть один блок шифртекста и имитовставка
 	if((ticket.data == nullptr) || (ticket.size < LEAST) || (ticket.size > TICKET_LONGEST))
@@ -584,7 +584,7 @@ bool nts::internal::ticket::Keeper::redeem(const view_t & ticket, state_t & resu
 				// Разбираем запись состояния
 				valid = __nts_decompose__(view_t(plain.data(), length - padding - 1), result);
 		}
-		// Затирание открытого текста
+		// Затираем открытый текст
 		wipe(plain.data(), plain.size());
 	/**
 	 * Выполняем перехват ошибок
@@ -595,7 +595,7 @@ bool nts::internal::ticket::Keeper::redeem(const view_t & ticket, state_t & resu
 	}
 	// Если билет негоден
 	if(!valid)
-		// Сброс состояния
+		// Сбрасываем состояние
 		result.clear();
 	// Выводим признак годности билета
 	return valid;
@@ -605,7 +605,7 @@ bool nts::internal::ticket::Keeper::redeem(const view_t & ticket, state_t & resu
  *
  */
 void nts::internal::ticket::Keeper::clear() noexcept {
-	// Затирание ключей билетов
+	// Затираем ключи билетов
 	this->_shelter.wipe();
 	// Сбрасываем заведённость нынешнего поколения
 	this->_vaulted[0] = false;
@@ -613,7 +613,7 @@ void nts::internal::ticket::Keeper::clear() noexcept {
 	this->_vaulted[1] = false;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Keeper
  *
  */
 nts::internal::ticket::Keeper::Keeper() noexcept : _keys(nullptr) {
@@ -627,10 +627,10 @@ nts::internal::ticket::Keeper::Keeper() noexcept : _keys(nullptr) {
 	this->_vaulted[1] = false;
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Keeper
  *
  */
 nts::internal::ticket::Keeper::~Keeper() noexcept {
-	// Затирание ключей билетов
+	// Затираем ключи билетов
 	this->clear();
 }

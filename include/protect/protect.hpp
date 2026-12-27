@@ -1273,20 +1273,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Protection
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Protection
 				 *
 				 * \~
 				 */
 				explicit Protection() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Protection
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Protection
 				 *
 				 * \~
 				 */

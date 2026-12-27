@@ -351,7 +351,7 @@ namespace {
 	 *
 	 */
 	static __NTS_INLINE__ nts::x509::error_t __nts_identifier__(const view_t & parameters, string & result) noexcept {
-		// Сброс извлекаемого опознавателя
+		// Сбрасываем извлекаемый опознаватель
 		result.clear();
 		// Если запись настроек алгоритма ключа не передана
 		if((parameters.data == nullptr) || (parameters.size == 0))
@@ -543,7 +543,7 @@ namespace {
 	 *
 	 */
 	static __NTS_INLINE__ nts::x509::error_t __nts_algorithm__(const view_t & data, string & oid, view_t & params) noexcept {
-		// Сброс записи настроек алгоритма
+		// Сбрасываем записю настроек алгоритма
 		params = view_t();
 		// Разборщик записи опознавателя алгоритма
 		asn1::Reader reader(data);
@@ -853,7 +853,7 @@ namespace {
 			switch(element.tag){
 				// Алгоритм хеша подписи
 				case 0: {
-					// Запись опознавателя алгоритма хеша
+					// Записываем опознаватель алгоритма хеша
 					asn1::element_t identifier;
 					// Если запись опознавателя алгоритма хеша внутри обёртки не прочиталась
 					if(!inner.next(asn1::tag_t::SEQUENCE, identifier))
@@ -861,7 +861,7 @@ namespace {
 						return nts::x509::error_t::SIGNATURE;
 					// Опознаватель алгоритма хеша
 					string oid;
-					// Запись настроек алгоритма хеша, которая не рассматривается
+					// Записываем настроки алгоритма хеша, которая не рассматривается
 					view_t params;
 					// Итог разбора записи опознавателя алгоритма хеша
 					const nts::x509::error_t outcome = __nts_algorithm__(identifier.element, oid, params);
@@ -876,7 +876,7 @@ namespace {
 				} break;
 				// Алгоритм порождения маски
 				case 1: {
-					// Запись опознавателя алгоритма порождения маски
+					// Записываем опознаватель алгоритма порождения маски
 					asn1::element_t identifier;
 					// Если запись опознавателя алгоритма порождения маски внутри обёртки не прочиталась
 					if(!inner.next(asn1::tag_t::SEQUENCE, identifier))
@@ -884,7 +884,7 @@ namespace {
 						return nts::x509::error_t::SIGNATURE;
 					// Опознаватель алгоритма порождения маски
 					string oid;
-					// Запись настроек алгоритма порождения маски: опознаватель хеша
+					// Записываем настроки алгоритма порождения маски: опознаватель хеша
 					view_t params;
 					// Итог разбора записи опознавателя алгоритма порождения маски
 					const nts::x509::error_t outcome = __nts_algorithm__(identifier.element, oid, params);
@@ -896,7 +896,7 @@ namespace {
 					if(oid.compare(MGF1) != 0)
 						// Выводим отказ разбора настроек
 						return nts::x509::error_t::SIGNATURE;
-					// Запись настроек алгоритма хеша маски, которая не рассматривается
+					// Записываем настроки алгоритма хеша маски, которая не рассматривается
 					view_t nested;
 					// Итог разбора записи опознавателя алгоритма хеша маски
 					const nts::x509::error_t hashed = __nts_algorithm__(params, oid, nested);
@@ -965,7 +965,7 @@ namespace {
 	 *
 	 */
 	static __NTS_INLINE__ bool __nts_declared__(const view_t & body, view_t & parameters) noexcept {
-		// Сброс извлекаемой записи настроек
+		// Сбрасываем извлекаемойы записи настроек
 		parameters = view_t();
 		// Разборщик тела сертификата
 		asn1::Reader reader(body);
@@ -1678,7 +1678,7 @@ nts::x509::error_t nts::x509::verify(const certificate_t & certificate, const ke
 	if(unused != 0)
 		// Выводим отказ проверки подписи сертификата
 		return nts::x509::error_t::SIGNATURE;
-	// Запись настроек алгоритма подписи сертификата
+	// Записываем настроки алгоритма подписи сертификата
 	view_t parameters;
 	/**
 	 * Заслон этот недостижим извне: тело сертификата уже разобрано разбором сертификата,

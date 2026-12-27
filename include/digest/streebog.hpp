@@ -253,12 +253,12 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Streebog
 				 *
 				 * @param type длина вырабатываемого хеша
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Streebog
 				 *
 				 * @param type the length of the produced hash
 				 *
@@ -267,12 +267,12 @@ namespace nts {
 				Streebog(const type_t type = type_t::LONG) noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Streebog
 				 *
 				 * @note Состояние хеширования затирается: у имитовставки оно выведено из ключа
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Streebog
 				 *
 				 * @note The hashing state is wiped: at the message authentication code it is derived from the key
 				 *

@@ -43,7 +43,7 @@
 /**
  * Подключаем заголовочный файл модуля
  */
-#include <flow/flow.hpp>
+#include "../../include/flow/flow.hpp"
 
 /**
  * Используем стандартное пространство имён
@@ -139,7 +139,7 @@ epoch_t nts::flow::Machine::epoch(const session::side_t side) const noexcept {
  *
  */
 bool nts::flow::Machine::start(const role_t role) noexcept {
-	// Сброс прежнего хода рукопожатия
+	// Сбрасываем прежний ход рукопожатия
 	this->clear();
 	// Если роль стороны связи не установлена
 	if(role == role_t::NONE)
@@ -157,7 +157,7 @@ bool nts::flow::Machine::start(const role_t role) noexcept {
  *
  */
 void nts::flow::Machine::clear() noexcept {
-	// Сброс признака защищённых расширений клиента
+	// Сбрасываем признак защищённых расширений клиента
 	this->_stated = false;
 	// Снимаем признак объявленной просьбы о повторе приветствия
 	this->_retried = false;
@@ -165,13 +165,13 @@ void nts::flow::Machine::clear() noexcept {
 	this->_requested = false;
 	// Снимаем признак присланной клиентом цепочки сертификатов
 	this->_certified = false;
-	// Сброс роли стороны, ведущей ход рукопожатия
+	// Сбрасываем ролю стороны, ведущей ход рукопожатия
 	this->_role = role_t::NONE;
-	// Сброс ступени хода рукопожатия
+	// Сбрасываем ступень хода рукопожатия
 	this->_stage = stage_t::NONE;
-	// Сброс поры ключей записей клиента
+	// Сбрасываем пору ключей записей клиента
 	this->_client = epoch_t::PLAIN;
-	// Сброс поры ключей записей сервера
+	// Сбрасываем пору ключей записей сервера
 	this->_server = epoch_t::PLAIN;
 }
 /**
@@ -492,7 +492,7 @@ bool nts::flow::Machine::certified() const noexcept {
 	return this->_certified;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Machine
  *
  */
 nts::flow::Machine::Machine() noexcept :

@@ -37,7 +37,7 @@
 #include <starve.hpp>
 #include <openssl.hpp>
 #include "pem/pem.hpp"
-#include <alert/alert.hpp>
+#include "../../include/alert/alert.hpp"
 #include "digest/hmac.hpp"
 #include "digest/hash.hpp"
 #include "client/client.hpp"

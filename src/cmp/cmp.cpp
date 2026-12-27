@@ -1462,7 +1462,7 @@ nts::cmp::error_t nts::cmp::Message::parse(const view_t & data) noexcept {
 		}
 		// Запоминаем запись заголовка для защищаемой части
 		const view_t headerRecord = header.element;
-		// Разбор заголовка
+		// Разбираем заголовок
 		{
 			// Разборщик содержимого записи заголовка
 			asn1::reader_t fields(header.content);
@@ -4524,43 +4524,43 @@ const nts::view_t & nts::cmp::Message::part() const noexcept {
  */
 nts::cmp::Message::Message() noexcept : _error(error_t::NONE), _kind(body_t::NONE) {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Message
  *
  */
 nts::cmp::Message::~Message() noexcept = default;
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Status
  *
  */
 nts::cmp::Status::Status() noexcept : status(status_t::ACCEPTED) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Header
  *
  */
 nts::cmp::Header::Header() noexcept : pvno(2), messageTime(0), hasTime(false) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Request
  *
  */
 nts::cmp::Request::Request() noexcept : id(0) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Response
  *
  */
 nts::cmp::Response::Response() noexcept : id(0) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Announcement
  *
  */
 nts::cmp::Announcement::Announcement() noexcept : status(status_t::ACCEPTED), willBeRevokedAt(0), badSinceDate(0) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Poll
  *
  */
 nts::cmp::Poll::Poll() noexcept : id(0), checkAfter(0) {}

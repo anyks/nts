@@ -37,7 +37,7 @@
 #include <gost.hpp>
 #include <adversary.hpp>
 #include "pem/pem.hpp"
-#include <alert/alert.hpp>
+#include "../../include/alert/alert.hpp"
 #include "client/client.hpp"
 #include "server/server.hpp"
 #include "context/context.hpp"
@@ -631,7 +631,7 @@ TEST(AlpsTest, Resumed){
 	EXPECT_EQ(resumed.settings(), bytes("client-h2"));
 	// Объявляем список байтов
 	vector <uint8_t> received;
-	// Чтение возобновлённой стороны прошло без ошибки
+	// Читаем возобновлённойы стороны прошло без ошибки
 	ASSERT_EQ(resumed.read(received), context::error_t::NONE);
 	// Принятый текст совпал с отправленным
 	EXPECT_EQ(string(received.begin(), received.end()), request);

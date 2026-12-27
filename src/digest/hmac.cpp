@@ -82,13 +82,13 @@ namespace {
 	static __NTS_INLINE__ bool __nts_prepare__(const type_t type, const view_t & key, uint8_t * inner, uint8_t * outer) noexcept {
 		// Дополняемый нулями ключ выработки имитовставки
 		uint8_t buffer[BLOCK];
-		// Обнуление дополняемого ключа
+		// Обнуляем дополняемый ключ
 		::memset(buffer, 0, sizeof(buffer));
 		// Если ключ выработки имитовставки длиннее блока сжатия
 		if(key.size > BLOCK){
 			// Заменяем ключ его хешем
 			if(!streebog(type, key, buffer, static_cast <size_t> (type))){
-				// Затирание дополняемого ключа
+				// Затираем дополняемый ключ
 				wipe(buffer, sizeof(buffer));
 				// Выводим отказ выработки блоков ключа
 				return false;
@@ -106,7 +106,7 @@ namespace {
 			// Складываем очередной байт ключа с внешним дополнением
 			outer[i] = static_cast <uint8_t> (buffer[i] ^ 0x5C);
 		}
-		// Затирание дополняемого ключа
+		// Затираем дополняемый ключ
 		wipe(buffer, sizeof(buffer));
 		// Выводим успешность выработки блоков ключа
 		return true;
@@ -143,9 +143,9 @@ bool nts::digest::hmac(const type_t type, const view_t & key, const view_t & dat
 	uint8_t inner[BLOCK], outer[BLOCK];
 	// Если блоки ключа выработки имитовставки выработать не удалось
 	if(!::__nts_prepare__(type, key, inner, outer)){
-		// Затирание блоков ключа выработки имитовставки
+		// Затираем блоки ключа выработки имитовставки
 		wipe(inner, sizeof(inner));
-		// Затирание внешнего блока ключа
+		// Затираем внешний блок ключа
 		wipe(outer, sizeof(outer));
 		// Выводим отказ выработки имитовставки
 		return false;
@@ -168,16 +168,16 @@ bool nts::digest::hmac(const type_t type, const view_t & key, const view_t & dat
 		hash.update(view_t(outer, BLOCK));
 		// Подачу внутреннего хеша
 		hash.update(view_t(buffer, length));
-		// Снятие внешнего хеша
+		// Снимаем внешний хеш
 		if((ok = hash.finish(buffer, sizeof(buffer))))
 			// Записываем выработанную имитовставку
 			::memcpy(result, buffer, size);
 	}
-	// Затирание внутреннего хеша
+	// Затираем внутренний хеш
 	wipe(buffer, sizeof(buffer));
-	// Затирание внешнего блока ключа
+	// Затираем внешний блок ключа
 	wipe(outer, sizeof(outer));
-	// Затирание внутреннего блока ключа
+	// Затираем внутренний блок ключа
 	wipe(inner, sizeof(inner));
 	// Выводим признак успешности выработки имитовставки
 	return ok;
@@ -201,7 +201,7 @@ bool nts::digest::Mac::ready() const noexcept {
  *
  */
 bool nts::digest::Mac::start(const hash_t algorithm, const view_t & key) noexcept {
-	// Сброс прежнего ключа
+	// Сбрасываем прежний ключ
 	this->clear();
 	// Размер блока сжатия выбранного алгоритма
 	const size_t width = digest::block(algorithm);
@@ -211,13 +211,13 @@ bool nts::digest::Mac::start(const hash_t algorithm, const view_t & key) noexcep
 		return false;
 	// Ключ, приведённый к размеру блока сжатия
 	uint8_t padded[128];
-	// Обнуление приведённого ключа
+	// Обнуляем приведённый ключ
 	wipe(padded, sizeof(padded));
 	// Если ключ длиннее блока сжатия
 	if(key.size > width){
 		// Если хеш ключа выработать не удалось
 		if(!hash(algorithm, key, padded, sizeof(padded))){
-			// Затирание приведённого ключа
+			// Затираем приведённый ключ
 			wipe(padded, sizeof(padded));
 			// Выводим отказ установки ключа
 			return false;
@@ -235,7 +235,7 @@ bool nts::digest::Mac::start(const hash_t algorithm, const view_t & key) noexcep
 		// Складываем внешнее заполнение
 		this->_outer[i] = static_cast <uint8_t> (padded[i] ^ 0x5C);
 	}
-	// Затирание приведённого ключа
+	// Затираем приведённый ключ
 	wipe(padded, sizeof(padded));
 	// Запоминаем алгоритм хеширования
 	this->_type = algorithm;
@@ -257,7 +257,7 @@ bool nts::digest::Mac::restart() noexcept {
 	if(!this->_ready)
 		// Выводим отказ начала выработки
 		return false;
-	// Сброс хеширования под внутренний хеш
+	// Сбрасываем хеширование под внутренний хеш
 	this->_hasher.reset(this->_type);
 	// Подачу внутреннего заполнения
 	this->_hasher.update(view_t(this->_inner, this->_width));
@@ -297,7 +297,7 @@ bool nts::digest::Mac::finish(uint8_t * result, const size_t size) noexcept {
 	bool ok = this->_hasher.finish(buffer, sizeof(buffer));
 	// Если внутренний хеш снят
 	if(ok){
-		// Сброс хеширования под внешний хеш
+		// Сбрасываем хеширование под внешний хеш
 		this->_hasher.reset(this->_type);
 		// Подачу внешнего заполнения
 		this->_hasher.update(view_t(this->_outer, this->_width));
@@ -308,7 +308,7 @@ bool nts::digest::Mac::finish(uint8_t * result, const size_t size) noexcept {
 			// Переносим имитовставку в требуемую длину
 			::memcpy(result, buffer, size);
 	}
-	// Затирание внутреннего хеша
+	// Затираем внутренний хеш
 	wipe(buffer, sizeof(buffer));
 	// Выводим признак успешности выработки
 	return ok;
@@ -324,29 +324,29 @@ void nts::digest::Mac::clear() noexcept {
 	this->_type = hash_t::NONE;
 	// Сбрасываем размер блока сжатия
 	this->_width = 0;
-	// Затирание внутреннего заполнения
+	// Затираем внутреннее заполнение
 	wipe(this->_inner, sizeof(this->_inner));
-	// Затирание внешнего заполнения
+	// Затираем внешнее заполнение
 	wipe(this->_outer, sizeof(this->_outer));
-	// Сброс хеширования
+	// Сбрасываем хеширование
 	this->_hasher.reset(hash_t::NONE);
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Mac
  *
  */
 nts::digest::Mac::Mac() noexcept : _ready(false), _type(hash_t::NONE), _width(0) {
-	// Затирание внутреннего заполнения
+	// Затираем внутреннее заполнение
 	wipe(this->_inner, sizeof(this->_inner));
-	// Затирание внешнего заполнения
+	// Затираем внешнее заполнение
 	wipe(this->_outer, sizeof(this->_outer));
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Mac
  *
  */
 nts::digest::Mac::~Mac() noexcept {
-	// Сброс ключа
+	// Сбрасываем ключ
 	this->clear();
 }
 /**
@@ -449,7 +449,7 @@ bool nts::digest::prf(const type_t type, const view_t & key, const view_t & labe
 			::memcpy(block + length, buffer, total);
 			// Если очередную часть последовательности выработать не удалось
 			if(!(ok = nts::digest::hmac(type, key, view_t(block, length + total), part, length))){
-				// Затирание слитной строки промежуточного значения
+				// Затираем слитную строку промежуточного значения
 				wipe(block, sizeof(block));
 				// Выходим из выработки последовательности
 				break;
@@ -462,15 +462,15 @@ bool nts::digest::prf(const type_t type, const view_t & key, const view_t & labe
 			offset += count;
 			// Выработка следующего промежуточного значения
 			ok = nts::digest::hmac(type, key, view_t(item, length), item, length);
-			// Затирание слитной строки промежуточного значения
+			// Затираем слитную строку промежуточного значения
 			wipe(block, sizeof(block));
 		}
 	}
-	// Затирание очередной части последовательности
+	// Затираем очередную частю последовательности
 	wipe(part, sizeof(part));
-	// Затирание промежуточного значения выработки последовательности
+	// Затираем промежуточное значение выработки последовательности
 	wipe(item, sizeof(item));
-	// Затирание слитной строки метки и затравки
+	// Затираем слитную строку метки и затравки
 	wipe(buffer, sizeof(buffer));
 	// Выводим признак успешности выработки последовательности
 	return ok;
@@ -598,13 +598,13 @@ bool nts::digest::prf(const hash_t algorithm, const view_t & key, const view_t &
 			ok = nts::digest::hmac(algorithm, key, view_t(item, length), item, length);
 		}
 	}
-	// Затирание слитной строки промежуточного значения
+	// Затираем слитную строку промежуточного значения
 	wipe(block, sizeof(block));
-	// Затирание очередной части последовательности
+	// Затираем очередную частю последовательности
 	wipe(part, sizeof(part));
-	// Затирание промежуточного значения
+	// Затираем промежуточное значение
 	wipe(item, sizeof(item));
-	// Затирание слитной строки метки и затравки
+	// Затираем слитную строку метки и затравки
 	wipe(buffer, sizeof(buffer));
 	// Выводим признак успешности выработки последовательности
 	return ok;

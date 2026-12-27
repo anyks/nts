@@ -46,7 +46,7 @@
 #include "sys/global.hpp"
 #include "record/record.hpp"
 #include "protect/protect.hpp"
-#include <handshake/handshake.hpp>
+#include "../handshake/handshake.hpp"
 
 /**
  * \~russian
@@ -521,9 +521,9 @@ namespace nts {
 			TYPE       = 0x01, /*!< \~russian Вид содержимого записи протоколом не определён \~english The type of the content of the record is not defined by the protocol \~ */
 			// Пора ключей записи связью не держится либо отложить запись некуда
 			EPOCH      = 0x02, /*!< \~russian Пора ключей записи связью не держится либо отложить запись некуда \~english The epoch of the record is not kept by the connection or there is no room to defer the record \~ */
-			// Запись несёт опознаватель связи
+			// Записываем несёты опознаватель связи
 			IDENTIFIER = 0x03, /*!< \~russian Запись несёт опознаватель связи \~english The record carries a connection identifier \~ */
-			// Запись повторная либо позади окна повторов
+			// Записываем повторнаь либо позади окна повторов
 			REPLAY     = 0x04, /*!< \~russian Запись повторная либо позади окна повторов \~english The record is repeated or behind the anti-replay window \~ */
 			// Защита с записи не снимается: запись порчена либо чужая
 			DAMAGE     = 0x05, /*!< \~russian Защита с записи не снимается: запись порчена либо чужая \~english The protection is not removed from the record: it is damaged or foreign \~ */
@@ -574,7 +574,7 @@ namespace nts {
 			EPOCH      = 0x03, /*!< \~russian Открытая запись несёт ненулевую пору ключей \~english The plain record carries a non-zero epoch \~ */
 			// Длина поля вышла за дозволенный предел
 			LENGTH     = 0x04, /*!< \~russian Длина поля вышла за дозволенный предел \~english The length of a field has gone beyond the allowed limit \~ */
-			// Запись несёт опознаватель связи, связью не поддержанный
+			// Записываем несёты опознаватель связи, связью не поддержанный
 			IDENTIFIER = 0x05, /*!< \~russian Запись несёт опознаватель связи, связью не поддержанный \~english The record carries a connection identifier not supported by the connection \~ */
 			// Памяти под итог не хватило
 			MEMORY     = 0x06, /*!< \~russian Памяти под итог не хватило \~english There was not enough memory for the outcome \~ */
@@ -623,10 +623,10 @@ namespace nts {
 			uint16_t version;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Header
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Header
 			 *
 			 * \~
 			 */
@@ -663,10 +663,10 @@ namespace nts {
 			size_t length;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Fragment
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Fragment
 			 *
 			 * \~
 			 */
@@ -695,23 +695,23 @@ namespace nts {
 			uint64_t sequence;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Number
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Number
 			 *
 			 * \~
 			 */
 			Number() noexcept;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Number
 			 *
 			 * @param epoch    пора ключей записи
 			 * @param sequence порядковый номер записи
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Number
 			 *
 			 * @param epoch    the epoch of the record
 			 * @param sequence the sequence number of the record
@@ -1135,10 +1135,10 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Window
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Window
 				 *
 				 * \~
 				 */

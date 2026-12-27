@@ -298,12 +298,12 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Keccak
 				 *
 				 * @param type разновидность преобразования
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Keccak
 				 *
 				 * @param type kind of the transformation
 				 *

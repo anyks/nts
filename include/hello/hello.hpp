@@ -182,23 +182,23 @@ namespace nts {
 			view_t data;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Extension
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Extension
 			 *
 			 * \~
 			 */
 			Extension() noexcept;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Extension
 			 *
 			 * @param type вид расширения приветствия
 			 * @param data тело расширения приветствия
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Extension
 			 *
 			 * @param type the type of the extension of the greeting
 			 * @param data the body of the extension of the greeting
@@ -238,10 +238,10 @@ namespace nts {
 			vector <extension_t> extensions;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Client
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Client
 			 *
 			 * \~
 			 */
@@ -276,10 +276,10 @@ namespace nts {
 			vector <extension_t> extensions;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Server
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Server
 			 *
 			 * \~
 			 */

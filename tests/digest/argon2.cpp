@@ -262,7 +262,7 @@ TEST(Argon2Test, Phc){
 	// Сверяем метку с записью
 	EXPECT_EQ(tag, record.tag);
 	EXPECT_EQ(text(tag.data(), tag.size()), "45d7ac72e76f242b20b77b9bf9bf9d5915894e669a24e6c6");
-	// Запись возвращает строку дословно
+	// Записываем возвращаеты строку дословно
 	std::string written;
 	// Записываем запись в строку
 	ASSERT_TRUE(digest::phc(record, written));
@@ -321,6 +321,6 @@ TEST(Argon2Test, Phc){
 	bad.associated.clear();
 	// Проверяем удачу записи
 	EXPECT_TRUE(digest::phc(bad, written));
-	// Разбор оставляет тайное значение и связанные данные пустыми
+	// Разбираем оставляеты тайное значение и связанные данные пустыми
 	EXPECT_TRUE(again.secret.empty() && again.associated.empty());
 }

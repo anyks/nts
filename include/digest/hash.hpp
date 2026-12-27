@@ -265,12 +265,12 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Hasher
 				 *
 				 * @param algorithm алгоритм хеширования
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Hasher
 				 *
 				 * @param algorithm the hashing algorithm
 				 *

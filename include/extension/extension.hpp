@@ -486,23 +486,23 @@ namespace nts {
 			view_t key;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Share
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Share
 			 *
 			 * \~
 			 */
 			Share() noexcept;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Share
 			 *
 			 * @param group группа обмена ключами
 			 * @param key   открытая часть ключа обмена
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Share
 			 *
 			 * @param group the group of the exchange of the keys
 			 * @param key   the public part of the key of the exchange
@@ -540,23 +540,23 @@ namespace nts {
 			uint32_t age;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Identity
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Identity
 			 *
 			 * \~
 			 */
 			Identity() noexcept;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Identity
 			 *
 			 * @param identity опознаватель заранее разделённого ключа
 			 * @param age      скрытый возраст билета, выдавшего ключ
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Identity
 			 *
 			 * @param identity the identifier of the pre-shared key
 			 * @param age      the hidden age of the ticket which issued the key

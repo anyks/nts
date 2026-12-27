@@ -261,10 +261,10 @@ namespace nts {
 			vector <x509::extension_t> extensions;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Single
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Single
 			 *
 			 * \~
 			 */
@@ -587,10 +587,10 @@ namespace nts {
 				Response() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Response
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Response
 				 *
 				 * \~
 				 */

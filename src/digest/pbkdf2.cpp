@@ -128,13 +128,13 @@ bool nts::digest::pbkdf2(const hash_t algorithm, const view_t & password, const 
 		// Считаем выведенные байты
 		produced += taken;
 	}
-	// Затирание оборота
+	// Затираем оборот
 	sys::wipe(round, sizeof(round));
-	// Затирание блока
+	// Затираем блок
 	sys::wipe(block, sizeof(block));
 	// Если вывод не удался
 	if(!ok)
-		// Затирание недовыведенного ключа
+		// Затираем недовыведенный ключ
 		sys::wipe(result, size);
 	// Выводим признак успешности вывода
 	return ok;

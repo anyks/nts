@@ -328,7 +328,7 @@ TEST(Sha2Test, Paths){
 		uint8_t result[32];
 		// Проверяем снятие хеша
 		ASSERT_TRUE(hasher.finish(result, sizeof(result)));
-		// Запись хеша кусками на пути машины
+		// Представляем хеш кусками на пути машины
 		const std::string chunked = text(result, sizeof(result));
 		// Запрещаем машинные команды
 		machine::allow(false);

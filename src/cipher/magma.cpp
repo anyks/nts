@@ -153,7 +153,7 @@ namespace {
 		 *
 		 */
 		static __NTS_FORCE_INLINE__ uint32_t __nts_round__(const uint32_t value, const uint32_t key) noexcept {
-			// Сложение преобразуемого слова с раундовым ключом
+			// Складываем преобразуемые слова с раундовым ключом
 			const uint32_t item = (value + key);
 			// Выводим итог преобразования, собранный из слагаемых по байтам слова
 			return (
@@ -338,7 +338,7 @@ bool nts::cipher::Magma::ready() const noexcept {
  *
  */
 bool nts::cipher::Magma::key(const view_t & key) noexcept {
-	// Затирание прежних раундовых ключей
+	// Затираем прежние раундовые ключи
 	this->clear();
 	// Если ключ шифрования не той длины
 	if((key.data == nullptr) || (key.size != MAGMA_KEY))
@@ -378,7 +378,7 @@ void nts::cipher::Magma::clear() noexcept {
 	this->_ready = false;
 	// Если ключ был установлен
 	if(ready)
-		// Затирание раундовых ключей
+		// Затираем раундовые ключи
 		wipe(this->_keys, sizeof(this->_keys));
 }
 /**
@@ -394,7 +394,7 @@ bool nts::cipher::Magma::encrypt(const uint8_t * source, uint8_t * result) const
 	if(!this->_ready || (source == nullptr) || (result == nullptr))
 		// Выводим отказ зашифрования
 		return false;
-	// Преобразование блока раундовыми ключами в прямом порядке
+	// Преобразуем блок раундовыми ключами в прямом порядке
 	::__nts_process__(this->_keys, source, result);
 	// Выводим успешность зашифрования
 	return true;
@@ -458,26 +458,26 @@ bool nts::cipher::Magma::decrypt(const uint8_t * source, uint8_t * result) const
 	for(size_t i = 0; i < 32; i++)
 		// Переносим очередной раундовый ключ
 		keys[i] = this->_keys[31 - i];
-	// Преобразование блока раундовыми ключами в обратном порядке
+	// Преобразуем блок раундовыми ключами в обратном порядке
 	::__nts_process__(keys, source, result);
-	// Затирание набора раундовых ключей
+	// Затираем набор раундовых ключей
 	wipe(keys, sizeof(keys));
 	// Выводим успешность расшифрования
 	return true;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Magma
  *
  */
 nts::cipher::Magma::Magma() noexcept : _ready(false) {
-	// Затирание раундовых ключей
+	// Затираем раундовые ключи
 	wipe(this->_keys, sizeof(this->_keys));
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Magma
  *
  */
 nts::cipher::Magma::~Magma() noexcept {
-	// Затирание раундовых ключей
+	// Затираем раундовые ключи
 	this->clear();
 }

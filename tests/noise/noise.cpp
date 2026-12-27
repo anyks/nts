@@ -170,7 +170,7 @@ namespace {
 		bool open = false;
 		// Завершатель накопленной записи
 		auto flush = [&]() {
-			// Запись начата - фиксируем её в наборе
+			// Записываем начат - фиксируем её в наборе
 			if(open){
 				// Номер записи — порядковый в наборе
 				record.index = (result.size() + 1);
@@ -406,7 +406,7 @@ namespace {
 				do {
 					// Накапливаемая запись вектора
 					record_t record;
-					// Запись открывается фигурной скобкой
+					// Записываем открываетсь фигурной скобкой
 					if(!this->expect('{')) return false;
 					// Читаем поля записи через запятую
 					do {
@@ -448,7 +448,7 @@ namespace {
 							else return false;
 						}
 					} while(this->expect(','));
-					// Запись закрывается фигурной скобкой
+					// Записываем закрываетсь фигурной скобкой
 					if(!this->expect('}')) return false;
 					// Номер записи — порядковый в наборе
 					record.index = (result.size() + 1);
@@ -459,7 +459,7 @@ namespace {
 				return (this->expect(']') && this->expect('}'));
 			}
 			/**
-			 * @brief Конструктор
+			 * @brief Конструктор класса Reader
 			 *
 			 * @param text текст
 			 *
@@ -577,10 +577,10 @@ namespace {
 			if((pattern != noise::pattern_t::NONE) && (suite.dh == noise::dh_t::NONE)){ tally.skipped448++; return; }
 			// Имя не разобрано - фиксируем расхождение
 			tally.failures.push_back(record.name + ": имя не разобрано");
-			// Запись без разобранного имени не прогоняется
+			// Записываем безы разобранного имени не прогоняется
 			return;
 		}
-		// Запись взята в работу
+		// Записываем взят в работу
 		tally.taken++;
 		// Стороны рукопожатия
 		noise::handshake_t initiator, responder;
@@ -845,7 +845,7 @@ TEST(NoiseTest, Names){
 		noise::suite_t backSuite;
 		// Составленное имя разбирается обратно
 		ASSERT_TRUE(noise::parse(view_t(reinterpret_cast <const uint8_t *> (text), size), back, backPsks, backSuite)) << text;
-		// Разбор возвращает исходный узор
+		// Разбираем возвращаеты исходный узор
 		EXPECT_EQ(back, pattern) << text;
 		EXPECT_EQ(backPsks, psks) << text;
 		EXPECT_EQ(backSuite.aead, noise::aead_t::AESGCM);
@@ -995,7 +995,7 @@ TEST(NoiseTest, Nonce){
 		// Шифр заведён на ключе
 		ASSERT_TRUE(state.start(aead));
 		ASSERT_TRUE(state.key(view_t(key, 32)));
-		// Установка счётчика в 2^64-1 запрещена
+		// Устанавливаем счётчик в 2^64-1 запрещена
 		EXPECT_FALSE(state.nonce(UINT64_MAX));
 		// Шифрование на последнем разрешённом счётчике
 		ASSERT_TRUE(state.nonce(UINT64_MAX - 1));
@@ -1347,7 +1347,7 @@ TEST(NoiseTest, Refusals){
 		EXPECT_FALSE(probing.psks(nullptr, 1));
 		// XX без своего постоянного ключа: отказ первого сообщения
 		size_t size = sizeof(out);
-		// Запись без своего постоянного ключа отклоняется
+		// Записываем безы своего постоянного ключа отклоняется
 		EXPECT_FALSE(probing.write(view_t(), out, size));
 		// psk задан без видоизменения - отказ по числу положений
 		noise::handshake_t keyedSide;
@@ -1512,7 +1512,7 @@ TEST(NoiseTest, Starved){
 		starve::ration_t ration(0);
 		// Заведение обеих сторон под паёком
 		status = (initiator.start(name, noise::role_t::INITIATOR, view_t()) && responder.start(name, noise::role_t::RESPONDER, view_t()));
-		// Передача ключей обеих сторон
+		// Передаём ключи обеих сторон
 		status = (status && initiator.statics(view_t(sa, 32)) && responder.statics(view_t(sb, 32)) && initiator.remote(view_t(pb, 32)));
 		// Вместимости буферов сообщения и расшифровки
 		size_t size = sizeof(out), got = sizeof(back);

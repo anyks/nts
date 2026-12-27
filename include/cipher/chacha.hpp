@@ -417,20 +417,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Chacha
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Chacha
 				 *
 				 * \~
 				 */
 				Chacha() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Chacha
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Chacha
 				 *
 				 * \~
 				 */

@@ -159,7 +159,7 @@ namespace {
 		 * Выполняем перехват ошибок
 		 */
 		try {
-			// Копирование опознавателя
+			// Копируем опознаватель
 			oid.assign(value);
 		/**
 		 * Выполняем перехват ошибок
@@ -522,7 +522,7 @@ namespace {
 						// Выработка подписи
 						made = sm2ctx.make(content, view_t(random, sizeof(random)), raw);
 					}
-					// Затирание случайного числа
+					// Затираем случайное число
 					nts::sys::wipe(random, sizeof(random));
 					// Если подпись выработать не удалось
 					if(!made)
@@ -813,7 +813,7 @@ namespace {
 		 * Выполняем перехват ошибок
 		 */
 		try {
-			// Сборка содержимого записи сертификата
+			// Собираем содержимое записи сертификата
 			content.reserve(signedPart.size + tailPart.size);
 			// Дописываем подписываемую часть
 			content.insert(content.end(), signedPart.data, signedPart.data + signedPart.size);
@@ -840,7 +840,7 @@ namespace {
 		 * Выполняем перехват ошибок
 		 */
 		try {
-			// Копирование записи
+			// Копируем записю
 			result.assign(data.data, data.data + data.size);
 		/**
 		 * Выполняем перехват ошибок

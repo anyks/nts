@@ -1222,7 +1222,7 @@ namespace {
 					 */
 					kernel::stitchX86(block.schedule, block.rounds, counter, powers, accumulator, frame, (sealing ? result : source), source + (first * 128), result + (first * 128), chunks - first);
 				#endif
-				// Затирание кадра
+				// Затираем кадр
 				wipe(frame, sizeof(frame));
 			}
 			// При зашифровании хеш последней восьмёрки итога берётся после хода
@@ -1409,7 +1409,7 @@ bool nts::cipher::Gcm::aggregate([[maybe_unused]] uint8_t * accumulator, [[maybe
 			#if(defined(__GNUC__) || defined(__clang__)) && defined(__x86_64__)
 				// Если машина несёт кодировку VEX
 				if(machine::has(machine::feature_t::AVX)){
-					// Сложение восьмёрок ядром одним вызовом
+					// Складываем восьмёрки ядром одним вызовом
 					::__nts_aggregate_vex_x86__(this->_powers, accumulator, blocks, count);
 					// Выводим признак сложения
 					return true;
@@ -1496,7 +1496,7 @@ void nts::cipher::Gcm::absorb(const uint8_t * data, const size_t size) noexcept 
 	if(!commands && (left >= 16)){
 		// Количество целых блоков
 		const size_t whole = (left / 16);
-		// Сложение целых блоков одним проходом с накопителем в регистрах
+		// Складываем целые блоки одним проходом с накопителем в регистрах
 		::__nts_absorb_table__(this->_table, this->_remainders, this->_accumulator, cursor, whole);
 		// Сдвигаем позицию чтения
 		cursor += (whole * 16);
@@ -1579,7 +1579,7 @@ bool nts::cipher::Gcm::cover(const view_t & source, uint8_t * result) noexcept {
 		if(this->_block.stream != nullptr){
 			// Если гамму выработать не удалось
 			if(!this->_block.stream(this->_block.cipher, this->_counter, count, nullptr, gamma)){
-				// Затирание гаммы
+				// Затираем гамму
 				wipe(gamma, sizeof(gamma));
 				// Выводим отказ наложения
 				return false;
@@ -1614,7 +1614,7 @@ bool nts::cipher::Gcm::cover(const view_t & source, uint8_t * result) noexcept {
 				}
 				// Если блок гаммы выработать не удалось
 				if(!this->_block.encrypt(this->_block.cipher, this->_counter, gamma + (b * 16))){
-					// Затирание гаммы
+					// Затираем гамму
 					wipe(gamma, sizeof(gamma));
 					// Выводим отказ наложения
 					return false;
@@ -1663,7 +1663,7 @@ bool nts::cipher::Gcm::cover(const view_t & source, uint8_t * result) noexcept {
 		// Уменьшаем количество не покрытых байтов
 		left -= taken;
 	}
-	// Затирание гаммы
+	// Затираем гамму
 	wipe(gamma, sizeof(gamma));
 	// Выводим успешность наложения
 	return true;
@@ -1713,13 +1713,13 @@ void nts::cipher::Gcm::digest(uint8_t * result) noexcept {
  *
  */
 bool nts::cipher::Gcm::authenticate(uint8_t * result) noexcept {
-	// Завершение многочлена блоком длин
+	// Завершаем многочлен блоком длин
 	this->digest(result);
 	// Зашифрованный начальный блок счётчика
 	uint8_t mask[16];
 	// Если начальный блок зашифровать не удалось
 	if(!this->_block.encrypt(this->_block.cipher, this->_nonce, mask)){
-		// Затирание маски
+		// Затираем маску
 		wipe(mask, sizeof(mask));
 		// Выводим отказ вычисления
 		return false;
@@ -1730,7 +1730,7 @@ bool nts::cipher::Gcm::authenticate(uint8_t * result) noexcept {
 	for(size_t i = 0; i < 16; i++)
 		// Складываем очередной байт
 		result[i] ^= mask[i];
-	// Затирание маски
+	// Затираем маску
 	wipe(mask, sizeof(mask));
 	// Выводим успешность вычисления
 	return true;
@@ -1754,11 +1754,11 @@ void nts::cipher::Gcm::reset() noexcept {
 	this->_sealed = 0;
 	// Начальным значением счётчика служит начальный блок
 	::memcpy(this->_counter, this->_nonce, sizeof(this->_counter));
-	// Затирание остатка блока гаммы
+	// Затираем остаток блока гаммы
 	wipe(this->_gamma, sizeof(this->_gamma));
-	// Затирание накопителя многочлена
+	// Затираем накопитель многочлена
 	wipe(this->_accumulator, sizeof(this->_accumulator));
-	// Затирание неполного блока многочлена
+	// Затираем неполный блок многочлена
 	wipe(this->_pending, sizeof(this->_pending));
 }
 /**
@@ -1842,7 +1842,7 @@ size_t nts::cipher::Gcm::size() const noexcept {
  *
  */
 bool nts::cipher::Gcm::start(const block_t & block, const view_t & nonce, const size_t size) noexcept {
-	// Сброс прежнего состояния
+	// Сбрасываем прежнее состояние
 	this->clear();
 	// Длина метки: ноль означает полную
 	const size_t length = ((size == 0) ? GCM_TAG : size);
@@ -1857,13 +1857,13 @@ bool nts::cipher::Gcm::start(const block_t & block, const view_t & nonce, const 
 	this->_size = length;
 	// Нулевой блок для выработки ключа хеширования
 	uint8_t zeros[16];
-	// Обнуление блока
+	// Обнуляем блок
 	::memset(zeros, 0, sizeof(zeros));
 	// Ключ хеширования: зашифрованный нулевой блок
 	uint8_t key[16];
 	// Если ключ хеширования выработать не удалось
 	if(!block.encrypt(block.cipher, zeros, key)){
-		// Сброс состояния
+		// Сбрасываем состояние
 		this->clear();
 		// Выводим отказ запуска
 		return false;
@@ -1885,7 +1885,7 @@ bool nts::cipher::Gcm::start(const block_t & block, const view_t & nonce, const 
 	#endif
 	// Старшее и младшее слова ключа хеширования
 	uint64_t high = ::__nts_load__(key), low = ::__nts_load__(key + 8);
-	// Затирание ключа хеширования
+	// Затираем ключ хеширования
 	wipe(key, sizeof(key));
 	// Кратное нулю
 	// Нулевое кратное ключа хеширования
@@ -1985,7 +1985,7 @@ bool nts::cipher::Gcm::start(const block_t & block, const view_t & nonce, const 
 					::__nts_twist_x86__(power, this->_powers[7 - i]);
 				#endif
 			}
-			// Затирание степени
+			// Затираем степень
 			wipe(power, sizeof(power));
 		}
 	#endif
@@ -2010,7 +2010,7 @@ bool nts::cipher::Gcm::restart(const view_t & nonce) noexcept {
 	if((nonce.data == nullptr) || (nonce.size == 0))
 		// Выводим отказ смены заполнения
 		return false;
-	// Заполнение новое: прежнее израсходованным более не считается
+	// Считаем заполнение новым: прежнее израсходованным более не считается
 	this->_spent = false;
 	// Если заполнение в 12 байтов
 	if(nonce.size == 12){
@@ -2026,9 +2026,9 @@ bool nts::cipher::Gcm::restart(const view_t & nonce) noexcept {
 		this->_nonce[15] = 0x01;
 	// Иначе начальный блок вычисляется многочленом по заполнению
 	} else {
-		// Сброс состояния потока: накопитель обнулён
+		// Сбрасываем состояние потока: накопитель обнулён
 		this->reset();
-		// Сложение заполнения в накопитель
+		// Складываем заполнение в накопитель
 		this->absorb(nonce.data, nonce.size);
 		/**
 		 * Блок длин у заполнения иной: нули и длина заполнения в разрядах, - оттого
@@ -2036,10 +2036,10 @@ bool nts::cipher::Gcm::restart(const view_t & nonce) noexcept {
 		 * шифртекста и пустыми связанными данными
 		 */
 		this->_sealed = static_cast <uint64_t> (nonce.size);
-		// Завершение многочлена в начальный блок счётчика
+		// Завершаем многочлен в начальный блок счётчика
 		this->digest(this->_nonce);
 	}
-	// Сброс состояния потока от начального блока
+	// Сбрасываем состояние потока от начального блока
 	this->reset();
 	// Выводим успешность смены заполнения
 	return true;
@@ -2061,18 +2061,18 @@ void nts::cipher::Gcm::clear() noexcept {
 	this->_block = block_t();
 	// Если ключ хеширования был установлен
 	if(ready){
-		// Затирание начального блока счётчика
+		// Затираем начальный блок счётчика
 		wipe(this->_nonce, sizeof(this->_nonce));
-		// Затирание таблицы кратных
+		// Затираем таблицу кратных
 		wipe(this->_table, sizeof(this->_table));
-		// Затирание таблицы остатков
+		// Затираем таблицу остатков
 		wipe(this->_remainders, sizeof(this->_remainders));
-		// Затирание отражённого ключа хеширования
+		// Затираем отражённый ключ хеширования
 		wipe(this->_mirror, sizeof(this->_mirror));
-		// Затирание степеней ключа хеширования
+		// Затираем степени ключа хеширования
 		wipe(this->_powers, sizeof(this->_powers));
 	}
-	// Сброс состояния потока
+	// Сбрасываем состояние потока
 	this->reset();
 }
 /**
@@ -2103,7 +2103,7 @@ bool nts::cipher::Gcm::associate(const view_t & associated) noexcept {
 		return false;
 	// Переводим поток на связанные данные
 	this->_stage = 1;
-	// Сложение связанных данных в накопитель
+	// Складываем связанные данные в накопитель
 	this->absorb(associated.data, associated.size);
 	// Увеличиваем длину связанных данных
 	this->_associated += static_cast <uint64_t> (associated.size);
@@ -2162,7 +2162,7 @@ bool nts::cipher::Gcm::encrypt(const view_t & source, uint8_t * result) noexcept
 			// Выводим отказ зашифрования
 			return false;
 		}
-		// Сложение шифртекста в накопитель
+		// Складываем шифртекст в накопитель
 		this->absorb(result + passed, source.size - passed);
 	}
 	// Увеличиваем длину шифртекста
@@ -2210,13 +2210,13 @@ bool nts::cipher::Gcm::decrypt(const view_t & source, uint8_t * result) noexcept
 	if((this->_rest == 0) && (this->_filled == 0) && (source.size >= 128) && this->travel(false, source.data, result, (source.size / 128)))
 		// Запоминаем длину, пройденную слитым ядром
 		passed = ((source.size / 128) * 128);
-	// Сложение остатка шифртекста в накопитель
+	// Складываем остаток шифртекста в накопитель
 	this->absorb(source.data + passed, source.size - passed);
 	// Увеличиваем длину шифртекста
 	this->_sealed += static_cast <uint64_t> (source.size);
 	// Если гамму с остатка снять не удалось
 	if((passed < source.size) && !this->cover(view_t(source.data + passed, source.size - passed), result + passed)){
-		// Затирание неполного открытого текста
+		// Затираем неполный открытый текст
 		wipe(result, source.size);
 		// Закрываем поток
 		this->_stage = 3;
@@ -2248,14 +2248,14 @@ bool nts::cipher::Gcm::finish(uint8_t * tag) noexcept {
 	uint8_t buffer[16];
 	// Если метку вычислить не удалось
 	if(!this->authenticate(buffer)){
-		// Затирание метки
+		// Затираем метку
 		wipe(buffer, sizeof(buffer));
 		// Выводим отказ завершения
 		return false;
 	}
 	// Переносим метку в установленную длину
 	::memcpy(tag, buffer, this->_size);
-	// Затирание полной метки
+	// Затираем полную метку
 	wipe(buffer, sizeof(buffer));
 	// Выводим успешность завершения
 	return true;
@@ -2282,14 +2282,14 @@ bool nts::cipher::Gcm::verify(const view_t & tag) noexcept {
 	uint8_t buffer[16];
 	// Если метку вычислить не удалось
 	if(!this->authenticate(buffer)){
-		// Затирание метки
+		// Затираем метку
 		wipe(buffer, sizeof(buffer));
 		// Выводим отказ сличения
 		return false;
 	}
 	// Признак схождения метки за постоянное время
 	const bool matched = ::__nts_same__(buffer, tag.data, this->_size);
-	// Затирание полной метки
+	// Затираем полную метку
 	wipe(buffer, sizeof(buffer));
 	// Выводим признак схождения метки
 	return matched;
@@ -2317,7 +2317,7 @@ bool nts::cipher::Gcm::encrypt(const view_t & associated, const view_t & source,
 	if((associated.size > 0) && (associated.data == nullptr))
 		// Выводим отказ зашифрования
 		return false;
-	// Сброс состояния потока: разовый вызов не зависит от прежнего
+	// Сбрасываем состояние потока: разовый вызов не зависит от прежнего
 	this->reset();
 	// Если связанные данные подать не удалось
 	if(!this->associate(associated))
@@ -2357,7 +2357,7 @@ bool nts::cipher::Gcm::decrypt(const view_t & associated, const view_t & source,
 	if((associated.size > 0) && (associated.data == nullptr))
 		// Выводим отказ расшифрования
 		return false;
-	// Сброс состояния потока: разовый вызов не зависит от прежнего
+	// Сбрасываем состояние потока: разовый вызов не зависит от прежнего
 	this->reset();
 	// Если связанные данные подать не удалось
 	if(!this->associate(associated))
@@ -2371,7 +2371,7 @@ bool nts::cipher::Gcm::decrypt(const view_t & associated, const view_t & source,
 	if(!this->proceed(2))
 		// Выводим отказ расшифрования
 		return false;
-	// Сложение шифртекста в накопитель
+	// Складываем шифртекст в накопитель
 	this->absorb(source.data, source.size);
 	// Увеличиваем длину шифртекста
 	this->_sealed += static_cast <uint64_t> (source.size);
@@ -2381,7 +2381,7 @@ bool nts::cipher::Gcm::decrypt(const view_t & associated, const view_t & source,
 		return false;
 	// Если гамму снять не удалось
 	if(!this->cover(source, result)){
-		// Затирание неполного открытого текста
+		// Затираем неполный открытый текст
 		wipe(result, source.size);
 		// Выводим отказ расшифрования
 		return false;
@@ -2390,30 +2390,30 @@ bool nts::cipher::Gcm::decrypt(const view_t & associated, const view_t & source,
 	return true;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Gcm
  *
  */
 nts::cipher::Gcm::Gcm() noexcept :
  _ready(false), _spent(false), _size(0), _stage(0),
  _direction(0), _rest(0), _filled(0), _associated(0), _sealed(0) {
-	// Затирание начального блока счётчика
+	// Затираем начальный блок счётчика
 	wipe(this->_nonce, sizeof(this->_nonce));
-	// Затирание таблицы кратных
+	// Затираем таблицу кратных
 	wipe(this->_table, sizeof(this->_table));
-	// Затирание таблицы остатков
+	// Затираем таблицу остатков
 	wipe(this->_remainders, sizeof(this->_remainders));
-	// Затирание отражённого ключа хеширования
+	// Затираем отражённый ключ хеширования
 	wipe(this->_mirror, sizeof(this->_mirror));
-	// Затирание степеней ключа хеширования
+	// Затираем степени ключа хеширования
 	wipe(this->_powers, sizeof(this->_powers));
-	// Сброс состояния потока
+	// Сбрасываем состояние потока
 	this->reset();
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Gcm
  *
  */
 nts::cipher::Gcm::~Gcm() noexcept {
-	// Сброс режима
+	// Сбрасываем режим
 	this->clear();
 }

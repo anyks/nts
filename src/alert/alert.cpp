@@ -41,7 +41,7 @@
 /**
  * Подключаем заголовочные файлы проекта
  */
-#include <alert/alert.hpp>
+#include "../../include/alert/alert.hpp"
 
 /**
  * Используем стандартное пространство имён
@@ -446,12 +446,12 @@ const char * nts::alert::name(const description_t description) noexcept {
 	return "unknown_alert";
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Alert
  *
  */
 nts::alert::Alert::Alert() noexcept : level(level_t::NONE), description(description_t::INTERNAL) {}
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Alert
  *
  * @param level       уровень извещения
  * @param description описание извещения

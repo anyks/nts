@@ -74,7 +74,7 @@ namespace {
 		// Опознаватель, увиденный сервером, и подсказка, увиденная клиентом
 		vector <uint8_t> seen, hint;
 		/**
-		 * @brief Конструктор
+		 * @brief Конструктор класса Keyring
 		 *
 		 */
 		Keyring() noexcept = default;

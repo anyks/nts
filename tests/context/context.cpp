@@ -31,7 +31,7 @@
 #include "asn1/asn1.hpp"
 #include "hello/hello.hpp"
 #include "record/record.hpp"
-#include <handshake/handshake.hpp>
+#include "../../include/handshake/handshake.hpp"
 #include "pem/pem.hpp"
 #include "keys/keys.hpp"
 #include "sign/gost.hpp"
@@ -104,7 +104,7 @@ namespace {
 	 *
 	 */
 	bool __nts_keyed__(const char * key, const char * certificate, context::credential_t & result) noexcept {
-		// Чтение файла набора ключей
+		// Читаем файл набора ключей
 		const auto reading = [](const char * name) noexcept -> vector <uint8_t> {
 			// Открываем файл набора
 			ifstream file(string(NTS_CORPUS) + "/" + name, ios::binary);
@@ -1077,7 +1077,7 @@ TEST(ContextTest, Prepared){
 	context::credential_t second;
 	// Подлинность клиента читается из ключей
 	ASSERT_TRUE(__nts_identity__("client.anyks.com", second));
-	// Подготовка встречной подлинности удаётся
+	// Готовим встречнойы подлинности удаётся
 	ASSERT_EQ(second.prepare(), context::error_t::NONE);
 	{
 		// Связи сторон
@@ -1152,7 +1152,7 @@ TEST(ContextTest, Prepared){
 	}
 	// Подлинность без ключа не готовится
 	context::credential_t empty;
-	// Подготовка без ключа отказывает подписью
+	// Готовим безы ключа отказывает подписью
 	ASSERT_EQ(empty.prepare(), context::error_t::SIGNATURE);
 	// Подлинность без ключа не готова
 	ASSERT_FALSE(empty.ready());
@@ -1161,7 +1161,7 @@ TEST(ContextTest, Prepared){
 	context::credential_t garbage;
 	// Кладём мусор вместо ключа
 	garbage.secret.assign(16, 0x5A);
-	// Подготовка мусорного ключа отказывает подписью
+	// Готовим мусорный ключ отказывает подписью
 	ASSERT_EQ(garbage.prepare(), context::error_t::SIGNATURE);
 	// Подлинность с мусором не готова
 	ASSERT_FALSE(garbage.ready());
@@ -1177,7 +1177,7 @@ TEST(ContextTest, Prepared){
 	ASSERT_TRUE(__nts_keyed__("ec256.pem", "ec256.crt", classic));
 	// Переносим цепочку годного классического ключа в мусорную подлинность
 	garbage.chain = classic.chain;
-	// Подготовка мусорного ключа отказывает подписью
+	// Готовим мусорный ключ отказывает подписью
 	ASSERT_EQ(garbage.prepare(), context::error_t::SIGNATURE);
 	// Подлинность с мусором не готова
 	ASSERT_FALSE(garbage.ready());
@@ -1200,7 +1200,7 @@ TEST(ContextTest, Outdated){
 	credentials.secret = other.secret;
 	// Переносим цепочку подменяющей подлинности
 	credentials.chain = other.chain;
-	// Подготовка устарела, но ключ ещё висит
+	// Готовим устарел, но ключ ещё висит
 	ASSERT_FALSE(credentials.ready());
 	// Подписывающий ключ подлинности на месте
 	ASSERT_TRUE(credentials.signer);
@@ -1230,7 +1230,7 @@ TEST(ContextTest, Outdated){
 		ASSERT_EQ(client.peer().size(), static_cast <size_t> (1));
 		ASSERT_EQ(client.peer()[0], other.chain[0]);
 	}
-	// Подготовка потребителя не тронута: связь готовила ключ в своей копии
+	// Готовим потребитель не тронута: связь готовила ключ в своей копии
 	ASSERT_FALSE(credentials.ready());
 	// Связи отпустили подготовленный ключ
 	ASSERT_EQ(credentials.signer.use_count(), 1L);
@@ -4012,7 +4012,7 @@ TEST(ContextTest, Unsolicited){
 	context::credential_t credentials;
 	// Вырабатываем подлинности стороны сервера
 	ASSERT_TRUE(__nts_identity__("anyks.com", credentials));
-	// Запись просьбы о пересогласовании
+	// Записываем просьбу о пересогласовании
 	vector <uint8_t> wire;
 	// Составляем открытую запись просьбы с пустым телом
 	ASSERT_TRUE(__nts_sole__(handshake::type_t::HELLO_REQUEST, view_t(nullptr, 0), wire));
@@ -6813,7 +6813,7 @@ TEST(ContextTest, Unknownpsk){
 		__nts_converse__(client, server);
 		// Связь установлена обеими сторонами
 		ASSERT_TRUE(client.established() && server.established());
-		// Выдача билетов продолжения сервером удаётся
+		// Выдаём билеты продолжения сервером удаётся
 		ASSERT_EQ(server.issue(), context::error_t::NONE);
 		// Перекачиваем записи между сторонами
 		__nts_pump__(client, server);
@@ -7067,7 +7067,7 @@ TEST(ContextTest, Unattested){
 	ASSERT_FALSE(client.established());
 	// Сертификат сервера клиенту не передан
 	ASSERT_TRUE(client.peer().empty());
-	// Сброс возвращает извещение и набор шифрования в исходное
+	// Сбрасываем возвращаеты извещение и набор шифрования в исходное
 	client.clear();
 	// После сброса извещение, набор шифрования и ошибка исходные
 	ASSERT_EQ(client.alert().description, alert::alert_t().description);
@@ -7225,7 +7225,7 @@ TEST(ContextTest, Stale){
 		ASSERT_EQ(client.start(), context::error_t::NONE);
 		// Проводим рукопожатие сторон
 		__nts_converse__(client, server);
-		// Выдача билетов продолжения сервером удаётся
+		// Выдаём билеты продолжения сервером удаётся
 		ASSERT_EQ(server.issue(), context::error_t::NONE);
 		// Перекачиваем записи между сторонами
 		__nts_pump__(client, server);
@@ -7291,7 +7291,7 @@ TEST(ContextTest, Recovered){
 		ASSERT_EQ(client.start(), context::error_t::NONE);
 		// Проводим рукопожатие сторон
 		__nts_converse__(client, server);
-		// Выдача билетов продолжения сервером удаётся
+		// Выдаём билеты продолжения сервером удаётся
 		ASSERT_EQ(server.issue(), context::error_t::NONE);
 		// Перекачиваем записи между сторонами
 		__nts_pump__(client, server);
@@ -7337,7 +7337,7 @@ TEST(ContextTest, Recovered){
 		ASSERT_EQ(client.start(), context::error_t::NONE);
 		// Объявляем переменную с начальным значением
 		const string request = "Упреждающие данные";
-		// Запись данных клиентом удаётся
+		// Записываем данные клиентомы удаётся
 		ASSERT_EQ(client.write(view_t(reinterpret_cast <const uint8_t *> (request.data()), request.size())), context::error_t::NONE);
 		// Проводим рукопожатие сторон
 		__nts_converse__(client, server);
@@ -7397,7 +7397,7 @@ TEST(ContextTest, Hastened){
 		ASSERT_EQ(client.start(), context::error_t::NONE);
 		// Объявляем переменную с начальным значением
 		const string request = "Упреждающие данные до просьбы о повторе";
-		// Запись данных клиентом удаётся
+		// Записываем данные клиентомы удаётся
 		ASSERT_EQ(client.write(view_t(reinterpret_cast <const uint8_t *> (request.data()), request.size())), context::error_t::NONE);
 		// Проводим рукопожатие сторон
 		__nts_converse__(client, server);
@@ -7412,7 +7412,7 @@ TEST(ContextTest, Hastened){
 		ASSERT_FALSE(client.accepted()) << "круг " << item;
 		// Создаём перечень объектов
 		vector <uint8_t> received;
-		// Чтение данных сервером удаётся
+		// Читаем данные серверомы удаётся
 		ASSERT_EQ(server.read(received), context::error_t::NONE);
 		// Упреждение за просьбою о повторе отброшено
 		ASSERT_TRUE(received.empty()) << "круг " << item;
@@ -7422,7 +7422,7 @@ TEST(ContextTest, Hastened){
 		ASSERT_EQ(client.write(view_t(reinterpret_cast <const uint8_t *> (repeated.data()), repeated.size())), context::error_t::NONE);
 		// Перекачиваем записи между сторонами
 		__nts_pump__(client, server);
-		// Чтение данных сервером удаётся
+		// Читаем данные серверомы удаётся
 		ASSERT_EQ(server.read(received), context::error_t::NONE);
 		ASSERT_EQ(string(received.begin(), received.end()), repeated) << "круг " << item;
 	}
@@ -7508,7 +7508,7 @@ TEST(ContextTest, Hoarded){
 	 * Сервер вправе слать билеты без счёта, клиент хранит последние шестнадцать
 	 */
 	for(size_t i = 0; i < 24; i++){
-		// Выдача билетов продолжения сервером удаётся
+		// Выдаём билеты продолжения сервером удаётся
 		ASSERT_EQ(server.issue(), context::error_t::NONE);
 	}
 	// Перекачиваем записи между сторонами
@@ -7582,7 +7582,7 @@ TEST(ContextTest, Amplified){
 	__nts_pump__(client, server);
 	// Создаём перечень объектов
 	vector <uint8_t> received;
-	// Чтение данных сервером удаётся
+	// Читаем данные серверомы удаётся
 	ASSERT_EQ(server.read(received), context::error_t::NONE);
 	ASSERT_EQ(string(received.begin(), received.end()), "ok");
 }
@@ -7610,7 +7610,7 @@ TEST(ContextTest, Unopened){
 	server.credential(credentials);
 	// Заведение обеих сторон удаётся
 	ASSERT_EQ(server.start(), context::error_t::NONE);
-	// Запись смены шифра, пришедшая серверу прежде приветствия клиента
+	// Записываем смену шифра, пришедшая серверу прежде приветствия клиента
 	const uint8_t change[6] = {0x14, 0x03, 0x03, 0x00, 0x01, 0x01};
 	// Подаём серверу запись смены шифра прежде приветствия
 	server.push(view_t(change, sizeof(change)));
@@ -7933,7 +7933,7 @@ TEST(ContextTest, Sheltered){
 	__nts_converse__(client, server);
 	// Связь установлена обеими сторонами
 	ASSERT_TRUE(client.established() && server.established());
-	// Выдача билетов продолжения сервером удаётся
+	// Выдаём билеты продолжения сервером удаётся
 	ASSERT_EQ(server.issue(), context::error_t::NONE);
 	// Перекачиваем записи между сторонами
 	__nts_pump__(client, server);
@@ -9043,7 +9043,7 @@ TEST(ContextTest, RawPublicKey){
 	ASSERT_TRUE(__nts_identity__("anyks.com", credentials));
 	// Извлекаем SPKI листа цепочки
 	x509::certificate_t leaf;
-	// Разбор листа цепочки удаётся
+	// Разбираем лист цепочки удаётся
 	ASSERT_EQ(leaf.parse(view_t(credentials.chain[0].data(), credentials.chain[0].size())), x509::error_t::NONE);
 	// Объявляем переменную с начальным значением
 	const view_t spki = leaf.key().element;
@@ -9074,13 +9074,13 @@ TEST(ContextTest, RawPublicKey){
 	EXPECT_EQ(client.certtype(), extension::cert_t::RAW);
 	// Прикладные данные
 	const string request = "Запрос по сырому ключу";
-	// Запись данных клиентом удаётся
+	// Записываем данные клиентомы удаётся
 	ASSERT_EQ(client.write(view_t(reinterpret_cast <const uint8_t *> (request.data()), request.size())), context::error_t::NONE);
 	// Перекачиваем записи между сторонами
 	__nts_pump__(client, server);
 	// Создаём перечень объектов
 	vector <uint8_t> received;
-	// Чтение данных сервером удаётся
+	// Читаем данные серверомы удаётся
 	ASSERT_EQ(server.read(received), context::error_t::NONE);
 	// Полученные данные сходятся с отправленными
 	EXPECT_EQ(string(received.begin(), received.end()), request);
@@ -9152,7 +9152,7 @@ TEST(ContextTest, RawPublicKeyClient){
 	ASSERT_TRUE(__nts_identity__("client.anyks.com", second));
 	// Извлекаем SPKI листа цепочки клиента
 	x509::certificate_t leaf;
-	// Разбор листа цепочки клиента удаётся
+	// Разбираем лист цепочки клиента удаётся
 	ASSERT_EQ(leaf.parse(view_t(second.chain[0].data(), second.chain[0].size())), x509::error_t::NONE);
 	// Объявляем переменную с начальным значением
 	const view_t spki = leaf.key().element;
@@ -9191,13 +9191,13 @@ TEST(ContextTest, RawPublicKeyClient){
 	ASSERT_EQ(::memcmp(server.peer()[0].data(), spki.data, spki.size), 0);
 	// Прикладные данные
 	const string request = "Запрос по сырому ключу клиента";
-	// Запись данных клиентом удаётся
+	// Записываем данные клиентомы удаётся
 	ASSERT_EQ(client.write(view_t(reinterpret_cast <const uint8_t *> (request.data()), request.size())), context::error_t::NONE);
 	// Перекачиваем записи между сторонами
 	__nts_pump__(client, server);
 	// Создаём перечень объектов
 	vector <uint8_t> received;
-	// Чтение данных сервером удаётся
+	// Читаем данные серверомы удаётся
 	ASSERT_EQ(server.read(received), context::error_t::NONE);
 	// Полученные данные сходятся с отправленными
 	EXPECT_EQ(string(received.begin(), received.end()), request);
@@ -9920,22 +9920,22 @@ TEST(ContextTest, Sm){
 		const uint8_t incoming[] = "здравствуй, SM";
 		// Место под принятые прикладные данные
 		std::vector <uint8_t> received;
-		// Запись клиентом в выбранном наборе удаётся
+		// Записываем клиентомы в выбранном наборе удаётся
 		ASSERT_EQ(client.write(view_t(outgoing, sizeof(outgoing) - 1)), context::error_t::NONE) << "набор " << s;
 		// Перекачиваем записи между сторонами
 		__nts_pump__(client, server);
-		// Чтение сервером в выбранном наборе удаётся
+		// Читаем серверомы в выбранном наборе удаётся
 		ASSERT_EQ(server.read(received), context::error_t::NONE) << "набор " << s;
 		ASSERT_EQ(received.size(), (sizeof(outgoing) - 1)) << "набор " << s;
 		// Данные клиент-сервер сходятся побайтно
 		EXPECT_EQ(::memcmp(received.data(), outgoing, received.size()), 0) << "набор " << s;
 		// Опустошаем буфер приёма
 		received.clear();
-		// Запись сервером в выбранном наборе удаётся
+		// Записываем серверомы в выбранном наборе удаётся
 		ASSERT_EQ(server.write(view_t(incoming, sizeof(incoming) - 1)), context::error_t::NONE) << "набор " << s;
 		// Перекачиваем записи между сторонами
 		__nts_pump__(client, server);
-		// Чтение клиентом в выбранном наборе удаётся
+		// Читаем клиентомы в выбранном наборе удаётся
 		ASSERT_EQ(client.read(received), context::error_t::NONE) << "набор " << s;
 		ASSERT_EQ(received.size(), (sizeof(incoming) - 1)) << "набор " << s;
 		// Данные сервер-клиент сходятся побайтно
@@ -10020,22 +10020,22 @@ TEST(ContextTest, SmHybrid){
 		const uint8_t incoming[] = "здравствуй, гибрид SM";
 		// Место под принятые прикладные данные
 		std::vector <uint8_t> received;
-		// Запись клиентом в выбранном наборе удаётся
+		// Записываем клиентомы в выбранном наборе удаётся
 		ASSERT_EQ(client.write(view_t(outgoing, sizeof(outgoing) - 1)), context::error_t::NONE) << "набор " << s;
 		// Перекачиваем записи между сторонами
 		__nts_pump__(client, server);
-		// Чтение сервером в выбранном наборе удаётся
+		// Читаем серверомы в выбранном наборе удаётся
 		ASSERT_EQ(server.read(received), context::error_t::NONE) << "набор " << s;
 		ASSERT_EQ(received.size(), (sizeof(outgoing) - 1)) << "набор " << s;
 		// Данные клиент-сервер сходятся побайтно
 		EXPECT_EQ(::memcmp(received.data(), outgoing, received.size()), 0) << "набор " << s;
 		// Опустошаем буфер приёма
 		received.clear();
-		// Запись сервером в выбранном наборе удаётся
+		// Записываем серверомы в выбранном наборе удаётся
 		ASSERT_EQ(server.write(view_t(incoming, sizeof(incoming) - 1)), context::error_t::NONE) << "набор " << s;
 		// Перекачиваем записи между сторонами
 		__nts_pump__(client, server);
-		// Чтение клиентом в выбранном наборе удаётся
+		// Читаем клиентомы в выбранном наборе удаётся
 		ASSERT_EQ(client.read(received), context::error_t::NONE) << "набор " << s;
 		ASSERT_EQ(received.size(), (sizeof(incoming) - 1)) << "набор " << s;
 		// Данные сервер-клиент сходятся побайтно

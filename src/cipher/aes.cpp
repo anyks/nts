@@ -1398,7 +1398,7 @@ namespace {
 				// Уменьшаем число оставшихся блоков
 				left--;
 			}
-			// Затирание счётчика
+			// Затираем счётчик
 			wipe(current, sizeof(current));
 		}
 	/**
@@ -1589,7 +1589,7 @@ namespace {
 				// Уменьшаем число оставшихся блоков
 				left--;
 			}
-			// Затирание счётчика
+			// Затираем счётчик
 			wipe(current, sizeof(current));
 		}
 	#endif
@@ -1613,7 +1613,7 @@ bool nts::cipher::Aes::ready() const noexcept {
  *
  */
 bool nts::cipher::Aes::key(const view_t & key) noexcept {
-	// Сброс прежнего ключа
+	// Сбрасываем прежний ключ
 	this->clear();
 	// Если ключ не передан либо его длина не из дозволенных
 	if((key.data == nullptr) || ((key.size != 16) && (key.size != 24) && (key.size != 32)))
@@ -1698,13 +1698,13 @@ void nts::cipher::Aes::clear() noexcept {
 	this->_rounds = 0;
 	// Если ключ был установлен
 	if(ready){
-		// Затирание ключей зашифрования
+		// Затираем ключи зашифрования
 		wipe(this->_encryption, sizeof(this->_encryption));
-		// Затирание ключей расшифрования
+		// Затираем ключи расшифрования
 		wipe(this->_decryption, sizeof(this->_decryption));
-		// Затирание байтовых ключей зашифрования
+		// Затираем байтовые ключи зашифрования
 		wipe(this->_sealing, sizeof(this->_sealing));
-		// Затирание байтовых ключей расшифрования
+		// Затираем байтовые ключи расшифрования
 		wipe(this->_opening, sizeof(this->_opening));
 	}
 }
@@ -2023,18 +2023,18 @@ size_t nts::cipher::Aes::rounds() const noexcept {
 	return (this->_ready ? this->_rounds : 0);
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Aes
  *
  */
 nts::cipher::Aes::Aes() noexcept : _ready(false), _rounds(0) {
-	// Сброс ключа шифрования
+	// Сбрасываем ключ шифрования
 	this->clear();
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Aes
  *
  */
 nts::cipher::Aes::~Aes() noexcept {
-	// Сброс ключа шифрования
+	// Сбрасываем ключ шифрования
 	this->clear();
 }

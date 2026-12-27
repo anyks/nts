@@ -88,7 +88,7 @@ namespace starve {
 				armed = false;
 			}
 			/**
-			 * @brief Конструктор
+			 * @brief Конструктор класса Ration
 			 *
 			 * @param count число выделений, дозволенных до отказа
 			 *
@@ -100,7 +100,7 @@ namespace starve {
 				armed = true;
 			}
 			/**
-			 * @brief Деструктор
+			 * @brief Деструктор класса Ration
 			 *
 			 */
 			~Ration() noexcept {

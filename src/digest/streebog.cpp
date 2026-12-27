@@ -557,7 +557,7 @@ namespace {
 		 *
 		 */
 		static __NTS_INLINE__ void __nts_lpsx__(__m128i & s0, __m128i & s1, __m128i & s2, __m128i & s3, const __m128i k0, const __m128i k1, const __m128i k2, const __m128i k3) noexcept {
-			// Сложение состояния с вектором по исключающему ИЛИ
+			// Складываем состояние с вектором по исключающему ИЛИ
 			s0 = _mm_xor_si128(s0, k0);
 			// Складываем вторую пару слов состояния с вектором по исключающему ИЛИ
 			s1 = _mm_xor_si128(s1, k1);
@@ -685,7 +685,7 @@ namespace {
 		 * Перебираем слова складываемых векторов от младшего к старшему
 		 */
 		for(size_t i = 0; i < 8; i++){
-			// Сложение очередных слов вместе с переносом
+			// Складываем очередные солва вместе с переносом
 			const uint64_t item = (value[i] + addend[i] + carry);
 			/**
 			 * Перенос определяется сличением, а не разрядностью: сумма трёх слагаемых
@@ -777,7 +777,7 @@ void nts::digest::Streebog::reset(const type_t type) noexcept {
 		// Устанавливаем начальное значение хеша
 		this->_hash[i] = initial;
 	}
-	// Затирание накопителя незавершённого блока сообщения
+	// Затираем накопитель незавершённого блока сообщения
 	wipe(this->_block, sizeof(this->_block));
 }
 /**
@@ -813,7 +813,7 @@ void nts::digest::Streebog::update(const view_t & data) noexcept {
 		 * блок разбирается прямо из куска: перенос его в накопитель здесь лишний
 		 */
 		if((this->_size == 0) && ((data.size - offset) >= sizeof(this->_block))){
-			// Разбор блока сообщения прямо из подаваемого куска
+			// Разбираем блок сообщения прямо из подаваемого куска
 			::__nts_load__(data.data + offset, message);
 			// Сжатие блока сообщения
 			::__nts_compress__(this->_hash, this->_count, message);
@@ -840,7 +840,7 @@ void nts::digest::Streebog::update(const view_t & data) noexcept {
 		if(this->_size < sizeof(this->_block))
 			// Прекращаем разбор куска сообщения
 			break;
-		// Разбор заполненного блока сообщения на слова
+		// Разбираем заполненный блок сообщения на слова
 		::__nts_load__(this->_block, message);
 		// Сжатие блока сообщения
 		::__nts_compress__(this->_hash, this->_count, message);
@@ -851,7 +851,7 @@ void nts::digest::Streebog::update(const view_t & data) noexcept {
 		// Обнуляем количество байтов, накопленных в блоке
 		this->_size = 0;
 	}
-	// Затирание разобранного блока сообщения
+	// Затираем разобранный блок сообщения
 	wipe(message, sizeof(message));
 }
 /**
@@ -884,7 +884,7 @@ bool nts::digest::Streebog::finish(uint8_t * result, const size_t size, const or
 	::memset(this->_block + this->_size, 0, sizeof(this->_block) - this->_size);
 	// Устанавливаем единичный разряд дополнения
 	this->_block[this->_size] = 0x01;
-	// Разбор дополненного блока сообщения на слова
+	// Разбираем дополненный блок сообщения на слова
 	::__nts_load__(this->_block, message);
 	// Сжатие дополненного блока сообщения
 	::__nts_compress__(this->_hash, this->_count, message);
@@ -911,20 +911,20 @@ bool nts::digest::Streebog::finish(uint8_t * result, const size_t size, const or
 	}
 	// Устанавливаем признак того, что хеш снят
 	this->_finished = true;
-	// Затирание разобранного блока сообщения
+	// Затираем разобранный блок сообщения
 	wipe(message, sizeof(message));
-	// Затирание количества разрядов незавершённого блока
+	// Затираем количеств разрядов незавершённого блока
 	wipe(width, sizeof(width));
 	/**
 	 * Снятый хеш выдан, и внутреннее состояние более никому не нужно: у имитовставки
 	 * оно выведено из ключа, оттого затирается здесь, а не ждёт деструктора
 	 */
 	wipe(this->_block, sizeof(this->_block));
-	// Затирание контрольной суммы разобранных блоков сообщения
+	// Затираем контрольнойы суммы разобранных блоков сообщения
 	wipe(this->_sum, sizeof(this->_sum));
-	// Затирание количества разобранных разрядов сообщения
+	// Затираем количеств разобранных разрядов сообщения
 	wipe(this->_count, sizeof(this->_count));
-	// Затирание вычисленного значения хеша
+	// Затираем вычисленное значение хеша
 	wipe(this->_hash, sizeof(this->_hash));
 	// Обнуляем количество байтов, накопленных в незавершённом блоке
 	this->_size = 0;
@@ -932,7 +932,7 @@ bool nts::digest::Streebog::finish(uint8_t * result, const size_t size, const or
 	return true;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Streebog
  *
  * @param type длина вырабатываемого хеша
  *
@@ -942,17 +942,17 @@ nts::digest::Streebog::Streebog(const type_t type) noexcept {
 	this->reset(type);
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Streebog
  *
  */
 nts::digest::Streebog::~Streebog() noexcept {
-	// Затирание накопителя незавершённого блока сообщения
+	// Затираем накопитель незавершённого блока сообщения
 	wipe(this->_block, sizeof(this->_block));
-	// Затирание контрольной суммы разобранных блоков сообщения
+	// Затираем контрольнойы суммы разобранных блоков сообщения
 	wipe(this->_sum, sizeof(this->_sum));
-	// Затирание количества разобранных разрядов сообщения
+	// Затираем количеств разобранных разрядов сообщения
 	wipe(this->_count, sizeof(this->_count));
-	// Затирание вычисленного значения хеша
+	// Затираем вычисленное значение хеша
 	wipe(this->_hash, sizeof(this->_hash));
 	// Обнуляем количество байтов, накопленных в незавершённом блоке
 	this->_size = 0;

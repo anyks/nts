@@ -158,7 +158,7 @@ namespace nts {
 			CLOSE       = 0,   /*!< \~russian Сторона завершила передачу данных \~english The side has finished the transfer of the data \~ */
 			// Получено сообщение не в свой черёд
 			UNEXPECTED  = 10,  /*!< \~russian Получено сообщение не в свой черёд \~english A message is received out of its turn \~ */
-			// Проверка целостности записи не прошла
+			// Проверяем целостностю записи не прошла
 			MAC         = 20,  /*!< \~russian Проверка целостности записи не прошла \~english The check of the integrity of a record has not passed \~ */
 			// Расшифрование записи не удалось
 			DECRYPTION  = 21,  /*!< \~russian Расшифрование записи не удалось \~english The decryption of a record has failed \~ */
@@ -188,7 +188,7 @@ namespace nts {
 			ACCESS      = 49,  /*!< \~russian Доступ по предъявленной подлинности запрещён \~english The access by the presented authenticity is forbidden \~ */
 			// Сообщение разобрать не удалось
 			DECODE      = 50,  /*!< \~russian Сообщение разобрать не удалось \~english It has not been possible to parse the message \~ */
-			// Проверка подписи или обмена ключами не прошла
+			// Проверяем подписю или обмена ключами не прошла
 			DECRYPT     = 51,  /*!< \~russian Проверка подписи или обмена ключами не прошла \~english The check of a signature or of a key exchange has not passed \~ */
 			// Издание протокола не поддерживается
 			VERSION     = 70,  /*!< \~russian Издание протокола не поддерживается \~english The edition of the protocol is not supported \~ */
@@ -236,23 +236,23 @@ namespace nts {
 			description_t description;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Alert
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Alert
 			 *
 			 * \~
 			 */
 			Alert() noexcept;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Alert
 			 *
 			 * @param level       уровень извещения
 			 * @param description описание извещения
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Alert
 			 *
 			 * @param level       the level of the alert
 			 * @param description the description of the alert

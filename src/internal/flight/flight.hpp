@@ -45,7 +45,7 @@
 #include "context/context.hpp"
 #include "protect/protect.hpp"
 #include "datagram/datagram.hpp"
-#include <handshake/handshake.hpp>
+#include "../../../include/handshake/handshake.hpp"
 
 /**
  * @brief Основное пространство имён
@@ -90,7 +90,7 @@ namespace nts {
 			// Ключ шифрования номера записи поры
 			uint8_t sn[protect::PROTECT_KEY];
 			/**
-			 * @brief Конструктор
+			 * @brief Конструктор класса Era
 			 *
 			 */
 			explicit Era() noexcept;
@@ -116,7 +116,7 @@ namespace nts {
 			// Сообщение рукопожатия вместе с обвязкой TLS либо тело смены набора шифрования
 			vector <uint8_t> message;
 			/**
-			 * @brief Конструктор
+			 * @brief Конструктор класса Dispatch
 			 *
 			 */
 			explicit Dispatch() noexcept :
@@ -150,7 +150,7 @@ namespace nts {
 			// Порядковый номер прежней записи куска
 			uint64_t formerSequence;
 			/**
-			 * @brief Конструктор
+			 * @brief Конструктор класса Piece
 			 *
 			 */
 			explicit Piece() noexcept :
@@ -169,7 +169,7 @@ namespace nts {
 			// Длина области в байтах
 			size_t length;
 			/**
-			 * @brief Конструктор
+			 * @brief Конструктор класса Span
 			 *
 			 * @param offset смещение области в теле сообщения
 			 * @param length длина области в байтах
@@ -203,7 +203,7 @@ namespace nts {
 			// Адрес собеседника, чьё приветствие собирается до подтверждения адреса
 			vector <uint8_t> address;
 			/**
-			 * @brief Конструктор
+			 * @brief Конструктор класса Assembly
 			 *
 			 */
 			explicit Assembly() noexcept :
@@ -228,7 +228,7 @@ namespace nts {
 			// Открытое содержимое записи
 			vector <uint8_t> content;
 			/**
-			 * @brief Конструктор
+			 * @brief Конструктор класса Opened
 			 *
 			 */
 			explicit Opened() noexcept :
@@ -962,7 +962,7 @@ namespace nts {
 				void clear() noexcept;
 			public:
 				/**
-				 * @brief Конструктор
+				 * @brief Конструктор класса Flight
 				 *
 				 */
 				explicit Flight() noexcept;

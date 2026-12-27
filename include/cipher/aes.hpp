@@ -373,20 +373,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Aes
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Aes
 				 *
 				 * \~
 				 */
 				Aes() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Aes
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Aes
 				 *
 				 * \~
 				 */

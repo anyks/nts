@@ -800,7 +800,7 @@ TEST(PqnoiseTest, Roundtrip){
 	size_t size = sizeof(out), got = sizeof(back);
 	// Проверяем истинность условия
 	ASSERT_TRUE(singleInitiator.write(__nts_span__(std::string("sealed")), out, size));
-	// Запись растёт на ключ KEM, нагрузку и метку
+	// Записываем растёты на ключ KEM, нагрузку и метку
 	EXPECT_EQ(size, 1088u + 6u + noise::TAG);
 	// Проверяем истинность условия
 	ASSERT_TRUE(singleResponder.read(view_t(out, size), back, got));

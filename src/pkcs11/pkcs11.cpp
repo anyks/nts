@@ -293,9 +293,9 @@ namespace {
 	typedef struct ck_function_list {
 		// Номер версии интерфейса Cryptoki, объявленный загруженным модулем
 		ck_version_t version;
-		// Инициализация библиотеки Cryptoki: первый вызов до любой работы с токеном
+		// Инициализируем библиотеку Cryptoki: первый вызов до любой работы с токеном
 		ck_rv_t (* initialize)(void *);
-		// Завершение работы библиотеки Cryptoki и освобождение её состояния
+		// Завершаем работу библиотеки Cryptoki и освобождение её состояния
 		ck_rv_t (* finalize)(void *);
 		// Сведения о библиотеке Cryptoki: изготовитель и версия
 		ck_rv_t (* getInfo)(void);
@@ -311,17 +311,17 @@ namespace {
 		ck_rv_t (* getMechanismList)(void);
 		// Сведения о механизме: разрядность ключа и допустимые операции
 		ck_rv_t (* getMechanismInfo)(void);
-		// Инициализация токена: метка и первичный PIN
+		// Инициализируем токен: метка и первичный PIN
 		ck_rv_t (* initToken)(void);
-		// Инициализация PIN пользователя в открытой сессии
+		// Инициализируем PIN пользователя в открытой сессии
 		ck_rv_t (* initPIN)(void);
 		// Смена PIN пользователя в открытой сессии
 		ck_rv_t (* setPIN)(void);
-		// Открытие сессии с токеном: только чтение либо чтение и запись
+		// Открываем сессиу с токеном: только чтение либо чтение и запись
 		ck_rv_t (* openSession)(ck_slot_id_t, ck_flags_t, void *, void *, ck_session_handle_t *);
 		// Закрытие ранее открытой сессии с токеном
 		ck_rv_t (* closeSession)(ck_session_handle_t);
-		// Закрытие всех сессий, открытых приложением с этим токеном
+		// Закрываем всехи сессий, открытых приложением с этим токеном
 		ck_rv_t (* closeAllSessions)(void);
 		// Сведения о сессии: слот, состояние и флаги
 		ck_rv_t (* getSessionInfo)(void);
@@ -335,55 +335,55 @@ namespace {
 		ck_rv_t (* logout)(void);
 		// Создание объекта на токене: ключа, сертификата либо данных
 		ck_rv_t (* createObject)(void);
-		// Копирование существующего объекта на токене
+		// Копируем существующий объект на токене
 		ck_rv_t (* copyObject)(void);
 		// Уничтожение объекта на токене
 		ck_rv_t (* destroyObject)(void);
 		// Размер объекта на токене в октетах
 		ck_rv_t (* getObjectSize)(void);
-		// Чтение значения атрибута найденного объекта
+		// Читаем значение атрибута найденного объекта
 		ck_rv_t (* getAttributeValue)(ck_session_handle_t, ck_object_handle_t, ck_attribute_t *, ck_ulong_t);
-		// Запись значения атрибута найденного объекта
+		// Записываем значение атрибута найденного объекта
 		ck_rv_t (* setAttributeValue)(void);
-		// Открытие поиска объектов по шаблону атрибутов
+		// Открываем поисок объектов по шаблону атрибутов
 		ck_rv_t (* findObjectsInit)(ck_session_handle_t, ck_attribute_t *, ck_ulong_t);
-		// Выдача очередной порции найденных объектов
+		// Выдаём очереднойы порции найденных объектов
 		ck_rv_t (* findObjects)(ck_session_handle_t, ck_object_handle_t *, ck_ulong_t, ck_ulong_t *);
-		// Завершение поиска объектов и освобождение его состояния
+		// Завершаем поисок объектов и освобождение его состояния
 		ck_rv_t (* findObjectsFinal)(ck_session_handle_t);
-		// Открытие шифрования выбранным механизмом и ключом
+		// Открываем шифрование выбранным механизмом и ключом
 		ck_rv_t (* encryptInit)(void);
 		// Шифрование данных одним вызовом
 		ck_rv_t (* encrypt)(void);
-		// Продолжение шифрования порциями
+		// Продолжаем шифрование порциями
 		ck_rv_t (* encryptUpdate)(void);
-		// Завершение шифрования и выдача последней порции
+		// Завершаем шифрование и выдача последней порции
 		ck_rv_t (* encryptFinal)(void);
-		// Открытие расшифровки выбранным механизмом и ключом
+		// Открываем расшифровку выбранным механизмом и ключом
 		ck_rv_t (* decryptInit)(ck_session_handle_t, ck_mechanism_t *, ck_object_handle_t);
 		// Расшифровка данных одним вызовом
 		ck_rv_t (* decrypt)(ck_session_handle_t, ck_byte_t *, ck_ulong_t, ck_byte_t *, ck_ulong_t *);
-		// Продолжение расшифровки порциями
+		// Продолжаем расшифровку порциями
 		ck_rv_t (* decryptUpdate)(void);
-		// Завершение расшифровки и выдача последней порции
+		// Завершаем расшифровку и выдача последней порции
 		ck_rv_t (* decryptFinal)(void);
-		// Открытие хеширования выбранным механизмом
+		// Открываем хеширование выбранным механизмом
 		ck_rv_t (* digestInit)(void);
 		// Хеширование данных одним вызовом
 		ck_rv_t (* digest)(void);
-		// Продолжение хеширования порциями
+		// Продолжаем хеширование порциями
 		ck_rv_t (* digestUpdate)(void);
 		// Примешивание ключа токена к открытому хешированию
 		ck_rv_t (* digestKey)(void);
-		// Завершение хеширования и выдача значения
+		// Завершаем хеширование и выдача значения
 		ck_rv_t (* digestFinal)(void);
-		// Открытие подписи выбранным механизмом и ключом
+		// Открываем подписю выбранным механизмом и ключом
 		ck_rv_t (* signInit)(ck_session_handle_t, ck_mechanism_t *, ck_object_handle_t);
 		// Подпись данных одним вызовом
 		ck_rv_t (* sign)(ck_session_handle_t, ck_byte_t *, ck_ulong_t, ck_byte_t *, ck_ulong_t *);
-		// Продолжение подписи порциями
+		// Продолжаем подписю порциями
 		ck_rv_t (* signUpdate)(void);
-		// Завершение подписи и выдача её значения
+		// Завершаем подписю и выдача её значения
 		ck_rv_t (* signFinal)(void);
 	} ck_function_list_t;
 
@@ -678,7 +678,7 @@ namespace {
 		while(begin < uri.size()){
 			// Конец очередного поля
 			const size_t end = uri.find_first_of(";?", begin);
-			// Запись очередного поля
+			// Берём очередное поле
 			const string field = uri.substr(begin, ((end == string::npos) ? string::npos : (end - begin)));
 			// Позиция равенства в поле
 			const size_t assign = field.find('=');
@@ -962,7 +962,7 @@ namespace {
 };
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Card
  *
  */
 nts::pkcs11::Card::Card() noexcept : label{""}, serial{""} {}
@@ -1947,13 +1947,13 @@ bool nts::pkcs11::Token::sign(const vector <uint8_t> & hash, const hash_t hashTy
 	return true;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Token
  *
  */
 nts::pkcs11::Token::Token() noexcept :
  _slot(0), _session(0), _error{""}, _interface(nullptr) {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Token
  *
  */
 nts::pkcs11::Token::~Token() noexcept {

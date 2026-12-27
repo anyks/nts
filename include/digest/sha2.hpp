@@ -244,12 +244,12 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Sha2
 				 *
 				 * @param type разновидность вырабатываемого хеша
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Sha2
 				 *
 				 * @param type the kind of the produced hash
 				 *
@@ -258,10 +258,10 @@ namespace nts {
 				Sha2(const sha_t type = sha_t::SHA256) noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Sha2
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Sha2
 				 *
 				 * \~
 				 */

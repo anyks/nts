@@ -37,7 +37,7 @@
 #include "ech/ech.hpp"
 #include "hpke/hpke.hpp"
 #include "hello/hello.hpp"
-#include <alert/alert.hpp>
+#include "../../include/alert/alert.hpp"
 #include "digest/hash.hpp"
 #include "client/client.hpp"
 #include "server/server.hpp"
@@ -1898,7 +1898,7 @@ TEST(EchTest, Resumed){
 	__nts_converse__(resuming, resumed);
 	// Объявляем список байтов
 	vector <uint8_t> received;
-	// Чтение возобновлённой стороны прошло без ошибки
+	// Читаем возобновлённойы стороны прошло без ошибки
 	ASSERT_EQ(resumed.read(received), context::error_t::NONE);
 	// Принятый текст совпал с отправленным
 	EXPECT_EQ(string(received.begin(), received.end()), request);

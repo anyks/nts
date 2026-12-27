@@ -161,7 +161,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
-	// Запись имени издателя списка строкой по RFC 4514
+	// Записываем имень издателя списка строкой по RFC 4514
 	string issuer;
 	// Собираем запись имени издателя
 	if(x509::text(crl.issuers(), issuer) == x509::error_t::NONE)
@@ -183,7 +183,7 @@ int main(int argc, char * argv[]) noexcept {
 	 * Перебираем записей отозванных сертификатов
 	 */
 	for(size_t i = 0; i < crl.revoked().size(); i++){
-		// Запись отозванного сертификата
+		// Берём отозванный сертификат
 		const x509::revoked_t & revoked = crl.revoked()[i];
 		// Выводим порядковый номер отозванного сертификата
 		::__nts_print__("  Serial           ", revoked.serial.data, revoked.serial.size);

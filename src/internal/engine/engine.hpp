@@ -88,7 +88,7 @@ namespace nts {
 			// Общий секрет инкапсуляции у гибридной группы: лишь у стороны, инкапсулировавшей ключ
 			vector <uint8_t> shared;
 			/**
-			 * @brief Конструктор
+			 * @brief Конструктор класса Exchange
 			 *
 			 */
 			explicit Exchange() noexcept : group(extension::group_t::NONE) {}
@@ -110,7 +110,7 @@ namespace nts {
 			// Конфигурация, как записана
 			ech::config_t config;
 			/**
-			 * @brief Конструктор
+			 * @brief Конструктор класса Served
 			 *
 			 */
 			explicit Served() noexcept : advertised(true) {}
@@ -2705,14 +2705,14 @@ namespace nts {
 				context::error_t close() noexcept;
 			public:
 				/**
-				 * @brief Конструктор
+				 * @brief Конструктор класса Engine
 				 *
 				 * @param server признак того, что связь ведётся стороной сервера
 				 *
 				 */
 				explicit Engine(const bool server) noexcept;
 				/**
-				 * @brief Деструктор
+				 * @brief Деструктор класса Engine
 				 *
 				 */
 				~Engine() noexcept;

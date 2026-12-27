@@ -41,7 +41,7 @@
  * Заголовочные файлы проекта
  */
 #include "pem/pem.hpp"
-#include <alert/alert.hpp>
+#include "../../include/alert/alert.hpp"
 #include "hello/hello.hpp"
 #include "record/record.hpp"
 #include "client/client.hpp"
@@ -188,7 +188,7 @@ static void hostile(const vector <uint16_t> & types, const vector <vector <uint8
 	for(size_t i = 0; i < 16; i++){
 		// Признак переноса
 		bool moved = false;
-		// Вывод клиента уходит серверу как есть
+		// Выводим клиент уходит серверу как есть
 		{
 			// Берём вывод клиента
 			const view_t data = client.output();
@@ -204,7 +204,7 @@ static void hostile(const vector <uint16_t> & types, const vector <vector <uint8
 				moved = true;
 			}
 		}
-		// Вывод сервера искажается
+		// Выводим сервер искажается
 		{
 			// Берём вывод сервера
 			const view_t data = server.output();
@@ -241,7 +241,7 @@ static void beating(vector <uint8_t> & buffer, const size_t flight, bool & glued
 	if(flight != 1)
 		// Пропускаем прочие выводы
 		return;
-	// Запись HeartbeatRequest: тип 1, длина нагрузки 4, нагрузка, набивка 16 байтов (раздел 4 RFC 6520)
+	// Записываем HeartbeatRequest: тип 1, длина нагрузки 4, нагрузка, набивка 16 байтов (раздел 4 RFC 6520)
 	static const uint8_t BEAT[] = {0x18, 0x03, 0x03, 0x00, 0x17, 0x01, 0x00, 0x04, 0xDE, 0xAD, 0xBE, 0xEF, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 	// Вклеиваем перед первой записью вывода
 	buffer.insert(buffer.begin(), BEAT, BEAT + sizeof(BEAT));
@@ -489,9 +489,9 @@ TEST(HeartbeatTest, Ping){
 	{
 		// Берём вывод клиента
 		const view_t data = client.output();
-		// Вывод есть
+		// Выводим естьы
 		ASSERT_GT(data.size, static_cast <size_t> (5));
-		// Запись вида 24 на проводе
+		// Записываем вид 24 на проводе
 		EXPECT_EQ(data.data[0], 0x18);
 		// Копируем вывод в буфер
 		vector <uint8_t> buffer(data.data, data.data + data.size);

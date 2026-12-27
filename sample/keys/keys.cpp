@@ -220,7 +220,7 @@ int main(int argc, char * argv[]) noexcept {
 	}
 	// Выводим выработанный ключ
 	cout << "Produced            : secret scalar " << made.d.size() << " bytes, public point x " << made.x.size() << " and y " << made.y.size() << " bytes" << endl;
-	// Запись PrivateKeyInfo
+	// Записываем PrivateKeyInfo
 	vector <uint8_t> pkcs8;
 	// Если запись PrivateKeyInfo составить не удалось: точка ложится в запись по RFC 5915
 	if(keys::encodePrivateKeyInfo(made, pkcs8) != keys::error_t::NONE){
@@ -247,7 +247,7 @@ int main(int argc, char * argv[]) noexcept {
 	}
 	// Выводим итог записи и разбора
 	cout << "PrivateKeyInfo      : " << pkcs8.size() << " bytes DER, parsed back: curve " << secret.oid << ", scalar matched, point derived (x " << secret.x.size() << ", y " << secret.y.size() << " bytes)" << endl;
-	// Запись SubjectPublicKeyInfo
+	// Записываем SubjectPublicKeyInfo
 	vector <uint8_t> spki;
 	// Если запись SubjectPublicKeyInfo составить не удалось
 	if(keys::encodeSubjectPublicKeyInfo(secret, spki) != keys::error_t::NONE){
@@ -267,7 +267,7 @@ int main(int argc, char * argv[]) noexcept {
 	}
 	// Выводим итог записи открытого ключа
 	cout << "SubjectPublicKeyInfo: " << spki.size() << " bytes DER, no secret part, point matched" << endl;
-	// Запись PrivateKeyInfo из открытого ключа: секретной части нет
+	// Записываем PrivateKeyInfo из открытого ключа: секретной части нет
 	vector <uint8_t> refused;
 	// Выводим итог: запись секретного ключа из открытого отвергается
 	cout << "PKCS #8 from public: error " << keys::name(keys::encodePrivateKeyInfo(opened, refused)) << endl;
@@ -333,7 +333,7 @@ int main(int argc, char * argv[]) noexcept {
 	cout << "With password       : parsed, scalar matched" << endl;
 	// Неверный пароль
 	const string wrong = "Password-124";
-	// Разбор неверным паролем
+	// Разбираем невернымы паролем
 	const keys::error_t outcome = keys::decode(text, view_t(reinterpret_cast <const uint8_t *> (wrong.data()), wrong.size()), unsealed);
 	// Если неверный пароль подошёл
 	if(outcome != keys::error_t::PASSWORD){
@@ -363,7 +363,7 @@ int main(int argc, char * argv[]) noexcept {
 	}
 	// Вид ключа
 	edwards.kind = keys::kind_t::ED25519;
-	// Запись PrivateKeyInfo ключа Ed25519
+	// Записываем PrivateKeyInfo ключа Ed25519
 	vector <uint8_t> seed;
 	// Разобранный ключ Ed25519
 	keys::key_t parsed;
@@ -409,9 +409,9 @@ int main(int argc, char * argv[]) noexcept {
 	__nts_glance__("PRIVATE KEY         : ", text);
 	// Сбрасываем ключи с затиранием секретных составляющих
 	secret.clear();
-	// Сброс выработанного ключа
+	// Сбрасываем выработанный ключ
 	made.clear();
-	// Сброс ключа Ed25519
+	// Сбрасываем ключ Ed25519
 	edwards.clear();
 	// Выводим итог сброса
 	cout << "Key reset           : secret components wiped, scalar " << secret.d.size() << " bytes" << endl;

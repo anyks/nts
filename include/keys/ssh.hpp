@@ -120,10 +120,10 @@ namespace nts {
 				vector <uint8_t> hash;
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса KnownHost
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class KnownHost
 				 *
 				 * \~
 				 */

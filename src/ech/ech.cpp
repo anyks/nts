@@ -840,7 +840,7 @@ nts::ech::error_t nts::ech::binding(const view_t & config, vector <uint8_t> & re
  *
  */
 size_t nts::ech::padding(const size_t named, const size_t maximum, const size_t encoded) noexcept {
-	// Заполнение по имени: с именем длины D - max(0, M - D), без имени - M + 9
+	// Заполняем по имени: с именем длины D - max(0, M - D), без имени - M + 9
 	const size_t byname = ((named > 0) ? ((maximum > named) ? (maximum - named) : 0) : (maximum + 9));
 	// Длина с заполнением по имени
 	const size_t length = (encoded + byname);
@@ -1243,7 +1243,7 @@ bool nts::ech::confirmation(const digest::hash_t algorithm, const view_t & rando
 	const char * label = (retry ? RETRY : ACCEPT);
 	// Итог развёртывания: HKDF-Expand-Label(secret, метка, transcript, 8)
 	const bool derived = digest::label(algorithm, view_t(secret, size), view_t(reinterpret_cast <const uint8_t *> (label), ::strlen(label)), transcript, result, ECH_CONFIRMATION);
-	// Затирание извлечённого секрета
+	// Затираем извлечённый секрет
 	sys::wipe(secret, sizeof(secret));
 	// Выводим итог развёртывания
 	return derived;
@@ -1270,12 +1270,12 @@ bool nts::ech::supported(const hpke::kem_t kem, const suite_t & suite) noexcept 
 }
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Suite
  *
  */
 nts::ech::Suite::Suite() noexcept : kdf(hpke::kdf_t::NONE), aead(hpke::aead_t::NONE) {}
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Suite
  *
  * @param kdf  функция вывода ключей
  * @param aead шифр с проверкой целостности
@@ -1284,13 +1284,13 @@ nts::ech::Suite::Suite() noexcept : kdf(hpke::kdf_t::NONE), aead(hpke::aead_t::N
 nts::ech::Suite::Suite(const hpke::kdf_t kdf, const hpke::aead_t aead) noexcept : kdf(kdf), aead(aead) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Config
  *
  */
 nts::ech::Config::Config() noexcept : id(0), length(0), kem(hpke::kem_t::NONE) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Hello
  *
  */
 nts::ech::Hello::Hello() noexcept : inner(false), id(0) {}

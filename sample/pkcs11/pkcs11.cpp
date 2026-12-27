@@ -75,7 +75,7 @@ namespace {
 		if(!data.empty())
 			// Пишем сплошной блок данных
 			file.write(reinterpret_cast <const char *> (data.data()), data.size());
-		// Запись состоялась
+		// Записываем состояласьы
 		return static_cast <bool> (file);
 	}
 };

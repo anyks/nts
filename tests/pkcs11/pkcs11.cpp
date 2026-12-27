@@ -71,7 +71,7 @@ static bool __nts_write__(const std::string & path, const std::vector <uint8_t> 
 	if(!data.empty())
 		// Пишем сплошной блок данных
 		file.write(reinterpret_cast <const char *> (data.data()), data.size());
-	// Запись состоялась
+	// Записываем состояласьы
 	return static_cast <bool> (file);
 }
 /**
@@ -150,7 +150,7 @@ TEST(Pkcs11Test, ClosedToken){
 	EXPECT_FALSE(token.sign(hash, pkcs11::hash_t::SHA256, pkcs11::scheme_t::PKCS1, signature));
 	// Расшифровка на закрытом токене отвергается
 	EXPECT_FALSE(token.decrypt(hash, plain, true));
-	// Выдача сертификата на закрытом токене отвергается
+	// Выдаём сертификат на закрытом токене отвергается
 	EXPECT_FALSE(token.certificate(der));
 	// Отпечаток ключа у закрытого токена пуст
 	EXPECT_TRUE(token.id().empty());

@@ -530,9 +530,9 @@ TEST(RsaTest, Encode) {
 	ASSERT_EQ(result, bytes(KEY_DER));
 	// Разбираем открытый ключ
 	ASSERT_TRUE(rsa.decode(view(bytes(PUBLIC_DER))));
-	// Запись секретного ключа без него отвергается
+	// Записываем секретный ключ без него отвергается
 	ASSERT_FALSE(rsa.encode(true, result));
-	// Запись без ключа отвергается
+	// Записываем безы ключа отвергается
 	rsa.clear();
 	// Проверяем отказ
 	ASSERT_FALSE(rsa.encode(false, result));
@@ -650,7 +650,7 @@ TEST(RsaTest, Starved) {
 TEST(RsaTest, Components) {
 	// Модуль RSA
 	sign::rsa_t rsa;
-	// Установка открытого ключа
+	// Устанавливаем открытый ключ
 	ASSERT_TRUE(rsa.key(view(bytes(MODULUS)), view(bytes("010001"))));
 	// Проверяем число разрядов
 	ASSERT_EQ(rsa.bits(), static_cast <size_t> (2048));
@@ -783,7 +783,7 @@ TEST(RsaTest, Verify) {
 	}
 	// Подпись, не меньшая модуля, отвергается
 	ASSERT_FALSE(rsa.check(sign::scheme_t::PKCS1, digest::hash_t::SHA256, view_t(hash, size), view(bytes(MODULUS))));
-	// Проверка без ключа отвергается
+	// Проверяем безы ключа отвергается
 	rsa.clear();
 	// Проверяем отказ
 	ASSERT_FALSE(rsa.check(sign::scheme_t::PKCS1, digest::hash_t::SHA256, view_t(hash, size), view(bytes(SIGNATURE_PKCS1))));
@@ -1039,7 +1039,7 @@ TEST(RsaTest, Encrypt) {
 	ASSERT_TRUE(rsa.encrypt(sign::scheme_t::OAEP, digest::hash_t::SHA256, view(PLAINTEXT), ciphertext, view_t(), view_t(seed, sizeof(seed))));
 	// Сличаем с шифротекстом, расшифрованным openssl pkeyutl -decrypt
 	ASSERT_EQ(text(ciphertext, sizeof(ciphertext)), std::string(OWN_OAEP));
-	// Дополнение PKCS #1 v1.5: байты от 1 до 255 по кругу
+	// Дополняем PKCS #1 v1.5: байты от 1 до 255 по кругу
 	std::vector <uint8_t> padding(256 - 3 - ::strlen(PLAINTEXT));
 	/**
 	 * Заполняем дополнение
@@ -1272,7 +1272,7 @@ TEST(RsaTest, Generate) {
 	ASSERT_TRUE(rsa.decrypt(sign::scheme_t::OAEP, digest::hash_t::SHA256, view_t(ciphertext, sizeof(ciphertext)), output, length));
 	// Сличаем сообщение
 	ASSERT_EQ(std::string(reinterpret_cast <const char *> (output), length), std::string(PLAINTEXT));
-	// Запись порождённого ключа
+	// Записываем порождённый ключ
 	std::vector <uint8_t> encoded;
 	// Записываем ключ
 	ASSERT_TRUE(rsa.encode(true, encoded));

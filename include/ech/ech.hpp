@@ -138,9 +138,9 @@ namespace nts {
 		enum class error_t : uint8_t {
 			// Отказа нет
 			NONE      = 0x00, /*!< \~russian Отказа нет \~english There is no failure \~ */
-			// Запись оборвана посреди поля
+			// Записываем оборван посреди поля
 			HUNGRY    = 0x01, /*!< \~russian Запись оборвана посреди поля \~english The record is cut off in the middle of a field \~ */
-			// Запись сложена не по правилам
+			// Записываем сложен не по правилам
 			FORMAT    = 0x02, /*!< \~russian Запись сложена не по правилам \~english The record is composed not by the rules \~ */
 			// Ни одной конфигурации признаваемого издания
 			VERSION   = 0x03, /*!< \~russian Ни одной конфигурации признаваемого издания \~english Not a single configuration of a recognized edition \~ */
@@ -172,23 +172,23 @@ namespace nts {
 			hpke::aead_t aead;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Suite
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Suite
 			 *
 			 * \~
 			 */
 			Suite() noexcept;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Suite
 			 *
 			 * @param kdf  функция вывода ключей
 			 * @param aead шифр с проверкой целостности
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Suite
 			 *
 			 * @param kdf  the key derivation function
 			 * @param aead the authenticated cipher
@@ -236,10 +236,10 @@ namespace nts {
 			vector <uint8_t> raw;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Config
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Config
 			 *
 			 * \~
 			 */
@@ -268,10 +268,10 @@ namespace nts {
 			vector <uint8_t> payload;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Hello
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Hello
 			 *
 			 * \~
 			 */

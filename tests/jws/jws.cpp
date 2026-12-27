@@ -131,7 +131,7 @@ TEST(JwsTest, Base64url) {
 		std::string encoded;
 		// Кодируем пустую запись
 		jws::base64url(view_t(), encoded);
-		// Запись обязана быть пустой
+		// Записываем обязан быть пустой
 		ASSERT_TRUE(encoded.empty());
 	}
 	// Векторы раздела 10 RFC 4648 в записи base64url без заполнителей
@@ -211,7 +211,7 @@ TEST(JwsTest, Base64url) {
  *
  */
 TEST(JwsTest, Rfc7515A3) {
-	// Запись JWS приложения A.3.1 RFC 7515
+	// Записываем JWS приложения A.3.1 RFC 7515
 	static const char * RECORD =
 		"eyJhbGciOiJSUzI1NiJ9"
 		"."
@@ -228,18 +228,18 @@ TEST(JwsTest, Rfc7515A3) {
 		"NAco9_h9iaGNj8q2ethFkMLs91kzk2PAcDTW9gb54h4FRWyuXpoQ";
 	// Заводим ключ из записи JWK
 	keys::key_t key;
-	// Разбор записи ключа обязан удаться
+	// Разбираем записю ключа обязан удаться
 	{
-		// Запись ключа JWK
+		// Записываем ключ JWK
 		std::string jwk = std::string("{\"kty\":\"RSA\",\"n\":\"") + N + "\",\"e\":\"AQAB\"}";
 		// Разбираем запись ключа
 		ASSERT_EQ(jws::unjwk(__nts_view__(jwk), key), jws::error_t::NONE);
 	}
 	// Объект разбора вектора подписи приложения A.3
 	jws::signature_t signature;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	const std::string record = RECORD;
-	// Разбор записи обязан удаться
+	// Разбираем записю обязан удаться
 	ASSERT_EQ(signature.parse(__nts_view__(record)), jws::error_t::NONE);
 	// Алгоритм записи - RS256
 	ASSERT_EQ(signature.algorithm(), jws::algorithm_t::RS256);
@@ -247,7 +247,7 @@ TEST(JwsTest, Rfc7515A3) {
 	ASSERT_EQ(signature.header(), "{\"alg\":\"RS256\"}");
 	// Полезная нагрузка записи
 	std::vector <uint8_t> payload;
-	// Извлечение полезной нагрузки обязано удаться
+	// Извлекаем полезнойы нагрузки обязано удаться
 	ASSERT_EQ(signature.payload(payload), jws::error_t::NONE);
 	// Сверяем полезную нагрузку с записью приложения A.3.2
 	static const char * PAYLOAD = "{\"iss\":\"joe\",\r\n \"exp\":1300819380,\r\n \"http://example.com/is_root\":true}";
@@ -260,7 +260,7 @@ TEST(JwsTest, Rfc7515A3) {
 	damaged.back() = ((damaged.back() == 'A') ? 'B' : 'A');
 	// Разбираем порченую запись
 	jws::signature_t broken;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(broken.parse(__nts_view__(damaged)), jws::error_t::NONE);
 	// Подпись порченой записи сойтись не обязана
 	ASSERT_EQ(broken.verify(key), jws::error_t::SIGNATURE);
@@ -289,7 +289,7 @@ TEST(JwsTest, Rfc7638) {
 	key.e = bytes("010001");
 	// Собираем запись JWK ключа
 	std::string jwk;
-	// Сборка обязана удаться
+	// Собираем обязан удаться
 	ASSERT_EQ(jws::jwk(key, jwk), jws::error_t::NONE);
 	// Каноническая запись ключа обязана совпасть с записью раздела 3.1 RFC 7638
 	ASSERT_EQ(jwk,
@@ -318,9 +318,9 @@ TEST(JwsTest, Unjwk) {
 		"\"e\":\"AQAB\"}";
 	// Разбираем запись ключа
 	keys::key_t key;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	const std::string jwk = JWK;
-	// Разбор записи ключа обязан удаться
+	// Разбираем записю ключа обязан удаться
 	ASSERT_EQ(jws::unjwk(__nts_view__(jwk), key), jws::error_t::NONE);
 	// Вид ключа - RSA
 	ASSERT_EQ(key.kind, keys::kind_t::RSA);
@@ -339,7 +339,7 @@ TEST(JwsTest, Unjwk) {
 		__nts_load__(std::string(CORPUS) + "/ca-ec.key", elliptic);
 		// Собираем запись ключа
 		std::string record;
-		// Сборка записи ключа обязана удаться
+		// Собираем записю ключа обязана удаться
 		ASSERT_EQ(jws::jwk(elliptic, record), jws::error_t::NONE);
 		// Разбираем запись обратно
 		keys::key_t back;
@@ -381,18 +381,18 @@ TEST(JwsTest, Roundtrip) {
 		__nts_load__(std::string(CORPUS) + "/ca-rsa.key", key);
 		// Готовим ключ подписи
 		keys::signer_t signer;
-		// Подготовка подписи обязана удаться
+		// Готовим подписю обязана удаться
 		ASSERT_EQ(signer.prepare(__nts_view__(__nts_slurp__(std::string(CORPUS) + "/ca-rsa.key"))), keys::error_t::NONE);
 		// Алгоритм ключа - RS256
 		ASSERT_EQ(jws::algorithm(key), jws::algorithm_t::RS256);
 		ASSERT_EQ(jws::algorithm(signer), jws::algorithm_t::RS256);
 		// Собираем запись
 		std::string record;
-		// Сборка записи обязана удаться
+		// Собираем записю обязана удаться
 		ASSERT_EQ(jws::encode(jws::algorithm_t::RS256, "", __nts_view__(std::string(PAYLOAD)), signer, record), jws::error_t::NONE);
 		// Объект разбора собранной записи подписи RSA
 		jws::signature_t signature;
-		// Разбор записи обязан удаться
+		// Разбираем записю обязан удаться
 		ASSERT_EQ(signature.parse(__nts_view__(record)), jws::error_t::NONE);
 		// Алгоритм записи - RS256
 		ASSERT_EQ(signature.algorithm(), jws::algorithm_t::RS256);
@@ -400,7 +400,7 @@ TEST(JwsTest, Roundtrip) {
 		ASSERT_EQ(signature.verify(key), jws::error_t::NONE);
 		// Полезная нагрузка обязана совпасть
 		std::vector <uint8_t> payload;
-		// Извлечение полезной нагрузки обязано удаться
+		// Извлекаем полезнойы нагрузки обязано удаться
 		ASSERT_EQ(signature.payload(payload), jws::error_t::NONE);
 		ASSERT_EQ(std::string(reinterpret_cast <const char *> (payload.data()), payload.size()), PAYLOAD);
 	}
@@ -412,18 +412,18 @@ TEST(JwsTest, Roundtrip) {
 		__nts_load__(std::string(CORPUS) + "/ca-ec.key", key);
 		// Готовим ключ подписи
 		keys::signer_t signer;
-		// Подготовка подписи обязана удаться
+		// Готовим подписю обязана удаться
 		ASSERT_EQ(signer.prepare(__nts_view__(__nts_slurp__(std::string(CORPUS) + "/ca-ec.key"))), keys::error_t::NONE);
 		// Алгоритм ключа - ES256
 		ASSERT_EQ(jws::algorithm(key), jws::algorithm_t::ES256);
 		ASSERT_EQ(jws::algorithm(signer), jws::algorithm_t::ES256);
 		// Собираем запись с заголовком
 		std::string record;
-		// Сборка записи с заголовком kid обязана удаться
+		// Собираем записю с заголовком kid обязана удаться
 		ASSERT_EQ(jws::encode(jws::algorithm_t::ES256, "{\"kid\":\"https://example.com/acct/1\"}", __nts_view__(std::string(PAYLOAD)), signer, record), jws::error_t::NONE);
 		// Объект разбора собранной записи подписи EC
 		jws::signature_t signature;
-		// Разбор записи обязан удаться
+		// Разбираем записю обязан удаться
 		ASSERT_EQ(signature.parse(__nts_view__(record)), jws::error_t::NONE);
 		// Алгоритм записи - ES256
 		ASSERT_EQ(signature.algorithm(), jws::algorithm_t::ES256);
@@ -507,18 +507,18 @@ TEST(JwsTest, RoundtripEc384Ec521Ed25519) {
 		__nts_load__(std::string(CORPUS) + "/ec384.pem", key);
 		// Готовим ключ подписи
 		keys::signer_t signer;
-		// Подготовка подписи обязана удаться
+		// Готовим подписю обязана удаться
 		ASSERT_EQ(signer.prepare(__nts_view__(__nts_slurp__(std::string(CORPUS) + "/ec384.pem"))), keys::error_t::NONE);
 		// Алгоритм ключа - ES384
 		ASSERT_EQ(jws::algorithm(key), jws::algorithm_t::ES384);
 		ASSERT_EQ(jws::algorithm(signer), jws::algorithm_t::ES384);
 		// Собираем запись
 		std::string record;
-		// Сборка записи обязана удаться
+		// Собираем записю обязана удаться
 		ASSERT_EQ(jws::encode(jws::algorithm_t::ES384, "", __nts_view__(std::string(PAYLOAD)), signer, record), jws::error_t::NONE);
 		// Объект разбора собранной записи подписи P-384
 		jws::signature_t signature;
-		// Разбор записи обязан удаться
+		// Разбираем записю обязан удаться
 		ASSERT_EQ(signature.parse(__nts_view__(record)), jws::error_t::NONE);
 		// Алгоритм записи - ES384
 		ASSERT_EQ(signature.algorithm(), jws::algorithm_t::ES384);
@@ -533,18 +533,18 @@ TEST(JwsTest, RoundtripEc384Ec521Ed25519) {
 		__nts_load__(std::string(CORPUS) + "/ec521.pem", key);
 		// Готовим ключ подписи
 		keys::signer_t signer;
-		// Подготовка подписи обязана удаться
+		// Готовим подписю обязана удаться
 		ASSERT_EQ(signer.prepare(__nts_view__(__nts_slurp__(std::string(CORPUS) + "/ec521.pem"))), keys::error_t::NONE);
 		// Алгоритм ключа - ES512
 		ASSERT_EQ(jws::algorithm(key), jws::algorithm_t::ES512);
 		ASSERT_EQ(jws::algorithm(signer), jws::algorithm_t::ES512);
 		// Собираем запись
 		std::string record;
-		// Сборка записи обязана удаться
+		// Собираем записю обязана удаться
 		ASSERT_EQ(jws::encode(jws::algorithm_t::ES512, "", __nts_view__(std::string(PAYLOAD)), signer, record), jws::error_t::NONE);
 		// Объект разбора собранной записи подписи P-521
 		jws::signature_t signature;
-		// Разбор записи обязан удаться
+		// Разбираем записю обязан удаться
 		ASSERT_EQ(signature.parse(__nts_view__(record)), jws::error_t::NONE);
 		// Алгоритм записи - ES512
 		ASSERT_EQ(signature.algorithm(), jws::algorithm_t::ES512);
@@ -559,18 +559,18 @@ TEST(JwsTest, RoundtripEc384Ec521Ed25519) {
 		__nts_load__(std::string(CORPUS) + "/ed25519.pem", key);
 		// Готовим ключ подписи
 		keys::signer_t signer;
-		// Подготовка подписи обязана удаться
+		// Готовим подписю обязана удаться
 		ASSERT_EQ(signer.prepare(__nts_view__(__nts_slurp__(std::string(CORPUS) + "/ed25519.pem"))), keys::error_t::NONE);
 		// Алгоритм ключа - EdDSA
 		ASSERT_EQ(jws::algorithm(key), jws::algorithm_t::EDDSA);
 		ASSERT_EQ(jws::algorithm(signer), jws::algorithm_t::EDDSA);
 		// Собираем запись
 		std::string record;
-		// Сборка записи обязана удаться
+		// Собираем записю обязана удаться
 		ASSERT_EQ(jws::encode(jws::algorithm_t::EDDSA, "", __nts_view__(std::string(PAYLOAD)), signer, record), jws::error_t::NONE);
 		// Объект разбора собранной записи подписи Ed25519
 		jws::signature_t signature;
-		// Разбор записи обязан удаться
+		// Разбираем записю обязан удаться
 		ASSERT_EQ(signature.parse(__nts_view__(record)), jws::error_t::NONE);
 		// Алгоритм записи - EdDSA
 		ASSERT_EQ(signature.algorithm(), jws::algorithm_t::EDDSA);

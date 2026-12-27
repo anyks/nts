@@ -1417,9 +1417,9 @@ namespace {
 					}
 				}
 			}
-			// Затирание состояний
+			// Затираем состояния
 			sys::wipe(states, sizeof(states));
-			// Затирание блоков
+			// Затираем блоки
 			sys::wipe(blocks, sizeof(blocks));
 		}
 	#endif
@@ -1751,9 +1751,9 @@ namespace {
 					}
 				}
 			}
-			// Затирание состояний
+			// Затираем состояния
 			sys::wipe(states, sizeof(states));
-			// Затирание блоков
+			// Затираем блоки
 			sys::wipe(blocks, sizeof(blocks));
 		}
 	#endif
@@ -1967,7 +1967,7 @@ namespace {
 			if(used == sizeof(buffer)){
 				// Выжимаем очередную порцию потока
 				std::ignore = xof.squeeze(buffer, sizeof(buffer));
-				// Чтение буфера с начала
+				// Читаем буфер с начала
 				used = 0;
 			}
 			// Позиция из очередного байта, отклоняется большая текущей
@@ -2701,7 +2701,7 @@ namespace {
 					// Затираем многочлен старших частей
 					sys::wipe(lowOdd, sizeof(lowOdd));
 				}
-				// Запись короче при γ2 = (q − 1)/32: 128 байтов вместо 192
+				// Записываем короче при γ2 = (q − 1)/32: 128 байтов вместо 192
 				w1size = ((setup.gamma2 == ((Q - 1) / 32)) ? 128 : 192);
 				// Поток SHAKE256 над μ и записями старших частей
 				digest::keccak_t xof(digest::sha3_t::SHAKE256);
@@ -2966,7 +2966,7 @@ namespace {
 			// Многочлен z в область NTT
 			::__nts_forward__(z[i]);
 		}
-		// Запись индексов и счётчиков подсказки
+		// Записываем индексы и счётчики подсказки
 		const uint8_t * indices = packed;
 		// Многочлены подсказки по строкам
 		int32_t hints[8][N];
@@ -3090,7 +3090,7 @@ namespace {
 				// Записываем старшие части строки
 				::__nts_encode_w1__(w[row], setup.gamma2, encoded[row]);
 			}
-			// Запись короче при γ2 = (q − 1)/32: 128 байтов вместо 192
+			// Записываем короче при γ2 = (q − 1)/32: 128 байтов вместо 192
 			w1size = ((setup.gamma2 == ((Q - 1) / 32)) ? 128 : 192);
 			// Поток SHAKE256 над μ и записями старших частей
 			digest::keccak_t xof(digest::sha3_t::SHAKE256);
@@ -3519,13 +3519,13 @@ bool sign::Mldsa::key(const set_t set, const view_t & key) noexcept {
 			result = (::memcmp(this->_pkey, key.data, publicSize(set)) == 0);
 		// Если ключ подписи не установлен
 		else {
-			// Запись ключа проверки в состояние модуля
+			// Записываем ключ проверки в состояние модуля
 			::memcpy(this->_pkey, key.data, publicSize(set));
 			// Запоминаем набор параметров
 			this->_set = set;
 			// Отмечаем установку ключа проверки
 			this->_public = true;
-			// Установка удалась
+			// Устанавливаем удаласьы
 			result = true;
 		}
 	}
@@ -3610,19 +3610,19 @@ bool sign::Mldsa::check(const view_t & message, const view_t & context, const vi
 	bool result = false;
 	// Ключ проверки установлен, подпись и контекст допустимой длины
 	if(this->_public && (signature.size == signatureSize(this->_set)) && (context.size <= 255))
-		// Проверка подписи по ключу проверки
+		// Проверяем подпись по ключу проверки
 		result = ::__nts_checking__(::__nts_params__(this->_set), this->_pkey, message, context, static_cast <const uint8_t *> (signature.data));
 	// Выводим признак успешности
 	return result;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Mldsa
  *
  */
 sign::Mldsa::Mldsa() noexcept :
  _set(set_t::NONE), _secret(false), _public(false) {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Mldsa
  *
  */
 sign::Mldsa::~Mldsa() noexcept {

@@ -228,7 +228,7 @@ namespace {
 			while(reader.left() > 0){
 				// Очередное прочитанное число перечня
 				uint32_t value = 0;
-				// Чтение очередного числа перечня
+				// Читаем очередный числ перечня
 				reader.number(value, size);
 				// Добавляем очередное число в перечень
 				result.push_back(value);
@@ -574,7 +574,7 @@ nts::digest::hash_t nts::extension::hash(const scheme_t scheme) noexcept {
 nts::extension::error_t nts::extension::versions(const view_t & data, vector <uint16_t> & result) noexcept {
 	// Прочитанный перечень изданий протокола
 	vector <uint32_t> values;
-	// Разбор перечня изданий протокола
+	// Разбираем перечнь изданий протокола
 	const error_t error = ::__nts_numbers__(data, 1, 2, values);
 	// Если перечень изданий протокола разобрать не удалось
 	if(error != error_t::NONE)
@@ -697,7 +697,7 @@ nts::extension::error_t nts::extension::version(const uint16_t version, vector <
 nts::extension::error_t nts::extension::groups(const view_t & data, vector <group_t> & result) noexcept {
 	// Прочитанный перечень групп обмена ключами
 	vector <uint32_t> values;
-	// Разбор перечня групп обмена ключами
+	// Разбираем перечнь групп обмена ключами
 	const error_t error = ::__nts_numbers__(data, 2, 2, values);
 	// Если перечень групп обмена разобрать не удалось
 	if(error != error_t::NONE)
@@ -765,7 +765,7 @@ nts::extension::error_t nts::extension::groups(const vector <group_t> & groups, 
 nts::extension::error_t nts::extension::schemes(const view_t & data, vector <scheme_t> & result) noexcept {
 	// Прочитанный перечень схем подписи
 	vector <uint32_t> values;
-	// Разбор перечня схем подписи
+	// Разбираем перечнь схем подписи
 	const error_t error = ::__nts_numbers__(data, 2, 2, values);
 	// Если перечень схем подписи разобрать не удалось
 	if(error != error_t::NONE)
@@ -941,7 +941,7 @@ nts::extension::error_t nts::extension::profiles(const view_t & data, vector <ui
 		while(reader.left() > 0){
 			// Очередная прочитанная запись перечня профилей
 			uint32_t value = 0;
-			// Чтение очередной записи перечня профилей
+			// Читаем очереднойы записи перечня профилей
 			reader.number(value, 2);
 			// Добавляем очередной профиль в перечень
 			result.push_back(static_cast <uint16_t> (value));
@@ -1339,7 +1339,7 @@ nts::extension::error_t nts::extension::timestamps(const view_t & data, vector <
 		 * Перебираем записи перечня
 		 */
 		while(reader.left() > 0){
-			// Запись перечня
+			// Записываем перечнь
 			view_t item;
 			// Если запись прочитать не удалось
 			if(reader.vector(item, 2) != field::error_t::NONE)
@@ -1895,7 +1895,7 @@ nts::extension::error_t nts::extension::protocols(const vector <string> & protoc
 nts::extension::error_t nts::extension::protocol(const view_t & data, string & result) noexcept {
 	// Перечень названий прикладных протоколов
 	vector <string> protocols;
-	// Разбор перечня прикладных протоколов
+	// Разбираем перечнь прикладных протоколов
 	const error_t error = extension::protocols(data, protocols);
 	// Если разобрать перечень прикладных протоколов не удалось
 	if(error != error_t::NONE)
@@ -2201,7 +2201,7 @@ nts::extension::error_t nts::extension::chosen(const uint16_t chosen, vector <ui
 nts::extension::error_t nts::extension::selected(const view_t & data, group_t & result) noexcept {
 	// Выбранная сервером группа обмена ключами
 	uint16_t group = 0;
-	// Разбор выбранной группы обмена ключами
+	// Разбираем выбраннойы группы обмена ключами
 	const error_t error = nts::extension::version(data, group);
 	// Если выбранную группу обмена разобрать удалось
 	if(error == error_t::NONE)
@@ -2233,7 +2233,7 @@ nts::extension::error_t nts::extension::selected(const group_t group, vector <ui
 nts::extension::error_t nts::extension::modes(const view_t & data, vector <regime_t> & result) noexcept {
 	// Прочитанный перечень способов обмена
 	vector <uint32_t> values;
-	// Разбор перечня способов обмена
+	// Разбираем перечнь способов обмена
 	const error_t error = ::__nts_numbers__(data, 1, 1, values);
 	// Если перечень способов обмена разобрать не удалось
 	if(error != error_t::NONE)
@@ -2497,13 +2497,13 @@ nts::extension::error_t nts::extension::name(const view_t & name, vector <uint8_
 }
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Share
  *
  */
 nts::extension::Share::Share() noexcept : group(group_t::NONE) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Share
  *
  * @param group группа обмена ключами
  * @param key   открытая часть ключа обмена
@@ -2512,13 +2512,13 @@ nts::extension::Share::Share() noexcept : group(group_t::NONE) {}
 nts::extension::Share::Share(const group_t group, const view_t & key) noexcept : group(group), key(key) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Identity
  *
  */
 nts::extension::Identity::Identity() noexcept : age(0) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Identity
  *
  * @param identity опознаватель заранее разделённого ключа
  * @param age      скрытый возраст билета, выдавшего ключ

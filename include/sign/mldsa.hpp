@@ -135,9 +135,9 @@ namespace nts {
 				bool _secret;
 				// Признак того, что ключ проверки подписи установлен
 				bool _public;
-				// Запись ключа подписи по набору: наибольшая 4 896 байтов у ML-DSA-87
+				// Записываем ключ подписи по набору: наибольшая 4 896 байтов у ML-DSA-87
 				uint8_t _key[4896];
-				// Запись ключа проверки подписи по набору: наибольшая 2 592 байта у ML-DSA-87
+				// Записываем ключ проверки подписи по набору: наибольшая 2 592 байта у ML-DSA-87
 				uint8_t _pkey[2592];
 			public:
 				/**
@@ -465,20 +465,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Mldsa
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Mldsa
 				 *
 				 * \~
 				 */
 				Mldsa() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Mldsa
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Mldsa
 				 *
 				 * \~
 				 */

@@ -48,7 +48,7 @@
 #include "pem/pem.hpp"
 #include "hello/hello.hpp"
 #include "datagram/datagram.hpp"
-#include <handshake/handshake.hpp>
+#include "../../include/handshake/handshake.hpp"
 #include "extension/extension.hpp"
 #include "client/client.hpp"
 #include "server/server.hpp"
@@ -136,7 +136,7 @@ namespace {
 		// Число ходов часов повторной передачи
 		size_t fired;
 		/**
-		 * @brief Конструктор
+		 * @brief Конструктор класса Path
 		 *
 		 */
 		Path() noexcept : losses(0), dropped(0), moved(0), largest(0), fired(0) {}

@@ -99,10 +99,10 @@ namespace {
 		view_t serial;
 		// Тело отпечатка сообщения из запроса
 		view_t imprint;
-		// Запись имени владельца сертификата подписывающего
+		// Записываем имень владельца сертификата подписывающего
 		view_t subject;
 		/**
-		 * @brief Конструктор
+		 * @brief Конструктор класса Stamp
 		 *
 		 */
 		explicit Stamp() noexcept :
@@ -312,7 +312,7 @@ namespace {
 		if(keys::decode(text, secret, key) != keys::error_t::NONE)
 			// Выводим отказ подготовки
 			return false;
-		// Запись секретного ключа в кодировке DER
+		// Записываем секретный ключ в кодировке DER
 		vector <uint8_t> der;
 		// Если секретный ключ в DER записать не удалось
 		if(keys::encodePrivateKeyInfo(key, der) != keys::error_t::NONE)

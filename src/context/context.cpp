@@ -142,7 +142,7 @@ nts::context::Ticket & nts::context::Ticket::operator = (const ticket_t & other)
 		return (* this);
 	// Затираем прежний ключ до замены: рост буфера освободил бы его незатёртым
 	if(!this->secret.empty())
-		// Затирание секрета контекста
+		// Затираем секрет контекста
 		sys::wipe(this->secret.data(), this->secret.size());
 	// Опустошаем ключ: отказ памяти на прочих полях не оставит билета с нулевым ключом прежней длины
 	this->secret.clear();
@@ -193,7 +193,7 @@ nts::context::Ticket & nts::context::Ticket::operator = (Ticket && other) noexce
 		return (* this);
 	// Затираем прежний ключ
 	if(!this->secret.empty())
-		// Затирание секрета контекста
+		// Затираем секрет контекста
 		sys::wipe(this->secret.data(), this->secret.size());
 	// Переносим набор шифрования связи, выдавшей билет
 	this->suite = other.suite;
@@ -235,7 +235,7 @@ nts::context::Ticket & nts::context::Ticket::operator = (Ticket && other) noexce
 	return (* this);
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Ticket
  * @param other перемещаемый билет
  *
  */
@@ -281,7 +281,7 @@ nts::context::Ticket::Ticket(Ticket && other) noexcept :
 nts::context::Ticket::~Ticket() noexcept {
 	// Затираем ключ билета
 	if(!this->secret.empty())
-		// Затирание секрета контекста
+		// Затираем секрет контекста
 		sys::wipe(this->secret.data(), this->secret.size());
 }
 
@@ -731,14 +731,14 @@ bool nts::context::Credential::ready() const noexcept {
 }
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Codec
  *
  */
 nts::context::Codec::Codec() noexcept :
  algorithm(0), context(nullptr),
  compress(nullptr), decompress(nullptr) {}
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Codec
  *
  * @param algorithm  опознаватель алгоритма по реестру RFC 8879
  * @param compress   вызов сжатия цепочки сертификатов
@@ -751,30 +751,30 @@ nts::context::Codec::Codec(const uint16_t algorithm, compress_t compress, decomp
  compress(compress), decompress(decompress) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Psk
  *
  */
 nts::context::Psk::Psk() noexcept :
  respond(nullptr), advise(nullptr),
  context(nullptr), disclose(false) {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Psk
  *
  */
 nts::context::Psk::~Psk() noexcept {
-	// Затирание ключа: в освобождённой памяти ему не место
+	// Затираем ключ: в освобождённой памяти ему не место
 	sys::wipe(this->key.data(), this->key.size());
 	// Опустошаем ключ
 	this->key.clear();
 }
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Select
  *
  */
 nts::context::Select::Select() noexcept : respond(nullptr), context(nullptr) {}
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Select
  *
  * @param respond вызов выбора подлинности по имени узла
  * @param context указатель контекста потребителя
@@ -783,12 +783,12 @@ nts::context::Select::Select() noexcept : respond(nullptr), context(nullptr) {}
 nts::context::Select::Select(respond_t respond, void * context) noexcept : respond(respond), context(context) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Keylog
  *
  */
 nts::context::Keylog::Keylog() noexcept : log(nullptr), context(nullptr) {}
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Keylog
  *
  * @param log     вызов журнала
  * @param context указатель контекста потребителя

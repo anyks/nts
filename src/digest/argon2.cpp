@@ -123,7 +123,7 @@ namespace {
 		// Буфер блока
 		uint8_t block[128];
 		/**
-		 * @brief Конструктор
+		 * @brief Конструктор структуры B2Ctx
 		 *
 		 */
 		explicit B2Ctx() noexcept :
@@ -1397,7 +1397,7 @@ bool nts::digest::phc(const argon_record_t & record, string & result) noexcept {
 nts::digest::Argon::Argon() noexcept :
  type(argon_t::ARGON2ID), memory(65536), passes(3), lanes(4) {}
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Argon
  *
  * @param type   разновидность Argon2: 2d, 2i либо 2id
  * @param memory память в кибибайтах

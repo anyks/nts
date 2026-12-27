@@ -244,7 +244,7 @@ class TpmFixture : public ::testing::Test {
 			ASSERT_EQ(__nts_shell__("mkdir -p " + this->base), 0);
 			// Запускаем симулятор swtpm
 			ASSERT_EQ(__nts_shell__("swtpm socket --tpm2 --tpmstate dir=" + this->base + " --server type=unixio,path=" + this->base + "/sock --ctrl type=unixio,path=" + this->base + "/ctrl --flags not-need-init,startup-clear -d >" + this->base + "/log 2>&1"), 0);
-			// Проверка готовности сокета симулятора
+			// Проверяем готовностю сокета симулятора
 			ASSERT_EQ(__nts_shell__("for i in $(seq 1 50); do [ -S " + this->base + "/sock ] && exit 0; sleep 0.1; done; exit 1"), 0);
 			// Соединяемся с симулятором
 			this->exchange.sock = ::socket(AF_UNIX, SOCK_STREAM, 0);

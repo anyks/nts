@@ -53,7 +53,7 @@ using namespace nts;
  * Накопитель сообщений проверки
  */
 namespace {
-	// Запись журнала
+	// Записываем журнал
 	struct entry_t {
 		// Объявляем уровень записи
 		sys::log::level_t level;
@@ -149,7 +149,7 @@ TEST(LogTest, Sink) {
 	ASSERT_EQ(journal.entries.size(), 3u);
 	// Проверяем обрезку сообщения до предела буфера
 	EXPECT_EQ(journal.entries[2].text.size(), 511u);
-	// Снятие стока: библиотека снова молчит
+	// Снимаем сток: библиотека снова молчит
 	sys::log::sink(nullptr);
 	// Проверяем отключение журнала
 	EXPECT_FALSE(sys::log::enabled());

@@ -47,10 +47,10 @@
  */
 #include "curve/parameters.hpp"
 #include "hello/hello.hpp"
-#include <flow/flow.hpp>
+#include "../include/flow/flow.hpp"
 #include "record/record.hpp"
-#include <message/message.hpp>
-#include <session/session.hpp>
+#include "../include/message/message.hpp"
+#include "../include/session/session.hpp"
 #include "protect/protect.hpp"
 #include "schedule/schedule.hpp"
 #include "agreement/ecdhe.hpp"
@@ -58,14 +58,14 @@
 #include "x509/signature.hpp"
 #include "math/number.hpp"
 #include "sign/gost.hpp"
-#include <alert/alert.hpp>
+#include "../include/alert/alert.hpp"
 #include "cipher/mgm.hpp"
 #include "cipher/magma.hpp"
 #include "cipher/kuznyechik.hpp"
 #include "field/field.hpp"
 #include "digest/streebog.hpp"
 #include "extension/extension.hpp"
-#include <handshake/handshake.hpp>
+#include "../include/handshake/handshake.hpp"
 #include "context/context.hpp"
 #include "client/client.hpp"
 #include "server/server.hpp"
@@ -1119,7 +1119,7 @@ namespace {
 			message::certificate_t certificate;
 			// Если запись цепочки несёт расширение, клиентом не предлагавшееся
 			if(distortion == distortion_t::ADORNED){
-				// Запись цепочки сертификатов враждебного сервера
+				// Записываем цепочку сертификатов враждебного сервера
 				message::entry_t entry;
 				// Устанавливаем тело сертификата записи цепочки
 				entry.data = view_t(identifier, sizeof(identifier));
@@ -1135,7 +1135,7 @@ namespace {
 			if(distortion == distortion_t::CONTEXT){
 				// Устанавливаем непустой опознаватель запроса подлинности
 				certificate.context = view_t(identifier, sizeof(identifier));
-				// Запись цепочки сертификатов враждебного сервера
+				// Записываем цепочку сертификатов враждебного сервера
 				message::entry_t entry;
 				// Устанавливаем тело сертификата записи цепочки
 				entry.data = view_t(identifier, sizeof(identifier));
@@ -1171,7 +1171,7 @@ namespace {
 				return false;
 			// Составляемая цепочка сертификатов враждебного сервера
 			message::certificate_t certificate;
-			// Запись цепочки сертификатов враждебного сервера
+			// Записываем цепочку сертификатов враждебного сервера
 			message::entry_t entry;
 			// Устанавливаем тело сертификата записи цепочки
 			// Запись, сертификатом не являющаяся: разбор её обязан отвергнуть лист
@@ -1509,7 +1509,7 @@ namespace {
 			if(distortion == distortion_t::ALIENTYPE){
 				// Выполняем сброс накопителя ответа враждебного сервера
 				answered.clear();
-				// Запись с содержимым в один байт и неведомым видом 0x2A: до разбора вида она доходит
+				// Записываем с содержимым в один байт и неведомым видом 0x2A: до разбора вида она доходит
 				if(!__nts_hollow__(suite, view_t(material, sizeof(material)), view_t(element, protect::block(suite)), outgoing.sequence(), static_cast <record::type_t> (0x2A), answered, 1)){
 					// Выводим отказ ответа враждебного сервера
 					return false;
@@ -2371,7 +2371,7 @@ namespace {
 			 * с потолка, отвечает не тому запросу, который был сделан
 			 */
 			certificate.context = view_t(identifier, sizeof(identifier));
-			// Запись цепочки сертификатов враждебного клиента
+			// Записываем цепочку сертификатов враждебного клиента
 			message::entry_t entry;
 			// Устанавливаем тело сертификата записи цепочки
 			entry.data = view_t(credential->chain[0].data(), credential->chain[0].size());
@@ -2409,7 +2409,7 @@ namespace {
 				return false;
 			// Составляемая цепочка сертификатов враждебного клиента
 			message::certificate_t certificate;
-			// Запись цепочки сертификатов
+			// Записываем цепочку сертификатов
 			message::entry_t entry;
 			// Устанавливаем тело сертификата записи цепочки
 			entry.data = view_t(credential->chain[0].data(), credential->chain[0].size());

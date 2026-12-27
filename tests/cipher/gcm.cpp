@@ -255,7 +255,7 @@ TEST(GcmTest, Aes256){
 TEST(GcmTest, Refusals){
 	// Ключ контрольного примера
 	const std::vector <uint8_t> key = bytes("feffe9928665731c6d6a8f9467308308");
-	// Заполнение синхропосылки контрольного примера
+	// Заполняем синхропосылку контрольного примера
 	const std::vector <uint8_t> nonce = bytes("cafebabefacedbaddecaf888");
 	// Объект шифра
 	cipher::aes_t aes;
@@ -323,7 +323,7 @@ TEST(GcmTest, Tables){
 TEST(GcmTest, Stream){
 	// Ключ контрольного примера
 	const std::vector <uint8_t> key = bytes("feffe9928665731c6d6a8f9467308308");
-	// Заполнение синхропосылки контрольного примера
+	// Заполняем синхропосылку контрольного примера
 	const std::vector <uint8_t> nonce = bytes("cafebabefacedbaddecaf888");
 	// Открытый текст в 100 байтов: четыре блока для сложения по четыре и остаток
 	std::vector <uint8_t> plain(100);
@@ -610,7 +610,7 @@ TEST(GcmTest, Restart){
 	ASSERT_TRUE(gcm.decrypt(view_t(associated.data(), associated.size()), view_t(two, sizeof(two)), back, view_t(tagTwo, sizeof(tagTwo))));
 	// Проверяем схождение открытого текста
 	ASSERT_EQ(text(back, sizeof(back)), text(plain.data(), plain.size()));
-	// Заполнение иной длины идёт через хеш и сходится со свежим запуском
+	// Заполняем инойы длины идёт через хеш и сходится со свежим запуском
 	ASSERT_TRUE(gcm.restart(view_t(longer.data(), longer.size())));
 	// Объявляем буферы шифртекста заполнения иной длины
 	uint8_t three[100], tagThree[16];

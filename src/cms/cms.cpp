@@ -832,7 +832,7 @@ namespace {
 				::memcpy(b + 8, result.data() + 8 + i * 8, 8);
 				// Зашифровываем сшивку
 				if(!aes.encrypt(b, b)){
-					// Затирание сшивки
+					// Затираем сшивку
 					nts::sys::wipe(b, sizeof(b));
 					// Выводим отказ защиты
 					return false;
@@ -843,13 +843,13 @@ namespace {
 				 * Обновляем регистр целостности
 				 */
 				for(size_t k = 0; k < 8; k++)
-					// Сложение по модулю два со счётчиком
+					// Складываем по модулю два со счётчиком
 					a[k] = b[k] ^ static_cast <uint8_t> (counter >> (56 - k * 8));
 				// Переносим младшую половину в блок итога
 				::memcpy(result.data() + 8 + i * 8, b + 8, 8);
 			}
 		}
-		// Затирание сшивки
+		// Затираем сшивку
 		nts::sys::wipe(b, sizeof(b));
 		// Переносим регистр целостности в голову итога
 		::memcpy(result.data(), a, 8);
@@ -913,13 +913,13 @@ namespace {
 				 * Сшиваем регистр со счётчиком и очередной блок
 				 */
 				for(size_t k = 0; k < 8; k++)
-					// Сложение по модулю два со счётчиком
+					// Складываем по модулю два со счётчиком
 					b[k] = a[k] ^ static_cast <uint8_t> (counter >> (56 - k * 8));
 				// Переносим блок ключа в сшивку
 				::memcpy(b + 8, result.data() + i * 8, 8);
 				// Расшифровываем сшивку
 				if(!aes.decrypt(b, b)){
-					// Затирание сшивки
+					// Затираем сшивку
 					nts::sys::wipe(b, sizeof(b));
 					// Выводим отказ снятия защиты
 					return false;
@@ -930,7 +930,7 @@ namespace {
 				::memcpy(result.data() + i * 8, b + 8, 8);
 			}
 		}
-		// Затирание сшивки
+		// Затираем сшивку
 		nts::sys::wipe(b, sizeof(b));
 		// Сверяем регистр целостности с начальным значением A6A6A6A6A6A6A6A6
 		bool sound = true;
@@ -940,11 +940,11 @@ namespace {
 		for(size_t k = 0; k < 8; k++)
 			// Накапливаем признак целостности
 			sound = (sound && (a[k] == 0xA6));
-		// Затирание регистра
+		// Затираем регистр
 		nts::sys::wipe(a, sizeof(a));
 		// Если целостность нарушена
 		if(!sound){
-			// Затирание итога
+			// Затираем итог
 			nts::sys::wipe(result.data(), result.size());
 			// Выводим отказ снятия защиты
 			return false;
@@ -1062,7 +1062,7 @@ namespace {
 			vector <uint8_t> plain(padded, static_cast <uint8_t> (BLOCK - (content.size % BLOCK)));
 			// Переносим содержимое
 			if(content.size > 0)
-				// Копирование содержимого
+				// Копируем содержимое
 				::memcpy(plain.data(), content.data, content.size);
 			// Занимаем место под шифротекст
 			result.assign(padded, 0);
@@ -1072,19 +1072,19 @@ namespace {
 			cipher::chaining_t chaining;
 			// Если ключ и режим установить не удалось
 			if(!aes.key(cek) || !chaining.start(cipher::block_t(aes), initVector)){
-				// Затирание дополненного содержимого
+				// Затираем дополненное содержимое
 				nts::sys::wipe(plain.data(), plain.size());
 				// Выводим отказ зашифрования
 				return nts::cms::error_t::KEY;
 			}
 			// Если содержимое зашифровать не удалось
 			if(!chaining.encrypt(view_t(plain.data(), plain.size()), result.data())){
-				// Затирание дополненного содержимого
+				// Затираем дополненное содержимое
 				nts::sys::wipe(plain.data(), plain.size());
 				// Выводим отказ зашифрования
 				return nts::cms::error_t::KEY;
 			}
-			// Затирание дополненного содержимого
+			// Затираем дополненное содержимое
 			nts::sys::wipe(plain.data(), plain.size());
 		/**
 		 * Выполняем перехват ошибок
@@ -1133,7 +1133,7 @@ namespace {
 			const uint8_t padding = result.back();
 			// Если дополнение негодно
 			if((padding == 0) || (padding > BLOCK)){
-				// Затирание итога
+				// Затираем итог
 				nts::sys::wipe(result.data(), result.size());
 				// Выводим отказ устройства записи
 				return nts::cms::error_t::STRUCTURE;
@@ -1148,7 +1148,7 @@ namespace {
 				sound = (sound && (result[i] == padding));
 			// Если дополнение нарушено
 			if(!sound){
-				// Затирание итога
+				// Затираем итог
 				nts::sys::wipe(result.data(), result.size());
 				// Выводим отказ устройства записи
 				return nts::cms::error_t::STRUCTURE;
@@ -1187,7 +1187,7 @@ namespace {
 		nts::cms::error_t outcome = __nts_encrypt_content__(content, view_t(cek, CEK), view_t(initVector, sizeof(initVector)), encrypted);
 		// Если содержимое зашифровать не удалось
 		if(outcome != nts::cms::error_t::NONE){
-			// Затирание ключа
+			// Затираем ключ
 			nts::sys::wipe(cek, sizeof(cek));
 			// Выводим отказ сборки
 			return outcome;
@@ -1200,14 +1200,14 @@ namespace {
 			asn1::writer_t body;
 			// Открываем запись EnvelopedData
 			if(!body.open(asn1::tag_t::SEQUENCE)){
-				// Затирание ключа
+				// Затираем ключ
 				nts::sys::wipe(cek, sizeof(cek));
 				// Выводим отказ сборки
 				return nts::cms::error_t::MEMORY;
 			}
 			// Записываем издание записи EnvelopedData
 			if(!body.integer(version)){
-				// Затирание ключа
+				// Затираем ключ
 				nts::sys::wipe(cek, sizeof(cek));
 				// Выводим отказ сборки
 				return nts::cms::error_t::MEMORY;
@@ -1216,91 +1216,91 @@ namespace {
 			const view_t record = recipient.data();
 			// Если запись сведений о получателе перенести не удалось
 			if(record.data == nullptr){
-				// Затирание ключа
+				// Затираем ключ
 				nts::sys::wipe(cek, sizeof(cek));
 				// Выводим отказ сборки
 				return nts::cms::error_t::MEMORY;
 			}
 			// Открываем набор сведений о получателях
 			if(!body.open(asn1::tag_t::SET)){
-				// Затирание ключа
+				// Затираем ключ
 				nts::sys::wipe(cek, sizeof(cek));
 				// Выводим отказ сборки
 				return nts::cms::error_t::MEMORY;
 			}
 			// Переносим запись сведений о получателе как готовый элемент
 			if(!__nts_embed__(body, record)){
-				// Затирание ключа
+				// Затираем ключ
 				nts::sys::wipe(cek, sizeof(cek));
 				// Выводим отказ сборки
 				return nts::cms::error_t::MEMORY;
 			}
 			// Закрываем набор сведений о получателях
 			if(!body.close()){
-				// Затирание ключа
+				// Затираем ключ
 				nts::sys::wipe(cek, sizeof(cek));
 				// Выводим отказ сборки
 				return nts::cms::error_t::MEMORY;
 			}
 			// Открываем запись EncryptedContentInfo
 			if(!body.open(asn1::tag_t::SEQUENCE)){
-				// Затирание ключа
+				// Затираем ключ
 				nts::sys::wipe(cek, sizeof(cek));
 				// Выводим отказ сборки
 				return nts::cms::error_t::MEMORY;
 			}
 			// Записываем опознаватель вида содержимого id-data
 			if(!body.oid(OID_DATA)){
-				// Затирание ключа
+				// Затираем ключ
 				nts::sys::wipe(cek, sizeof(cek));
 				// Выводим отказ сборки
 				return nts::cms::error_t::MEMORY;
 			}
 			// Открываем запись алгоритма шифрования содержимого
 			if(!body.open(asn1::tag_t::SEQUENCE)){
-				// Затирание ключа
+				// Затираем ключ
 				nts::sys::wipe(cek, sizeof(cek));
 				// Выводим отказ сборки
 				return nts::cms::error_t::MEMORY;
 			}
 			// Записываем опознаватель шифра AES-256-CBC
 			if(!body.oid(OID_AES256_CBC)){
-				// Затирание ключа
+				// Затираем ключ
 				nts::sys::wipe(cek, sizeof(cek));
 				// Выводим отказ сборки
 				return nts::cms::error_t::MEMORY;
 			}
 			// Записываем синхропосылку
 			if(!body.octets(view_t(initVector, sizeof(initVector)))){
-				// Затирание ключа
+				// Затираем ключ
 				nts::sys::wipe(cek, sizeof(cek));
 				// Выводим отказ сборки
 				return nts::cms::error_t::MEMORY;
 			}
 			// Закрываем запись алгоритма шифрования содержимого
 			if(!body.close()){
-				// Затирание ключа
+				// Затираем ключ
 				nts::sys::wipe(cek, sizeof(cek));
 				// Выводим отказ сборки
 				return nts::cms::error_t::MEMORY;
 			}
 			// Записываем зашифрованное содержимое меткой [0] простого вида
 			if(!body.element(asn1::cls_t::CONTEXT, false, 0, view_t(encrypted.data(), encrypted.size()))){
-				// Затирание ключа
+				// Затираем ключ
 				nts::sys::wipe(cek, sizeof(cek));
 				// Выводим отказ сборки
 				return nts::cms::error_t::MEMORY;
 			}
 			// Закрываем запись EncryptedContentInfo
 			if(!body.close()){
-				// Затирание ключа
+				// Затираем ключ
 				nts::sys::wipe(cek, sizeof(cek));
 				// Выводим отказ сборки
 				return nts::cms::error_t::MEMORY;
 			}
 			// Закрываем запись EnvelopedData
 			if(!body.close()){
-				// Затирание ключа
+				// Затираем ключ
 				nts::sys::wipe(cek, sizeof(cek));
 				// Выводим отказ сборки
 				return nts::cms::error_t::MEMORY;
@@ -1309,21 +1309,21 @@ namespace {
 			asn1::writer_t wrapper;
 			// Открываем запись ContentInfo
 			if(!wrapper.open(asn1::tag_t::SEQUENCE)){
-				// Затирание ключа
+				// Затираем ключ
 				nts::sys::wipe(cek, sizeof(cek));
 				// Выводим отказ сборки
 				return nts::cms::error_t::MEMORY;
 			}
 			// Записываем опознаватель вида содержимого id-envelopedData
 			if(!wrapper.oid(OID_ENVELOPED)){
-				// Затирание ключа
+				// Затираем ключ
 				nts::sys::wipe(cek, sizeof(cek));
 				// Выводим отказ сборки
 				return nts::cms::error_t::MEMORY;
 			}
 			// Открываем содержимое записи меткой [0]
 			if(!wrapper.open(asn1::cls_t::CONTEXT, 0)){
-				// Затирание ключа
+				// Затираем ключ
 				nts::sys::wipe(cek, sizeof(cek));
 				// Выводим отказ сборки
 				return nts::cms::error_t::MEMORY;
@@ -1332,21 +1332,21 @@ namespace {
 			const view_t envelope = body.data();
 			// Переносим запись EnvelopedData как готовый элемент
 			if(!__nts_embed__(wrapper, envelope)){
-				// Затирание ключа
+				// Затираем ключ
 				nts::sys::wipe(cek, sizeof(cek));
 				// Выводим отказ сборки
 				return nts::cms::error_t::MEMORY;
 			}
 			// Закрываем содержимое записи
 			if(!wrapper.close()){
-				// Затирание ключа
+				// Затираем ключ
 				nts::sys::wipe(cek, sizeof(cek));
 				// Выводим отказ сборки
 				return nts::cms::error_t::MEMORY;
 			}
 			// Закрываем запись ContentInfo
 			if(!wrapper.close()){
-				// Затирание ключа
+				// Затираем ключ
 				nts::sys::wipe(cek, sizeof(cek));
 				// Выводим отказ сборки
 				return nts::cms::error_t::MEMORY;
@@ -1359,12 +1359,12 @@ namespace {
 		 * Выполняем перехват ошибок
 		 */
 		} catch(const std::bad_alloc &) {
-			// Затирание ключа
+			// Затираем ключ
 			nts::sys::wipe(cek, sizeof(cek));
 			// Выводим отказ памяти
 			return nts::cms::error_t::MEMORY;
 		}
-		// Затирание ключа шифрования содержимого
+		// Затираем ключ шифрования содержимого
 		nts::sys::wipe(cek, sizeof(cek));
 		// Выводим успешность сборки
 		return nts::cms::error_t::NONE;
@@ -1372,13 +1372,13 @@ namespace {
 };
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Signer
  *
  */
 nts::cms::Signer::Signer() noexcept : digest{""}, algorithm{""} {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Recipient
  *
  */
 nts::cms::Recipient::Recipient() noexcept :
@@ -1419,7 +1419,7 @@ nts::cms::error_t nts::cms::Signed::error() const noexcept {
  *
  */
 nts::cms::error_t nts::cms::Signed::parse(const view_t & data) noexcept {
-	// Сброс разобранных сведений
+	// Сбрасываем разобранные сведения
 	this->clear();
 	// Если запись пуста
 	if((data.data == nullptr) || (data.size == 0))
@@ -1695,12 +1695,12 @@ const vector <nts::cms::signer_info_t> & nts::cms::Signed::signers() const noexc
 	return this->_signers;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Signed
  *
  */
 nts::cms::Signed::Signed() noexcept : _error(error_t::NONE), _kind{""} {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Signed
  *
  */
 nts::cms::Signed::~Signed() noexcept = default;
@@ -1741,7 +1741,7 @@ nts::cms::error_t nts::cms::Enveloped::error() const noexcept {
  *
  */
 nts::cms::error_t nts::cms::Enveloped::parse(const view_t & data) noexcept {
-	// Сброс разобранных сведений
+	// Сбрасываем разобранные сведения
 	this->clear();
 	// Если запись пуста
 	if((data.data == nullptr) || (data.size == 0))
@@ -2053,13 +2053,13 @@ const vector <nts::cms::recipient_t> & nts::cms::Enveloped::recipients() const n
 	return this->_recipients;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Enveloped
  *
  */
 nts::cms::Enveloped::Enveloped() noexcept :
  _error(error_t::NONE), _kind{""}, _algorithm{""} {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Enveloped
  *
  */
 nts::cms::Enveloped::~Enveloped() noexcept = default;
@@ -2267,13 +2267,13 @@ const nts::view_t & nts::cms::Digested::content() const noexcept {
 	return this->_content;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Digested
  *
  */
 nts::cms::Digested::Digested() noexcept :
  _error(error_t::NONE), _algorithm{""} {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Digested
  *
  */
 nts::cms::Digested::~Digested() noexcept = default;
@@ -2457,13 +2457,13 @@ const nts::view_t & nts::cms::Encrypted::parameters() const noexcept {
 	return this->_parameters;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Encrypted
  *
  */
 nts::cms::Encrypted::Encrypted() noexcept :
  _error(error_t::NONE), _algorithm{""} {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Encrypted
  *
  */
 nts::cms::Encrypted::~Encrypted() noexcept = default;
@@ -2731,13 +2731,13 @@ const nts::view_t & nts::cms::Authenticated::content() const noexcept {
 	return this->_content;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Authenticated
  *
  */
 nts::cms::Authenticated::Authenticated() noexcept :
  _error(error_t::NONE), _algorithm{""} {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Authenticated
  *
  */
 nts::cms::Authenticated::~Authenticated() noexcept = default;
@@ -3415,7 +3415,7 @@ nts::cms::error_t nts::cms::unenvelop(const enveloped_t & enveloped, const keys:
 		if(enveloped.recipients()[i].kind == recipient_t::kind_t::RSA){
 			// Запоминаем сведения
 			recipient = &enveloped.recipients()[i];
-			// Поиск завершён
+			// Ищем завершёны
 			break;
 		}
 	}
@@ -3435,21 +3435,21 @@ nts::cms::error_t nts::cms::unenvelop(const enveloped_t & enveloped, const keys:
 	size_t size = sizeof(cek);
 	// Если ключ расшифровать не удалось
 	if(!rsa.decrypt(sign::scheme_t::PKCS1, digest::hash_t::NONE, recipient->encryptedKey, cek, size)){
-		// Затирание ключа
+		// Затираем ключ
 		nts::sys::wipe(cek, sizeof(cek));
 		// Выводим отказ ключа
 		return error_t::KEY;
 	}
 	// Если длина ключа не отвечает шифру содержимого
 	if(size != bits / 8){
-		// Затирание ключа
+		// Затираем ключ
 		nts::sys::wipe(cek, sizeof(cek));
 		// Выводим отказ ключа
 		return error_t::KEY;
 	}
 	// Расшифровываем содержимое
 	const error_t outcome = ::__nts_decrypt_content__(enveloped.content(), view_t(cek, size), initVector, result);
-	// Затирание ключа
+	// Затираем ключ
 	nts::sys::wipe(cek, sizeof(cek));
 	// Выводим итог расшифрования
 	return outcome;
@@ -3519,7 +3519,7 @@ nts::cms::error_t nts::cms::unenvelop(const enveloped_t & enveloped, const agree
 		if((enveloped.recipients()[i].kind == recipient_t::kind_t::KEM) && (__nts_kem_of__(enveloped.recipients()[i].kem) == kem)){
 			// Запоминаем сведения
 			recipient = &enveloped.recipients()[i];
-			// Поиск завершён
+			// Ищем завершёны
 			break;
 		}
 	}
@@ -3561,7 +3561,7 @@ nts::cms::error_t nts::cms::unenvelop(const enveloped_t & enveloped, const agree
 	uint8_t shared[agreement::MLKEM_SHARED];
 	// Если декапсуляцию выполнить не удалось
 	if(!agreement::decapsulate(kem, secret, recipient->kemct, shared)){
-		// Затирание секрета
+		// Затираем секрет
 		nts::sys::wipe(shared, sizeof(shared));
 		// Выводим отказ ключа
 		return error_t::KEY;
@@ -3570,38 +3570,38 @@ nts::cms::error_t nts::cms::unenvelop(const enveloped_t & enveloped, const agree
 	uint8_t kek[32];
 	// Вырабатываем ключ KEK по разделу 5 RFC 9629
 	if(!::__nts_derive_kek__(view_t(shared, sizeof(shared)), recipient->wrap.c_str(), recipient->kekLength, kek)){
-		// Затирание секрета
+		// Затираем секрет
 		nts::sys::wipe(shared, sizeof(shared));
 		// Выводим отказ алгоритма
 		return error_t::ALGORITHM;
 	}
-	// Затирание общего секрета
+	// Затираем общий секрет
 	nts::sys::wipe(shared, sizeof(shared));
 	// Ключ шифрования содержимого
 	vector <uint8_t> cek;
 	// Если ключ содержимого снять с защиты не удалось
 	if(!::__nts_aes_unwrap__(view_t(kek, recipient->kekLength), recipient->encryptedKey, cek)){
-		// Затирание ключа KEK
+		// Затираем ключ KEK
 		nts::sys::wipe(kek, sizeof(kek));
 		// Выводим отказ ключа
 		return error_t::KEY;
 	}
-	// Затирание ключа KEK
+	// Затираем ключ KEK
 	nts::sys::wipe(kek, sizeof(kek));
 	// Если длина ключа не отвечает шифру содержимого
 	if(cek.size() != bits / 8){
-		// Затирание ключа
+		// Затираем ключ
 		if(!cek.empty())
-			// Затирание ключа
+			// Затираем ключ
 			nts::sys::wipe(cek.data(), cek.size());
 		// Выводим отказ ключа
 		return error_t::KEY;
 	}
 	// Расшифровываем содержимое
 	const error_t outcome = ::__nts_decrypt_content__(enveloped.content(), view_t(cek.data(), cek.size()), initVector, result);
-	// Затирание ключа
+	// Затираем ключ
 	if(!cek.empty())
-		// Затирание ключа
+		// Затираем ключ
 		nts::sys::wipe(cek.data(), cek.size());
 	// Выводим итог расшифрования
 	return outcome;
@@ -3996,7 +3996,7 @@ nts::cms::error_t nts::cms::envelop(const view_t & content, const view_t & issue
 	sign::rsa_t rsa;
 	// Если ключ RSA установить не удалось
 	if(!rsa.key(view_t(publicKey.n.data(), publicKey.n.size()), view_t(publicKey.e.data(), publicKey.e.size()))){
-		// Затирание ключа
+		// Затираем ключ
 		nts::sys::wipe(cek, sizeof(cek));
 		// Выводим отказ ключа
 		return error_t::KEY;
@@ -4013,14 +4013,14 @@ nts::cms::error_t nts::cms::envelop(const view_t & content, const view_t & issue
 	 * Выполняем перехват ошибок
 	 */
 	} catch(const std::bad_alloc &) {
-		// Затирание ключа
+		// Затираем ключ
 		nts::sys::wipe(cek, sizeof(cek));
 		// Выводим отказ памяти
 		return error_t::MEMORY;
 	}
 	// Если ключ защитить не удалось
 	if(!rsa.encrypt(sign::scheme_t::PKCS1, digest::hash_t::NONE, view_t(cek, sizeof(cek)), wrapped.data())){
-		// Затирание ключа
+		// Затираем ключ
 		nts::sys::wipe(cek, sizeof(cek));
 		// Выводим отказ ключа
 		return error_t::KEY;
@@ -4037,21 +4037,21 @@ nts::cms::error_t nts::cms::envelop(const view_t & content, const view_t & issue
 		asn1::writer_t recipient;
 		// Открываем запись KeyTransRecipientInfo
 		if(!recipient.open(asn1::tag_t::SEQUENCE)){
-			// Затирание ключа
+			// Затираем ключ
 			nts::sys::wipe(cek, sizeof(cek));
 			// Выводим отказ сборки
 			return error_t::MEMORY;
 		}
 		// Записываем издание записи: у rid issuerAndSerialNumber издание 0
 		if(!recipient.integer(0)){
-			// Затирание ключа
+			// Затираем ключ
 			nts::sys::wipe(cek, sizeof(cek));
 			// Выводим отказ сборки
 			return error_t::MEMORY;
 		}
 		// Открываем запись IssuerAndSerialNumber
 		if(!recipient.open(asn1::tag_t::SEQUENCE)){
-			// Затирание ключа
+			// Затираем ключ
 			nts::sys::wipe(cek, sizeof(cek));
 			// Выводим отказ сборки
 			return error_t::MEMORY;
@@ -4064,14 +4064,14 @@ nts::cms::error_t nts::cms::envelop(const view_t & content, const view_t & issue
 			asn1::reader_t name(issuer);
 			// Если запись имени издателя разобрать не удалось
 			if(!name.next(asn1::tag_t::SEQUENCE, element)){
-				// Затирание ключа
+				// Затираем ключ
 				nts::sys::wipe(cek, sizeof(cek));
 				// Выводим отказ устройства записи
 				return error_t::STRUCTURE;
 			}
 			// Переносим содержимое имени издателя
 			if(!recipient.element(asn1::cls_t::UNIVERSAL, true, static_cast <uint32_t> (asn1::tag_t::SEQUENCE), element.content)){
-				// Затирание ключа
+				// Затираем ключ
 				nts::sys::wipe(cek, sizeof(cek));
 				// Выводим отказ сборки
 				return error_t::MEMORY;
@@ -4079,35 +4079,35 @@ nts::cms::error_t nts::cms::envelop(const view_t & content, const view_t & issue
 		}
 		// Записываем порядковый номер сертификата
 		if(!recipient.element(asn1::cls_t::UNIVERSAL, false, static_cast <uint32_t> (asn1::tag_t::INTEGER), serial)){
-			// Затирание ключа
+			// Затираем ключ
 			nts::sys::wipe(cek, sizeof(cek));
 			// Выводим отказ сборки
 			return error_t::MEMORY;
 		}
 		// Закрываем запись IssuerAndSerialNumber
 		if(!recipient.close()){
-			// Затирание ключа
+			// Затираем ключ
 			nts::sys::wipe(cek, sizeof(cek));
 			// Выводим отказ сборки
 			return error_t::MEMORY;
 		}
 		// Записываем алгоритм rsaEncryption с пустыми настройками
 		if(!::__nts_write_algorithm__(recipient, OID_RSA, true)){
-			// Затирание ключа
+			// Затираем ключ
 			nts::sys::wipe(cek, sizeof(cek));
 			// Выводим отказ сборки
 			return error_t::MEMORY;
 		}
 		// Записываем защищённый ключ
 		if(!recipient.octets(view_t(wrapped.data(), wrapped.size()))){
-			// Затирание ключа
+			// Затираем ключ
 			nts::sys::wipe(cek, sizeof(cek));
 			// Выводим отказ сборки
 			return error_t::MEMORY;
 		}
 		// Закрываем запись KeyTransRecipientInfo
 		if(!recipient.close()){
-			// Затирание ключа
+			// Затираем ключ
 			nts::sys::wipe(cek, sizeof(cek));
 			// Выводим отказ сборки
 			return error_t::MEMORY;
@@ -4118,12 +4118,12 @@ nts::cms::error_t nts::cms::envelop(const view_t & content, const view_t & issue
 	 * Выполняем перехват ошибок
 	 */
 	} catch(const std::bad_alloc &) {
-		// Затирание ключа
+		// Затираем ключ
 		nts::sys::wipe(cek, sizeof(cek));
 		// Выводим отказ памяти
 		return error_t::MEMORY;
 	}
-	// Затирание ключа шифрования содержимого
+	// Затираем ключ шифрования содержимого
 	nts::sys::wipe(cek, sizeof(cek));
 	// Выводим итог сборки
 	return outcome;
@@ -4175,14 +4175,14 @@ nts::cms::error_t nts::cms::envelop(const view_t & content, const view_t & issue
 	 * Выполняем перехват ошибок
 	 */
 	} catch(const std::bad_alloc &) {
-		// Затирание ключа
+		// Затираем ключ
 		nts::sys::wipe(cek, sizeof(cek));
 		// Выводим отказ памяти
 		return error_t::MEMORY;
 	}
 	// Если инкапсуляцию выполнить не удалось
 	if(!agreement::encapsulate(kem, key, kemct.data(), shared)){
-		// Затирание ключа
+		// Затираем ключ
 		nts::sys::wipe(cek, sizeof(cek));
 		// Выводим отказ ключа
 		return error_t::KEY;
@@ -4197,7 +4197,7 @@ nts::cms::error_t nts::cms::envelop(const view_t & content, const view_t & issue
 		// Выводим отказ алгоритма
 		return error_t::ALGORITHM;
 	}
-	// Затирание общего секрета
+	// Затираем общий секрет
 	nts::sys::wipe(shared, sizeof(shared));
 	// Защищённый ключ содержимого
 	vector <uint8_t> wrapped;

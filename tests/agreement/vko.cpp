@@ -538,7 +538,7 @@ TEST(VkoTest, Cleared) {
 	decode("0100fe73f595ff158e974b44d478d9588744fe5c192ac47ea63075dce7a14aaa", tx);
 	// Та же кривая с кофактором один: T читается как есть, и G + T складывается её арифметикой
 	curve::curve_t loose;
-	// Запуск кривой с кофактором один на разобранных параметрах
+	// Запускаем кривойы с кофактором один на разобранных параметрах
 	ASSERT_TRUE(loose.start(view_t(p, 32), view_t(a, 32), view_t(b, 32), view_t(n, 32), view_t(gx, 32), view_t(gy, 32), 1));
 	// Точка кручения T, точка основания G и сумма G + T
 	curve::point_t torsion, base, sum;

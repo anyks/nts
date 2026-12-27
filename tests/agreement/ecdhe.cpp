@@ -381,14 +381,14 @@ TEST(EcdheTest, Torsion){
  *
  */
 TEST(EcdheTest, Cleared){
-	// Разбор шестнадцатеричной записи от старшего байта к младшему
+	// Разбираем шестнадцатеричнойы записи от старшего байта к младшему
 	const auto decode = [](const char * text, uint8_t * place, const size_t size) noexcept -> void {
 		/**
 		 * Перебираем байты записи: каждые два шестнадцатеричных знака дают один байт
 		 */
 		for(size_t i = 0; i < size; i++){ unsigned v = 0; ::sscanf(text + i * 2, "%2x", &v); place[i] = static_cast <uint8_t> (v); }
 	};
-	// Запись координат ключа обмена: от младшего байта к старшему
+	// Готовим запись координат ключа обмена: от младшего байта к старшему
 	const auto little = [](const uint8_t * x, const uint8_t * y, uint8_t * key, const size_t size) noexcept -> void {
 		/**
 		 * Перебираем байты координат: записываем их от младшего байта к старшему,

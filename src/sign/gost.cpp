@@ -132,7 +132,7 @@ size_t nts::sign::Gost::limit() const noexcept {
  *
  */
 bool nts::sign::Gost::start(const curve::curve_t & curve) noexcept {
-	// Сброс прежнего состояния модуля
+	// Сбрасываем прежнее состояние модуля
 	this->clear();
 	// Если устанавливаемая кривая к работе не готова
 	if(!curve.ready())
@@ -148,9 +148,9 @@ bool nts::sign::Gost::start(const curve::curve_t & curve) noexcept {
  *
  */
 void nts::sign::Gost::clear() noexcept {
-	// Затирание ключа проверки подписи
+	// Затираем ключ проверки подписи
 	wipe(&this->_point, sizeof(this->_point));
-	// Затирание ключа подписи
+	// Затираем ключ подписи
 	wipe(this->_key.words, sizeof(this->_key.words));
 	// Сбрасываем эллиптическую кривую выработки подписи
 	this->_curve = nullptr;
@@ -177,7 +177,7 @@ bool nts::sign::Gost::secret(const view_t & secret) noexcept {
 		return false;
 	// Если ключ подписи обратился в ноль
 	if(this->_curve->order().zero(this->_key)){
-		// Затирание ключа подписи
+		// Затираем ключ подписи
 		wipe(this->_key.words, sizeof(this->_key.words));
 		// Выводим отказ установки ключа подписи
 		return false;
@@ -210,9 +210,9 @@ bool nts::sign::Gost::generate(uint8_t * secret, const size_t size) noexcept {
 	if(size != order.size())
 		// Выводим отказ порождения ключа подписи
 		return false;
-	// Затирание прежнего ключа проверки подписи
+	// Затираем прежний ключ проверки подписи
 	wipe(&this->_point, sizeof(this->_point));
-	// Затирание прежнего ключа подписи
+	// Затираем прежний ключ подписи
 	wipe(this->_key.words, sizeof(this->_key.words));
 	// Снимаем признак того, что ключ проверки подписи установлен
 	this->_public = false;
@@ -225,16 +225,16 @@ bool nts::sign::Gost::generate(uint8_t * secret, const size_t size) noexcept {
 	 * младшим значениям, а смещение вскрывается по множеству подписей
 	 */
 	if(!entropy::number(order, this->_key)){
-		// Затирание недовыработанного ключа подписи
+		// Затираем недовыработанный ключ подписи
 		wipe(this->_key.words, sizeof(this->_key.words));
 		// Выводим отказ порождения ключа подписи
 		return false;
 	}
 	// Если ключ подписи записать в переданное место не удалось
 	if(!order.store(this->_key, secret, size)){
-		// Затирание переданного места
+		// Затираем переданное место
 		wipe(secret, size);
-		// Затирание выработанного ключа подписи
+		// Затираем выработанный ключ подписи
 		wipe(this->_key.words, sizeof(this->_key.words));
 		// Выводим отказ порождения ключа подписи
 		return false;
@@ -385,7 +385,7 @@ bool nts::sign::Gost::make(const view_t & value, const view_t & random, uint8_t 
 		order.multiply(entered, item2, entered);
 		// Складываем полученные произведения
 		order.add(second, entered, second);
-		// Вывод второй части подписи из области Монтгомери
+		// Выводим вторую частю подписи из области Монтгомери
 		order.leave(second, second);
 		// Если вторая часть подписи в ноль обратилась, случайное число подлежит замене
 		ok = !order.zero(second);
@@ -399,19 +399,19 @@ bool nts::sign::Gost::make(const view_t & value, const view_t & random, uint8_t 
 			// Записываем вторую часть подписи
 			ok = order.store(second, result + order.size(), order.size());
 	}
-	// Затирание первой координаты кратной точки
+	// Затираем первую координату кратной точки
 	wipe(buffer, sizeof(buffer));
-	// Затирание кратной точки образующей
+	// Затираем кратную точку образующей
 	wipe(&point, sizeof(point));
-	// Затирание промежуточных значений выработки подписи
+	// Затираем промежуточные значения выработки подписи
 	wipe(entered.words, sizeof(entered.words));
-	// Затирание промежуточных значений выработки подписи
+	// Затираем промежуточные значения выработки подписи
 	wipe(item2.words, sizeof(item2.words));
-	// Затирание второй части подписи
+	// Затираем вторую частю подписи
 	wipe(second.words, sizeof(second.words));
-	// Затирание первой части подписи
+	// Затираем первую частю подписи
 	wipe(first.words, sizeof(first.words));
-	// Затирание случайного числа выработки подписи
+	// Затираем случайное число выработки подписи
 	wipe(number.words, sizeof(number.words));
 	// Выводим признак успешности выработки подписи
 	return ok;
@@ -448,16 +448,16 @@ bool nts::sign::Gost::make(const view_t & value, uint8_t * result) const noexcep
 			return false;
 		// Если случайное число записать не удалось
 		if(!order.store(number, buffer, order.size())){
-			// Затирание случайного числа
+			// Затираем случайное число
 			wipe(number.words, sizeof(number.words));
 			// Выводим отказ выработки подписи
 			return false;
 		}
 		// Выработка подписи полученным случайным числом
 		ok = this->make(value, view_t(buffer, order.size()), result);
-		// Затирание случайного числа
+		// Затираем случайное число
 		wipe(number.words, sizeof(number.words));
-		// Затирание записанного случайного числа
+		// Затираем записанный случайное число
 		wipe(buffer, sizeof(buffer));
 	}
 	// Выводим признак успешности выработки подписи
@@ -512,13 +512,13 @@ bool nts::sign::Gost::check(const view_t & value, const view_t & signature) cons
 	order.enter(second, entered);
 	// Умножение второй части подписи на обращённый хеш
 	order.multiply(entered, inverse, z1);
-	// Вывод первого множителя из области Монтгомери
+	// Выводим первый множитель из области Монтгомери
 	order.leave(z1, z1);
 	// Приведение первой части подписи в область Монтгомери
 	order.enter(first, entered);
 	// Умножение первой части подписи на обращённый хеш
 	order.multiply(entered, inverse, z2);
-	// Вывод полученного произведения из области Монтгомери
+	// Выводим полученное произведение из области Монтгомери
 	order.leave(z2, z2);
 	// Нулевое значение, из которого вычитается полученное произведение
 	math::number_t zero;
@@ -556,16 +556,16 @@ bool nts::sign::Gost::check(const view_t & value, const view_t & signature) cons
 	return order.equal(item, first);
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Gost
  *
  */
 nts::sign::Gost::Gost() noexcept :
  _secret(false), _public(false), _curve(nullptr) {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Gost
  *
  */
 nts::sign::Gost::~Gost() noexcept {
-	// Сброс состояния модуля
+	// Сбрасываем состояние модуля
 	this->clear();
 }

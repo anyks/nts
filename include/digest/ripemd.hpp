@@ -178,20 +178,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Ripemd
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Ripemd
 				 *
 				 * \~
 				 */
 				Ripemd() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Ripemd
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Ripemd
 				 *
 				 * \~
 				 */

@@ -180,10 +180,10 @@ namespace nts {
 			string serial;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Card
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Card
 			 *
 			 * \~
 			 */
@@ -481,20 +481,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Token
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Token
 				 *
 				 * \~
 				 */
 				explicit Token() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Token
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Token
 				 *
 				 * \~
 				 */

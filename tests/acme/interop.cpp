@@ -347,12 +347,12 @@ TEST(AcmeInteropTest, Pebble) {
 	{
 		// Читаем запись ключа
 		const std::string text = __nts_slurp__(std::string(CORPUS) + "/ca-ec.key");
-		// Разбор обязан удаться
+		// Разбираем обязаны удаться
 		ASSERT_EQ(keys::decode(text, view_t(), key), keys::error_t::NONE);
 	}
 	// Готовим ключ подписи учётной записи
 	keys::signer_t signer;
-	// Подготовка подписанта учётной записи обязана удаться
+	// Готовим подписант учётной записи обязана удаться
 	ASSERT_EQ(signer.prepare(__nts_view__(__nts_slurp__(std::string(CORPUS) + "/ca-ec.key"))), keys::error_t::NONE);
 	// Разбираем каталог службы
 	acme::directory_t directory;
@@ -363,7 +363,7 @@ TEST(AcmeInteropTest, Pebble) {
 		ASSERT_TRUE(__nts_http__(sandbox, "GET", PEBBLE, "", answer));
 		// Состояние ответа - 200
 		ASSERT_EQ(answer.status, 200);
-		// Разбор каталога обязан удаться
+		// Разбираем каталог обязан удаться
 		ASSERT_EQ(directory.parse(__nts_view__(answer.body)), acme::error_t::NONE) << answer.body;
 	}
 	// Запрашиваем метку новизны
@@ -399,7 +399,7 @@ TEST(AcmeInteropTest, Pebble) {
 		kid = answer.location;
 		// Разбираем ответ записи
 		acme::account_t account;
-		// Разбор ответа записи обязан удаться
+		// Разбираем ответ записи обязан удаться
 		ASSERT_EQ(account.parse(__nts_view__(answer.body)), acme::error_t::NONE) << answer.body;
 		// Состояние записи - valid
 		ASSERT_EQ(account.status, "valid");
@@ -430,7 +430,7 @@ TEST(AcmeInteropTest, Pebble) {
 		// Идентификатор заказа один
 		ASSERT_EQ(order.identifiers.size(), 1);
 		ASSERT_EQ(order.identifiers[0].second, "example.org");
-		// Запись полномочий одна
+		// Записываем полномочи одна
 		ASSERT_EQ(order.authorizations.size(), 1);
 		// Обновляем метку новизны
 		nonce = answer.nonce;
@@ -444,7 +444,7 @@ TEST(AcmeInteropTest, Pebble) {
 		ASSERT_TRUE(__nts_call__(sandbox, order.authorizations[0], nonce, kid, key, "", signer, answer));
 		// Состояние ответа - 200
 		ASSERT_EQ(answer.status, 200) << answer.body;
-		// Разбор записи обязан удаться
+		// Разбираем записю обязан удаться
 		ASSERT_EQ(authorization.parse(__nts_view__(answer.body)), acme::error_t::NONE) << answer.body;
 		// Обновляем метку новизны
 		nonce = answer.nonce;
@@ -497,7 +497,7 @@ TEST(AcmeInteropTest, Pebble) {
 			ASSERT_TRUE(__nts_call__(sandbox, order.authorizations[0], nonce, kid, key, "", signer, answer));
 			// Разбираем запись полномочий из ответа сервера
 			acme::authorization_t current;
-			// Разбор записи полномочий обязан удаться
+			// Разбираем записю полномочий обязан удаться
 			ASSERT_EQ(current.parse(__nts_view__(answer.body)), acme::error_t::NONE) << answer.body;
 			// Обновляем метку новизны
 			nonce = answer.nonce;
@@ -511,13 +511,13 @@ TEST(AcmeInteropTest, Pebble) {
 			// Выжидаем секунду между опросами
 			::sleep(1);
 		}
-		// Запись обязана стать действующей: мок DNS Pebble отвечает на испытание
+		// Записываем обязан стать действующей: мок DNS Pebble отвечает на испытание
 		// dns-01 полномочным ключом сам
 		ASSERT_EQ(status, "valid");
 	}
 	// Готовим запрос на сертификат модулем x509::request
 	std::vector <uint8_t> csr;
-	// Запись запроса набора: ключ владельца берём из него, запись обязана пережить разобранный запрос
+	// Читаем запрос набора: ключ владельца берём из него, запись обязана пережить разобранный запрос
 	const std::string referenceText = __nts_slurp__(std::string(CORPUS) + "/leaf-ec.csr");
 	// Разобранная запись PEM запроса
 	std::vector <pem::block_t> referenceBlocks;
@@ -528,11 +528,11 @@ TEST(AcmeInteropTest, Pebble) {
 	{
 		// Разбираем запрос набора: ключ владельца берём из него
 		x509::request_t reference;
-		// Разбор запроса обязан удаться
+		// Разбираем запрос обязан удаться
 		ASSERT_EQ(reference.parse(view_t(referenceBlocks[0].data.data(), referenceBlocks[0].data.size())), x509::error_t::NONE);
 		// Готовим ключ подписи владельца
 		keys::signer_t leafSigner;
-		// Подготовка подписанта владельца обязана удаться
+		// Готовим подписант владельца обязана удаться
 		ASSERT_EQ(leafSigner.prepare(__nts_view__(__nts_slurp__(std::string(CORPUS) + "/leaf-ec.key"))), keys::error_t::NONE);
 		// Имя владельца сертификата
 		x509::name_t subject;
@@ -591,7 +591,7 @@ TEST(AcmeInteropTest, Pebble) {
 			ASSERT_TRUE(__nts_call__(sandbox, orderUrl, nonce, kid, key, "", signer, answer));
 			// Разбираем заказ
 			acme::order_t current;
-			// Разбор заказа обязан удаться
+			// Разбираем заказ обязан удаться
 			ASSERT_EQ(current.parse(__nts_view__(answer.body)), acme::error_t::NONE) << answer.body;
 			// Обновляем метку новизны
 			nonce = answer.nonce;
@@ -630,13 +630,13 @@ TEST(AcmeInteropTest, Pebble) {
 	{
 		// Разбираем запись PEM
 		std::vector <pem::block_t> blocks;
-		// Разбор цепочки PEM выданного сертификата
+		// Разбираем цепочку PEM выданного сертификата
 		ASSERT_EQ(pem::decode(certificate, blocks), pem::error_t::NONE);
 		// Цепочка не пуста
 		ASSERT_FALSE(blocks.empty());
 		// Разбираем сертификат владельца
 		x509::certificate_t leaf;
-		// Разбор сертификата владельца обязан удаться
+		// Разбираем сертификат владельца обязан удаться
 		ASSERT_EQ(leaf.parse(view_t(blocks[0].data.data(), blocks[0].data.size())), x509::error_t::NONE);
 		// Сертификат несёт дополнительное имя example.org: служба пишет идентификатор в SAN
 		const x509::extension_t * san = leaf.extension("2.5.29.17");
@@ -644,7 +644,7 @@ TEST(AcmeInteropTest, Pebble) {
 		ASSERT_TRUE(san != nullptr);
 		// Разбираем дополнительные имена владельца
 		std::vector <x509::alternative_t> alternatives;
-		// Разбор дополнительных имён владельца обязан удаться
+		// Разбираем дополнительные имёны владельца обязан удаться
 		ASSERT_EQ(x509::alternatives(*san, alternatives), x509::error_t::NONE);
 		// Имя example.org обязано быть среди дополнительных
 		bool found = false;
@@ -664,7 +664,7 @@ TEST(AcmeInteropTest, Pebble) {
 	{
 		// Разбираем запись PEM сертификата в DER
 		std::vector <pem::block_t> blocks;
-		// Разбор записи PEM сертификата в DER
+		// Разбираем записю PEM сертификата в DER
 		ASSERT_EQ(pem::decode(certificate, blocks), pem::error_t::NONE);
 		// Полезная нагрузка отзыва
 		std::string payload;

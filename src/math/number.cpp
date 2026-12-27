@@ -230,7 +230,7 @@ namespace {
 		for(size_t i = 0; i < size; i++)
 			// Выбираем очередное слово итога наложением маски
 			value[i] = select(mask, buffer[i], value[i]);
-		// Затирание итога вычитания модуля
+		// Затираем итог вычитания модуля
 		__nts_clean__(buffer, size);
 	}
 };
@@ -731,17 +731,17 @@ namespace {
 			}
 			// Приводим первый сомножитель к отрезку [0, модуль) со знаком первого числа деления
 			__nts_settle__ <LIMBS> (d, f.limbs[LIMBS - 1], m);
-			// Обнуление обратного числа: слова выше ширины модуля нулевые
+			// Обнуляем обратный числ: слова выше ширины модуля нулевые
 			result = nts::math::number_t();
-			// Сборка обратного числа из порций
+			// Собираем обратный числ из порций
 			__nts_gather__ <WORDS, LIMBS> (d, result.words);
-			// Затирание сомножителей обращения
+			// Затираем сомножители обращения
 			wipe(&d, sizeof(d));
 			wipe(&e, sizeof(e));
-			// Затирание пары чисел деления
+			// Затираем пару чисел деления
 			wipe(&f, sizeof(f));
 			wipe(&g, sizeof(g));
-			// Затирание матрицы переходов
+			// Затираем матрицу переходов
 			wipe(&t, sizeof(t));
 		}
 	#endif
@@ -824,7 +824,7 @@ namespace {
 };
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Number
  *
  */
 nts::math::Number::Number() noexcept : words{} {}
@@ -873,7 +873,7 @@ size_t nts::math::Modulus::size() const noexcept {
  *
  */
 bool nts::math::Modulus::start(const view_t & modulus) noexcept {
-	// Сброс прежде установленного модуля
+	// Сбрасываем прежде установленный модуль
 	this->clear();
 	// Если модуль не передан либо не укладывается в разрядность числа
 	if((modulus.data == nullptr) || (modulus.size == 0) || (modulus.size > (NUMBER_BITS / 8)))
@@ -894,14 +894,14 @@ bool nts::math::Modulus::start(const view_t & modulus) noexcept {
 	}
 	// Если модуль оказался чётным либо меньшим трёх
 	if(((this->_modulus.words[0] & 0x01) == 0) || ((this->_words == 1) && (this->_modulus.words[0] < 3))){
-		// Сброс установленного модуля
+		// Сбрасываем установленный модуль
 		this->clear();
 		// Выводим отказ установки модуля
 		return false;
 	}
 	// Если старшее слово модуля оказалось нулевым
 	if(this->_modulus.words[this->_words - 1] == 0){
-		// Сброс установленного модуля
+		// Сбрасываем установленный модуль
 		this->clear();
 		// Выводим отказ установки модуля
 		return false;
@@ -1001,11 +1001,11 @@ bool nts::math::Modulus::start(const view_t & modulus) noexcept {
  *
  */
 void nts::math::Modulus::clear() noexcept {
-	// Затирание квадрата основания области Монтгомери
+	// Затираем квадрат основания области Монтгомери
 	wipe(this->_square.words, sizeof(this->_square.words));
-	// Затирание значения модуля
+	// Затираем значение модуля
 	wipe(this->_modulus.words, sizeof(this->_modulus.words));
-	// Затирание основания разрядной сетки по модулю
+	// Затираем основание разрядной сетки по модулю
 	wipe(this->_shift.words, sizeof(this->_shift.words));
 	// Сбрасываем хвост модуля
 	this->_tail = 0;
@@ -1029,7 +1029,7 @@ void nts::math::Modulus::clear() noexcept {
  *
  */
 bool nts::math::Modulus::load(const view_t & data, number_t & result) const noexcept {
-	// Обнуление разбираемого числа
+	// Обнуляем разбираемое число
 	result = number_t();
 	// Если модуль не установлен либо поток байтов не передан
 	if(!this->_ready || (data.data == nullptr) || (data.size > (this->_words * 8)))
@@ -1048,11 +1048,11 @@ bool nts::math::Modulus::load(const view_t & data, number_t & result) const noex
 	uint64_t buffer[NUMBER_WORDS];
 	// Вычитание модуля из разобранного числа
 	const uint64_t borrow = ::__nts_decrease__(result.words, this->_modulus.words, buffer, this->_words);
-	// Затирание итога вычитания модуля
+	// Затираем итог вычитания модуля
 	::__nts_clean__(buffer, this->_words);
 	// Если разобранное число оказалось не меньше модуля
 	if(borrow == 0){
-		// Обнуление разобранного числа
+		// Обнуляем разобранное число
 		result = number_t();
 		// Выводим отказ разбора числа
 		return false;
@@ -1069,7 +1069,7 @@ bool nts::math::Modulus::load(const view_t & data, number_t & result) const noex
  *
  */
 bool nts::math::Modulus::reduce(const view_t & data, number_t & result) const noexcept {
-	// Обнуление приводимого числа
+	// Обнуляем приводимое число
 	result = number_t();
 	// Если модуль не установлен либо поток байтов не передан
 	if(!this->_ready || (data.data == nullptr))
@@ -1206,7 +1206,7 @@ bool nts::math::Modulus::store(const number_t & value, uint8_t * data, const siz
  *
  */
 void nts::math::Modulus::word(const uint64_t value, number_t & result) const noexcept {
-	// Обнуление получаемого числа
+	// Обнуляем получаемое число
 	result = number_t();
 	// Записываем значение машинного слова в младшее слово числа
 	result.words[0] = value;
@@ -1301,18 +1301,18 @@ void nts::math::Modulus::leave(const number_t & value, number_t & result) const 
 void nts::math::Modulus::add(const number_t & first, const number_t & second, number_t & result) const noexcept {
 	// Если модуль поля укладывается в четыре слова
 	if(this->_words == 4){
-		// Сложение слагаемых развёрнутым способом
+		// Складываем слагаемые развёрнутымы способом
 		addition <4> (first.words, second.words, this->_modulus.words, result.words);
 		// Выходим из сложения чисел
 		return;
 	// Если модуль поля укладывается в восемь слов
 	} else if(this->_words == 8) {
-		// Сложение слагаемых развёрнутым способом
+		// Складываем слагаемые развёрнутымы способом
 		addition <8> (first.words, second.words, this->_modulus.words, result.words);
 		// Выходим из сложения чисел
 		return;
 	}
-	// Сложение слагаемых
+	// Складываем слагаемыхи
 	const uint64_t carry = ::__nts_increase__(first.words, second.words, result.words, this->_words);
 	// Приведение суммы по модулю
 	::__nts_lessen__(result.words, this->_modulus.words, carry, this->_words);
@@ -1343,7 +1343,7 @@ void nts::math::Modulus::subtract(const number_t & first, const number_t & secon
 	const uint64_t borrow = ::__nts_decrease__(first.words, second.words, result.words, this->_words);
 	// Сумма разности с модулем, применяемая при заёме из старшего слова
 	uint64_t buffer[NUMBER_WORDS];
-	// Сложение разности с модулем
+	// Складываем разностю с модулем
 	::__nts_increase__(result.words, this->_modulus.words, buffer, this->_words);
 	/**
 	 * Перебираем слова разности
@@ -1351,7 +1351,7 @@ void nts::math::Modulus::subtract(const number_t & first, const number_t & secon
 	for(size_t i = 0; i < this->_words; i++)
 		// Выбираем очередное слово итога наложением маски заёма
 		result.words[i] = select(0 - borrow, buffer[i], result.words[i]);
-	// Затирание суммы разности с модулем
+	// Затираем сумму разности с модулем
 	::__nts_clean__(buffer, this->_words);
 }
 /**
@@ -1458,7 +1458,7 @@ void nts::math::Modulus::multiply(const number_t & first, const number_t & secon
 		result.words[i] = buffer[i];
 	// Приведение произведения по модулю
 	::__nts_lessen__(result.words, this->_modulus.words, buffer[this->_words], this->_words);
-	// Затирание накопленного произведения
+	// Затираем накопленное произведение
 	::__nts_clean__(buffer, total);
 }
 /**
@@ -1521,11 +1521,11 @@ void nts::math::Modulus::power(const number_t & base, const number_t & exponent,
 	}
 	// Записываем накопленную степень
 	result = value;
-	// Затирание единицы области Монтгомери
+	// Затираем единицу области Монтгомери
 	wipe(unit.words, sizeof(unit.words));
-	// Затирание произведения накопленной степени на основание
+	// Затираем произведение накопленной степени на основание
 	wipe(item.words, sizeof(item.words));
-	// Затирание накопленной степени основания
+	// Затираем накопленнойы степени основания
 	wipe(value.words, sizeof(value.words));
 }
 /**
@@ -1643,11 +1643,11 @@ void nts::math::Modulus::invert(const number_t & value, number_t & result) const
 		}
 		// Записываем накопленную степень обратным числом
 		result = item;
-		// Затирание накопленной степени
+		// Затираем накопленнойы степени
 		wipe(item.words, sizeof(item.words));
-		// Затирание заготовленных степеней обращаемого числа
+		// Затираем заготовленные степеня обращаемого числа
 		wipe(table, sizeof(table));
-		// Затирание показателя степени обращения числа
+		// Затираем показатель степени обращения числа
 		wipe(exponent.words, sizeof(exponent.words));
 	#endif
 }
@@ -1720,17 +1720,17 @@ void nts::math::Modulus::inverse(const number_t & value, number_t & result) cons
 	#endif
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Modulus
  *
  */
 nts::math::Modulus::Modulus() noexcept :
  _ready(false), _form(form_t::GENERAL),
  _words(0), _size(0), _factor(0), _tail(0) {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Modulus
  *
  */
 nts::math::Modulus::~Modulus() noexcept {
-	// Сброс установленного модуля
+	// Сбрасываем установленный модуль
 	this->clear();
 }

@@ -105,7 +105,7 @@ namespace {
 		// Режим работы блочного шифра
 		cipher_mode_t mode;
 		/**
-		 * @brief Конструктор
+		 * @brief Конструктор класса Specification
 		 *
 		 */
 		explicit Specification() noexcept :

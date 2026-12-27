@@ -33,8 +33,8 @@
 #include <cstring>
 #include <main.hpp>
 #include <starve.hpp>
-#include <message/message.hpp>
-#include <handshake/handshake.hpp>
+#include "../../include/message/message.hpp"
+#include "../../include/handshake/handshake.hpp"
 
 /**
  * Используем пространство имён проекта
@@ -467,7 +467,7 @@ TEST(MessageTest, Refusals){
 	const uint8_t body[] = {0x30, 0x03, 0x02, 0x01, 0x00};
 	// Составляемое сообщение цепочки сертификатов
 	message::certificate_t certificate;
-	// Запись цепочки, у которой тело сертификата не передано
+	// Записываем цепочку, у которой тело сертификата не передано
 	message::entry_t entry;
 	// Добавляем запись цепочки в составляемое сообщение
 	certificate.entries.push_back(entry);
@@ -554,7 +554,7 @@ TEST(MessageTest, Confines){
 	const vector <uint8_t> couple(65536, 0x42);
 	// Составляемое сообщение цепочки сертификатов
 	message::certificate_t certificate;
-	// Запись цепочки составляемого сообщения
+	// Записываем цепочку составляемого сообщения
 	message::entry_t entry;
 	// Устанавливаем годное тело сертификата записи
 	entry.data = view_t(body, sizeof(body));
@@ -674,7 +674,7 @@ TEST(MessageTest, Vastness){
 	const vector <uint8_t> triple((1 << 24), 0x43);
 	// Составляемое сообщение цепочки сертификатов
 	message::certificate_t certificate;
-	// Запись цепочки составляемого сообщения
+	// Записываем цепочку составляемого сообщения
 	message::entry_t entry;
 	// Устанавливаем непомерное тело сертификата записи
 	entry.data = view_t(triple.data(), triple.size());

@@ -164,7 +164,7 @@ class TspFixture : public ::testing::Test {
 			ASSERT_EQ(__nts_shell__("openssl req -x509 -newkey rsa:2048 -keyout " + this->base + "-ca.key -out " + this->base + "-ca.crt -days 3650 -nodes -subj /CN=TSP-Test-CA >/dev/null 2>&1"), 0);
 			// Запрос сертификата подписывающего
 			ASSERT_EQ(__nts_shell__("openssl req -newkey rsa:2048 -keyout " + this->base + "-tsa.key -out " + this->base + "-tsa.csr -nodes -subj /CN=TSP-Test-TSA >/dev/null 2>&1"), 0);
-			// Назначение сертификата подписывающего: метки времени
+			// Назначаем сертификат подписывающего: метки времени
 			ASSERT_TRUE(::__nts_spill__(this->base + "-ext.cnf", vector <uint8_t> {'e','x','t','e','n','d','e','d','K','e','y','U','s','a','g','e','=','c','r','i','t','i','c','a','l',',','t','i','m','e','S','t','a','m','p','i','n','g','\n'}));
 			// Сертификат подписывающего за подписью корня
 			ASSERT_EQ(__nts_shell__("openssl x509 -req -in " + this->base + "-tsa.csr -CA " + this->base + "-ca.crt -CAkey " + this->base + "-ca.key -CAcreateserial -out " + this->base + "-tsa.crt -days 3650 -extfile " + this->base + "-ext.cnf >/dev/null 2>&1"), 0);

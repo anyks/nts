@@ -144,12 +144,12 @@ namespace nts {
 				 */
 				void clear() noexcept;
 				/**
-				 * @brief Конструктор
+				 * @brief Конструктор класса State
 				 *
 				 */
 				explicit State() noexcept;
 				/**
-				 * @brief Деструктор
+				 * @brief Деструктор класса State
 				 *
 				 */
 				~State() noexcept;
@@ -236,12 +236,12 @@ namespace nts {
 					void clear() noexcept;
 				public:
 					/**
-					 * @brief Конструктор
+					 * @brief Конструктор класса Keeper
 					 *
 					 */
 					explicit Keeper() noexcept;
 					/**
-					 * @brief Деструктор
+					 * @brief Деструктор класса Keeper
 					 *
 					 */
 					~Keeper() noexcept;

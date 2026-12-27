@@ -2937,10 +2937,10 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Context
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Context
 				 *
 				 * \~
 				 */
@@ -2978,10 +2978,10 @@ namespace nts {
 				Context & operator = (const Context &) = delete;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Context
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Context
 				 *
 				 * \~
 				 */

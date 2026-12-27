@@ -191,7 +191,7 @@ TEST(StreebogTest, Chunks) {
 TEST(StreebogTest, Boundary) {
 	// Собираемое сообщение
 	std::vector <uint8_t> message;
-	// Запись хеша предыдущего сообщения
+	// Записываем хеш предыдущего сообщения
 	std::string previous;
 	/**
 	 * Перебираем длины сообщения вокруг размера блока хеширования
@@ -232,7 +232,7 @@ TEST(StreebogTest, Refusal) {
 	hash.update(view_t(nullptr, sizeof(message)));
 	// Место, в которое помещается хеш
 	uint8_t empty[64] = {0};
-	// Снятие хеша после порченой подачи отказывает
+	// Снимаем хеш после порченой подачи отказывает
 	ASSERT_FALSE(hash.finish(empty, sizeof(empty), digest::order_t::VECTOR));
 	// Приводим объект к началу хеширования
 	hash.reset(digest::type_t::LONG);

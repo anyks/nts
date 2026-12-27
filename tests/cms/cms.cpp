@@ -233,7 +233,7 @@ TEST(CmsTest, SignRoundtrip) {
 	 * Проходим по наборам
 	 */
 	for(size_t i = 0; i < sizeof(CASES) / sizeof(CASES[0]); i++){
-		// Запись сертификата подписывающего
+		// Записываем сертификат подписывающего
 		std::string text;
 		// Блоки записи PEM
 		std::vector <pem::block_t> blocks;
@@ -251,13 +251,13 @@ TEST(CmsTest, SignRoundtrip) {
 		ASSERT_EQ(signer.prepare(__nts_view__(__nts_slurp__(std::string(CORPUS) + "/" + CASES[i].key))), keys::error_t::NONE);
 		// Собираем подписанное сообщение
 		std::vector <uint8_t> record;
-		// Сборка обязана удаться
+		// Собираем обязан удаться
 		ASSERT_EQ(cms::sign({__nts_view__(blocks[0].data)}, certificate.issuers().element, certificate.number(), __nts_view__(std::string(CONTENT)), signer, CASES[i].hash, record), cms::error_t::NONE);
 		// Вид записи обязан быть id-signedData
 		ASSERT_EQ(cms::content(__nts_view__(record)), cms::content_t::SIGNED);
 		// Объект разбора собранной подписанной записи
 		cms::signed_t parsed;
-		// Разбор обязан удаться
+		// Разбираем обязаны удаться
 		ASSERT_EQ(parsed.parse(__nts_view__(record)), cms::error_t::NONE);
 		// Содержимое обязано совпасть
 		ASSERT_EQ(parsed.content().size, std::string(CONTENT).size());
@@ -268,11 +268,11 @@ TEST(CmsTest, SignRoundtrip) {
 		ASSERT_EQ(parsed.signers().size(), 1);
 		// Подписанные атрибуты обязаны быть записаны
 		ASSERT_TRUE(parsed.signers()[0].attributes.data != nullptr);
-		// Проверка подписи обязана удаться
+		// Проверяем подписю обязана удаться
 		ASSERT_EQ(cms::verify(parsed, parsed.signers()[0], view_t(), certificate.key()), cms::error_t::NONE);
-		// Проверка подписи чужим ключом обязана отказать
+		// Проверяем подписю чужим ключом обязана отказать
 		{
-			// Запись чужого сертификата того же вида ключа
+			// Записываем чужый сертификат того же вида ключа
 			std::string otherText;
 			// Блоки записи PEM
 			std::vector <pem::block_t> otherBlocks;
@@ -280,12 +280,12 @@ TEST(CmsTest, SignRoundtrip) {
 			x509::certificate_t other;
 			// Разбираем чужой сертификат
 			__nts_load__(std::string(CORPUS) + "/" + ((i == 1) ? "mid-ec.crt" : "mid-rsa.crt"), otherText, otherBlocks, other);
-			// Проверка подписи обязана отказать
+			// Проверяем подписю обязана отказать
 			ASSERT_EQ(cms::verify(parsed, parsed.signers()[0], view_t(), other.key()), cms::error_t::SIGNATURE);
 		}
-		// Проверка подписи с отделённым содержимым обязана удаться
+		// Проверяем подписю с отделённым содержимым обязана удаться
 		ASSERT_EQ(cms::verify(parsed, parsed.signers()[0], __nts_view__(std::string(CONTENT)), certificate.key()), cms::error_t::NONE);
-		// Проверка подписи с чужим содержимым обязана отказать
+		// Проверяем подписю с чужим содержимым обязана отказать
 		ASSERT_EQ(cms::verify(parsed, parsed.signers()[0], __nts_view__(std::string("foreign content")), certificate.key()), cms::error_t::SIGNATURE);
 	}
 }
@@ -307,13 +307,13 @@ TEST(CmsTest, CertificatesRoundtrip) {
 	__nts_load__(std::string(CORPUS) + "/ca-rsa.crt", caText, caBlocks, ca);
 	// Собираем цепочку
 	std::vector <uint8_t> record;
-	// Сборка обязана удаться
+	// Собираем обязан удаться
 	ASSERT_EQ(cms::certificates({__nts_view__(leafBlocks[0].data), __nts_view__(midBlocks[0].data), __nts_view__(caBlocks[0].data)}, record), cms::error_t::NONE);
 	// Вид записи обязан быть id-signedData
 	ASSERT_EQ(cms::content(__nts_view__(record)), cms::content_t::SIGNED);
 	// Объект разбора собранной цепочки сертификатов
 	cms::signed_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cms::error_t::NONE);
 	// Сертификатов обязано быть три
 	ASSERT_EQ(parsed.certificates().size(), 3);
@@ -328,7 +328,7 @@ TEST(CmsTest, CertificatesRoundtrip) {
 	{
 		// Сертификат из цепочки
 		x509::certificate_t extracted;
-		// Разбор обязан удаться
+		// Разбираем обязаны удаться
 		ASSERT_EQ(extracted.parse(parsed.certificates()[1]), x509::error_t::NONE);
 		// Имя владельца обязано совпасть с именем издателя листа
 		ASSERT_EQ(extracted.subjects().element.size, leaf.issuers().element.size);
@@ -337,7 +337,7 @@ TEST(CmsTest, CertificatesRoundtrip) {
 	{
 		// Итог сборки
 		std::vector <uint8_t> empty;
-		// Сборка обязана отказать
+		// Собираем обязан отказать
 		ASSERT_EQ(cms::certificates({}, empty), cms::error_t::EMPTY);
 	}
 }
@@ -349,7 +349,7 @@ TEST(CmsTest, CertificatesRoundtrip) {
 TEST(CmsTest, EnvelopRsaRoundtrip) {
 	// Зашифровываемое содержимое
 	static const char * CONTENT = "CMS enveloped content roundtrip, RSA key transport";
-	// Запись сертификата получателя
+	// Записываем сертификат получателя
 	std::string text;
 	// Блоки записи PEM
 	std::vector <pem::block_t> blocks;
@@ -363,13 +363,13 @@ TEST(CmsTest, EnvelopRsaRoundtrip) {
 	__nts_load__(std::string(CORPUS) + "/leaf-rsa.key", key);
 	// Собираем зашифрованное сообщение
 	std::vector <uint8_t> record;
-	// Сборка обязана удаться
+	// Собираем обязан удаться
 	ASSERT_EQ(cms::envelop(__nts_view__(std::string(CONTENT)), certificate.issuers().element, certificate.number(), certificate.key(), record), cms::error_t::NONE);
 	// Вид записи обязан быть id-envelopedData
 	ASSERT_EQ(cms::content(__nts_view__(record)), cms::content_t::ENVELOPED);
 	// Объект разбора собранной зашифрованной записи
 	cms::enveloped_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cms::error_t::NONE);
 	// Получатель обязан быть один вида RSA
 	ASSERT_EQ(parsed.recipients().size(), 1);
@@ -418,7 +418,7 @@ TEST(CmsTest, EnvelopKemRoundtrip) {
 		"2.16.840.1.101.3.4.4.2",
 		"2.16.840.1.101.3.4.4.3"
 	};
-	// Запись сертификата для опознавания получателя
+	// Записываем сертификат для опознавания получателя
 	std::string text;
 	// Блоки записи PEM
 	std::vector <pem::block_t> blocks;
@@ -436,13 +436,13 @@ TEST(CmsTest, EnvelopKemRoundtrip) {
 		ASSERT_TRUE(agreement::generate(KEMS[i], public_.data(), secret.data()));
 		// Собираем зашифрованное сообщение
 		std::vector <uint8_t> record;
-		// Сборка обязана удаться
+		// Собираем обязан удаться
 		ASSERT_EQ(cms::envelop(__nts_view__(std::string(CONTENT)), certificate.issuers().element, certificate.number(), KEMS[i], __nts_view__(public_), record), cms::error_t::NONE);
 		// Вид записи обязан быть id-envelopedData
 		ASSERT_EQ(cms::content(__nts_view__(record)), cms::content_t::ENVELOPED);
 		// Объект разбора зашифрованной записи с инкапсуляцией ML-KEM
 		cms::enveloped_t parsed;
-		// Разбор обязан удаться
+		// Разбираем обязаны удаться
 		ASSERT_EQ(parsed.parse(__nts_view__(record)), cms::error_t::NONE);
 		// Получатель обязан быть один вида KEM
 		ASSERT_EQ(parsed.recipients().size(), 1);
@@ -502,7 +502,7 @@ TEST(CmsTest, OpensslSign) {
 	ASSERT_EQ(cms::content(__nts_view__(record)), cms::content_t::SIGNED);
 	// Объект разбора подписанной записи OpenSSL
 	cms::signed_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cms::error_t::NONE);
 	// Подписывающий обязан быть один
 	ASSERT_EQ(parsed.signers().size(), 1);
@@ -510,9 +510,9 @@ TEST(CmsTest, OpensslSign) {
 	ASSERT_FALSE(parsed.certificates().empty());
 	// Разбираем сертификат подписывающего из записи
 	x509::certificate_t certificate;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(certificate.parse(parsed.certificates()[0]), x509::error_t::NONE);
-	// Проверка подписи обязана удаться
+	// Проверяем подписю обязана удаться
 	ASSERT_EQ(cms::verify(parsed, parsed.signers()[0], view_t(), certificate.key()), cms::error_t::NONE);
 	// Подписываем содержимое OpenSSL ключом ECDSA набора образцов
 	{
@@ -527,13 +527,13 @@ TEST(CmsTest, OpensslSign) {
 	const std::string recordEc = __nts_slurp__(sandbox.file("signed-ec.der"));
 	// Объект разбора записи подписи ECDSA
 	cms::signed_t parsedEc;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsedEc.parse(__nts_view__(recordEc)), cms::error_t::NONE);
 	// Разбираем сертификат подписывающего из записи
 	x509::certificate_t certificateEc;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(certificateEc.parse(parsedEc.certificates()[0]), x509::error_t::NONE);
-	// Проверка подписи обязана удаться
+	// Проверяем подписю обязана удаться
 	ASSERT_EQ(cms::verify(parsedEc, parsedEc.signers()[0], view_t(), certificateEc.key()), cms::error_t::NONE);
 }
 
@@ -544,7 +544,7 @@ TEST(CmsTest, OpensslSign) {
 TEST(CmsTest, OpensslVerify) {
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата подписывающего
+	// Записываем сертификат подписывающего
 	std::string text;
 	// Блоки записи PEM
 	std::vector <pem::block_t> blocks;
@@ -558,7 +558,7 @@ TEST(CmsTest, OpensslVerify) {
 	ASSERT_EQ(signer.prepare(__nts_view__(__nts_slurp__(std::string(CORPUS) + "/leaf-rsa.key"))), keys::error_t::NONE);
 	// Собираем подписанное сообщение
 	std::vector <uint8_t> record;
-	// Сборка обязана удаться
+	// Собираем обязан удаться
 	ASSERT_EQ(cms::sign({__nts_view__(blocks[0].data)}, certificate.issuers().element, certificate.number(), __nts_view__(std::string("CMS our signed content")), signer, digest::hash_t::SHA256, record), cms::error_t::NONE);
 	// Записываем запись в файл
 	sandbox.spill("signed.der", record);
@@ -569,7 +569,7 @@ TEST(CmsTest, OpensslVerify) {
 		// Команда проверки
 		const std::string command = std::string("openssl cms -verify -binary -inform DER -in ") + sandbox.file("signed.der") +
 			" -CAfile " + CORPUS + "/chain-rsa.pem -out " + sandbox.file("content.txt") + " 2>" + sandbox.file("verify.log");
-		// Проверка обязана удаться
+		// Проверяем обязан удаться
 		if(__nts_shell__(command) != 0)
 			// Пропускаем проверку без OpenSSL
 			GTEST_SKIP() << "openssl cms -verify is unavailable: " << __nts_slurp__(sandbox.file("verify.log"));
@@ -603,7 +603,7 @@ TEST(CmsTest, OpensslDecrypt) {
 	ASSERT_EQ(cms::content(__nts_view__(record)), cms::content_t::ENVELOPED);
 	// Объект разбора зашифрованной записи OpenSSL
 	cms::enveloped_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cms::error_t::NONE);
 	// Получатель обязан быть один вида RSA
 	ASSERT_EQ(parsed.recipients().size(), 1);
@@ -627,7 +627,7 @@ TEST(CmsTest, OpensslDecrypt) {
 TEST(CmsTest, OpensslEncrypt) {
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата получателя
+	// Записываем сертификат получателя
 	std::string text;
 	// Блоки записи PEM
 	std::vector <pem::block_t> blocks;
@@ -637,7 +637,7 @@ TEST(CmsTest, OpensslEncrypt) {
 	__nts_load__(std::string(CORPUS) + "/leaf-rsa.crt", text, blocks, certificate);
 	// Собираем зашифрованное сообщение
 	std::vector <uint8_t> record;
-	// Сборка обязана удаться
+	// Собираем обязан удаться
 	ASSERT_EQ(cms::envelop(__nts_view__(std::string("CMS our enveloped content")), certificate.issuers().element, certificate.number(), certificate.key(), record), cms::error_t::NONE);
 	// Записываем запись в файл
 	sandbox.spill("enveloped.der", record);
@@ -666,7 +666,7 @@ TEST(CmsTest, OpensslP7b) {
 	{
 		// Команда сборки цепочки
 		const std::string command = std::string("openssl crl2pkcs7 -nocrl -certfile ") + CORPUS + "/chain-rsa.pem -outform DER -out " + sandbox.file("chain.p7b") + " 2>/dev/null";
-		// Сборка обязана удаться
+		// Собираем обязан удаться
 		if(__nts_shell__(command) != 0)
 			// Пропускаем проверку без OpenSSL
 			GTEST_SKIP() << "openssl crl2pkcs7 is unavailable";
@@ -677,7 +677,7 @@ TEST(CmsTest, OpensslP7b) {
 	ASSERT_EQ(cms::content(__nts_view__(record)), cms::content_t::SIGNED);
 	// Объект разбора цепочки сертификатов OpenSSL
 	cms::signed_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cms::error_t::NONE);
 	// Сертификаты обязаны быть записаны
 	ASSERT_FALSE(parsed.certificates().empty());
@@ -685,7 +685,7 @@ TEST(CmsTest, OpensslP7b) {
 	ASSERT_TRUE(parsed.signers().empty());
 	// Разбираем первый сертификат цепочки
 	x509::certificate_t certificate;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(certificate.parse(parsed.certificates()[0]), x509::error_t::NONE);
 }
 
@@ -700,7 +700,7 @@ TEST(CmsTest, Refusals) {
 	cms::enveloped_t enveloped;
 	// Пустая запись
 	{
-		// Разбор обязан отказать
+		// Разбираем обязаны отказать
 		ASSERT_EQ(signed_.parse(view_t()), cms::error_t::EMPTY);
 		ASSERT_EQ(enveloped.parse(view_t()), cms::error_t::EMPTY);
 	}
@@ -708,13 +708,13 @@ TEST(CmsTest, Refusals) {
 	{
 		// Запись из одного целого
 		static const uint8_t RECORD[] = {0x02, 0x01, 0x05};
-		// Разбор обязан отказать
+		// Разбираем обязаны отказать
 		ASSERT_EQ(signed_.parse(view_t(RECORD, sizeof(RECORD))), cms::error_t::STRUCTURE);
 		ASSERT_EQ(enveloped.parse(view_t(RECORD, sizeof(RECORD))), cms::error_t::STRUCTURE);
 	}
-	// Запись ContentInfo чужого вида
+	// Записываем ContentInfo чужого вида
 	{
-		// Запись ContentInfo вида id-data: SEQUENCE { OID id-data, [0] { OCTET STRING } }
+		// Записываем ContentInfo вида id-data: SEQUENCE { OID id-data, [0] { OCTET STRING } }
 		static const uint8_t RECORD[] = {
 			0x30, 0x13,
 			0x06, 0x09, 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x07, 0x01,
@@ -722,14 +722,14 @@ TEST(CmsTest, Refusals) {
 		};
 		// Вид записи обязан быть id-data
 		ASSERT_EQ(cms::content(view_t(RECORD, sizeof(RECORD))), cms::content_t::DATA);
-		// Разбор как подписанной записи обязан отказать
+		// Разбираем каки подписанной записи обязан отказать
 		ASSERT_EQ(signed_.parse(view_t(RECORD, sizeof(RECORD))), cms::error_t::STRUCTURE);
-		// Разбор как зашифрованной записи обязан отказать
+		// Разбираем каки зашифрованной записи обязан отказать
 		ASSERT_EQ(enveloped.parse(view_t(RECORD, sizeof(RECORD))), cms::error_t::STRUCTURE);
 	}
 	// Обрезанная запись
 	{
-		// Запись сертификата подписывающего
+		// Записываем сертификат подписывающего
 		std::string text;
 		// Блоки записи PEM
 		std::vector <pem::block_t> blocks;
@@ -743,11 +743,11 @@ TEST(CmsTest, Refusals) {
 		ASSERT_EQ(signer.prepare(__nts_view__(__nts_slurp__(std::string(CORPUS) + "/leaf-rsa.key"))), keys::error_t::NONE);
 		// Собираем подписанное сообщение
 		std::vector <uint8_t> record;
-		// Сборка обязана удаться
+		// Собираем обязан удаться
 		ASSERT_EQ(cms::sign({__nts_view__(blocks[0].data)}, certificate.issuers().element, certificate.number(), __nts_view__(std::string("refusal content")), signer, digest::hash_t::SHA256, record), cms::error_t::NONE);
 		// Обрезаем запись посередине
 		record.resize(record.size() / 2);
-		// Разбор обязан отказать
+		// Разбираем обязаны отказать
 		ASSERT_EQ(signed_.parse(__nts_view__(record)), cms::error_t::STRUCTURE);
 	}
 }
@@ -765,7 +765,7 @@ TEST(CmsTest, DigestRoundtrip) {
 	 * Перебираем алгоритмы хеша
 	 */
 	for(size_t i = 0; i < (sizeof(HASHES) / sizeof(HASHES[0])); i++){
-		// Запись сообщения
+		// Записываем сообщение
 		std::vector <uint8_t> record;
 		// Собираем хешированное сообщение
 		ASSERT_EQ(cms::digest(__nts_view__(std::string(CONTENT)), HASHES[i], record), cms::error_t::NONE);
@@ -773,14 +773,14 @@ TEST(CmsTest, DigestRoundtrip) {
 		ASSERT_EQ(cms::content(__nts_view__(record)), cms::content_t::DIGESTED);
 		// Объект разбора собранной хешированной записи
 		cms::digested_t parsed;
-		// Разбор обязан удаться
+		// Разбираем обязаны удаться
 		ASSERT_EQ(parsed.parse(__nts_view__(record)), cms::error_t::NONE);
 		// Содержимое обязано совпасть
 		ASSERT_EQ(parsed.content().size, ::strlen(CONTENT));
 		ASSERT_EQ(::memcmp(parsed.content().data, CONTENT, ::strlen(CONTENT)), 0);
 		// Хеш обязан быть записан
 		ASSERT_EQ(parsed.digest().size, digest::length(HASHES[i]));
-		// Проверка хеша обязана удаться
+		// Проверяем хеш обязана удаться
 		ASSERT_EQ(cms::digestVerify(parsed), cms::error_t::NONE);
 		// Порченое содержимое обязано отказать: собираем запись с чужим содержимым
 		std::vector <uint8_t> foreign;
@@ -788,9 +788,9 @@ TEST(CmsTest, DigestRoundtrip) {
 		ASSERT_EQ(cms::digest(__nts_view__(std::string("foreign content")), HASHES[i], foreign), cms::error_t::NONE);
 		// Разбираем чужую запись
 		cms::digested_t other;
-		// Разбор обязан удаться
+		// Разбираем обязаны удаться
 		ASSERT_EQ(other.parse(__nts_view__(foreign)), cms::error_t::NONE);
-		// Проверка хеша чужой записи обязана удаться (свой хеш)
+		// Проверяем хеш чужой записи обязана удаться (свой хеш)
 		ASSERT_EQ(cms::digestVerify(other), cms::error_t::NONE);
 	}
 }
@@ -825,7 +825,7 @@ TEST(CmsTest, EncryptRoundtrip) {
 	for(size_t i = 0; i < (sizeof(CASES) / sizeof(CASES[0])); i++){
 		// Просмотр ключа
 		const view_t key(CASES[i].key, CASES[i].size);
-		// Запись сообщения
+		// Записываем сообщение
 		std::vector <uint8_t> record;
 		// Собираем зашифрованное сообщение
 		ASSERT_EQ(cms::encrypt(__nts_view__(std::string(CONTENT)), key, record), cms::error_t::NONE);
@@ -833,7 +833,7 @@ TEST(CmsTest, EncryptRoundtrip) {
 		ASSERT_EQ(cms::content(__nts_view__(record)), cms::content_t::ENCRYPTED);
 		// Объект разбора собранной зашифрованной записи
 		cms::encrypted_t parsed;
-		// Разбор обязан удаться
+		// Разбираем обязаны удаться
 		ASSERT_EQ(parsed.parse(__nts_view__(record)), cms::error_t::NONE);
 		// Опознаватель алгоритма обязан совпасть
 		ASSERT_EQ(parsed.algorithm(), CASES[i].oid);
@@ -889,7 +889,7 @@ TEST(CmsTest, AuthenticateRoundtrip) {
 	 * Перебираем алгоритмы
 	 */
 	for(size_t i = 0; i < (sizeof(CASES) / sizeof(CASES[0])); i++){
-		// Запись сообщения
+		// Записываем сообщение
 		std::vector <uint8_t> record;
 		// Собираем сообщение с имитовставкой
 		ASSERT_EQ(cms::authenticate(__nts_view__(std::string(CONTENT)), __nts_view__(std::string(KEY)), CASES[i].hash, record), cms::error_t::NONE);
@@ -897,7 +897,7 @@ TEST(CmsTest, AuthenticateRoundtrip) {
 		ASSERT_EQ(cms::content(__nts_view__(record)), cms::content_t::AUTHENTICATED);
 		// Объект разбора собранной записи с имитовставкой
 		cms::authenticated_t parsed;
-		// Разбор обязан удаться
+		// Разбираем обязаны удаться
 		ASSERT_EQ(parsed.parse(__nts_view__(record)), cms::error_t::NONE);
 		// Опознаватель алгоритма обязан совпасть
 		ASSERT_EQ(parsed.algorithm(), CASES[i].oid);
@@ -905,9 +905,9 @@ TEST(CmsTest, AuthenticateRoundtrip) {
 		ASSERT_EQ(parsed.content().size, ::strlen(CONTENT));
 		// Имитовставка обязана быть записана
 		ASSERT_EQ(parsed.mac().size, digest::length(CASES[i].hash));
-		// Проверка имитовставки обязана удаться
+		// Проверяем имитовставку обязана удаться
 		ASSERT_EQ(cms::authenticateVerify(parsed, __nts_view__(std::string(KEY))), cms::error_t::NONE);
-		// Проверка чужим ключом обязана отказать
+		// Проверяем чужимы ключом обязана отказать
 		ASSERT_EQ(cms::authenticateVerify(parsed, __nts_view__(std::string("foreign-key"))), cms::error_t::SIGNATURE);
 	}
 }
@@ -933,7 +933,7 @@ TEST(CmsTest, SignerInfo) {
 	 * Проходим по наборам
 	 */
 	for(size_t i = 0; i < (sizeof(CASES) / sizeof(CASES[0])); i++){
-		// Запись сертификата подписывающего
+		// Записываем сертификат подписывающего
 		std::string text;
 		// Блоки записи PEM
 		std::vector <pem::block_t> blocks;
@@ -945,13 +945,13 @@ TEST(CmsTest, SignerInfo) {
 		keys::signer_t signer;
 		// Готовим ключ подписи
 		ASSERT_EQ(signer.prepare(__nts_view__(__nts_slurp__(std::string(CORPUS) + "/" + CASES[i].key))), keys::error_t::NONE);
-		// Запись сообщения
+		// Записываем сообщение
 		std::vector <uint8_t> record;
 		// Собираем подписанное сообщение
 		ASSERT_EQ(cms::sign({__nts_view__(blocks[0].data)}, certificate.issuers().element, certificate.number(), __nts_view__(std::string(CONTENT)), signer, digest::hash_t::SHA256, record), cms::error_t::NONE);
 		// Объект разбора собранной подписанной записи
 		cms::signed_t parsed;
-		// Разбор обязан удаться
+		// Разбираем обязаны удаться
 		ASSERT_EQ(parsed.parse(__nts_view__(record)), cms::error_t::NONE);
 		// Подписывающий обязан быть один
 		ASSERT_EQ(parsed.signers().size(), 1);
@@ -969,7 +969,7 @@ TEST(CmsTest, SignerInfo) {
 		ASSERT_EQ(info.algorithm, CASES[i].algorithm);
 		// Подпись обязана быть записана
 		ASSERT_TRUE(info.signature.size > 0);
-		// Проверка подписи сведениями о подписывающем обязана удаться
+		// Проверяем подписю сведениями о подписывающем обязана удаться
 		ASSERT_EQ(cms::verify(parsed, info, view_t(), certificate.key()), cms::error_t::NONE);
 	}
 }
@@ -983,7 +983,7 @@ TEST(CmsTest, SignRsaHashes) {
 	static const char * CONTENT = "CMS signed content RSA hashes";
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата подписывающего
+	// Записываем сертификат подписывающего
 	std::string text;
 	// Блоки записи PEM
 	std::vector <pem::block_t> blocks;
@@ -1013,19 +1013,19 @@ TEST(CmsTest, SignRsaHashes) {
 	 * Перебираем алгоритмы хешей
 	 */
 	for(size_t i = 0; i < (sizeof(HASHES) / sizeof(HASHES[0])); i++){
-		// Запись сообщения
+		// Записываем сообщение
 		std::vector <uint8_t> record;
 		// Собираем подписанное сообщение
 		ASSERT_EQ(cms::sign({__nts_view__(blocks[0].data)}, certificate.issuers().element, certificate.number(), __nts_view__(std::string(CONTENT)), signer, HASHES[i], record), cms::error_t::NONE);
 		// Объект разбора собранной подписанной записи
 		cms::signed_t parsed;
-		// Разбор обязан удаться
+		// Разбираем обязаны удаться
 		ASSERT_EQ(parsed.parse(__nts_view__(record)), cms::error_t::NONE);
 		// Подписывающий обязан быть один
 		ASSERT_EQ(parsed.signers().size(), 1);
 		// Опознаватель алгоритма подписи обязан совпасть
 		ASSERT_EQ(parsed.signers()[0].algorithm, OIDS[i]);
-		// Проверка подписи обязана удаться
+		// Проверяем подписю обязана удаться
 		ASSERT_EQ(cms::verify(parsed, parsed.signers()[0], view_t(), certificate.key()), cms::error_t::NONE);
 	}
 }
@@ -1058,7 +1058,7 @@ TEST(CmsTest, SignEcHashes) {
 	 * Перебираем записи набора
 	 */
 	for(size_t i = 0; i < (sizeof(CASES) / sizeof(CASES[0])); i++){
-		// Запись сертификата подписывающего
+		// Записываем сертификат подписывающего
 		std::string text;
 		// Блоки записи PEM
 		std::vector <pem::block_t> blocks;
@@ -1070,19 +1070,19 @@ TEST(CmsTest, SignEcHashes) {
 		keys::signer_t signer;
 		// Готовим ключ подписи
 		ASSERT_EQ(signer.prepare(__nts_view__(__nts_slurp__(std::string(CORPUS) + "/" + CASES[i].key))), keys::error_t::NONE);
-		// Запись сообщения
+		// Записываем сообщение
 		std::vector <uint8_t> record;
 		// Собираем подписанное сообщение
 		ASSERT_EQ(cms::sign({__nts_view__(blocks[0].data)}, certificate.issuers().element, certificate.number(), __nts_view__(std::string(CONTENT)), signer, CASES[i].hash, record), cms::error_t::NONE);
 		// Объект разбора собранной подписанной записи
 		cms::signed_t parsed;
-		// Разбор обязан удаться
+		// Разбираем обязаны удаться
 		ASSERT_EQ(parsed.parse(__nts_view__(record)), cms::error_t::NONE);
 		// Подписывающий обязан быть один
 		ASSERT_EQ(parsed.signers().size(), 1);
 		// Опознаватель алгоритма подписи обязан совпасть
 		ASSERT_EQ(parsed.signers()[0].algorithm, CASES[i].oid);
-		// Проверка подписи обязана удаться
+		// Проверяем подписю обязана удаться
 		ASSERT_EQ(cms::verify(parsed, parsed.signers()[0], view_t(), certificate.key()), cms::error_t::NONE);
 	}
 }
@@ -1096,7 +1096,7 @@ TEST(CmsTest, SignEd25519) {
 	static const char * CONTENT = "CMS signed content Ed25519";
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата подписывающего
+	// Записываем сертификат подписывающего
 	std::string text;
 	// Блоки записи PEM
 	std::vector <pem::block_t> blocks;
@@ -1108,19 +1108,19 @@ TEST(CmsTest, SignEd25519) {
 	keys::signer_t signer;
 	// Готовим ключ подписи
 	ASSERT_EQ(signer.prepare(__nts_view__(__nts_slurp__(std::string(CORPUS) + "/ed25519.pem"))), keys::error_t::NONE);
-	// Запись сообщения
+	// Записываем сообщение
 	std::vector <uint8_t> record;
 	// Собираем подписанное сообщение
 	ASSERT_EQ(cms::sign({__nts_view__(blocks[0].data)}, certificate.issuers().element, certificate.number(), __nts_view__(std::string(CONTENT)), signer, digest::hash_t::SHA256, record), cms::error_t::NONE);
 	// Объект разбора собранной подписанной записи Ed25519
 	cms::signed_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cms::error_t::NONE);
 	// Подписывающий обязан быть один
 	ASSERT_EQ(parsed.signers().size(), 1);
 	// Опознаватель алгоритма подписи обязан быть Ed25519
 	ASSERT_EQ(parsed.signers()[0].algorithm, "1.3.101.112");
-	// Проверка подписи обязана удаться
+	// Проверяем подписю обязана удаться
 	ASSERT_EQ(cms::verify(parsed, parsed.signers()[0], view_t(), certificate.key()), cms::error_t::NONE);
 }
 
@@ -1148,7 +1148,7 @@ TEST(CmsTest, SignMldsa) {
 	 * Перебираем записи набора
 	 */
 	for(size_t i = 0; i < (sizeof(CASES) / sizeof(CASES[0])); i++){
-		// Запись сертификата подписывающего
+		// Записываем сертификат подписывающего
 		std::string text;
 		// Блоки записи PEM
 		std::vector <pem::block_t> blocks;
@@ -1160,19 +1160,19 @@ TEST(CmsTest, SignMldsa) {
 		keys::signer_t signer;
 		// Готовим ключ подписи
 		ASSERT_EQ(signer.prepare(__nts_view__(__nts_slurp__(std::string(CORPUS) + "/" + CASES[i].key))), keys::error_t::NONE);
-		// Запись сообщения
+		// Записываем сообщение
 		std::vector <uint8_t> record;
 		// Собираем подписанное сообщение
 		ASSERT_EQ(cms::sign({__nts_view__(blocks[0].data)}, certificate.issuers().element, certificate.number(), __nts_view__(std::string(CONTENT)), signer, digest::hash_t::SHA256, record), cms::error_t::NONE);
 		// Объект разбора собранной подписанной записи ML-DSA
 		cms::signed_t parsed;
-		// Разбор обязан удаться
+		// Разбираем обязаны удаться
 		ASSERT_EQ(parsed.parse(__nts_view__(record)), cms::error_t::NONE);
 		// Подписывающий обязан быть один
 		ASSERT_EQ(parsed.signers().size(), 1);
 		// Опознаватель алгоритма подписи обязан совпасть
 		ASSERT_EQ(parsed.signers()[0].algorithm, CASES[i].oid);
-		// Проверка подписи обязана удаться
+		// Проверяем подписю обязана удаться
 		ASSERT_EQ(cms::verify(parsed, parsed.signers()[0], view_t(), certificate.key()), cms::error_t::NONE);
 	}
 }
@@ -1186,7 +1186,7 @@ TEST(CmsTest, SignRefusals) {
 	static const char * CONTENT = "CMS sign refusal content";
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата подписывающего
+	// Записываем сертификат подписывающего
 	std::string text;
 	// Блоки записи PEM
 	std::vector <pem::block_t> blocks;
@@ -1198,7 +1198,7 @@ TEST(CmsTest, SignRefusals) {
 	keys::signer_t signer;
 	// Готовим ключ подписи
 	ASSERT_EQ(signer.prepare(__nts_view__(__nts_slurp__(std::string(CORPUS) + "/leaf-rsa.key"))), keys::error_t::NONE);
-	// Запись сообщения
+	// Записываем сообщение
 	std::vector <uint8_t> record;
 	// Пустое содержимое отвергается
 	ASSERT_EQ(cms::sign({__nts_view__(blocks[0].data)}, certificate.issuers().element, certificate.number(), view_t(), signer, digest::hash_t::SHA256, record), cms::error_t::EMPTY);
@@ -1210,7 +1210,7 @@ TEST(CmsTest, SignRefusals) {
 	{
 		// Неподготовленный ключ
 		keys::signer_t unprepared;
-		// Сборка обязана отказать
+		// Собираем обязан отказать
 		ASSERT_EQ(cms::sign({__nts_view__(blocks[0].data)}, certificate.issuers().element, certificate.number(), __nts_view__(std::string(CONTENT)), unprepared, digest::hash_t::SHA256, record), cms::error_t::KEY);
 	}
 	// Неизвестный алгоритм хеша отвергается
@@ -1228,7 +1228,7 @@ TEST(CmsTest, SignedRefusals) {
 	ASSERT_EQ(parsed.parse(view_t()), cms::error_t::EMPTY);
 	// Запись не SEQUENCE отвергается
 	static const uint8_t INTEGER_RECORD[] = {0x02, 0x01, 0x00};
-	// Разбор обязан отказать
+	// Разбираем обязаны отказать
 	ASSERT_EQ(parsed.parse(view_t(INTEGER_RECORD, sizeof(INTEGER_RECORD))), cms::error_t::STRUCTURE);
 }
 
@@ -1241,7 +1241,7 @@ TEST(CmsTest, VerifyRefusals) {
 	static const char * CONTENT = "CMS verify refusal content";
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата подписывающего
+	// Записываем сертификат подписывающего
 	std::string text;
 	// Блоки записи PEM
 	std::vector <pem::block_t> blocks;
@@ -1253,21 +1253,21 @@ TEST(CmsTest, VerifyRefusals) {
 	keys::signer_t signer;
 	// Готовим ключ подписи
 	ASSERT_EQ(signer.prepare(__nts_view__(__nts_slurp__(std::string(CORPUS) + "/leaf-rsa.key"))), keys::error_t::NONE);
-	// Запись сообщения
+	// Записываем сообщение
 	std::vector <uint8_t> record;
 	// Собираем подписанное сообщение
 	ASSERT_EQ(cms::sign({__nts_view__(blocks[0].data)}, certificate.issuers().element, certificate.number(), __nts_view__(std::string(CONTENT)), signer, digest::hash_t::SHA256, record), cms::error_t::NONE);
 	// Объект разбора собранной подписанной записи
 	cms::signed_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cms::error_t::NONE);
-	// Проверка без содержимого отвергается
+	// Проверяем безы содержимого отвергается
 	ASSERT_EQ(cms::verify(parsed, parsed.signers()[0], view_t(), certificate.key()), cms::error_t::NONE);
 	// Проверка с пустым содержимым отвергается
 	{
-		// Запись без содержимого
+		// Записываем безы содержимого
 		cms::signed_t empty;
-		// Проверка обязана отказать
+		// Проверяем обязан отказать
 		ASSERT_EQ(cms::verify(empty, parsed.signers()[0], view_t(), certificate.key()), cms::error_t::EMPTY);
 	}
 }
@@ -1285,7 +1285,7 @@ TEST(CmsTest, DigestMoreHashes) {
 	 * Перебираем алгоритмы хеша
 	 */
 	for(size_t i = 0; i < (sizeof(HASHES) / sizeof(HASHES[0])); i++){
-		// Запись сообщения
+		// Записываем сообщение
 		std::vector <uint8_t> record;
 		// Собираем хешированное сообщение
 		ASSERT_EQ(cms::digest(__nts_view__(std::string(CONTENT)), HASHES[i], record), cms::error_t::NONE);
@@ -1293,16 +1293,16 @@ TEST(CmsTest, DigestMoreHashes) {
 		ASSERT_EQ(cms::content(__nts_view__(record)), cms::content_t::DIGESTED);
 		// Объект разбора собранной хешированной записи
 		cms::digested_t parsed;
-		// Разбор обязан удаться
+		// Разбираем обязаны удаться
 		ASSERT_EQ(parsed.parse(__nts_view__(record)), cms::error_t::NONE);
-		// Проверка хеша обязана удаться
+		// Проверяем хеш обязана удаться
 		ASSERT_EQ(cms::digestVerify(parsed), cms::error_t::NONE);
 	}
 	// Неизвестный алгоритм хеша отвергается
 	{
-		// Запись сообщения
+		// Записываем сообщение
 		std::vector <uint8_t> record;
-		// Сборка обязана отказать
+		// Собираем обязан отказать
 		ASSERT_EQ(cms::digest(__nts_view__(std::string(CONTENT)), digest::hash_t::NONE, record), cms::error_t::ALGORITHM);
 	}
 }
@@ -1318,7 +1318,7 @@ TEST(CmsTest, DigestedRefusals) {
 	ASSERT_EQ(parsed.parse(view_t()), cms::error_t::EMPTY);
 	// Запись не SEQUENCE отвергается
 	static const uint8_t INTEGER_RECORD[] = {0x02, 0x01, 0x00};
-	// Разбор обязан отказать
+	// Разбираем обязаны отказать
 	ASSERT_EQ(parsed.parse(view_t(INTEGER_RECORD, sizeof(INTEGER_RECORD))), cms::error_t::STRUCTURE);
 }
 
@@ -1345,7 +1345,7 @@ TEST(CmsTest, AuthenticateMoreHashes) {
 	 * Перебираем алгоритмы
 	 */
 	for(size_t i = 0; i < (sizeof(CASES) / sizeof(CASES[0])); i++){
-		// Запись сообщения
+		// Записываем сообщение
 		std::vector <uint8_t> record;
 		// Собираем сообщение с имитовставкой
 		ASSERT_EQ(cms::authenticate(__nts_view__(std::string(CONTENT)), __nts_view__(std::string(KEY)), CASES[i].hash, record), cms::error_t::NONE);
@@ -1353,32 +1353,32 @@ TEST(CmsTest, AuthenticateMoreHashes) {
 		ASSERT_EQ(cms::content(__nts_view__(record)), cms::content_t::AUTHENTICATED);
 		// Объект разбора собранной записи с имитовставкой
 		cms::authenticated_t parsed;
-		// Разбор обязан удаться
+		// Разбираем обязаны удаться
 		ASSERT_EQ(parsed.parse(__nts_view__(record)), cms::error_t::NONE);
 		// Опознаватель алгоритма обязан совпасть
 		ASSERT_EQ(parsed.algorithm(), CASES[i].oid);
-		// Проверка имитовставки обязана удаться
+		// Проверяем имитовставку обязана удаться
 		ASSERT_EQ(cms::authenticateVerify(parsed, __nts_view__(std::string(KEY))), cms::error_t::NONE);
 	}
 	// Пустое содержимое отвергается
 	{
-		// Запись сообщения
+		// Записываем сообщение
 		std::vector <uint8_t> record;
-		// Сборка обязана отказать
+		// Собираем обязан отказать
 		ASSERT_EQ(cms::authenticate(view_t(), __nts_view__(std::string(KEY)), digest::hash_t::SHA256, record), cms::error_t::EMPTY);
 	}
 	// Пустой ключ отвергается
 	{
-		// Запись сообщения
+		// Записываем сообщение
 		std::vector <uint8_t> record;
-		// Сборка обязана отказать
+		// Собираем обязан отказать
 		ASSERT_EQ(cms::authenticate(__nts_view__(std::string(CONTENT)), view_t(), digest::hash_t::SHA256, record), cms::error_t::EMPTY);
 	}
 	// Неизвестный алгоритм хеша отвергается
 	{
-		// Запись сообщения
+		// Записываем сообщение
 		std::vector <uint8_t> record;
-		// Сборка обязана отказать
+		// Собираем обязан отказать
 		ASSERT_EQ(cms::authenticate(__nts_view__(std::string(CONTENT)), __nts_view__(std::string(KEY)), digest::hash_t::NONE, record), cms::error_t::ALGORITHM);
 	}
 }
@@ -1394,7 +1394,7 @@ TEST(CmsTest, AuthenticatedRefusals) {
 	ASSERT_EQ(parsed.parse(view_t()), cms::error_t::EMPTY);
 	// Запись не SEQUENCE отвергается
 	static const uint8_t INTEGER_RECORD[] = {0x02, 0x01, 0x00};
-	// Разбор обязан отказать
+	// Разбираем обязаны отказать
 	ASSERT_EQ(parsed.parse(view_t(INTEGER_RECORD, sizeof(INTEGER_RECORD))), cms::error_t::STRUCTURE);
 }
 
@@ -1405,7 +1405,7 @@ TEST(CmsTest, AuthenticatedRefusals) {
 TEST(CmsTest, DeepRefusals) {
 	// Содержимое записей
 	static const char * CONTENT = "CMS deep refusal content";
-	// Проверка всех строго укороченных форм записи
+	// Проверяем всехи строго укороченных форм записи
 	auto refuse = [](const std::vector <uint8_t> & record, auto & parsed){
 		/**
 		 * Перебираем длины от пустой записи до записи без последнего байта
@@ -1457,7 +1457,7 @@ TEST(CmsTest, DeepRefusals) {
 	cms::encrypted_t encrypt;
 	// Проверяем все обрезки зашифрованной записи
 	refuse(encrypted, encrypt);
-	// Запись сертификата подписывающего и получателя
+	// Записываем сертификат подписывающего и получателя
 	std::string text;
 	// Блоки записи PEM
 	std::vector <pem::block_t> blocks;
@@ -1477,7 +1477,7 @@ TEST(CmsTest, DeepRefusals) {
 	cms::signed_t signed_;
 	// Проверяем все обрезки подписанной записи
 	refuse(signedRecord, signed_);
-	// Запись с передачей ключа RSA
+	// Записываем с передачей ключа RSA
 	std::vector <uint8_t> enveloped;
 	// Собираем годную запись с передачей ключа RSA
 	ASSERT_EQ(cms::envelop(__nts_view__(std::string(CONTENT)), certificate.issuers().element, certificate.number(), certificate.key(), enveloped), cms::error_t::NONE);
@@ -1498,7 +1498,7 @@ TEST(CmsTest, OpensslRefusals) {
 		GTEST_SKIP() << "openssl cms is not available";
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата подписывающего и набор блоков PEM
+	// Записываем сертификат подписывающего и набор блоков PEM
 	std::string text;
 	// Набор блоков PEM
 	std::vector <pem::block_t> blocks;
@@ -1569,7 +1569,7 @@ TEST(CmsTest, CertificatesRefusals) {
 	{
 		// Итог сборки
 		std::vector <uint8_t> record;
-		// Сборка обязана отказать
+		// Собираем обязан отказать
 		ASSERT_EQ(cms::certificates({}, record), cms::error_t::EMPTY);
 	}
 	// Битая запись сертификата переносится как есть
@@ -1578,7 +1578,7 @@ TEST(CmsTest, CertificatesRefusals) {
 		static const uint8_t BROKEN[] = {0x02, 0x01, 0x00};
 		// Итог сборки
 		std::vector <uint8_t> record;
-		// Сборка обязана удаться: запись переносится как есть, без разбора
+		// Собираем обязан удаться: запись переносится как есть, без разбора
 		ASSERT_EQ(cms::certificates({view_t(BROKEN, sizeof(BROKEN))}, record), cms::error_t::NONE);
 		// Вид записи обязан быть id-signedData
 		ASSERT_EQ(cms::content(__nts_view__(record)), cms::content_t::SIGNED);
@@ -1592,7 +1592,7 @@ TEST(CmsTest, CertificatesRefusals) {
 TEST(CmsTest, UnenvelopRefusals) {
 	// Зашифровываемое содержимое
 	static const char * CONTENT = "CMS unenvelop refusal content";
-	// Запись сертификата получателя
+	// Записываем сертификат получателя
 	std::string text;
 	// Блоки записи PEM
 	std::vector <pem::block_t> blocks;
@@ -1606,11 +1606,11 @@ TEST(CmsTest, UnenvelopRefusals) {
 	__nts_load__(std::string(CORPUS) + "/leaf-rsa.key", key);
 	// Собираем зашифрованное сообщение
 	std::vector <uint8_t> record;
-	// Сборка обязана удаться
+	// Собираем обязан удаться
 	ASSERT_EQ(cms::envelop(__nts_view__(std::string(CONTENT)), certificate.issuers().element, certificate.number(), certificate.key(), record), cms::error_t::NONE);
 	// Объект разбора собранной зашифрованной записи
 	cms::enveloped_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cms::error_t::NONE);
 	// Ключ не RSA отвергается
 	{
@@ -1645,7 +1645,7 @@ TEST(CmsTest, UnenvelopRefusals) {
 TEST(CmsTest, UnenvelopKemRefusals) {
 	// Зашифровываемое содержимое
 	static const char * CONTENT = "CMS unenvelop KEM refusal content";
-	// Запись сертификата для опознавания получателя
+	// Записываем сертификат для опознавания получателя
 	std::string text;
 	// Блоки записи PEM
 	std::vector <pem::block_t> blocks;
@@ -1659,11 +1659,11 @@ TEST(CmsTest, UnenvelopKemRefusals) {
 	ASSERT_TRUE(agreement::generate(agreement::kem_t::MLKEM512, public_.data(), secret.data()));
 	// Собираем зашифрованное сообщение
 	std::vector <uint8_t> record;
-	// Сборка обязана удаться
+	// Собираем обязан удаться
 	ASSERT_EQ(cms::envelop(__nts_view__(std::string(CONTENT)), certificate.issuers().element, certificate.number(), agreement::kem_t::MLKEM512, __nts_view__(public_), record), cms::error_t::NONE);
 	// Объект разбора собранной зашифрованной записи
 	cms::enveloped_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cms::error_t::NONE);
 	// Неизвестный набор параметров отвергается
 	{
@@ -1690,13 +1690,13 @@ TEST(CmsTest, DecryptRefusals) {
 	static const char * CONTENT = "CMS decrypt refusal content";
 	// Ключ AES-256
 	static const uint8_t KEY256[32] = {0x03};
-	// Запись сообщения
+	// Записываем сообщение
 	std::vector <uint8_t> record;
 	// Собираем зашифрованное сообщение
 	ASSERT_EQ(cms::encrypt(__nts_view__(std::string(CONTENT)), view_t(KEY256, sizeof(KEY256)), record), cms::error_t::NONE);
 	// Объект разбора собранной зашифрованной записи
 	cms::encrypted_t parsed;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(parsed.parse(__nts_view__(record)), cms::error_t::NONE);
 	// Пустой ключ отвергается
 	{
@@ -1734,7 +1734,7 @@ TEST(CmsTest, Starved) {
 	static const char * CONTENT = "CMS starved content";
 	// Песочница файлов проверки
 	sandbox_t sandbox;
-	// Запись сертификата подписывающего
+	// Записываем сертификат подписывающего
 	std::string text;
 	// Блоки записи PEM
 	std::vector <pem::block_t> blocks;
@@ -1763,7 +1763,7 @@ TEST(CmsTest, Starved) {
 	for(size_t budget = 0; budget < 256; budget++){
 		// Итог сборки при отмеренном запасе
 		cms::error_t built = cms::error_t::NONE;
-		// Запись собранного сообщения
+		// Записываем собранное сообщение
 		std::vector <uint8_t> made;
 		{
 			// Отмеряем запас выделений на время сборки

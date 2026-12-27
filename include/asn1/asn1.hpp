@@ -231,10 +231,10 @@ namespace nts {
 			view_t element;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Element
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Element
 			 *
 			 * \~
 			 */
@@ -414,10 +414,10 @@ namespace nts {
 				Reader(const uint8_t * data, const size_t size) noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Reader
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Reader
 				 *
 				 * \~
 				 */
@@ -1006,10 +1006,10 @@ namespace nts {
 				Writer() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Writer
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Writer
 				 *
 				 * \~
 				 */

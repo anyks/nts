@@ -393,7 +393,7 @@ namespace {
 		 * Перебираем все разобранные записи
 		 */
 		for(auto & block : blocks)
-			// Затирание тела записи с его опустошением
+			// Затираем тел записи с его опустошением
 			sys::wipe(block.data);
 	}
 	/**
@@ -501,7 +501,7 @@ pem::error_t nts::pem::decode(const string & text, vector <block_t> & result) no
 		 * Разбираем текст, пока в нём остаются записи
 		 */
 		while(offset < text.length()){
-			// Поиск рамки начала записи
+			// Ищем рамку начала записи
 			const size_t begin = text.find(OPENING, offset);
 			// Если рамки начала записи в тексте больше нет
 			if(begin == string::npos)
@@ -509,7 +509,7 @@ pem::error_t nts::pem::decode(const string & text, vector <block_t> & result) no
 				break;
 			// Получаем место, с которого начинается метка записи
 			const size_t opening = (begin + (sizeof(OPENING) - 1));
-			// Поиск ограды рамки начала записи
+			// Ищем ограду рамки начала записи
 			const size_t fence = text.find(FENCE, opening);
 			// Если ограда рамки начала записи не найдена
 			if(fence == string::npos)
@@ -525,13 +525,13 @@ pem::error_t nts::pem::decode(const string & text, vector <block_t> & result) no
 			const string & closing = (string(CLOSING) + label + FENCE);
 			// Получаем место, с которого начинается тело записи
 			const size_t body = (fence + (sizeof(FENCE) - 1));
-			// Поиск рамки конца записи
+			// Ищем рамку конца записи
 			const size_t end = text.find(closing, body);
 			// Если рамка конца записи не найдена
 			if(end == string::npos)
 				// Выводим отказ об оборванной рамке записи
 				return error_t::BOUNDARY;
-			// Поиск ближайшей рамки начала записи
+			// Ищем ближайши рамки начала записи
 			const size_t next = text.find(OPENING, body);
 			// Если внутри записи открылась ещё одна запись
 			if((next != string::npos) && (next < end))
@@ -539,7 +539,7 @@ pem::error_t nts::pem::decode(const string & text, vector <block_t> & result) no
 				return error_t::BOUNDARY;
 			// Заводим разбираемую запись
 			block_t block;
-			// Снятие тела записи с основания 64
+			// Снимаем тел записи с основания 64
 			const error_t error = ::__nts_revert__(text.data() + body, end - body, block.data);
 			// Если снять тело записи с основания не удалось
 			if(error != error_t::NONE)
@@ -574,7 +574,7 @@ pem::error_t nts::pem::decode(const string & text, vector <block_t> & result) no
 pem::error_t nts::pem::decode(const string & text, const string & label, vector <vector <uint8_t>> & result) noexcept {
 	// Набор всех разобранных записей
 	vector <block_t> blocks;
-	// Разбор всех записей текста
+	// Разбираем всехи записей текста
 	const error_t error = pem::decode(text, blocks);
 	// Если разобрать записи текста не удалось
 	if(error != error_t::NONE){
@@ -605,7 +605,7 @@ pem::error_t nts::pem::decode(const string & text, const string & label, vector 
 		 * Выполняем перехват ошибок
 		 */
 		} catch(const bad_alloc &) {
-			// Затирание тел всех разобранных записей: среди пропущенных может лежать секретный ключ
+			// Затираем тла всех разобранных записей: среди пропущенных может лежать секретный ключ
 			::__nts_scour__(blocks);
 			// Выводим отказ о нехватке памяти
 			return error_t::MEMORY;
@@ -671,7 +671,7 @@ pem::error_t nts::pem::encode(const block_t & block, string & result) noexcept {
 			wider.reserve(result.size() + length);
 			// Переносим накопленный итог
 			wider.assign(result);
-			// Затирание прежнего накопителя итога
+			// Затираем прежний накопитель итога
 			sys::wipe(result);
 			// Подменяем накопитель итога накопителем достаточной ёмкости
 			result.swap(wider);
@@ -736,7 +736,7 @@ pem::error_t nts::pem::encode(const vector <block_t> & blocks, string & result) 
 	 * Перебираем весь набор записей
 	 */
 	for(auto & block : blocks){
-		// Запись очередной записи набора
+		// Записываем очереднойы записи набора
 		const error_t error = pem::encode(block, result);
 		// Если записать запись набора не удалось
 		if(error != error_t::NONE)
@@ -769,7 +769,7 @@ pem::error_t nts::pem::certificates(const string & text, vector <vector <uint8_t
 pem::error_t nts::pem::secret(const string & text, vector <uint8_t> & result) noexcept {
 	// Набор всех разобранных записей
 	vector <block_t> blocks;
-	// Разбор всех записей текста
+	// Разбираем всехи записей текста
 	const error_t error = pem::decode(text, blocks);
 	// Если разобрать записи текста не удалось
 	if(error != error_t::NONE){
@@ -790,13 +790,13 @@ pem::error_t nts::pem::secret(const string & text, vector <uint8_t> & result) no
 		if(block.label.compare(PEM_SECRET) == 0){
 			// Итог извлечения секретного ключа из его обёртки
 			const error_t unwrapped = ::__nts_unwrap__(block.data, result);
-			// Затирание тел всех разобранных записей
+			// Затираем тла всех разобранных записей
 			::__nts_scour__(blocks);
 			// Выводим итог извлечения секретного ключа
 			return unwrapped;
 		}
 	}
-	// Затирание тел всех разобранных записей: ключа среди них нет, а тела гибнут здесь
+	// Затираем тла всех разобранных записей: ключа среди них нет, а тела гибнут здесь
 	::__nts_scour__(blocks);
 	/**
 	 * Повторно перебираем все разобранные записи

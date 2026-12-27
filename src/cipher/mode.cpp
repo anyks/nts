@@ -326,11 +326,11 @@ namespace {
 		uint32_t left = 0;
 		// Правая половина зашифровываемого блока
 		uint32_t right = 0;
-		// Разбор зашифровываемого блока на две половины
+		// Разбираем зашифровываемый блок на две половины
 		__nts_fetch_blowfish__(source, &left, &right);
 		// Зашифрование блока шифром Blowfish
 		encipher(reinterpret_cast <const blowfish_t *> (cipher), &left, &right);
-		// Запись зашифрованного блока байтами
+		// Записываем зашифрованный блок байтами
 		__nts_store_blowfish__(left, right, result);
 		// Выводим успешность зашифрования
 		return true;
@@ -349,11 +349,11 @@ namespace {
 		uint32_t left = 0;
 		// Правая половина расшифровываемого блока
 		uint32_t right = 0;
-		// Разбор расшифровываемого блока на две половины
+		// Разбираем расшифровываемый блок на две половины
 		__nts_fetch_blowfish__(source, &left, &right);
 		// Расшифрование блока шифром Blowfish
 		decipher(reinterpret_cast <const blowfish_t *> (cipher), &left, &right);
-		// Запись расшифрованного блока байтами
+		// Записываем расшифрованный блок байтами
 		__nts_store_blowfish__(left, right, result);
 		// Выводим успешность расшифрования
 		return true;
@@ -412,7 +412,7 @@ namespace {
 };
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Block
  * @param cipher объект блочного шифра DES и 3DES
  *
  */
@@ -420,7 +420,7 @@ nts::cipher::Block::Block() noexcept :
  size(0), cipher(nullptr), encrypt(nullptr), decrypt(nullptr),
  stream(nullptr), batch(nullptr), chain(nullptr), schedule(nullptr), rounds(0) {}
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Block
  *
  * @param cipher объект блочного шифра «Магма»
  *
@@ -429,7 +429,7 @@ nts::cipher::Block::Block(const magma_t & cipher) noexcept :
  size(MAGMA_BLOCK), cipher(&cipher), encrypt(&__nts_encrypt_magma__), decrypt(&__nts_decrypt_magma__),
  stream(nullptr), batch(&__nts_batch_magma__), chain(nullptr), schedule(nullptr), rounds(0) {}
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Block
  *
  * @param cipher объект блочного шифра «Кузнечик»
  *
@@ -438,7 +438,7 @@ nts::cipher::Block::Block(const kuznyechik_t & cipher) noexcept :
  size(KUZNYECHIK_BLOCK), cipher(&cipher), encrypt(&__nts_encrypt_kuznyechik__), decrypt(&__nts_decrypt_kuznyechik__),
  stream(nullptr), batch(&__nts_batch_kuznyechik__), chain(nullptr), schedule(nullptr), rounds(0) {}
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Block
  *
  * @param cipher объект блочного шифра AES
  *
@@ -448,7 +448,7 @@ nts::cipher::Block::Block(const aes_t & cipher) noexcept :
  decrypt(&__nts_decrypt_aes__), stream(&__nts_stream_aes__), batch(&__nts_batch_aes__),
  chain(&__nts_chain_aes__), schedule(cipher.schedule()), rounds(cipher.rounds()) {}
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Block
  *
  * @param cipher объект блочного шифра SM4
  *
@@ -457,7 +457,7 @@ nts::cipher::Block::Block(const sm4_t & cipher) noexcept :
  size(SM4_BLOCK), cipher(&cipher), encrypt(&__nts_encrypt_sm4__), decrypt(&__nts_decrypt_sm4__),
  stream(nullptr), batch(nullptr), chain(nullptr), schedule(nullptr), rounds(0) {}
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Block
  *
  * @param cipher объект блочного шифра DES и 3DES
  *
@@ -466,7 +466,7 @@ nts::cipher::Block::Block(const des_t & cipher) noexcept :
  size(DES_BLOCK), cipher(&cipher), encrypt(&__nts_encrypt_des__), decrypt(&__nts_decrypt_des__),
  stream(nullptr), batch(nullptr), chain(nullptr), schedule(nullptr), rounds(0) {}
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Block
  *
  * @param cipher объект блочного шифра Blowfish
  *
@@ -492,7 +492,7 @@ bool nts::cipher::Codebook::ready() const noexcept {
  *
  */
 bool nts::cipher::Codebook::start(const block_t & block) noexcept {
-	// Сброс прежнего состояния режима работы
+	// Сбрасываем прежнее состояние режима работы
 	this->clear();
 	// Если базовый алгоритм блочного шифрования непригоден
 	if(!::__nts_suitable__(block))
@@ -574,16 +574,16 @@ bool nts::cipher::Codebook::decrypt(const view_t & source, uint8_t * result) noe
 	return true;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Codebook
  *
  */
 nts::cipher::Codebook::Codebook() noexcept : _ready(false) {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Codebook
  *
  */
 nts::cipher::Codebook::~Codebook() noexcept {
-	// Сброс состояния режима работы
+	// Сбрасываем состояние режима работы
 	this->clear();
 }
 
@@ -607,7 +607,7 @@ bool nts::cipher::Counter::ready() const noexcept {
  *
  */
 bool nts::cipher::Counter::start(const block_t & block, const view_t & initVector, const size_t size) noexcept {
-	// Сброс прежнего состояния режима работы
+	// Сбрасываем прежнее состояние режима работы
 	this->clear();
 	// Если базовый алгоритм блочного шифрования непригоден
 	if(!::__nts_suitable__(block))
@@ -642,9 +642,9 @@ bool nts::cipher::Counter::start(const block_t & block, const view_t & initVecto
  *
  */
 void nts::cipher::Counter::clear() noexcept {
-	// Затирание текущего блока гаммы шифра
+	// Затираем текущий блок гаммы шифра
 	wipe(this->_gamma, sizeof(this->_gamma));
-	// Затирание текущего значения счётчика
+	// Затираем текущее значение счётчика
 	wipe(this->_counter, sizeof(this->_counter));
 	// Сбрасываем базовый алгоритм блочного шифрования
 	this->_block = block_t();
@@ -711,7 +711,7 @@ bool nts::cipher::Counter::encrypt(const view_t & source, uint8_t * result) noex
 			base[15] = static_cast <uint8_t> (previous);
 			// Если наложить гамму ядром не удалось
 			if(!this->_block.stream(this->_block.cipher, base, count, source.data + offset, result + offset)){
-				// Затирание основания
+				// Затираем основание
 				wipe(base, sizeof(base));
 				// Выводим отказ зашифрования
 				return false;
@@ -732,7 +732,7 @@ bool nts::cipher::Counter::encrypt(const view_t & source, uint8_t * result) noex
 			// Увеличиваем количество обработанных байтов сообщения
 			offset += (count * 16);
 		}
-		// Затирание основания
+		// Затираем основание
 		wipe(base, sizeof(base));
 	}
 	/**
@@ -762,7 +762,7 @@ bool nts::cipher::Counter::encrypt(const view_t & source, uint8_t * result) noex
 		}
 		// Если зашифровать счётчики не удалось
 		if(!this->_block.batch(this->_block.cipher, counters, 4, buffer)){
-			// Затирание счётчиков и выходов шифра
+			// Затираем счётчики и выходов шифра
 			wipe(counters, sizeof(counters));
 			wipe(buffer, sizeof(buffer));
 			// Выводим отказ зашифрования
@@ -784,7 +784,7 @@ bool nts::cipher::Counter::encrypt(const view_t & source, uint8_t * result) noex
 			// Сдвигаем количество обработанных байтов
 			offset += this->_size;
 		}
-		// Затирание счётчиков и выходов шифра
+		// Затираем счётчики и выходов шифра
 		wipe(counters, sizeof(counters));
 		wipe(buffer, sizeof(buffer));
 	}
@@ -802,7 +802,7 @@ bool nts::cipher::Counter::encrypt(const view_t & source, uint8_t * result) noex
 				return false;
 			// Усечение выхода шифра до размера блока гаммы
 			::memcpy(this->_gamma, buffer, this->_size);
-			// Затирание выхода базового алгоритма блочного шифрования
+			// Затираем выход базового алгоритма блочного шифрования
 			wipe(buffer, sizeof(buffer));
 			// Восстанавливаем количество неизрасходованных байтов блока гаммы
 			this->_rest = this->_size;
@@ -819,7 +819,7 @@ bool nts::cipher::Counter::encrypt(const view_t & source, uint8_t * result) noex
 		}
 		// Определяем количество байтов, обрабатываемых текущим блоком гаммы
 		const size_t count = ((source.size - offset) < this->_rest ? (source.size - offset) : this->_rest);
-		// Сложение куска сообщения с гаммой шифра
+		// Складываем кусок сообщения с гаммой шифра
 		::__nts_add__(source.data + offset, this->_gamma + (this->_size - this->_rest), result + offset, count);
 		// Уменьшаем количество неизрасходованных байтов блока гаммы
 		this->_rest -= count;
@@ -842,21 +842,21 @@ bool nts::cipher::Counter::decrypt(const view_t & source, uint8_t * result) noex
 	return this->encrypt(source, result);
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Counter
  *
  */
 nts::cipher::Counter::Counter() noexcept : _ready(false), _size(0), _rest(0) {
-	// Затирание текущего значения счётчика
+	// Затираем текущее значение счётчика
 	wipe(this->_counter, sizeof(this->_counter));
-	// Затирание текущего блока гаммы шифра
+	// Затираем текущий блок гаммы шифра
 	wipe(this->_gamma, sizeof(this->_gamma));
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Counter
  *
  */
 nts::cipher::Counter::~Counter() noexcept {
-	// Сброс состояния режима работы
+	// Сбрасываем состояние режима работы
 	this->clear();
 }
 
@@ -880,7 +880,7 @@ bool nts::cipher::Output::ready() const noexcept {
  *
  */
 bool nts::cipher::Output::start(const block_t & block, const view_t & initVector, const size_t size) noexcept {
-	// Сброс прежнего состояния режима работы
+	// Сбрасываем прежнее состояние режима работы
 	this->clear();
 	// Если базовый алгоритм блочного шифрования непригоден
 	if(!::__nts_suitable__(block))
@@ -915,9 +915,9 @@ bool nts::cipher::Output::start(const block_t & block, const view_t & initVector
  *
  */
 void nts::cipher::Output::clear() noexcept {
-	// Затирание текущего блока гаммы шифра
+	// Затираем текущий блок гаммы шифра
 	wipe(this->_gamma, sizeof(this->_gamma));
-	// Затирание заполнения регистра сдвига
+	// Затираем заполнение регистра сдвига
 	wipe(this->_register, sizeof(this->_register));
 	// Сбрасываем базовый алгоритм блочного шифрования
 	this->_block = block_t();
@@ -961,14 +961,14 @@ bool nts::cipher::Output::encrypt(const view_t & source, uint8_t * result) noexc
 			::memcpy(this->_gamma, buffer, this->_size);
 			// Записываем выход шифра в разряды регистра с меньшими номерами
 			::__nts_shift__(this->_register, this->_length, buffer, this->_block.size);
-			// Затирание выхода базового алгоритма блочного шифрования
+			// Затираем выход базового алгоритма блочного шифрования
 			wipe(buffer, sizeof(buffer));
 			// Восстанавливаем количество неизрасходованных байтов блока гаммы
 			this->_rest = this->_size;
 		}
 		// Определяем количество байтов, обрабатываемых текущим блоком гаммы
 		const size_t count = ((source.size - offset) < this->_rest ? (source.size - offset) : this->_rest);
-		// Сложение куска сообщения с гаммой шифра
+		// Складываем кусок сообщения с гаммой шифра
 		::__nts_add__(source.data + offset, this->_gamma + (this->_size - this->_rest), result + offset, count);
 		// Уменьшаем количество неизрасходованных байтов блока гаммы
 		this->_rest -= count;
@@ -991,21 +991,21 @@ bool nts::cipher::Output::decrypt(const view_t & source, uint8_t * result) noexc
 	return this->encrypt(source, result);
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Output
  *
  */
 nts::cipher::Output::Output() noexcept : _ready(false), _size(0), _rest(0), _length(0) {
-	// Затирание заполнения регистра сдвига
+	// Затираем заполнение регистра сдвига
 	wipe(this->_register, sizeof(this->_register));
-	// Затирание текущего блока гаммы шифра
+	// Затираем текущий блок гаммы шифра
 	wipe(this->_gamma, sizeof(this->_gamma));
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Output
  *
  */
 nts::cipher::Output::~Output() noexcept {
-	// Сброс состояния режима работы
+	// Сбрасываем состояние режима работы
 	this->clear();
 }
 
@@ -1028,7 +1028,7 @@ bool nts::cipher::Chaining::ready() const noexcept {
  *
  */
 bool nts::cipher::Chaining::start(const block_t & block, const view_t & initVector) noexcept {
-	// Сброс прежнего состояния режима работы
+	// Сбрасываем прежнее состояние режима работы
 	this->clear();
 	// Если базовый алгоритм блочного шифрования непригоден
 	if(!::__nts_suitable__(block))
@@ -1055,7 +1055,7 @@ bool nts::cipher::Chaining::start(const block_t & block, const view_t & initVect
  *
  */
 void nts::cipher::Chaining::clear() noexcept {
-	// Затирание заполнения регистра сдвига
+	// Затираем заполнение регистра сдвига
 	wipe(this->_register, sizeof(this->_register));
 	// Сбрасываем базовый алгоритм блочного шифрования
 	this->_block = block_t();
@@ -1095,7 +1095,7 @@ bool nts::cipher::Chaining::encrypt(const view_t & source, uint8_t * result) noe
 		::__nts_add__(source.data + offset, this->_register, buffer, this->_block.size);
 		// Зашифрование полученного блока
 		if(!this->_block.encrypt(this->_block.cipher, buffer, buffer)){
-			// Затирание блока, подаваемого базовому алгоритму
+			// Затираем блок, подаваемый базовому алгоритму
 			wipe(buffer, sizeof(buffer));
 			// Выводим отказ зашифрования
 			return false;
@@ -1104,7 +1104,7 @@ bool nts::cipher::Chaining::encrypt(const view_t & source, uint8_t * result) noe
 		::__nts_shift__(this->_register, this->_length, buffer, this->_block.size);
 		// Записываем блок шифртекста в место итога
 		::memcpy(result + offset, buffer, this->_block.size);
-		// Затирание блока, подаваемого базовому алгоритму
+		// Затираем блок, подаваемый базовому алгоритму
 		wipe(buffer, sizeof(buffer));
 	}
 	// Выводим успешность зашифрования
@@ -1142,9 +1142,9 @@ bool nts::cipher::Chaining::decrypt(const view_t & source, uint8_t * result) noe
 		::memcpy(item, source.data + offset, this->_block.size);
 		// Расшифрование очередного блока шифртекста
 		if(!this->_block.decrypt(this->_block.cipher, item, buffer)){
-			// Затирание блока шифртекста
+			// Затираем блок шифртекста
 			wipe(item, sizeof(item));
-			// Затирание выхода базового алгоритма блочного шифрования
+			// Затираем выход базового алгоритма блочного шифрования
 			wipe(buffer, sizeof(buffer));
 			// Выводим отказ расшифрования
 			return false;
@@ -1153,28 +1153,28 @@ bool nts::cipher::Chaining::decrypt(const view_t & source, uint8_t * result) noe
 		::__nts_add__(buffer, this->_register, result + offset, this->_block.size);
 		// Записываем блок шифртекста в разряды регистра с меньшими номерами
 		::__nts_shift__(this->_register, this->_length, item, this->_block.size);
-		// Затирание блока шифртекста
+		// Затираем блок шифртекста
 		wipe(item, sizeof(item));
-		// Затирание выхода базового алгоритма блочного шифрования
+		// Затираем выход базового алгоритма блочного шифрования
 		wipe(buffer, sizeof(buffer));
 	}
 	// Выводим успешность расшифрования
 	return true;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Chaining
  *
  */
 nts::cipher::Chaining::Chaining() noexcept : _ready(false), _length(0) {
-	// Затирание заполнения регистра сдвига
+	// Затираем заполнение регистра сдвига
 	wipe(this->_register, sizeof(this->_register));
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Chaining
  *
  */
 nts::cipher::Chaining::~Chaining() noexcept {
-	// Сброс состояния режима работы
+	// Сбрасываем состояние режима работы
 	this->clear();
 }
 
@@ -1198,7 +1198,7 @@ bool nts::cipher::Feedback::ready() const noexcept {
  *
  */
 bool nts::cipher::Feedback::start(const block_t & block, const view_t & initVector, const size_t size) noexcept {
-	// Сброс прежнего состояния режима работы
+	// Сбрасываем прежнее состояние режима работы
 	this->clear();
 	// Если базовый алгоритм блочного шифрования непригоден
 	if(!::__nts_suitable__(block))
@@ -1232,11 +1232,11 @@ bool nts::cipher::Feedback::start(const block_t & block, const view_t & initVect
  *
  */
 void nts::cipher::Feedback::clear() noexcept {
-	// Затирание накапливаемого блока шифртекста обратной связи
+	// Затираем накапливаемый блок шифртекста обратной связи
 	wipe(this->_feedback, sizeof(this->_feedback));
-	// Затирание текущего блока гаммы шифра
+	// Затираем текущий блок гаммы шифра
 	wipe(this->_gamma, sizeof(this->_gamma));
-	// Затирание заполнения регистра сдвига
+	// Затираем заполнение регистра сдвига
 	wipe(this->_register, sizeof(this->_register));
 	// Сбрасываем базовый алгоритм блочного шифрования
 	this->_block = block_t();
@@ -1276,7 +1276,7 @@ bool nts::cipher::Feedback::encrypt(const view_t & source, uint8_t * result) noe
 				return false;
 			// Усечение выхода шифра до размера блока гаммы
 			::memcpy(this->_gamma, buffer, this->_size);
-			// Затирание выхода базового алгоритма блочного шифрования
+			// Затираем выход базового алгоритма блочного шифрования
 			wipe(buffer, sizeof(buffer));
 			// Восстанавливаем количество неизрасходованных байтов блока гаммы
 			this->_rest = this->_size;
@@ -1326,7 +1326,7 @@ bool nts::cipher::Feedback::decrypt(const view_t & source, uint8_t * result) noe
 				return false;
 			// Усечение выхода шифра до размера блока гаммы
 			::memcpy(this->_gamma, buffer, this->_size);
-			// Затирание выхода базового алгоритма блочного шифрования
+			// Затираем выход базового алгоритма блочного шифрования
 			wipe(buffer, sizeof(buffer));
 			// Восстанавливаем количество неизрасходованных байтов блока гаммы
 			this->_rest = this->_size;
@@ -1348,23 +1348,23 @@ bool nts::cipher::Feedback::decrypt(const view_t & source, uint8_t * result) noe
 	return true;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Feedback
  *
  */
 nts::cipher::Feedback::Feedback() noexcept : _ready(false), _size(0), _rest(0), _length(0) {
-	// Затирание заполнения регистра сдвига
+	// Затираем заполнение регистра сдвига
 	wipe(this->_register, sizeof(this->_register));
-	// Затирание текущего блока гаммы шифра
+	// Затираем текущий блок гаммы шифра
 	wipe(this->_gamma, sizeof(this->_gamma));
-	// Затирание накапливаемого блока шифртекста обратной связи
+	// Затираем накапливаемый блок шифртекста обратной связи
 	wipe(this->_feedback, sizeof(this->_feedback));
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Feedback
  *
  */
 nts::cipher::Feedback::~Feedback() noexcept {
-	// Сброс состояния режима работы
+	// Сбрасываем состояние режима работы
 	this->clear();
 }
 
@@ -1386,7 +1386,7 @@ bool nts::cipher::Imitation::ready() const noexcept {
  *
  */
 bool nts::cipher::Imitation::start(const block_t & block) noexcept {
-	// Сброс прежнего состояния режима работы
+	// Сбрасываем прежнее состояние режима работы
 	this->clear();
 	// Если базовый алгоритм блочного шифрования непригоден
 	if(!::__nts_suitable__(block))
@@ -1418,11 +1418,11 @@ bool nts::cipher::Imitation::start(const block_t & block) noexcept {
 	}
 	// Промежуточное значение R выработки вспомогательных ключей
 	uint8_t buffer[MODE_BLOCK];
-	// Затирание промежуточного значения выработки вспомогательных ключей
+	// Затираем промежуточное значение выработки вспомогательных ключей
 	wipe(buffer, sizeof(buffer));
 	// Зашифрование нулевого блока
 	if(!block.encrypt(block.cipher, buffer, buffer)){
-		// Затирание промежуточного значения выработки вспомогательных ключей
+		// Затираем промежуточное значение выработки вспомогательных ключей
 		wipe(buffer, sizeof(buffer));
 		// Выводим отказ запуска режима работы
 		return false;
@@ -1448,7 +1448,7 @@ bool nts::cipher::Imitation::start(const block_t & block) noexcept {
 		// Запоминаем выработанный вспомогательный ключ
 		::memcpy((i == 0 ? this->_first : this->_second), buffer, block.size);
 	}
-	// Затирание промежуточного значения выработки вспомогательных ключей
+	// Затираем промежуточное значение выработки вспомогательных ключей
 	wipe(buffer, sizeof(buffer));
 	// Запоминаем базовый алгоритм блочного шифрования
 	this->_block = block;
@@ -1462,13 +1462,13 @@ bool nts::cipher::Imitation::start(const block_t & block) noexcept {
  *
  */
 void nts::cipher::Imitation::clear() noexcept {
-	// Затирание результата зашифрования на предыдущем шаге
+	// Затираем результат зашифрования на предыдущем шаге
 	wipe(this->_state, sizeof(this->_state));
-	// Затирание накопленного блока сообщения
+	// Затираем накопленный блок сообщения
 	wipe(this->_buffer, sizeof(this->_buffer));
-	// Затирание второго вспомогательного ключа
+	// Затираем вторый вспомогательный ключ
 	wipe(this->_second, sizeof(this->_second));
-	// Затирание первого вспомогательного ключа
+	// Затираем первый вспомогательный ключ
 	wipe(this->_first, sizeof(this->_first));
 	// Сбрасываем базовый алгоритм блочного шифрования
 	this->_block = block_t();
@@ -1565,24 +1565,24 @@ bool nts::cipher::Imitation::finish(uint8_t * result, const size_t size) noexcep
 	return true;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Imitation
  *
  */
 nts::cipher::Imitation::Imitation() noexcept : _ready(false), _size(0) {
-	// Затирание первого вспомогательного ключа
+	// Затираем первый вспомогательный ключ
 	wipe(this->_first, sizeof(this->_first));
-	// Затирание второго вспомогательного ключа
+	// Затираем вторый вспомогательный ключ
 	wipe(this->_second, sizeof(this->_second));
-	// Затирание накопленного блока сообщения
+	// Затираем накопленный блок сообщения
 	wipe(this->_buffer, sizeof(this->_buffer));
-	// Затирание результата зашифрования на предыдущем шаге
+	// Затираем результат зашифрования на предыдущем шаге
 	wipe(this->_state, sizeof(this->_state));
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Imitation
  *
  */
 nts::cipher::Imitation::~Imitation() noexcept {
-	// Сброс состояния режима работы
+	// Сбрасываем состояние режима работы
 	this->clear();
 }

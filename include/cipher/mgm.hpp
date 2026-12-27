@@ -554,20 +554,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Galois
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Galois
 				 *
 				 * \~
 				 */
 				Galois() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Galois
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Galois
 				 *
 				 * \~
 				 */

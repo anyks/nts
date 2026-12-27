@@ -121,19 +121,19 @@ namespace {
 };
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Shelter
  *
  */
 nts::sys::Shelter::Shelter() noexcept : wired(false), forked(false), hidden(false) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Span
  *
  */
 nts::sys::Vault::Span::Span(const size_t offset, const size_t size) noexcept : size(size), offset(offset) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Chunk
  *
  */
 nts::sys::Vault::Chunk::Chunk() noexcept : size(0), base(nullptr) {}
@@ -264,7 +264,7 @@ bool sys::Vault::grow(const size_t size) noexcept {
 			if(!this->_guarded)
 				// Заводим обработчик разветвления: потомок затирает хранилище сам
 				this->_guarded = (::pthread_atfork(nullptr, nullptr, &::__awh_forked__) == 0);
-			// Затирание обработчиком - то же укрытие, если он заведён
+			// Затираем обработчикомы - то же укрытие, если он заведён
 			chunk.shelter.forked = this->_guarded;
 		}
 		// Если запрет подкачки требуется, а не дан
@@ -550,12 +550,12 @@ bool sys::Vault::demand() const noexcept {
 	return this->_demand;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Vault
  *
  */
 sys::Vault::Vault() noexcept : _demand(false), _guarded(false) {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Vault
  *
  */
 sys::Vault::~Vault() noexcept {
@@ -704,13 +704,13 @@ sys::Secret::Secret(Secret && other) noexcept : _size(other._size), _data(other.
 	other._data = nullptr;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Secret
  * @param other переносимый участок; после переноса пуст
  *
  */
 nts::sys::Secret::Secret() noexcept : _size(0), _data(nullptr) {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Secret
  *
  */
 sys::Secret::~Secret() noexcept {

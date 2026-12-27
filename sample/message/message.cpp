@@ -42,8 +42,8 @@
 #include "schedule/schedule.hpp"
 #include "curve/parameters.hpp"
 #include "digest/streebog.hpp"
-#include <message/message.hpp>
-#include <handshake/handshake.hpp>
+#include "../../include/message/message.hpp"
+#include "../../include/handshake/handshake.hpp"
 
 /**
  * Используем стандартное пространство имён

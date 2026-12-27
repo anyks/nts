@@ -31,11 +31,11 @@
 /**
  * Подключаем заголовочные файлы проекта
  */
-#include <alert/alert.hpp>
+#include "../../../include/alert/alert.hpp"
 #include "hello/hello.hpp"
 #include "record/record.hpp"
-#include <message/message.hpp>
-#include <handshake/handshake.hpp>
+#include "../../../include/message/message.hpp"
+#include "../../../include/handshake/handshake.hpp"
 
 /**
  * Используем пространство имён проекта

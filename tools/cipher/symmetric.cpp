@@ -158,7 +158,7 @@ int main(){
 	cipher::gcm_t gcm, gcm128;
 	// Заводим режимы шифрования с целостностью
 	if(!gcm.start(block256, view_t(nonce, 12)) || !gcm128.start(block128, view_t(nonce, 12)) || !chachapoly.start(view_t(key, 32), view_t(nonce, 12))){ printf("Режимы не завелись\n"); return 1; }
-	// Проверка сходимости с эталоном до замеров: ChaCha20-Poly1305 и AES-256-GCM на 1 200 байтах
+	// Проверяем сходимостю с эталоном до замеров: ChaCha20-Poly1305 и AES-256-GCM на 1 200 байтах
 	{
 		// Место метки наложения
 		uint8_t ourTag[16];

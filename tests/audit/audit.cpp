@@ -39,7 +39,7 @@
 #include "pem/pem.hpp"
 #include "hello/hello.hpp"
 #include "record/record.hpp"
-#include <handshake/handshake.hpp>
+#include "../../include/handshake/handshake.hpp"
 #include "extension/extension.hpp"
 #include "client/client.hpp"
 #include "server/server.hpp"
@@ -63,8 +63,8 @@
 #include "cipher/kuznyechik.hpp"
 #include "noise/symmetric.hpp"
 #include "fingerprint/fingerprint.hpp"
-#include <alert/alert.hpp>
-#include <session/session.hpp>
+#include "../../include/alert/alert.hpp"
+#include "../../include/session/session.hpp"
 #include "protect/protect.hpp"
 #include "internal/engine/engine.hpp"
 #include "internal/flight/flight.hpp"
@@ -152,7 +152,7 @@ namespace {
 			// Отмечаем перенос подлинности
 			moved = true;
 		}
-		// Вывод сервера забирается целиком
+		// Выводим сервер забирается целиком
 		data = server.output();
 		// Проверяем, что «data.size > 0»
 		if(data.size > 0){
@@ -656,7 +656,7 @@ TEST(AuditTest, CcsSend){
 	const vector <uint8_t> first = take(client);
 	// Подаём приветствие клиента серверу
 	ASSERT_EQ(server.push(view_t(first.data(), first.size())), context::error_t::NONE);
-	// Вывод сервера: приветствие, совместимостная запись и зашифрованный залп
+	// Выводим сервер: приветствие, совместимостная запись и зашифрованный залп
 	const vector <uint8_t> served = take(server);
 	// Длина приветствия сервера из заголовка его записи
 	const size_t length = ((static_cast <size_t> (served[3]) << 8) | static_cast <size_t> (served[4]));
@@ -670,7 +670,7 @@ TEST(AuditTest, CcsSend){
 	EXPECT_EQ(served[5 + length + sizeof(ccs)], static_cast <uint8_t> (record::type_t::APPLICATION));
 	// Подаём вывод сервера клиенту
 	ASSERT_EQ(client.push(view_t(served.data(), served.size())), context::error_t::NONE);
-	// Вывод клиента: совместимостная запись и завершение рукопожатия
+	// Выводим клиент: совместимостная запись и завершение рукопожатия
 	const vector <uint8_t> completed = take(client);
 	// Проверяем, что вывода клиента хватает на совместимостную запись и завершение
 	ASSERT_GT(completed.size(), sizeof(ccs));
@@ -706,7 +706,7 @@ TEST(AuditTest, CcsSend){
 	const vector <uint8_t> greet = take(rejected);
 	// Подаём приветствие серверу: он отвечает просьбою о повторе
 	ASSERT_EQ(retried.push(view_t(greet.data(), greet.size())), context::error_t::NONE);
-	// Вывод сервера: просьба о повторе и совместимостная запись
+	// Выводим сервер: просьба о повторе и совместимостная запись
 	const vector <uint8_t> retry = take(retried);
 	// Длина просьбы о повторе из заголовка её записи
 	const size_t width = ((static_cast <size_t> (retry[3]) << 8) | static_cast <size_t> (retry[4]));
@@ -771,7 +771,7 @@ TEST(AuditTest, NameTwice){
 	EXPECT_EQ(extension::name(view_t(data.data(), data.size()), name), extension::error_t::NONE);
 	// Вызываем entry(second)
 	entry(second);
-	// Вывод сервера забирается целиком
+	// Выводим сервер забирается целиком
 	data = {0x00, static_cast <uint8_t> (body.size())};
 	// Вызываем data.insert(data.end(), body.begin(), body.end())
 	data.insert(data.end(), body.begin(), body.end());
@@ -1257,7 +1257,7 @@ TEST(AuditTest, NameConstraints){
 	// Проверяем равенство trust::verify(vector <vector <uint8… и trust::error_t::CONSTRAINED
 	EXPECT_EQ(trust::verify(vector <vector <uint8_t>> {leaf, middle}, store, moment, trust::role_t::SERVER), trust::error_t::CONSTRAINED);
 	EXPECT_EQ(trust::verify(vector <vector <uint8_t>> {leaf, middle}, store, moment), trust::error_t::CONSTRAINED);
-	// Разбор самих ограничений
+	// Разбираем самие ограничения
 	x509::certificate_t issuer;
 	// Требуем равенство issuer.parse(view_t(middle.data(),… и x509::error_t::NONE
 	ASSERT_EQ(issuer.parse(view_t(middle.data(), middle.size())), x509::error_t::NONE);
@@ -1746,7 +1746,7 @@ TEST(AuditTest, OwedUpdate){
 	const vector <uint8_t> asked = take(server);
 	// Требуем равенство client.push(view_t(asked.data(), as… и context::error_t::NONE
 	ASSERT_EQ(client.push(view_t(asked.data(), asked.size())), context::error_t::NONE);
-	// Запись при задолженной смене и своей неподтверждённой - уходит
+	// Готовим тело запроса после смены
 	const string text = "после смены";
 	// Проверяем равенство client.write(view_t(reinterpret_cas… и context::error_t::NONE
 	EXPECT_EQ(client.write(view_t(reinterpret_cast <const uint8_t *> (text.data()), text.size())), context::error_t::NONE);
@@ -2037,13 +2037,13 @@ TEST(AuditTest, Residue){
 			ASSERT_TRUE(modulus.random(width));
 			// Модуль нечётный и не меньше трёх
 			uint8_t low[1];
-			// Вывод модуля в байты
+			// Выводим модуль в байты
 			ASSERT_TRUE(modulus.store(low, 1) || true);
 			// Объявляем one и odd
 			math::integer_t one, odd;
 			// Формируем машинное слово
 			one.word(1);
-			// Сложение нечётного модуля с единицей
+			// Складываем нечётный модуль с единицей
 			ASSERT_TRUE(odd.add(modulus, one));
 			// Если число чётное, приводим его к нечётному добавлением модуля
 			if(!odd.odd()) odd.add(modulus, one), odd.add(odd, one);
@@ -2095,7 +2095,7 @@ TEST(AuditTest, BlindRange){
 	const vector <uint8_t> key = corpus("audit/rsa-low.der");
 	// Требуем ложность «key.empty()»
 	ASSERT_FALSE(key.empty());
-	// Разбор ключа RSA из записи
+	// Разбираем ключ RSA из записи
 	ASSERT_TRUE(rsa.decode(view_t(key.data(), key.size())));
 	// Объявляем input размером 16, enciphered размером 64 и deciphered размером 64
 	uint8_t input[16], enciphered[64], deciphered[64];
@@ -2535,7 +2535,7 @@ TEST(AuditTest, StatusAbsent){
 		// Прибавляем к offset «(5 + length)»
 		offset += (5 + length);
 	}
-	// Запись оборвана как задумано
+	// Записываем оборван как задумано
 	ASSERT_TRUE(cut);
 	// Клиент принимает залп без CertificateStatus и идёт дальше: прежде он рвал связь ORDER/unexpected_message
 	EXPECT_EQ(client.push(view_t(trimmed.data(), trimmed.size())), context::error_t::NONE);
@@ -2652,7 +2652,7 @@ TEST(AuditTest, WarningModern){
 			view_t data = client.output();
 			// // Снимаем готовый вывод клиента целикомfer.size())
 			if(data.size > 0){ vector <uint8_t> buffer(data.data, data.data + data.size); client.consume(buffer.size()); server.push(view_t(buffer.data(), buffer.size())); moved = true; }
-			// Вывод сервера забирается целиком
+			// Выводим сервер забирается целиком
 			data = server.output();
 			// // Снимаем готовый вывод сервера целикомfer.size())
 			if(data.size > 0){ vector <uint8_t> buffer(data.data, data.data + data.size); server.consume(buffer.size()); client.push(view_t(buffer.data(), buffer.size())); moved = true; }
@@ -2901,7 +2901,7 @@ TEST(AuditTest, NoiseReady){
 	uint8_t message[noise::MESSAGE], payload[noise::MESSAGE];
 	// Объявляем size и инициализируем результат вызова sizeof()
 	size_t size = sizeof(message);
-	// Запись сообщения инициатора
+	// Записываем сообщение инициатора
 	ASSERT_TRUE(initiator.write(view_t(), message, size));
 	ASSERT_TRUE(responder.start(pattern, noise::role_t::RESPONDER, view_t()));
 	ASSERT_TRUE(responder.remote(view_t(pi, 32)));
@@ -2913,7 +2913,7 @@ TEST(AuditTest, NoiseReady){
 	ASSERT_TRUE(responder.statics(view_t(sr, 32)));
 	// Длина полезной нагрузки
 	length = sizeof(payload);
-	// Чтение сообщения отвечающим
+	// Читаем сообщение отвечающим
 	EXPECT_TRUE(responder.read(view_t(message, size), payload, length));
 }
 
@@ -3296,12 +3296,12 @@ TEST(AuditTest, SplitOnce){
 	uint8_t message[noise::MESSAGE], payload[noise::MESSAGE];
 	// Объявляем size и инициализируем результат вызова sizeof()
 	size_t size = sizeof(message), length = sizeof(payload);
-	// Запись сообщения инициатора
+	// Записываем сообщение инициатора
 	ASSERT_TRUE(initiator.write(view_t(), message, size));
 	ASSERT_TRUE(responder.read(view_t(message, size), payload, length));
 	// Длина сообщения и полезной нагрузки
 	size = sizeof(message); length = sizeof(payload);
-	// Запись ответа отвечающего
+	// Записываем ответ отвечающего
 	ASSERT_TRUE(responder.write(view_t(), message, size));
 	ASSERT_TRUE(initiator.read(view_t(message, size), payload, length));
 	// Объявляем one, two, three и four
@@ -3687,7 +3687,7 @@ TEST(AuditTest, ChangeMidflight){
 	// Проверяем равенство client.push(view_t(forged.data(), f… и context::error_t::NONE
 	EXPECT_EQ(client.push(view_t(forged.data(), forged.size())), context::error_t::NONE);
 	EXPECT_EQ(client.state(), context::state_t::HANDSHAKE);
-	// Вывод клиента опустошён
+	// Выводим клиент опустошён
 	EXPECT_TRUE(client.output().size == 0);
 	/**
 	 * Остаток залпа и рукопожатие до конца
@@ -4213,7 +4213,7 @@ TEST(AuditTest, WriterBuffer){
 	asn1::writer_t writer;
 	// Присваиваем static const uint8_t SECRET[8] значение значение «{0xA1, 0xB2, 0xC3, 0xD4, 0xE5, 0xF6, 0x07, 0x18}»
 	static const uint8_t SECRET[8] = {0xA1, 0xB2, 0xC3, 0xD4, 0xE5, 0xF6, 0x07, 0x18};
-	// Открытие метки последовательности
+	// Открываем метку последовательности
 	ASSERT_TRUE(writer.open(asn1::tag_t::SEQUENCE));
 	ASSERT_TRUE(writer.octets(view_t(SECRET, sizeof(SECRET))));
 	// Элемент не закрыт: записи нет, а накопитель с секретом есть
@@ -4222,7 +4222,7 @@ TEST(AuditTest, WriterBuffer){
 	ASSERT_EQ(writer.buffer().size, 11u);
 	// Проверяем равенство ::memcmp(writer.buffer().data + 3,… и 0
 	EXPECT_EQ(::memcmp(writer.buffer().data + 3, SECRET, sizeof(SECRET)), 0);
-	// Закрытие метки последовательности
+	// Закрываем метку последовательности
 	ASSERT_TRUE(writer.close());
 	// Проверяем равенство writer.data().size и 12u
 	EXPECT_EQ(writer.data().size, 12u);
@@ -4240,7 +4240,7 @@ TEST(AuditTest, WriterBuffer){
 	asn1::writer_t large;
 	// Объявляем body — тело сообщения и заполняем накопитель (5000, 0x5A)
 	const vector <uint8_t> body(5000, 0x5A);
-	// Открытие метки последовательности
+	// Открываем метку последовательности
 	ASSERT_TRUE(large.open(asn1::tag_t::SEQUENCE));
 	ASSERT_TRUE(large.octets(view_t(body.data(), body.size())));
 	ASSERT_TRUE(large.octets(view_t(SECRET, sizeof(SECRET))));
@@ -5132,7 +5132,7 @@ TEST(AuditTest, HeartbeatBleed){
 		// Добавляем элемент в конец накопителя
 		profile.extensions.push_back(extension);
 	}
-	// Заполнение ответа сердцебиения: раздел 4 RFC 6520, не короче 16 байтов
+	// Заполняем ответ сердцебиения: раздел 4 RFC 6520, не короче 16 байтов
 	static constexpr size_t PADDING = 16;
 	/**
 	 * Четыре нагрузки: честная, умеренная ложь, ложь до предела, честная длина сверх записи собеседника
@@ -5158,7 +5158,7 @@ TEST(AuditTest, HeartbeatBleed){
 			view_t data = client.output();
 			// // Снимаем готовый вывод клиента целикомfer.size())
 			if(data.size > 0){ vector <uint8_t> buffer(data.data, data.data + data.size); client.consume(buffer.size()); server.push(view_t(buffer.data(), buffer.size())); moved = true; }
-			// Вывод сервера забирается целиком
+			// Выводим сервер забирается целиком
 			data = server.output();
 			// // Снимаем готовый вывод сервера целикомfer.size())
 			if(data.size > 0){ vector <uint8_t> buffer(data.data, data.data + data.size); server.consume(buffer.size()); client.push(view_t(buffer.data(), buffer.size())); moved = true; }
@@ -5196,7 +5196,7 @@ TEST(AuditTest, HeartbeatBleed){
 		if(content.size() >= (3 + payload.size()))
 			// Вызываем ::memcpy(content.data() + 3, payload.data(), payload.size())
 			::memcpy(content.data() + 3, payload.data(), payload.size());
-		// Запись подаётся уже расшифрованной: бьём в логику после снятия защиты
+		// Записываем подаётсь уже расшифрованной: бьём в логику после снятия защиты
 		ASSERT_EQ(server.pulse(view_t(content.data(), content.size())), context::error_t::NONE) << item;
 		// Связь жива, ошибки нет
 		EXPECT_EQ(server.state(), context::state_t::ESTABLISHED) << item;

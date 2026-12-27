@@ -54,7 +54,7 @@ static const char * CORPUS = NTS_CORPUS;
 static std::vector <uint8_t> unhex(const std::string & text) noexcept {
 	// Результат разбора записи
 	std::vector <uint8_t> result;
-	// Разбор полубайта записи
+	// Разбираем полубайт записи
 	auto nib = [](const char c) -> uint8_t {
 		// Если полубайт цифровой
 		if((c >= '0') && (c <= '9')){
@@ -505,19 +505,19 @@ TEST(MldsaTest, Round) {
 		EXPECT_TRUE(verifier.check(view_t(reinterpret_cast <const uint8_t *> (text.data()), text.size()), view_t(nullptr, 0), view_t(signature.data(), signature.size())));
 		// Порченый байт подписи отвергается
 		signature[100] ^= 1;
-		// Проверка порченой подписи отвергается
+		// Проверяем порченойы подписи отвергается
 		EXPECT_FALSE(verifier.check(view_t(reinterpret_cast <const uint8_t *> (text.data()), text.size()), view_t(nullptr, 0), view_t(signature.data(), signature.size())));
 		// Возвращаем байт подписи обратно
 		signature[100] ^= 1;
 		// Иное сообщение отвергается
 		const std::string other = "иное сообщение";
-		// Проверка подписи под иным сообщением отвергается
+		// Проверяем подписю под иным сообщением отвергается
 		EXPECT_FALSE(verifier.check(view_t(reinterpret_cast <const uint8_t *> (other.data()), other.size()), view_t(nullptr, 0), view_t(signature.data(), signature.size())));
 		// Иной контекст отвергается
 		const uint8_t context[1] = {1};
-		// Проверка подписи с иным контекстом отвергается
+		// Проверяем подписю с иным контекстом отвергается
 		EXPECT_FALSE(verifier.check(view_t(reinterpret_cast <const uint8_t *> (text.data()), text.size()), view_t(context, sizeof(context)), view_t(signature.data(), signature.size())));
-		// Сброс модуля снимает ключи
+		// Сбрасываем модуль снимает ключи
 		signer.clear();
 		// Набор ключей после сброса пуст
 		EXPECT_EQ(signer.set(), sign::mldsa_t::set_t::NONE);

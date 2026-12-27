@@ -408,7 +408,7 @@ TEST(ASN1Test, ObjectIdentifier) {
 	const uint8_t broken[] = {0x06, 0x02, 0x2A, 0x86};
 	// Объект разобранного элемента
 	asn1::element_t element;
-	// Запись опознавателя объекта
+	// Записываем опознаватель объекта
 	std::string result;
 	// Создаём разборщик записи опознавателя подписи
 	asn1::reader_t first(signature, sizeof(signature));
@@ -1065,7 +1065,7 @@ TEST(ASN1Test, Leaping) {
 	ASSERT_TRUE(first.next(asn1::tag_t::GENERALIZED_TIME, element));
 	// Проверяем успешность разбора двадцать девятого февраля года, кратного четырём
 	ASSERT_EQ(asn1::time(element, asn1::tag_t::GENERALIZED_TIME, moment), asn1::error_t::NONE);
-	// Запись времени двадцать девятого февраля года, кратного четырёмстам
+	// Записываем времень двадцать девятого февраля года, кратного четырёмстам
 	const uint8_t quadringentary[] = {0x18, 0x0F, '2', '0', '0', '0', '0', '2', '2', '9', '0', '0', '0', '0', '0', '0', 'Z'};
 	// Создаём разборщик записи времени года, кратного четырёмстам
 	asn1::reader_t second(quadringentary, sizeof(quadringentary));
@@ -1073,7 +1073,7 @@ TEST(ASN1Test, Leaping) {
 	ASSERT_TRUE(second.next(asn1::tag_t::GENERALIZED_TIME, element));
 	// Проверяем успешность разбора двадцать девятого февраля года, кратного четырёмстам
 	ASSERT_EQ(asn1::time(element, asn1::tag_t::GENERALIZED_TIME, moment), asn1::error_t::NONE);
-	// Запись времени двадцать девятого февраля года, кратного ста, но не четырёмстам
+	// Записываем времень двадцать девятого февраля года, кратного ста, но не четырёмстам
 	const uint8_t centenary[] = {0x18, 0x0F, '1', '9', '0', '0', '0', '2', '2', '9', '0', '0', '0', '0', '0', '0', 'Z'};
 	// Создаём разборщик записи времени года, кратного ста
 	asn1::reader_t third(centenary, sizeof(centenary));
@@ -1093,7 +1093,7 @@ TEST(ASN1Test, Leaping) {
 	ASSERT_TRUE(fourth.next(asn1::tag_t::GENERALIZED_TIME, element));
 	// Проверяем отказ разбора записи времени с високосной секундой
 	ASSERT_EQ(asn1::time(element, asn1::tag_t::GENERALIZED_TIME, moment), asn1::error_t::VALUE);
-	// Запись времени с несуществующей минутой
+	// Записываем времень с несуществующей минутой
 	const uint8_t minute[] = {0x18, 0x0F, '2', '0', '2', '4', '0', '6', '3', '0', '2', '3', '6', '0', '0', '0', 'Z'};
 	// Создаём разборщик записи времени с несуществующей минутой
 	asn1::reader_t fifth(minute, sizeof(minute));
@@ -1101,7 +1101,7 @@ TEST(ASN1Test, Leaping) {
 	ASSERT_TRUE(fifth.next(asn1::tag_t::GENERALIZED_TIME, element));
 	// Проверяем отказ разбора записи времени с несуществующей минутой
 	ASSERT_EQ(asn1::time(element, asn1::tag_t::GENERALIZED_TIME, moment), asn1::error_t::VALUE);
-	// Запись времени с нулевым месяцем
+	// Записываем времень с нулевым месяцем
 	const uint8_t hollow[] = {0x18, 0x0F, '2', '0', '2', '4', '0', '0', '1', '5', '0', '0', '0', '0', '0', '0', 'Z'};
 	// Создаём разборщик записи времени с нулевым месяцем
 	asn1::reader_t sixth(hollow, sizeof(hollow));
@@ -1109,7 +1109,7 @@ TEST(ASN1Test, Leaping) {
 	ASSERT_TRUE(sixth.next(asn1::tag_t::GENERALIZED_TIME, element));
 	// Проверяем отказ разбора записи времени с нулевым месяцем
 	ASSERT_EQ(asn1::time(element, asn1::tag_t::GENERALIZED_TIME, moment), asn1::error_t::VALUE);
-	// Запись времени с нулевым днём
+	// Записываем времень с нулевым днём
 	const uint8_t dayless[] = {0x18, 0x0F, '2', '0', '2', '4', '0', '6', '0', '0', '0', '0', '0', '0', '0', '0', 'Z'};
 	// Создаём разборщик записи времени с нулевым днём
 	asn1::reader_t seventh(dayless, sizeof(dayless));

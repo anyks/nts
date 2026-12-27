@@ -372,7 +372,7 @@ TEST(SignatureTest, Malformed) {
 	const vector <uint8_t> body(64, 0x41);
 	// Подпись длиной в два числа порядка подгруппы кривой длиной 256 разрядов
 	const vector <uint8_t> signature(64, 0x3C);
-	// Запись координат открытого ключа длиной в две координаты кривой
+	// Записываем координаты открытого ключа длиной в две координаты кривой
 	const vector <uint8_t> point(64, 0x5A);
 	// Создаём записчик исправной записи настроек алгоритма ключа
 	asn1::writer_t sound;
@@ -1110,7 +1110,7 @@ TEST(SignatureTest, Variants) {
 	for(size_t i = 0; i < 10; i++)
 		// Проверяем схождение подписи и отказ при порче тела и подписи
 		spoil(bytes(VARINTS[i]), LABELS[i]);
-	// Запись сертификата RSASSA-PSS
+	// Записываем сертификат RSASSA-PSS
 	const std::vector <uint8_t> data = bytes(CERTIFICATE_PSS256);
 	// Объект разбираемого сертификата
 	x509::certificate_t certificate;
@@ -1170,7 +1170,7 @@ TEST(SignatureTest, Chains) {
 		 * с записями цепочки
 		 */
 		for(size_t j = 0; j < 3; j++){
-			// Запись отдельного звена
+			// Записываем отдельный звен
 			std::vector <uint8_t> link;
 			// Читаем отдельное звено
 			ASSERT_TRUE(solo(LINKS[i][j], link)) << LINKS[i][j];
@@ -1237,7 +1237,7 @@ TEST(SignatureTest, Chains) {
 	ASSERT_EQ(x509::verify(first, second.key()), x509::error_t::KEY);
 	// Проверяем отказ ключа чужого алгоритма у листа эллиптической кривой
 	ASSERT_EQ(x509::verify(second, first.key()), x509::error_t::KEY);
-	// Запись просроченного листа, изданного корнем цепочки эллиптической кривой
+	// Записываем просроченный лист, изданного корнем цепочки эллиптической кривой
 	std::vector <uint8_t> expired;
 	// Читаем просроченный лист
 	ASSERT_TRUE(solo("expired.crt", expired));
@@ -1267,7 +1267,7 @@ TEST(SignatureTest, Possession) {
 	ASSERT_TRUE(solo("ec256.crt", ec256));
 	// Читаем сертификат ключа Ed25519
 	ASSERT_TRUE(solo("ed25519.crt", ed25519));
-	// Запись сертификата ключа эллиптической кривой P-384
+	// Записываем сертификат ключа эллиптической кривой P-384
 	const std::vector <uint8_t> ec384 = bytes(CERTIFICATE_EC384);
 	// Разобранные сертификаты ключей
 	x509::certificate_t first, second, third, fourth;
@@ -1348,7 +1348,7 @@ TEST(SignatureTest, Possession) {
 		// Возвращаем байт подписи Ed25519 на место
 		eded[j] = static_cast <uint8_t> (eded[j] ^ 0x01);
 	}
-	// Запись сертификата ГОСТ
+	// Записываем сертификат ГОСТ
 	const std::vector <uint8_t> gost = bytes(CERTIFICATE_FIRST);
 	// Объект разбираемого сертификата ГОСТ
 	x509::certificate_t fifth;
@@ -1468,7 +1468,7 @@ TEST(SignatureTest, ClassicStarved) {
 	 * Перебираем сертификаты набора образцов
 	 */
 	for(size_t i = 0; i < 2; i++){
-		// Запись сертификата
+		// Записываем сертификат
 		std::vector <uint8_t> data;
 		// Читаем сертификат набора образцов
 		ASSERT_TRUE(solo(NAMES[i], data)) << NAMES[i];

@@ -22,7 +22,7 @@
  * Подключаем заголовочные файлы проекта
  */
 #include <main.hpp>
-#include <alert/alert.hpp>
+#include "../../include/alert/alert.hpp"
 
 /**
  * Используем пространство имён проекта

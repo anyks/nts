@@ -466,20 +466,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Session
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Session
 				 *
 				 * \~
 				 */
 				Session() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Session
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Session
 				 *
 				 * \~
 				 */

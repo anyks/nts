@@ -327,7 +327,7 @@ namespace {
 	}
 
 	/**
-	 * @brief Прототип функции снятия хвостовой точки доменного имени (решение 7)
+	 * @brief Функция снятия хвостовой точки доменного имени (решение 7)
 	 *
 	 * @param name доменное имя, у которого снимается одна хвостовая точка
 	 * @return     признак годности имени: имя из одной точки либо с двумя точками на конце негодно
@@ -335,7 +335,7 @@ namespace {
 	 */
 	static bool __nts_rooted__(string & name) noexcept;
 	/**
-	 * @brief Прототип функции приведения имени к нижнему регистру определено ниже
+	 * @brief Функция приведения имени к нижнему регистру
 	 *
 	 * @details Опознаватели расширений, которые проверка доверия понимает: раздел 4.2 RFC 5280
 	 *          велит отвергать сертификат с неизвестным расширением, объявленным критичным.
@@ -882,7 +882,7 @@ namespace {
 		const x509::extension_t * extension = certificate.extension(USAGE);
 		// Если назначение ключа объявлено
 		if(extension != nullptr){
-			// Назначение открытого ключа
+			// Назначаем открытый ключ
 			uint16_t usage = 0;
 			// Итог разбора, о нехватке памяти под который отвечает свой отказ
 			const x509::error_t outcome = x509::usage(*extension, usage);
@@ -921,7 +921,7 @@ namespace {
 		 * Выполняем перехват ошибок
 		 */
 		try {
-			// Копирование имени
+			// Копируем имень
 			result = name;
 			/**
 			 * Перебираем символы приводимого имени узла
@@ -1087,7 +1087,7 @@ namespace {
 		int64_t after = 0;
 		// Начало срока действия сертификата
 		int64_t before = 0;
-		// Получение срока действия сертификата
+		// Получаем срок действия сертификата
 		certificate.validity(before, after);
 		// Если срок действия сертификата на этот миг не идёт
 		if((moment < before) || (moment > after))
@@ -1176,7 +1176,7 @@ namespace {
 				return error_t::FORGED;
 			// Дата издания списка и дата следующего списка
 			int64_t updated = 0, upcoming = 0;
-			// Получение дат списка отзыва
+			// Получаем даты списка отзыва
 			list.updates(updated, upcoming);
 			// Если миг проверки ушёл за дату следующего списка: список просрочен
 			if((upcoming != 0) && (moment > upcoming))
@@ -1271,9 +1271,9 @@ bool nts::trust::Store::add(const view_t & certificate) noexcept {
  *
  */
 void nts::trust::Store::clear() noexcept {
-	// Сброс запаса доверенных сертификатов
+	// Сбрасываем запас доверенных сертификатов
 	this->_chain.clear();
-	// Сброс запаса списков отзыва
+	// Сбрасываем запас списков отзыва
 	this->_lists.clear();
 }
 /**
@@ -1339,12 +1339,12 @@ view_t nts::trust::Store::list(const size_t index) const noexcept {
 	return view_t(this->_lists[index].data(), this->_lists[index].size());
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Store
  *
  */
 nts::trust::Store::Store() noexcept = default;
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Store
  *
  */
 nts::trust::Store::~Store() noexcept = default;
@@ -1416,7 +1416,7 @@ nts::trust::error_t nts::trust::verify(const vector <vector <uint8_t>> & chain, 
 		if(!x509::recognized(items[i]))
 			// Выводим отказ неизвестного критичного расширения
 			return error_t::CRITICAL;
-		// Проверка срока действия сертификата цепочки
+		// Проверяем срок действия сертификата цепочки
 		const error_t error = __nts_validity__(items[i], moment);
 		// Если срок действия сертификата на этот миг не идёт
 		if(error != error_t::NONE)
@@ -1496,13 +1496,13 @@ nts::trust::error_t nts::trust::verify(const vector <vector <uint8_t>> & chain, 
 		if(issuer.compare(subject) != 0)
 			// Выводим отказ несовпадения издателя с владельцем
 			return error_t::ISSUER;
-		// Проверка права издавать другие сертификаты
+		// Проверяем прав издавать другие сертификаты
 		const error_t error = __nts_authority__(items[i + 1], i);
 		// Если сертификат издавать другие сертификаты не вправе
 		if(error != error_t::NONE)
 			// Выводим отказ отсутствия права издавать сертификаты
 			return error;
-		// Назначение ключа издателя по роли (раздел 4.2.1.12 RFC 5280)
+		// Назначаем ключ издателя по роли (раздел 4.2.1.12 RFC 5280)
 		const error_t intent = __nts_intended__(items[i + 1], role);
 		// Если назначение ключа издателя по роли не сошлось
 		if(intent != error_t::NONE)
@@ -1609,7 +1609,7 @@ nts::trust::error_t nts::trust::verify(const vector <vector <uint8_t>> & chain, 
 		if(::__nts_authority__(anchor, items.size() - 1) != error_t::NONE)
 			// Переходим к следующему доверенному сертификату запаса
 			continue;
-		// Назначение ключа якоря по роли и его ограничения имён кроют всю цепочку (разделы 4.2.1.10, 4.2.1.12 RFC 5280 - как у openssl и NSS)
+		// Назначаем ключ якоря по роли и его ограничения имён кроют всю цепочку (разделы 4.2.1.10, 4.2.1.12 RFC 5280 - как у openssl и NSS)
 		if(::__nts_intended__(anchor, role) != error_t::NONE)
 			continue;
 		// Признак нарушения ограничений якоря

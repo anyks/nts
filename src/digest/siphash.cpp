@@ -172,9 +172,9 @@ bool nts::digest::siphash(const view_t & key, const view_t & data, uint8_t * res
 			// Байт итога
 			result[8 + i] = static_cast <uint8_t> (second >> (8 * i));
 	}
-	// Затирание состояния
+	// Затираем состояние
 	wipe(v, sizeof(v));
-	// Затирание первого слова
+	// Затираем первый слов
 	first = 0;
 	// Сообщаем об успешном снятии итога
 	return true;

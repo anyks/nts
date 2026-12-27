@@ -752,20 +752,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Integer
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Integer
 				 *
 				 * \~
 				 */
 				Integer() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Integer
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Integer
 				 *
 				 * \~
 				 */
@@ -1067,20 +1067,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Montgomery
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Montgomery
 				 *
 				 * \~
 				 */
 				Montgomery() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Montgomery
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Montgomery
 				 *
 				 * \~
 				 */

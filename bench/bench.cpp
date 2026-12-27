@@ -95,7 +95,7 @@
 #include "sign/mldsa.hpp"
 #include "hello/hello.hpp"
 #include "record/record.hpp"
-#include <handshake/handshake.hpp>
+#include "../include/handshake/handshake.hpp"
 #include "extension/extension.hpp"
 #include "datagram/datagram.hpp"
 #include "protect/protect.hpp"
@@ -383,7 +383,7 @@ namespace {
 		if(records.push(record::type_t::HANDSHAKE, record::version_t::TLS12, writer.data()) != record::error_t::NONE)
 			// Выводим отрицательный результат - запись не составлена
 			return false;
-		// Запись приветствия
+		// Берём приветствие
 		const view_t data = records.data();
 		// Переносим запись
 		result.assign(data.data, data.data + data.size);
@@ -1961,7 +1961,7 @@ int main(int argc, char * argv[]) noexcept {
 		static constexpr size_t TRIALS = 2000;
 		// Ряды времени разбора обмена ключами: годный и порченый шифртекст
 		vector <double> fine, spoiled;
-		// Запись приветствия клиента
+		// Берём приветствие клиента
 		vector <uint8_t> hello;
 		// Если приветствие составить не удалось
 		if(!__nts_greeting__(hello)){
@@ -2027,7 +2027,7 @@ int main(int argc, char * argv[]) noexcept {
 				// Выходим из приложения с признаком отказа
 				return EXIT_FAILURE;
 			}
-			// Запись обмена ключами
+			// Берём обмен ключами
 			const view_t exchange = records.data();
 			// Миг начала разбора
 			const auto begin = chrono::steady_clock::now();
@@ -2162,7 +2162,7 @@ int main(int argc, char * argv[]) noexcept {
 				// Проводим рукопожатие
 				__nts_settle__(peer, host, ecdsa, classic);
 			});
-			// Запись прикладных данных, входящая в одну дейтаграмму с накладными байтами
+			// Записываем прикладные данныхи входящая в одну дейтаграмму с накладными байтами
 			const vector <uint8_t> payload(1100, 0x5A);
 			// Накопитель принятых данных
 			vector <uint8_t> received;
@@ -3441,7 +3441,7 @@ int main(int argc, char * argv[]) noexcept {
 					const vector <uint8_t> large(record::RECORD_PLAINTEXT, 0x5A), small(1200, 0x5A);
 					// Отводим буфер под запись
 					vector <uint8_t> buffer(record::RECORD_PLAINTEXT, 0);
-					// Передача записей клиентом серверу
+					// Передаём записи клиентом серверу
 					const auto moving = [&server, &client, &buffer](const vector <uint8_t> & payload, const size_t times) noexcept -> void {
 						/**
 						 * Передаём записей

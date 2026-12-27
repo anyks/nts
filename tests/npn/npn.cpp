@@ -37,10 +37,10 @@
 #include <starve.hpp>
 #include <openssl.hpp>
 #include "pem/pem.hpp"
-#include <alert/alert.hpp>
+#include "../../include/alert/alert.hpp"
 #include "hello/hello.hpp"
 #include "record/record.hpp"
-#include <handshake/handshake.hpp>
+#include "../../include/handshake/handshake.hpp"
 #include "client/client.hpp"
 #include "server/server.hpp"
 #include "context/context.hpp"

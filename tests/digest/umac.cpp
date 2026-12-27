@@ -44,7 +44,7 @@ using namespace nts;
  *
  */
 static std::string text(const uint8_t * data, const size_t size) {
-	// Запись байтов
+	// Записываем байотва
 	std::string result;
 	// Шестнадцатеричные цифры
 	static const char * DIGITS = "0123456789abcdef";
@@ -80,7 +80,7 @@ static std::string rfc(const std::vector <uint8_t> & message, const size_t size)
 		// Отказ вычисления: пустая запись
 		return std::string();
 	}
-	// Запись итога шестнадцатерично
+	// Записываем итог шестнадцатерично
 	return text(result, size);
 }
 /**
@@ -166,7 +166,7 @@ TEST(UmacTest, Refusals){
 	EXPECT_FALSE(digest::umac(view_t(key, 16), view_t(longest, sizeof(longest)), data, result, 8));
 	// Один разряд ключа меняет итог
 	ASSERT_TRUE(digest::umac(view_t(key, 16), view_t(nonce, sizeof(nonce)), data, result, 8));
-	// Запись итога на нулевом ключе
+	// Представляем итог на нулевом ключе
 	const std::string first = text(result, 8);
 	// Меняем один разряд ключа
 	key[0] ^= 0x01;

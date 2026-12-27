@@ -372,7 +372,7 @@ namespace {
 				hasher.update(view_t(z[i], params.hashSize));
 				// Если очередной хеш цепочки снять не удалось
 				if(!hasher.finish(z[i], params.hashSize)){
-					// Затирание рабочих областей
+					// Затираем рабочие области
 					wipe(z, sizeof(z));
 					wipe(Q, sizeof(Q));
 					// Выводим отрицательный результат - подпись не выработана
@@ -398,13 +398,13 @@ namespace {
 			hasher.update(view_t(z[i], params.hashSize));
 		// Если ключ-кандидат снять не удалось
 		if(!hasher.finish(result, params.hashSize)){
-			// Затирание рабочих областей
+			// Затираем рабочие области
 			wipe(z, sizeof(z));
 			wipe(Q, sizeof(Q));
 			// Выводим отрицательный результат - листовой ключ не собран
 			return false;
 		}
-		// Затирание рабочих областей
+		// Затираем рабочие области
 		wipe(z, sizeof(z));
 		wipe(Q, sizeof(Q));
 		// Выводим признак успеха
@@ -512,7 +512,7 @@ namespace {
 		hasher.update(view_t(Kc, M32));
 		// Если хеш листа снять не удалось
 		if(!hasher.finish(tmp, M32)){
-			// Затирание рабочих областей
+			// Затираем рабочие области
 			wipe(tmp, sizeof(tmp));
 			wipe(Kc, sizeof(Kc));
 			// Выводим отрицательный результат - путь аутентификации не сошёлся
@@ -561,7 +561,7 @@ namespace {
 			}
 			// Если хеш родителя снять не удалось
 			if(!hasher.finish(tmp, M32)){
-				// Затирание рабочих областей
+				// Затираем рабочие области
 				wipe(tmp, sizeof(tmp));
 				wipe(Kc, sizeof(Kc));
 				// Выводим отрицательный результат - корневой ключ не сошёлся
@@ -572,7 +572,7 @@ namespace {
 		}
 		// Сличаем корень-кандидат с корнем открытого ключа
 		const bool valid = (::memcmp(tmp, T, M32) == 0);
-		// Затирание рабочих областей
+		// Затираем рабочие области
 		wipe(tmp, sizeof(tmp));
 		wipe(Kc, sizeof(Kc));
 		// Выводим итог сверки

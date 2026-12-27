@@ -555,20 +555,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Gcm
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Gcm
 				 *
 				 * \~
 				 */
 				Gcm() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Gcm
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Gcm
 				 *
 				 * \~
 				 */

@@ -226,20 +226,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Des
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Des
 				 *
 				 * \~
 				 */
 				Des() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Des
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Des
 				 *
 				 * \~
 				 */

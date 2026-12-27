@@ -137,7 +137,7 @@ namespace {
 		for(size_t i = 0; i < blocks; i++){
 			// Если блок гаммы выработать не удалось
 			if(!aes.encrypt(counter, gamma)){
-				// Затирание блока
+				// Затираем блок
 				nts::sys::wipe(gamma, BLOCK);
 				// Выводим отказ ключа
 				return nts::srtp::error_t::KEY;
@@ -151,7 +151,7 @@ namespace {
 				// Переносим перенос в старший байт
 				++counter[BLOCK - 2];
 		}
-		// Затирание рабочих блоков
+		// Затираем рабочие блоки
 		nts::sys::wipe(gamma, BLOCK);
 		nts::sys::wipe(counter, BLOCK);
 		// Выводим признак успеха
@@ -326,7 +326,7 @@ namespace {
 		for(size_t i = 0; i < whole; i++){
 			// Если блок гаммы выработать не удалось
 			if(!aes.encrypt(counter, gamma)){
-				// Затирание блока
+				// Затираем блок
 				nts::sys::wipe(gamma, BLOCK);
 				// Выводим отказ ключа
 				return nts::srtp::error_t::KEY;
@@ -346,7 +346,7 @@ namespace {
 		if((source.size % BLOCK) != 0){
 			// Если блок гаммы выработать не удалось
 			if(!aes.encrypt(counter, gamma)){
-				// Затирание блока
+				// Затираем блок
 				nts::sys::wipe(gamma, BLOCK);
 				// Выводим отказ ключа
 				return nts::srtp::error_t::KEY;
@@ -358,7 +358,7 @@ namespace {
 				// Байт итога под гаммой
 				result[whole * BLOCK + j] = static_cast <uint8_t> (source.data[whole * BLOCK + j] ^ gamma[j]);
 		}
-		// Затирание рабочих блоков
+		// Затираем рабочие блоки
 		nts::sys::wipe(gamma, BLOCK);
 		nts::sys::wipe(counter, BLOCK);
 		// Выводим признак успеха
@@ -654,15 +654,15 @@ bool nts::srtp::Session::start(const profile_t profile, const keys_t & keys) noe
 void nts::srtp::Session::clear() noexcept {
 	// Затираем сессионные ключи
 	if(!this->_cipher.empty())
-		// Затирание ключа шифрования
+		// Затираем ключ шифрования
 		nts::sys::wipe(this->_cipher.data(), this->_cipher.size());
 	// Затираем ключ имитовставки
 	if(!this->_auth.empty())
-		// Затирание ключа имитовставки
+		// Затираем ключ имитовставки
 		nts::sys::wipe(this->_auth.data(), this->_auth.size());
 	// Затираем соль
 	if(!this->_salt.empty())
-		// Затирание соли
+		// Затираем солю
 		nts::sys::wipe(this->_salt.data(), this->_salt.size());
 	// Сбрасываем номер последнего пакета
 	this->_sl = 0;
@@ -753,19 +753,19 @@ nts::srtp::error_t nts::srtp::Session::protect(const view_t & packet, vector <ui
 		cipher::aes_t aes;
 		// Если ключ либо режим установить не удалось
 		if(!aes.key(view_t(this->_cipher.data(), this->_cipher.size())) || !gcm.start(cipher::block_t(aes), view_t(iv, 12), AEAD_TAG)){
-			// Затирание одноразового числа
+			// Затираем одноразовое число
 			nts::sys::wipe(iv, 12);
 			// Выводим отказ ключа
 			return error_t::KEY;
 		}
 		// Сопутствующие данные - заголовок пакета
 		if(!gcm.associate(view_t(packet.data, header)) || !gcm.encrypt(payload, result.data() + header) || !gcm.finish(result.data() + packet.size)){
-			// Затирание одноразового числа
+			// Затираем одноразовое число
 			nts::sys::wipe(iv, 12);
 			// Выводим отказ ключа
 			return error_t::KEY;
 		}
-		// Затирание одноразового числа
+		// Затираем одноразовое число
 		nts::sys::wipe(iv, 12);
 	// Профиль AES-CM
 	} else {
@@ -775,12 +775,12 @@ nts::srtp::error_t nts::srtp::Session::protect(const view_t & packet, vector <ui
 		::__nts_iv_rtp__(view_t(this->_salt.data(), this->_salt.size()), ssrc, this->_roc, seq, iv);
 		// Если наложение гаммы не удалось
 		if(::__nts_apply_cm__(view_t(this->_cipher.data(), this->_cipher.size()), iv, payload, result.data() + header) != error_t::NONE){
-			// Затирание синхропосылки
+			// Затираем синхропосылку
 			nts::sys::wipe(iv, BLOCK);
 			// Выводим отказ ключа
 			return error_t::KEY;
 		}
-		// Затирание синхропосылки
+		// Затираем синхропосылку
 		nts::sys::wipe(iv, BLOCK);
 		// Буфер имитовставки: пакет и счётчик переполнений
 		vector <uint8_t> mac;
@@ -809,12 +809,12 @@ nts::srtp::error_t nts::srtp::Session::protect(const view_t & packet, vector <ui
 		}
 		// Если имитовставку вычислить не удалось
 		if(!digest::hmac(digest::hash_t::SHA1, view_t(this->_auth.data(), this->_auth.size()), view_t(mac.data(), mac.size()), result.data() + packet.size, tag)){
-			// Затирание буфера
+			// Затираем буфер
 			nts::sys::wipe(mac.data(), mac.size());
 			// Выводим отказ ключа
 			return error_t::KEY;
 		}
-		// Затирание буфера
+		// Затираем буфер
 		nts::sys::wipe(mac.data(), mac.size());
 	}
 	// Выводим признак успеха
@@ -898,7 +898,7 @@ nts::srtp::error_t nts::srtp::Session::unprotect(const view_t & packet, vector <
 		cipher::aes_t aes;
 		// Если ключ либо режим установить не удалось
 		if(!aes.key(view_t(this->_cipher.data(), this->_cipher.size())) || !gcm.start(cipher::block_t(aes), view_t(iv, 12), AEAD_TAG)){
-			// Затирание одноразового числа
+			// Затираем одноразовое число
 			nts::sys::wipe(iv, 12);
 			// Выводим отказ ключа
 			return error_t::KEY;
@@ -915,20 +915,20 @@ nts::srtp::error_t nts::srtp::Session::unprotect(const view_t & packet, vector <
 		 * Выполняем перехват ошибок
 		 */
 		} catch(const std::bad_alloc &) {
-			// Затирание одноразового числа
+			// Затираем одноразовое число
 			nts::sys::wipe(iv, 12);
 			// Выводим отказ памяти
 			return error_t::MEMORY;
 		}
 		// Сопутствующие данные - заголовок; расшифрование со сверкой метки
 		if(!gcm.associate(view_t(body.data, header)) || !gcm.decrypt(view_t(body.data + header, body.size - header), result.data() + header) || !gcm.verify(view_t(packet.data + body.size, tag))){
-			// Затирание итога и одноразового числа
+			// Затираем итог и одноразового числа
 			nts::sys::wipe(result.data(), result.size());
 			nts::sys::wipe(iv, 12);
 			// Выводим отказ имитовставки
 			return error_t::SIGNATURE;
 		}
-		// Затирание одноразового числа
+		// Затираем одноразовое число
 		nts::sys::wipe(iv, 12);
 	// Профиль AES-CM
 	} else {
@@ -961,21 +961,21 @@ nts::srtp::error_t nts::srtp::Session::unprotect(const view_t & packet, vector <
 		}
 		// Если имитовставку вычислить не удалось
 		if(!digest::hmac(digest::hash_t::SHA1, view_t(this->_auth.data(), this->_auth.size()), view_t(mac.data(), mac.size()), computed, tag)){
-			// Затирание буфера
+			// Затираем буфер
 			nts::sys::wipe(mac.data(), mac.size());
 			// Выводим отказ ключа
 			return error_t::KEY;
 		}
-		// Затирание буфера
+		// Затираем буфер
 		nts::sys::wipe(mac.data(), mac.size());
 		// Если метки не сошлись постоянной сверкой
 		if(!__nts_equal__(view_t(computed, tag), view_t(packet.data + body.size, tag))){
-			// Затирание метки
+			// Затираем метку
 			nts::sys::wipe(computed, 10);
 			// Выводим отказ имитовставки
 			return error_t::SIGNATURE;
 		}
-		// Затирание метки
+		// Затираем метку
 		nts::sys::wipe(computed, 10);
 		// Синхропосылка пакета
 		uint8_t iv[BLOCK];
@@ -993,20 +993,20 @@ nts::srtp::error_t nts::srtp::Session::unprotect(const view_t & packet, vector <
 		 * Выполняем перехват ошибок
 		 */
 		} catch(const std::bad_alloc &) {
-			// Затирание синхропосылки
+			// Затираем синхропосылку
 			nts::sys::wipe(iv, BLOCK);
 			// Выводим отказ памяти
 			return error_t::MEMORY;
 		}
 		// Если наложение гаммы не удалось
 		if(::__nts_apply_cm__(view_t(this->_cipher.data(), this->_cipher.size()), iv, view_t(body.data + header, body.size - header), result.data() + header) != error_t::NONE){
-			// Затирание итога и синхропосылки
+			// Затираем итог и синхропосылки
 			nts::sys::wipe(result.data(), result.size());
 			nts::sys::wipe(iv, BLOCK);
 			// Выводим отказ ключа
 			return error_t::KEY;
 		}
-		// Затирание синхропосылки
+		// Затираем синхропосылку
 		nts::sys::wipe(iv, BLOCK);
 	}
 	// Обновляем состояние приёма по разделу 3.3.1 RFC 3711
@@ -1061,7 +1061,7 @@ nts::srtp::error_t nts::srtp::Session::unprotect(const view_t & packet, vector <
 			this->_top = index;
 		// Индекс внутри окна
 		} else
-			// Установка бита индекса
+			// Устанавливаем бит индекса
 			this->_window |= (static_cast <uint64_t> (1) << (this->_top - index));
 	}
 	// Выводим признак успеха
@@ -1123,7 +1123,7 @@ nts::srtp::error_t nts::srtp::Session::protectControl(const view_t & packet, vec
 		cipher::aes_t aes;
 		// Если ключ либо режим установить не удалось
 		if(!aes.key(view_t(this->_cipher.data(), this->_cipher.size())) || !gcm.start(cipher::block_t(aes), view_t(iv, 12), AEAD_TAG)){
-			// Затирание одноразового числа
+			// Затираем одноразовое число
 			nts::sys::wipe(iv, 12);
 			// Выводим отказ ключа
 			return error_t::KEY;
@@ -1142,13 +1142,13 @@ nts::srtp::error_t nts::srtp::Session::protectControl(const view_t & packet, vec
 		aad[11] = static_cast <uint8_t> (esrtcp);
 		// Шифрование с меткой
 		if(!gcm.associate(view_t(aad, 12)) || !gcm.encrypt(payload, result.data() + 8) || !gcm.finish(result.data() + packet.size)){
-			// Затирание рабочих буферов
+			// Затираем рабочие буферы
 			nts::sys::wipe(aad, 12);
 			nts::sys::wipe(iv, 12);
 			// Выводим отказ ключа
 			return error_t::KEY;
 		}
-		// Затирание рабочих буферов
+		// Затираем рабочие буферы
 		nts::sys::wipe(aad, 12);
 		nts::sys::wipe(iv, 12);
 	// Профиль AES-CM
@@ -1159,12 +1159,12 @@ nts::srtp::error_t nts::srtp::Session::protectControl(const view_t & packet, vec
 		::__nts_iv_rtcp__(view_t(this->_salt.data(), this->_salt.size()), ssrc, index, iv);
 		// Если наложение гаммы не удалось
 		if(::__nts_apply_cm__(view_t(this->_cipher.data(), this->_cipher.size()), iv, payload, result.data() + 8) != error_t::NONE){
-			// Затирание синхропосылки
+			// Затираем синхропосылку
 			nts::sys::wipe(iv, BLOCK);
 			// Выводим отказ ключа
 			return error_t::KEY;
 		}
-		// Затирание синхропосылки
+		// Затираем синхропосылку
 		nts::sys::wipe(iv, BLOCK);
 	}
 	// Место слова ESRTCP в итоге: у AES-GCM за меткой, у AES-CM за пакетом до метки
@@ -1244,7 +1244,7 @@ nts::srtp::error_t nts::srtp::Session::unprotectControl(const view_t & packet, v
 		cipher::aes_t aes;
 		// Если ключ либо режим установить не удалось
 		if(!aes.key(view_t(this->_cipher.data(), this->_cipher.size())) || !gcm.start(cipher::block_t(aes), view_t(iv, 12), AEAD_TAG)){
-			// Затирание одноразового числа
+			// Затираем одноразовое число
 			nts::sys::wipe(iv, 12);
 			// Выводим отказ ключа
 			return error_t::KEY;
@@ -1267,7 +1267,7 @@ nts::srtp::error_t nts::srtp::Session::unprotectControl(const view_t & packet, v
 		 * Выполняем перехват ошибок
 		 */
 		} catch(const std::bad_alloc &) {
-			// Затирание рабочих буферов
+			// Затираем рабочие буферы
 			nts::sys::wipe(aad, 12);
 			nts::sys::wipe(iv, 12);
 			// Выводим отказ памяти
@@ -1275,14 +1275,14 @@ nts::srtp::error_t nts::srtp::Session::unprotectControl(const view_t & packet, v
 		}
 		// Расшифрование со сверкой метки
 		if(!gcm.associate(view_t(aad, 12)) || !gcm.decrypt(view_t(packet.data + 8, packet.size - tag - 4 - 8), result.data() + 8) || !gcm.verify(view_t(packet.data + packet.size - tag - 4, tag))){
-			// Затирание итога и рабочих буферов
+			// Затираем итог и рабочих буферов
 			nts::sys::wipe(result.data(), result.size());
 			nts::sys::wipe(aad, 12);
 			nts::sys::wipe(iv, 12);
 			// Выводим отказ имитовставки
 			return error_t::SIGNATURE;
 		}
-		// Затирание рабочих буферов
+		// Затираем рабочие буферы
 		nts::sys::wipe(aad, 12);
 		nts::sys::wipe(iv, 12);
 	// Профиль AES-CM
@@ -1295,12 +1295,12 @@ nts::srtp::error_t nts::srtp::Session::unprotectControl(const view_t & packet, v
 			return error_t::KEY;
 		// Если метки не сошлись постоянной сверкой
 		if(!::__nts_equal__(view_t(computed, tag), view_t(packet.data + word + 4, tag))){
-			// Затирание метки
+			// Затираем метку
 			nts::sys::wipe(computed, 10);
 			// Выводим отказ имитовставки
 			return error_t::SIGNATURE;
 		}
-		// Затирание метки
+		// Затираем метку
 		nts::sys::wipe(computed, 10);
 		// Синхропосылка пакета
 		uint8_t iv[BLOCK];
@@ -1318,20 +1318,20 @@ nts::srtp::error_t nts::srtp::Session::unprotectControl(const view_t & packet, v
 		 * Выполняем перехват ошибок
 		 */
 		} catch(const std::bad_alloc &) {
-			// Затирание синхропосылки
+			// Затираем синхропосылку
 			nts::sys::wipe(iv, BLOCK);
 			// Выводим отказ памяти
 			return error_t::MEMORY;
 		}
 		// Если наложение гаммы не удалось
 		if(::__nts_apply_cm__(view_t(this->_cipher.data(), this->_cipher.size()), iv, view_t(packet.data + 8, packet.size - tag - 4 - 8), result.data() + 8) != error_t::NONE){
-			// Затирание итога и синхропосылки
+			// Затираем итог и синхропосылки
 			nts::sys::wipe(result.data(), result.size());
 			nts::sys::wipe(iv, BLOCK);
 			// Выводим отказ ключа
 			return error_t::KEY;
 		}
-		// Затирание синхропосылки
+		// Затираем синхропосылку
 		nts::sys::wipe(iv, BLOCK);
 	}
 	// Обновляем состояние приёма SRTCP
@@ -1358,13 +1358,13 @@ nts::srtp::error_t nts::srtp::Session::unprotectControl(const view_t & packet, v
 		this->_srtcpTop = index;
 	// Индекс внутри окна
 	} else
-		// Установка бита индекса
+		// Устанавливаем бит индекса
 		this->_srtcpWindow |= (static_cast <uint64_t> (1) << (this->_srtcpTop - index));
 	// Выводим признак успеха
 	return error_t::NONE;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Session
  *
  */
 nts::srtp::Session::Session() noexcept :
@@ -1373,20 +1373,20 @@ nts::srtp::Session::Session() noexcept :
  _sl(0), _roc(0), _started(false), _window(0), _top(0),
  _srtcp(0), _srtcpTop(0), _srtcpWindow(0), _srtcpStarted(false) {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Session
  *
  */
 nts::srtp::Session::~Session() noexcept {
 	// Затираем сессионные ключи
 	if(!this->_cipher.empty())
-		// Затирание ключа шифрования
+		// Затираем ключ шифрования
 		nts::sys::wipe(this->_cipher.data(), this->_cipher.size());
 	// Затираем ключ имитовставки
 	if(!this->_auth.empty())
-		// Затирание ключа имитовставки
+		// Затираем ключ имитовставки
 		nts::sys::wipe(this->_auth.data(), this->_auth.size());
 	// Затираем соль
 	if(!this->_salt.empty())
-		// Затирание соли
+		// Затираем солю
 		nts::sys::wipe(this->_salt.data(), this->_salt.size());
 }

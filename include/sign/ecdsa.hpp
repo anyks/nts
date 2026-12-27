@@ -429,20 +429,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Ecdsa
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Ecdsa
 				 *
 				 * \~
 				 */
 				Ecdsa() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Ecdsa
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Ecdsa
 				 *
 				 * \~
 				 */

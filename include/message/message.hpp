@@ -183,10 +183,10 @@ namespace nts {
 			view_t signature;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Verify
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Verify
 			 *
 			 * \~
 			 */
@@ -225,10 +225,10 @@ namespace nts {
 			vector <hello::extension_t> extensions;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Ticket
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Ticket
 			 *
 			 * \~
 			 */

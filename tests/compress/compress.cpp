@@ -50,8 +50,8 @@
 #include <openssl.hpp>
 #include "pem/pem.hpp"
 #include "field/field.hpp"
-#include <message/message.hpp>
-#include <handshake/handshake.hpp>
+#include "../../include/message/message.hpp"
+#include "../../include/handshake/handshake.hpp"
 #include "protect/protect.hpp"
 #include "extension/extension.hpp"
 #include "client/client.hpp"
@@ -226,7 +226,7 @@ namespace {
 			result.push_back(static_cast <uint8_t> (length & 0xFF));
 			// Старший байт длины блока
 			result.push_back(static_cast <uint8_t> ((length >> 8) & 0xFF));
-			// Дополнение длины блока младшим байтом вперёд
+			// Дополняем длину блока младшим байтом вперёд
 			result.push_back(static_cast <uint8_t> ((~length) & 0xFF));
 			// Старший байт дополнения длины блока
 			result.push_back(static_cast <uint8_t> (((~length) >> 8) & 0xFF));
@@ -305,7 +305,7 @@ namespace {
 			this->count = 0;
 		}
 		/**
-		 * @brief Конструктор
+		 * @brief Конструктор класса Bits
 		 *
 		 * @param data читаемый поток
 		 * @param size длина потока
@@ -568,7 +568,7 @@ namespace {
 					return false;
 				// Длина блока
 				const size_t length = (static_cast <size_t> (bits.data[bits.offset]) | (static_cast <size_t> (bits.data[bits.offset + 1]) << 8));
-				// Дополнение длины блока
+				// Дополняем длину блока
 				const size_t complement = (static_cast <size_t> (bits.data[bits.offset + 2]) | (static_cast <size_t> (bits.data[bits.offset + 3]) << 8));
 				// Если дополнение длины не сошлось
 				if((length ^ complement) != 0xFFFF)
@@ -1053,10 +1053,10 @@ namespace {
 		bool downstream;
 		// Вид искажаемого сообщения рукопожатия
 		handshake::type_t type;
-		// Преобразование тела сообщения; выводимый вид заменяет прежний
+		// Преобразуем тел сообщения; выводимый вид заменяет прежний
 		std::function <handshake::type_t (vector <uint8_t> &)> apply;
 		/**
-		 * @brief Конструктор
+		 * @brief Конструктор класса Mutation
 		 *
 		 */
 		Mutation() noexcept : downstream(true), type(handshake::type_t::NONE) {}

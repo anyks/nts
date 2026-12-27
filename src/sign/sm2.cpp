@@ -148,9 +148,9 @@ bool nts::sign::Sm2::identify(const view_t & id) const noexcept {
 	hasher.update(view_t(y, this->_curve->size()));
 	// Снимаем выработанное значение Z_A
 	const bool result = hasher.finish(this->_za, sizeof(this->_za));
-	// Затирание координат ключа проверки подписи
+	// Затираем координаты ключа проверки подписи
 	wipe(x, sizeof(x));
-	// Затирание координат ключа проверки подписи
+	// Затираем координаты ключа проверки подписи
 	wipe(y, sizeof(y));
 	// Выводим признак успешности выработки значения Z_A
 	return result;
@@ -202,7 +202,7 @@ size_t nts::sign::Sm2::size() const noexcept {
  *
  */
 bool nts::sign::Sm2::start(const curve::curve_t & curve) noexcept {
-	// Сброс состояния модуля
+	// Сбрасываем состояние модуля
 	this->clear();
 	// Если кривая не готова к работе
 	if(!curve.ready())
@@ -228,11 +228,11 @@ void nts::sign::Sm2::clear() noexcept {
 	this->_bits = 0;
 	// Сбрасываем установленную кривую
 	this->_curve = nullptr;
-	// Затирание ключа подписи
+	// Затираем ключ подписи
 	wipe(this->_key.words, sizeof(this->_key.words));
-	// Затирание ключа проверки подписи
+	// Затираем ключ проверки подписи
 	wipe(&this->_point, sizeof(this->_point));
-	// Затирание выработанного значения Z_A
+	// Затираем выработанное значение Z_A
 	wipe(this->_za, sizeof(this->_za));
 }
 /**
@@ -258,7 +258,7 @@ bool nts::sign::Sm2::secret(const view_t & secret, const view_t & id) noexcept {
 	math::number_t key;
 	// Если ключ подписи разобрать не удалось либо он в ноль обратился
 	if(!order.load(secret, key) || order.zero(key)){
-		// Затирание разобранного ключа подписи
+		// Затираем разобранный ключ подписи
 		wipe(key.words, sizeof(key.words));
 		// Выводим отказ установки ключа подписи
 		return false;
@@ -269,9 +269,9 @@ bool nts::sign::Sm2::secret(const view_t & secret, const view_t & id) noexcept {
 	this->_curve->product(key, point);
 	// Если ключ проверки подписи оказался бесконечно удалённым
 	if(this->_curve->infinity(point)){
-		// Затирание ключа проверки подписи
+		// Затираем ключ проверки подписи
 		wipe(&point, sizeof(point));
-		// Затирание разобранного ключа подписи
+		// Затираем разобранный ключ подписи
 		wipe(key.words, sizeof(key.words));
 		// Выводим отказ установки ключа подписи
 		return false;
@@ -363,7 +363,7 @@ bool nts::sign::Sm2::make(const view_t & message, const view_t & random, uint8_t
 	math::number_t item;
 	// Если подписываемое значение обратить в число не удалось
 	if(!order.reduce(view_t(hashed, sizeof(hashed)), item)){
-		// Затирание подписываемого значения
+		// Затираем подписываемое значение
 		wipe(hashed, sizeof(hashed));
 		// Выводим отказ выработки подписи
 		return false;
@@ -405,7 +405,7 @@ bool nts::sign::Sm2::make(const view_t & message, const view_t & random, uint8_t
 		order.enter(item, item2);
 		// Складываем подписываемое значение с первой координатой
 		order.add(entered, item2, first);
-		// Вывод первой части подписи из области Монтгомери
+		// Выводим первую частю подписи из области Монтгомери
 		order.leave(first, first);
 		// Если первая часть подписи в ноль обратилась, случайное число подлежит замене
 		ok = !order.zero(first);
@@ -420,11 +420,11 @@ bool nts::sign::Sm2::make(const view_t & message, const view_t & random, uint8_t
 		order.enter(number, item2);
 		// Складываем первую часть подписи со случайным числом
 		order.add(entered, item2, sum);
-		// Вывод суммы из области Монтгомери
+		// Выводим сумму из области Монтгомери
 		order.leave(sum, sum);
 		// Если сумма обратилась в ноль, то r + k = n, и случайное число подлежит замене
 		ok = !order.zero(sum);
-		// Затирание суммы первой части подписи со случайным числом
+		// Затираем сумму первой части подписи со случайным числом
 		wipe(sum.words, sizeof(sum.words));
 	}
 	// Если случайное число годно
@@ -466,11 +466,11 @@ bool nts::sign::Sm2::make(const view_t & message, const view_t & random, uint8_t
 			order.invert(entered, item2);
 			// Умножение разности на обращённую сумму: (k − r·d) / (1 + d)
 			order.multiply(second, item2, second);
-			// Вывод второй части подписи из области Монтгомери
+			// Выводим вторую частю подписи из области Монтгомери
 			order.leave(second, second);
 			// Если вторая часть подписи в ноль обратилась, случайное число подлежит замене
 			ok = !order.zero(second);
-			// Затирание единицы порядка подгруппы
+			// Затираем единицу порядка подгруппы
 			wipe(unit.words, sizeof(unit.words));
 		}
 	}
@@ -483,21 +483,21 @@ bool nts::sign::Sm2::make(const view_t & message, const view_t & random, uint8_t
 			// Записываем вторую часть подписи
 			ok = order.store(second, result + order.size(), order.size());
 	}
-	// Затирание подписываемого значения
+	// Затираем подписываемое значение
 	wipe(hashed, sizeof(hashed));
-	// Затирание первой координаты кратной точки
+	// Затираем первую координату кратной точки
 	wipe(buffer, sizeof(buffer));
-	// Затирание кратной точки образующей
+	// Затираем кратную точку образующей
 	wipe(&point, sizeof(point));
-	// Затирание промежуточных значений выработки подписи
+	// Затираем промежуточные значения выработки подписи
 	wipe(entered.words, sizeof(entered.words));
-	// Затирание промежуточных значений выработки подписи
+	// Затираем промежуточные значения выработки подписи
 	wipe(item2.words, sizeof(item2.words));
-	// Затирание второй части подписи
+	// Затираем вторую частю подписи
 	wipe(second.words, sizeof(second.words));
-	// Затирание первой части подписи
+	// Затираем первую частю подписи
 	wipe(first.words, sizeof(first.words));
-	// Затирание случайного числа выработки подписи
+	// Затираем случайное число выработки подписи
 	wipe(number.words, sizeof(number.words));
 	// Выводим признак успешности выработки подписи
 	return ok;
@@ -554,7 +554,7 @@ bool nts::sign::Sm2::check(const view_t & message, const view_t & signature) con
 	math::number_t item;
 	// Если подписываемое значение обратить в число не удалось
 	if(!order.reduce(view_t(hashed, sizeof(hashed)), item)){
-		// Затирание подписываемого значения
+		// Затираем подписываемое значение
 		wipe(hashed, sizeof(hashed));
 		// Выводим отказ проверки подписи
 		return false;
@@ -569,11 +569,11 @@ bool nts::sign::Sm2::check(const view_t & message, const view_t & signature) con
 	order.enter(second, item2);
 	// Складываем части подписи
 	order.add(entered, item2, sum);
-	// Вывод суммы из области Монтгомери
+	// Выводим сумму из области Монтгомери
 	order.leave(sum, sum);
 	// Если сумма частей подписи обратилась в ноль
 	if(order.zero(sum)){
-		// Затирание суммы частей подписи
+		// Затираем сумму частей подписи
 		wipe(sum.words, sizeof(sum.words));
 		// Выводим отказ проверки подписи
 		return false;
@@ -590,7 +590,7 @@ bool nts::sign::Sm2::check(const view_t & message, const view_t & signature) con
 	 * не в счёт: и числа, и точки сличения подписи открыты обеим сторонам
 	 */
 	this->_curve->combine(base, second, this->_point, sum, total);
-	// Затирание суммы частей подписи
+	// Затираем сумму частей подписи
 	wipe(sum.words, sizeof(sum.words));
 	// Если сумма кратных точек оказалась бесконечно удалённой
 	if(this->_curve->infinity(total))
@@ -616,32 +616,32 @@ bool nts::sign::Sm2::check(const view_t & message, const view_t & signature) con
 	order.enter(item, item2);
 	// Складываем подписываемое значение с первой координатой
 	order.add(entered, item2, compared);
-	// Вывод значения сличения из области Монтгомери
+	// Выводим значение сличения из области Монтгомери
 	order.leave(compared, compared);
-	// Затирание подписываемого значения
+	// Затираем подписываемое значение
 	wipe(hashed, sizeof(hashed));
-	// Затирание первой координаты суммы кратных точек
+	// Затираем первую координату суммы кратных точек
 	wipe(buffer, sizeof(buffer));
-	// Затирание суммы кратных точек проверки подписи
+	// Затираем сумму кратных точек проверки подписи
 	wipe(&total, sizeof(total));
 	// Выводим признак совпадения значения сличения с первой частью подписи
 	return order.equal(compared, first);
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Sm2
  *
  */
 nts::sign::Sm2::Sm2() noexcept :
  _secret(false), _public(false),
  _bits(0), _curve(nullptr) {
-	// Затирание выработанного значения Z_A
+	// Затираем выработанное значение Z_A
 	wipe(this->_za, sizeof(this->_za));
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Sm2
  *
  */
 nts::sign::Sm2::~Sm2() noexcept {
-	// Сброс состояния модуля
+	// Сбрасываем состояние модуля
 	this->clear();
 }

@@ -45,7 +45,7 @@
 #include "pem/pem.hpp"
 #include "hello/hello.hpp"
 #include "record/record.hpp"
-#include <handshake/handshake.hpp>
+#include "../../include/handshake/handshake.hpp"
 #include "extension/extension.hpp"
 #include "client/client.hpp"
 #include "server/server.hpp"
@@ -319,7 +319,7 @@ int main(int argc, char * argv[]) noexcept {
 			// Выходим из приложения с признаком отказа
 			return EXIT_FAILURE;
 		}
-		// Запись на проводе: заголовок, явный вектор замены, шифртекст с дополнением, имитовставка поверх
+		// Записываем н проводе: заголовок, явный вектор замены, шифртекст с дополнением, имитовставка поверх
 		cout << "Record on wire      : " << client.output().size << " bytes under " << request.size() << " bytes of data (header 5, vector 16, ciphertext padded to block, MAC 32)" << endl;
 		// Передаём запись серверу
 		__nts_pump__(client, server);
@@ -347,7 +347,7 @@ int main(int argc, char * argv[]) noexcept {
 		server.credential(credential);
 		// Требование порядка RFC 7366 при наборе CBC
 		server.etm(strict == 1);
-		// Запись приветствия чужого клиента: набор CBC, расширения нет
+		// Записываем приветствие чужого клиента: набор CBC, расширения нет
 		vector <uint8_t> wire;
 		// Если приветствие составить либо сервер завести не удалось
 		if(!__nts_greeting__(protect::suite_t::ECDHE_ECDSA_AES_128_CBC_SHA256, wire) || (server.start() != context::error_t::NONE)){

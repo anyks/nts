@@ -166,7 +166,7 @@ TEST(RipemdTest, Refusals){
 	digest::ripemd_t hasher;
 	// Подача длиной без места порчена: снятие отказывает
 	hasher.update(view_t(nullptr, 3));
-	// Снятие хеша после порчи подачи отвергается
+	// Снимаем хеш после порчи подачи отвергается
 	EXPECT_FALSE(hasher.finish(result, sizeof(result)));
 	// После сброса хеширование идёт заново
 	hasher.reset();
@@ -174,7 +174,7 @@ TEST(RipemdTest, Refusals){
 	const std::string message = "abc";
 	// Подаём «abc» сброшенному накопителю
 	hasher.update(view_t(reinterpret_cast <const uint8_t *> (message.data()), message.size()));
-	// Снятие хеша после сброса проходит
+	// Снимаем хеш после сброса проходит
 	ASSERT_TRUE(hasher.finish(result, sizeof(result)));
 	// Итог совпадает с хешем «abc»
 	ASSERT_EQ(text(result, sizeof(result)), "8eb208f7e05d987a9b044a8e98c6b087f15a0bfc");

@@ -26,7 +26,7 @@
  * Подключаем заголовочные файлы проекта
  */
 #include <main.hpp>
-#include <flow/flow.hpp>
+#include "../../include/flow/flow.hpp"
 
 /**
  * Используем пространство имён проекта

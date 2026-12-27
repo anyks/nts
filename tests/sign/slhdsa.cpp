@@ -54,7 +54,7 @@ static const char * CORPUS = NTS_CORPUS;
 static std::vector <uint8_t> unhex(const std::string & text) noexcept {
 	// Результат разбора записи
 	std::vector <uint8_t> result;
-	// Разбор полубайта записи
+	// Разбираем полубайт записи
 	auto nib = [](const char c) -> uint8_t {
 		// Если полубайт цифровой
 		if((c >= '0') && (c <= '9')){
@@ -129,57 +129,57 @@ static std::vector <std::string> fields(const std::string & line) noexcept {
  *
  */
 static sign::SLH_DSA::set_t layout(const std::string & name) noexcept {
-	// Запись набора sha2-128s
+	// Записываем набор sha2-128s
 	if(name == "sha2-128s"){
 		// Краткие подписи SHA2 на 128 бит стойкости
 		return sign::SLH_DSA::set_t::SHA2_128S;
 	}
-	// Запись набора shake-128s
+	// Записываем набор shake-128s
 	if(name == "shake-128s"){
 		// Краткие подписи SHAKE на 128 бит стойкости
 		return sign::SLH_DSA::set_t::SHAKE_128S;
 	}
-	// Запись набора sha2-128f
+	// Записываем набор sha2-128f
 	if(name == "sha2-128f"){
 		// Быстрые подписи SHA2 на 128 бит стойкости
 		return sign::SLH_DSA::set_t::SHA2_128F;
 	}
-	// Запись набора shake-128f
+	// Записываем набор shake-128f
 	if(name == "shake-128f"){
 		// Быстрые подписи SHAKE на 128 бит стойкости
 		return sign::SLH_DSA::set_t::SHAKE_128F;
 	}
-	// Запись набора sha2-192s
+	// Записываем набор sha2-192s
 	if(name == "sha2-192s"){
 		// Краткие подписи SHA2 на 192 бита стойкости
 		return sign::SLH_DSA::set_t::SHA2_192S;
 	}
-	// Запись набора shake-192s
+	// Записываем набор shake-192s
 	if(name == "shake-192s"){
 		// Краткие подписи SHAKE на 192 бита стойкости
 		return sign::SLH_DSA::set_t::SHAKE_192S;
 	}
-	// Запись набора sha2-192f
+	// Записываем набор sha2-192f
 	if(name == "sha2-192f"){
 		// Быстрые подписи SHA2 на 192 бита стойкости
 		return sign::SLH_DSA::set_t::SHA2_192F;
 	}
-	// Запись набора shake-192f
+	// Записываем набор shake-192f
 	if(name == "shake-192f"){
 		// Быстрые подписи SHAKE на 192 бита стойкости
 		return sign::SLH_DSA::set_t::SHAKE_192F;
 	}
-	// Запись набора sha2-256s
+	// Записываем набор sha2-256s
 	if(name == "sha2-256s"){
 		// Краткие подписи SHA2 на 256 бит стойкости
 		return sign::SLH_DSA::set_t::SHA2_256S;
 	}
-	// Запись набора shake-256s
+	// Записываем набор shake-256s
 	if(name == "shake-256s"){
 		// Краткие подписи SHAKE на 256 бит стойкости
 		return sign::SLH_DSA::set_t::SHAKE_256S;
 	}
-	// Запись набора sha2-256f
+	// Записываем набор sha2-256f
 	if(name == "sha2-256f"){
 		// Быстрые подписи SHA2 на 256 бит стойкости
 		return sign::SLH_DSA::set_t::SHA2_256F;
@@ -388,19 +388,19 @@ TEST(SlhdsaTest, Round) {
 		EXPECT_TRUE(verifier.check(view_t(reinterpret_cast <const uint8_t *> (text.data()), text.size()), view_t(nullptr, 0), view_t(signature.data(), signature.size())));
 		// Порченый байт подписи отвергается
 		signature[100] ^= 1;
-		// Сверка порченой подписи обязана завершиться отказом
+		// Сверяем порченойы подписи обязана завершиться отказом
 		EXPECT_FALSE(verifier.check(view_t(reinterpret_cast <const uint8_t *> (text.data()), text.size()), view_t(nullptr, 0), view_t(signature.data(), signature.size())));
 		// Возвращаем байт подписи обратно
 		signature[100] ^= 1;
 		// Иное сообщение отвергается
 		const std::string other = "иное сообщение";
-		// Сверка подписи иного сообщения обязана завершиться отказом
+		// Сверяем подписю иного сообщения обязана завершиться отказом
 		EXPECT_FALSE(verifier.check(view_t(reinterpret_cast <const uint8_t *> (other.data()), other.size()), view_t(nullptr, 0), view_t(signature.data(), signature.size())));
 		// Иной контекст отвергается
 		const uint8_t context[1] = {1};
-		// Сверка подписи с иным контекстом обязана завершиться отказом
+		// Сверяем подписю с иным контекстом обязана завершиться отказом
 		EXPECT_FALSE(verifier.check(view_t(reinterpret_cast <const uint8_t *> (text.data()), text.size()), view_t(context, sizeof(context)), view_t(signature.data(), signature.size())));
-		// Сброс модуля снимает ключи
+		// Сбрасываем модуль снимает ключи
 		signer.clear();
 		// Набор после сброса обязан стать пустым
 		EXPECT_EQ(signer.set(), sign::SLH_DSA::set_t::NONE);

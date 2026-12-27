@@ -147,22 +147,22 @@ namespace nts {
 			size_t rounds;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Block
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Block
 			 *
 			 * \~
 			 */
 			Block() noexcept;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Block
 			 *
 			 * @param cipher объект блочного шифра «Магма»
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Block
 			 *
 			 * @param cipher the object of the «Magma» block cipher
 			 *
@@ -171,12 +171,12 @@ namespace nts {
 			Block(const magma_t & cipher) noexcept;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Block
 			 *
 			 * @param cipher объект блочного шифра «Кузнечик»
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Block
 			 *
 			 * @param cipher the object of the «Kuznyechik» block cipher
 			 *
@@ -185,12 +185,12 @@ namespace nts {
 			Block(const kuznyechik_t & cipher) noexcept;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Block
 			 *
 			 * @param cipher объект блочного шифра AES
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Block
 			 *
 			 * @param cipher the object of the AES block cipher
 			 *
@@ -199,12 +199,12 @@ namespace nts {
 			Block(const aes_t & cipher) noexcept;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Block
 			 *
 			 * @param cipher объект блочного шифра SM4
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Block
 			 *
 			 * @param cipher the object of the SM4 block cipher
 			 *
@@ -213,12 +213,12 @@ namespace nts {
 			Block(const sm4_t & cipher) noexcept;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Block
 			 *
 			 * @param cipher объект блочного шифра DES и 3DES
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Block
 			 *
 			 * @param cipher the object of the DES and 3DES block cipher
 			 *
@@ -368,20 +368,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Codebook
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Codebook
 				 *
 				 * \~
 				 */
 				Codebook() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Codebook
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Codebook
 				 *
 				 * \~
 				 */
@@ -540,20 +540,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Counter
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Counter
 				 *
 				 * \~
 				 */
 				Counter() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Counter
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Counter
 				 *
 				 * \~
 				 */
@@ -704,20 +704,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Output
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Output
 				 *
 				 * \~
 				 */
 				Output() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Output
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Output
 				 *
 				 * \~
 				 */
@@ -857,20 +857,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Chaining
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Chaining
 				 *
 				 * \~
 				 */
 				Chaining() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Chaining
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Chaining
 				 *
 				 * \~
 				 */
@@ -1022,20 +1022,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Feedback
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Feedback
 				 *
 				 * \~
 				 */
 				Feedback() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Feedback
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Feedback
 				 *
 				 * \~
 				 */
@@ -1170,20 +1170,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Imitation
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Imitation
 				 *
 				 * \~
 				 */
 				Imitation() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Imitation
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Imitation
 				 *
 				 * \~
 				 */

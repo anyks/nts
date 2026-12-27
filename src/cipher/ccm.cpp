@@ -247,7 +247,7 @@ namespace {
 			item[15 - i] = static_cast <uint8_t> ((message >> (i * 8)) & 0xFF);
 		// Первый блок идёт в накопитель напрямую
 		if(!block.encrypt(block.cipher, item, result)){
-			// Затирание текущего блока
+			// Затираем текущий блок
 			wipe(item, sizeof(item));
 			// Выводим отказ выработки начала имитовставки
 			return false;
@@ -285,13 +285,13 @@ namespace {
 			::memcpy(item + prefix, associated.data, taken);
 			// Дополняем первый блок нулями
 			if((prefix + taken) < 16)
-				// Обнуление остатка первого блока
+				// Обнуляем остаток первого блока
 				::memset(item + prefix + taken, 0, 16 - prefix - taken);
 			// Складываем первый блок с накопителем и зашифровываем
 			__nts_add__(result, item, item, 16);
 			// Если очередной блок зашифровать не удалось
 			if(!block.encrypt(block.cipher, item, result)){
-				// Затирание текущего блока
+				// Затираем текущий блок
 				wipe(item, sizeof(item));
 				// Выводим отказ выработки имитовставки
 				return false;
@@ -306,7 +306,7 @@ namespace {
 				__nts_add__(result, associated.data + offset, item, 16);
 				// Если очередной блок зашифровать не удалось
 				if(!block.encrypt(block.cipher, item, result)){
-					// Затирание текущего блока
+					// Затираем текущий блок
 					wipe(item, sizeof(item));
 					// Выводим отказ выработки имитовставки
 					return false;
@@ -326,7 +326,7 @@ namespace {
 				__nts_add__(result, item, item, 16);
 				// Если последний блок зашифровать не удалось
 				if(!block.encrypt(block.cipher, item, result)){
-					// Затирание текущего блока
+					// Затираем текущий блок
 					wipe(item, sizeof(item));
 					// Выводим отказ выработки начала имитовставки
 					return false;
@@ -358,7 +358,7 @@ namespace {
 		uint8_t accumulator[16];
 		// Если начало имитовставки выработать не удалось
 		if(!__nts_heading__(block, nonce, length, width, size, associated, source.size, accumulator)){
-			// Затирание накопителя имитовставки
+			// Затираем накопитель имитовставки
 			wipe(accumulator, sizeof(accumulator));
 			// Выводим отказ выработки имитовставки
 			return false;
@@ -386,7 +386,7 @@ namespace {
 				// Сдвигаем позицию чтения открытого текста
 				offset += piece;
 			}
-			// Затирание временного места шифрблоков
+			// Затираем временное место шифрблоков
 			wipe(scratch, sizeof(scratch));
 		}
 		/**
@@ -397,7 +397,7 @@ namespace {
 			__nts_add__(accumulator, source.data + offset, item, 16);
 			// Если очередной блок зашифровать не удалось
 			if(!block.encrypt(block.cipher, item, accumulator)){
-				// Затирание текущего блока
+				// Затираем текущий блок
 				wipe(item, sizeof(item));
 				// Выводим отказ выработки имитовставки
 				return false;
@@ -417,7 +417,7 @@ namespace {
 			__nts_add__(accumulator, item, item, 16);
 			// Если последний блок зашифровать не удалось
 			if(!block.encrypt(block.cipher, item, accumulator)){
-				// Затирание текущего блока
+				// Затираем текущий блок
 				wipe(item, sizeof(item));
 				// Выводим отказ выработки имитовставки
 				return false;
@@ -425,9 +425,9 @@ namespace {
 		}
 		// Переносим значение имитовставки на место итога
 		::memcpy(result, accumulator, 16);
-		// Затирание накопителя имитовставки
+		// Затираем накопитель имитовставки
 		wipe(accumulator, sizeof(accumulator));
-		// Затирание текущего блока
+		// Затираем текущий блок
 		wipe(item, sizeof(item));
 		// Выводим успешность выработки имитовставки
 		return true;
@@ -486,7 +486,7 @@ namespace {
 			__nts_counter__(nonce, length, width, number, item);
 			// Если блок гаммы выработать не удалось
 			if(!block.encrypt(block.cipher, item, stream)){
-				// Затирание текущего блока счётчика
+				// Затираем текущий блок счётчика
 				wipe(item, sizeof(item));
 				// Выводим отказ наложения гаммы
 				return false;
@@ -504,9 +504,9 @@ namespace {
 			// Увеличиваем номер блока счётчика
 			number++;
 		}
-		// Затирание текущего блока счётчика
+		// Затираем текущий блок счётчика
 		wipe(item, sizeof(item));
-		// Затирание текущего блока гаммы
+		// Затираем текущий блок гаммы
 		wipe(stream, sizeof(stream));
 		// Выводим успешность наложения гаммы
 		return true;
@@ -718,7 +718,7 @@ namespace {
 				// Слитный проход командами x86-64
 				__nts_fused_x86__(block.schedule, block.rounds, record, item, sealing, source, result, blocks);
 			#endif
-			// Затирание блока счётчика
+			// Затираем блок счётчика
 			wipe(item, sizeof(item));
 		}
 	#endif
@@ -744,7 +744,7 @@ bool nts::cipher::Ccm::ready() const noexcept {
  *
  */
 bool nts::cipher::Ccm::start(const block_t & block, const view_t & nonce, const size_t size) noexcept {
-	// Сброс прежнего состояния режима работы
+	// Сбрасываем прежнее состояние режима работы
 	this->clear();
 	// Если базовый шифр непригоден либо блок его не в 16 байтов
 	if((block.cipher == nullptr) || (block.encrypt == nullptr) || (block.size != 16))
@@ -813,7 +813,7 @@ void nts::cipher::Ccm::clear() noexcept {
 	this->_block = block_t();
 	// Если режим был заведён
 	if(ready)
-		// Затирание начального заполнения режима
+		// Затираем начальное заполнение режима
 		wipe(this->_nonce, sizeof(this->_nonce));
 }
 /**
@@ -845,7 +845,7 @@ bool nts::cipher::Ccm::encrypt(const view_t & associated, const view_t & source,
 			uint8_t value[16];
 			// Если начало имитовставки выработать не удалось
 			if(!::__nts_heading__(this->_block, this->_nonce, this->_length, this->_width, this->_size, associated, source.size, value)){
-				// Затирание значения имитовставки
+				// Затираем значение имитовставки
 				wipe(value, sizeof(value));
 				// Выводим отказ зашифрования
 				return false;
@@ -866,9 +866,9 @@ bool nts::cipher::Ccm::encrypt(const view_t & associated, const view_t & source,
 				::__nts_counter__(this->_nonce, this->_length, this->_width, (whole >> 4) + 1, item);
 				// Если гамму блока счётчика выработать не удалось
 				if(!this->_block.encrypt(this->_block.cipher, item, stream)){
-					// Затирание значения имитовставки
+					// Затираем значение имитовставки
 					wipe(value, sizeof(value));
-					// Затирание блока счётчика
+					// Затираем блок счётчика
 					wipe(item, sizeof(item));
 					// Выводим отказ зашифрования
 					return false;
@@ -887,11 +887,11 @@ bool nts::cipher::Ccm::encrypt(const view_t & associated, const view_t & source,
 				::__nts_add__(value, item, item, 16);
 				// Если последний блок зашифровать не удалось
 				if(!this->_block.encrypt(this->_block.cipher, item, value)){
-					// Затирание значения имитовставки
+					// Затираем значение имитовставки
 					wipe(value, sizeof(value));
-					// Затирание блока счётчика
+					// Затираем блок счётчика
 					wipe(item, sizeof(item));
-					// Затирание гаммы блока
+					// Затираем гамму блока
 					wipe(stream, sizeof(stream));
 					// Выводим отказ зашифрования
 					return false;
@@ -901,11 +901,11 @@ bool nts::cipher::Ccm::encrypt(const view_t & associated, const view_t & source,
 			::__nts_counter__(this->_nonce, this->_length, this->_width, 0, item);
 			// Если гамму блока A_0 выработать не удалось
 			if(!this->_block.encrypt(this->_block.cipher, item, stream)){
-				// Затирание значения имитовставки
+				// Затираем значение имитовставки
 				wipe(value, sizeof(value));
-				// Затирание блока счётчика
+				// Затираем блок счётчика
 				wipe(item, sizeof(item));
-				// Затирание гаммы блока
+				// Затираем гамму блока
 				wipe(stream, sizeof(stream));
 				// Выводим отказ зашифрования
 				return false;
@@ -916,11 +916,11 @@ bool nts::cipher::Ccm::encrypt(const view_t & associated, const view_t & source,
 			for(size_t i = 0; i < this->_size; i++)
 				// Накладываем очередной байт гаммы на метку
 				tag[i] = static_cast <uint8_t> (value[i] ^ stream[i]);
-			// Затирание значения имитовставки
+			// Затираем значение имитовставки
 			wipe(value, sizeof(value));
-			// Затирание блока счётчика
+			// Затираем блок счётчика
 			wipe(item, sizeof(item));
-			// Затирание гаммы блока
+			// Затираем гамму блока
 			wipe(stream, sizeof(stream));
 			// Выводим успешность зашифрования
 			return true;
@@ -934,7 +934,7 @@ bool nts::cipher::Ccm::encrypt(const view_t & associated, const view_t & source,
 		return false;
 	// Если гамму на сообщение наложить не удалось
 	if(!::__nts_gamma__(this->_block, this->_nonce, this->_length, this->_width, source, result)){
-		// Затирание значения имитовставки
+		// Затираем значение имитовставки
 		wipe(value, sizeof(value));
 		// Выводим отказ зашифрования
 		return false;
@@ -947,9 +947,9 @@ bool nts::cipher::Ccm::encrypt(const view_t & associated, const view_t & source,
 	::__nts_counter__(this->_nonce, this->_length, this->_width, 0, item);
 	// Если гамму блока A_0 выработать не удалось
 	if(!this->_block.encrypt(this->_block.cipher, item, stream)){
-		// Затирание значения имитовставки
+		// Затираем значение имитовставки
 		wipe(value, sizeof(value));
-		// Затирание блока счётчика
+		// Затираем блок счётчика
 		wipe(item, sizeof(item));
 		// Выводим отказ зашифрования
 		return false;
@@ -960,11 +960,11 @@ bool nts::cipher::Ccm::encrypt(const view_t & associated, const view_t & source,
 	for(size_t i = 0; i < this->_size; i++)
 		// Накладываем очередной байт гаммы на метку
 		tag[i] = static_cast <uint8_t> (value[i] ^ stream[i]);
-	// Затирание значения имитовставки
+	// Затираем значение имитовставки
 	wipe(value, sizeof(value));
-	// Затирание блока счётчика
+	// Затираем блок счётчика
 	wipe(item, sizeof(item));
-	// Затирание гаммы блока
+	// Затираем гамму блока
 	wipe(stream, sizeof(stream));
 	// Выводим успешность зашифрования
 	return true;
@@ -998,7 +998,7 @@ bool nts::cipher::Ccm::decrypt(const view_t & associated, const view_t & source,
 			uint8_t value[16];
 			// Если начало имитовставки выработать не удалось
 			if(!::__nts_heading__(this->_block, this->_nonce, this->_length, this->_width, this->_size, associated, source.size, value)){
-				// Затирание значения имитовставки
+				// Затираем значение имитовставки
 				wipe(value, sizeof(value));
 				// Выводим отказ расшифрования
 				return false;
@@ -1019,11 +1019,11 @@ bool nts::cipher::Ccm::decrypt(const view_t & associated, const view_t & source,
 				::__nts_counter__(this->_nonce, this->_length, this->_width, (whole >> 4) + 1, item);
 				// Если гамму блока счётчика выработать не удалось
 				if(!this->_block.encrypt(this->_block.cipher, item, stream)){
-					// Затирание расшифрованного сообщения
+					// Затираем расшифрованное сообщение
 					wipe(result, source.size);
-					// Затирание значения имитовставки
+					// Затираем значение имитовставки
 					wipe(value, sizeof(value));
-					// Затирание блока счётчика
+					// Затираем блок счётчика
 					wipe(item, sizeof(item));
 					// Выводим отказ расшифрования
 					return false;
@@ -1042,13 +1042,13 @@ bool nts::cipher::Ccm::decrypt(const view_t & associated, const view_t & source,
 				::__nts_add__(value, item, item, 16);
 				// Если последний блок зашифровать не удалось
 				if(!this->_block.encrypt(this->_block.cipher, item, value)){
-					// Затирание расшифрованного сообщения
+					// Затираем расшифрованное сообщение
 					wipe(result, source.size);
-					// Затирание значения имитовставки
+					// Затираем значение имитовставки
 					wipe(value, sizeof(value));
-					// Затирание блока счётчика
+					// Затираем блок счётчика
 					wipe(item, sizeof(item));
-					// Затирание гаммы блока
+					// Затираем гамму блока
 					wipe(stream, sizeof(stream));
 					// Выводим отказ расшифрования
 					return false;
@@ -1058,11 +1058,11 @@ bool nts::cipher::Ccm::decrypt(const view_t & associated, const view_t & source,
 			::__nts_counter__(this->_nonce, this->_length, this->_width, 0, item);
 			// Если гамму блока A_0 выработать не удалось
 			if(!this->_block.encrypt(this->_block.cipher, item, stream)){
-				// Затирание расшифрованного сообщения
+				// Затираем расшифрованное сообщение
 				wipe(result, source.size);
-				// Затирание значения имитовставки
+				// Затираем значение имитовставки
 				wipe(value, sizeof(value));
-				// Затирание блока счётчика
+				// Затираем блок счётчика
 				wipe(item, sizeof(item));
 				// Выводим отказ расшифрования
 				return false;
@@ -1075,15 +1075,15 @@ bool nts::cipher::Ccm::decrypt(const view_t & associated, const view_t & source,
 			for(size_t i = 0; i < this->_size; i++)
 				// Накапливаем различие очередных байтов метки
 				difference |= static_cast <uint8_t> (tag.data[i] ^ (value[i] ^ stream[i]));
-			// Затирание значения имитовставки
+			// Затираем значение имитовставки
 			wipe(value, sizeof(value));
-			// Затирание блока счётчика
+			// Затираем блок счётчика
 			wipe(item, sizeof(item));
-			// Затирание гаммы блока
+			// Затираем гамму блока
 			wipe(stream, sizeof(stream));
 			// Если метка целостности не сошлась
 			if(difference != 0){
-				// Затирание расшифрованного сообщения
+				// Затираем расшифрованное сообщение
 				wipe(result, source.size);
 				// Выводим отказ расшифрования
 				return false;
@@ -1100,7 +1100,7 @@ bool nts::cipher::Ccm::decrypt(const view_t & associated, const view_t & source,
 	uint8_t value[16];
 	// Если имитовставку выработать не удалось
 	if(!::__nts_mac__(this->_block, this->_nonce, this->_length, this->_width, this->_size, associated, view_t(result, source.size), value)){
-		// Затирание расшифрованного сообщения
+		// Затираем расшифрованное сообщение
 		wipe(result, source.size);
 		// Выводим отказ расшифрования
 		return false;
@@ -1113,11 +1113,11 @@ bool nts::cipher::Ccm::decrypt(const view_t & associated, const view_t & source,
 	::__nts_counter__(this->_nonce, this->_length, this->_width, 0, item);
 	// Если гамму блока A_0 выработать не удалось
 	if(!this->_block.encrypt(this->_block.cipher, item, stream)){
-		// Затирание расшифрованного сообщения
+		// Затираем расшифрованное сообщение
 		wipe(result, source.size);
-		// Затирание значения имитовставки
+		// Затираем значение имитовставки
 		wipe(value, sizeof(value));
-		// Затирание блока счётчика
+		// Затираем блок счётчика
 		wipe(item, sizeof(item));
 		// Выводим отказ расшифрования
 		return false;
@@ -1130,15 +1130,15 @@ bool nts::cipher::Ccm::decrypt(const view_t & associated, const view_t & source,
 	for(size_t i = 0; i < this->_size; i++)
 		// Накапливаем различие очередных байтов метки
 		difference |= static_cast <uint8_t> (tag.data[i] ^ (value[i] ^ stream[i]));
-	// Затирание значения имитовставки
+	// Затираем значение имитовставки
 	wipe(value, sizeof(value));
-	// Затирание блока счётчика
+	// Затираем блок счётчика
 	wipe(item, sizeof(item));
-	// Затирание гаммы блока
+	// Затираем гамму блока
 	wipe(stream, sizeof(stream));
 	// Если метка целостности не сошлась
 	if(difference != 0){
-		// Затирание расшифрованного сообщения
+		// Затираем расшифрованное сообщение
 		wipe(result, source.size);
 		// Выводим отказ расшифрования
 		return false;
@@ -1147,18 +1147,18 @@ bool nts::cipher::Ccm::decrypt(const view_t & associated, const view_t & source,
 	return true;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Ccm
  *
  */
 nts::cipher::Ccm::Ccm() noexcept : _ready(false), _size(0), _width(0), _length(0) {
-	// Затирание начального заполнения режима
+	// Затираем начальное заполнение режима
 	wipe(this->_nonce, sizeof(this->_nonce));
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Ccm
  *
  */
 nts::cipher::Ccm::~Ccm() noexcept {
-	// Затирание начального заполнения режима
+	// Затираем начальное заполнение режима
 	wipe(this->_nonce, sizeof(this->_nonce));
 }

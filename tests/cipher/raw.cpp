@@ -172,7 +172,7 @@ TEST(RawTest, Xchacha){
 	ASSERT_TRUE(decipher.decrypt(view_t(first.data(), first.size()), back.data()));
 	// Проверяем возврат исходного сообщения
 	EXPECT_EQ(std::string(back.begin(), back.end()), message);
-	// Заполнение чужой длины
+	// Заполняем чужойы длины
 	cipher::chacha_t bad;
 	// Проверяем отказ на заполнении чужой длины
 	EXPECT_FALSE(bad.start(view_t(key.data(), key.size()), view_t(nonce.data(), 20), 1));

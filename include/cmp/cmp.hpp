@@ -178,7 +178,7 @@ namespace nts {
 			RANN     = 0x11, /*!< \~russian Объявление отзыва [17] RevAnnContent \~english Revocation announcement [17] RevAnnContent \~ */
 			// Объявление списка отзыва [18] CRLAnnContent
 			CRLANN   = 0x12, /*!< \~russian Объявление списка отзыва [18] CRLAnnContent \~english CRL announcement [18] CRLAnnContent \~ */
-			// Подтверждение [19] PKIConfirmContent
+			// Подтверждаем [19]ы PKIConfirmContent
 			PKICONF  = 0x13, /*!< \~russian Подтверждение [19] PKIConfirmContent \~english Confirmation [19] PKIConfirmContent \~ */
 			// Вложенные сообщения [20] NestedMessageContent
 			NESTED   = 0x14, /*!< \~russian Вложенные сообщения [20] NestedMessageContent \~english Nested messages [20] NestedMessageContent \~ */
@@ -188,7 +188,7 @@ namespace nts {
 			GENP     = 0x16, /*!< \~russian Общий ответ [22] GenRepContent \~english General response [22] GenRepContent \~ */
 			// Сообщение об отказе [23] ErrorMsgContent
 			ERROR    = 0x17, /*!< \~russian Сообщение об отказе [23] ErrorMsgContent \~english Error message [23] ErrorMsgContent \~ */
-			// Подтверждение сертификата [24] CertConfirmContent
+			// Подтверждаем сертификат [24] CertConfirmContent
 			CERTCONF = 0x18, /*!< \~russian Подтверждение сертификата [24] CertConfirmContent \~english Certificate confirmation [24] CertConfirmContent \~ */
 			// Запрос опроса [25] PollReqContent
 			POLLREQ  = 0x19, /*!< \~russian Запрос опроса [25] PollReqContent \~english Polling request [25] PollReqContent \~ */
@@ -250,10 +250,10 @@ namespace nts {
 			vector <uint8_t> failure;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Status
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Status
 			 *
 			 * \~
 			 */
@@ -309,10 +309,10 @@ namespace nts {
 			view_t info;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Header
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Header
 			 *
 			 * \~
 			 */
@@ -501,10 +501,10 @@ namespace nts {
 				Message() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Message
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Message
 				 *
 				 * \~
 				 */
@@ -540,10 +540,10 @@ namespace nts {
 			view_t regInfo;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Request
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Request
 			 *
 			 * \~
 			 */
@@ -574,10 +574,10 @@ namespace nts {
 			view_t info;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Response
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Response
 			 *
 			 * \~
 			 */
@@ -753,10 +753,10 @@ namespace nts {
 			view_t crlDetails;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Announcement
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Announcement
 			 *
 			 * \~
 			 */
@@ -781,10 +781,10 @@ namespace nts {
 			vector <string> reason;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Poll
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Poll
 			 *
 			 * \~
 			 */

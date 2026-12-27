@@ -225,7 +225,7 @@ void nts::digest::Md5::reset() noexcept {
 	for(size_t i = 0; i < 4; i++)
 		// Переносим очередное начальное значение
 		this->_hash[i] = H[i];
-	// Затирание накопителя незавершённого блока
+	// Затираем накопитель незавершённого блока
 	wipe(this->_block, sizeof(this->_block));
 }
 /**
@@ -272,7 +272,7 @@ void nts::digest::Md5::update(const view_t & data) noexcept {
 		left -= taken;
 		// Если блок набрался целиком
 		if(this->_size == 64){
-			// Разбор накопленного блока
+			// Разбираем накопленный блок
 			this->compress(this->_block);
 			// Сбрасываем количество байтов незавершённого блока
 			this->_size = 0;
@@ -283,7 +283,7 @@ void nts::digest::Md5::update(const view_t & data) noexcept {
 	 * Разбираем целые блоки куска прямо из него
 	 */
 	while(left >= 64){
-		// Разбор очередного блока куска
+		// Разбираем очередный блок куска
 		this->compress(cursor);
 		// Сдвигаем позицию чтения куска
 		cursor += 64;
@@ -324,7 +324,7 @@ bool nts::digest::Md5::finish(uint8_t * result, const size_t size) noexcept {
 		for(size_t i = this->_size; i < 64; i++)
 			// Записываем очередной нулевой байт
 			this->_block[i] = 0;
-		// Разбор дополненного блока
+		// Разбираем дополненный блок
 		this->compress(this->_block);
 		// Сбрасываем количество байтов незавершённого блока
 		this->_size = 0;
@@ -339,7 +339,7 @@ bool nts::digest::Md5::finish(uint8_t * result, const size_t size) noexcept {
 	::__nts_store__(static_cast <uint32_t> (bits), this->_block + 56);
 	// Записываем старшую половину длины сообщения от младшего байта
 	::__nts_store__(static_cast <uint32_t> (bits >> 32), this->_block + 60);
-	// Разбор последнего блока
+	// Разбираем последний блок
 	this->compress(this->_block);
 	/**
 	 * Записываем слова хеша от младшего байта
@@ -347,9 +347,9 @@ bool nts::digest::Md5::finish(uint8_t * result, const size_t size) noexcept {
 	for(size_t i = 0; i < 4; i++)
 		// Записываем очередное слово хеша
 		::__nts_store__(this->_hash[i], result + (i * 4));
-	// Затирание значения хеша
+	// Затираем значение хеша
 	wipe(this->_hash, sizeof(this->_hash));
-	// Затирание накопителя незавершённого блока
+	// Затираем накопитель незавершённого блока
 	wipe(this->_block, sizeof(this->_block));
 	// Сбрасываем количество байтов незавершённого блока
 	this->_size = 0;
@@ -359,21 +359,21 @@ bool nts::digest::Md5::finish(uint8_t * result, const size_t size) noexcept {
 	return true;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Md5
  *
  */
 nts::digest::Md5::Md5() noexcept : _finished(true), _size(0), _count(0) {
-	// Сброс состояния хеширования
+	// Сбрасываем состояние хеширования
 	this->reset();
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Md5
  *
  */
 nts::digest::Md5::~Md5() noexcept {
-	// Затирание значения хеша
+	// Затираем значение хеша
 	wipe(this->_hash, sizeof(this->_hash));
-	// Затирание накопителя незавершённого блока
+	// Затираем накопитель незавершённого блока
 	wipe(this->_block, sizeof(this->_block));
 }
 /**

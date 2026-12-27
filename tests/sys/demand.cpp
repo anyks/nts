@@ -94,7 +94,7 @@ using namespace nts;
 			EXPECT_EQ(client.state(), context::state_t::FAILED);
 			EXPECT_EQ(client.error(), context::error_t::MEMORY);
 			EXPECT_EQ(server.state(), context::state_t::FAILED);
-			// Запуск отвечает отказом, а не падением
+			// Запускаем отвечаеты отказом, а не падением
 			EXPECT_NE(client.start(), context::error_t::NONE);
 			// Разрушение по выходу из области: было падение в clear() по невыданному указателю
 		}

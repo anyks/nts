@@ -413,7 +413,7 @@ TEST(FieldTest, Wiped){
 	ASSERT_EQ(builder.close(), field::error_t::NONE);
 	// Просмотр составленной записи до сброса
 	const view_t before = builder.data();
-	// Запись составлена
+	// Записываем составлен
 	ASSERT_EQ(before.size, static_cast <size_t> (4 + 2 + secret.size()));
 	// Секрет в записи лежит
 	ASSERT_EQ(::memcmp(before.data + 6, secret.data(), secret.size()), 0);

@@ -173,7 +173,7 @@ namespace nts {
 		enum class error_t : uint8_t {
 			// Отказа не произошло
 			NONE = 0x00, /*!< \~russian Отказа нет \~english There is no failure \~ */
-			// Запись оборвана
+			// Записываем оборван
 			HUNGRY = 0x01, /*!< \~russian Запись оборвана \~english The record is truncated \~ */
 			// Длина поля негодна
 			LENGTH = 0x02, /*!< \~russian Длина поля негодна \~english The length of a field is unfit \~ */
@@ -410,14 +410,14 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Anchor
 				 *
 				 * @param transport функция обмена с сервисом времени
 				 * @param context   указатель сведений потребителя
 				 * @param store     склад доверенных сертификатов цепочки сервиса
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Anchor
 				 *
 				 * @param transport the function of the exchange with the time service
 				 * @param context   the pointer of the data of the consumer

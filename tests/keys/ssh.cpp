@@ -530,7 +530,7 @@ TEST(SshTest, KnownHosts) {
 	EXPECT_EQ(record.comment, "тестовый узел");
 	// Проверяем комментарий записи
 	EXPECT_FALSE(record.key.empty());
-	// Сверка хозяина: свой сходится, чужой отвергается
+	// Сверяем хозяин: свой сходится, чужой отвергается
 	EXPECT_TRUE(keys::ssh::knownHostsMatch(record, "example.com"));
 	// Проверяем отказ сверки чужого хозяина
 	EXPECT_FALSE(keys::ssh::knownHostsMatch(record, "other.com"));
@@ -552,7 +552,7 @@ TEST(SshTest, KnownHosts) {
 	EXPECT_EQ(hrecord.salt.size(), 20U);
 	EXPECT_EQ(hrecord.hash.size(), 20U);
 	EXPECT_EQ(hrecord.type, "ssh-ed25519");
-	// Сверка хозяина: свой сходится, чужой отвергается
+	// Сверяем хозяин: свой сходится, чужой отвергается
 	EXPECT_TRUE(keys::ssh::knownHostsMatch(hrecord, "example.com"));
 	// Проверяем отказ сверки чужого хозяина
 	EXPECT_FALSE(keys::ssh::knownHostsMatch(hrecord, "other.com"));

@@ -272,20 +272,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Mac
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Mac
 				 *
 				 * \~
 				 */
 				Mac() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Mac
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Mac
 				 *
 				 * \~
 				 */

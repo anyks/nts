@@ -482,10 +482,10 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Transcript
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Transcript
 				 *
 				 * \~
 				 */
@@ -1053,20 +1053,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Secrets
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Secrets
 				 *
 				 * \~
 				 */
 				Secrets() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Secrets
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Secrets
 				 *
 				 * \~
 				 */

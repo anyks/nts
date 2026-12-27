@@ -630,14 +630,14 @@ TEST(RecordTest, Known){
 	 * записи прикладных данных
 	 */
 	ASSERT_TRUE(record::empty(record::type_t::APPLICATION));
-	// Запись рукопожатия пустой быть не вправе
+	// Записываем рукопожатие пустой быть не вправе
 	ASSERT_FALSE(record::empty(record::type_t::HANDSHAKE));
 	// Извещение пустым быть не вправе
 	ASSERT_FALSE(record::empty(record::type_t::ALERT));
-	// Запись смены набора шифрования пустой быть не вправе
+	// Записываем смену набора шифрования пустой быть не вправе
 	ASSERT_FALSE(record::empty(record::type_t::CHANGE));
 	// Сердцебиение пустым быть не вправе
 	ASSERT_FALSE(record::empty(record::type_t::HEARTBEAT));
-	// Подтверждение принятых записей пустым быть не вправе
+	// Подтверждаем принятые записи пустым быть не вправе
 	ASSERT_FALSE(record::empty(record::type_t::ACK));
 }

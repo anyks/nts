@@ -125,7 +125,7 @@ extern "C" __attribute__((noinline)) void montFused(const uint64_t * first, cons
 		}
 		// Верхний разряд буфера с обоими переносами
 		const wide_t t = (static_cast <wide_t> (buffer[count]) + carry1 + carry2);
-		// Запись завершающих разрядов ряда
+		// Записываем завершающие разряды ряда
 		buffer[count - 1] = static_cast <uint64_t> (t); buffer[count] = static_cast <uint64_t> ((t >> 64));
 	}
 	// Проводим финальную редукцию результата
@@ -699,7 +699,7 @@ static inline void red4(uint64_t * P, const uint64_t * n, const uint64_t n0, con
 			}
 			else { const wide_t T = (static_cast <wide_t> (in) + c[r]); in = static_cast <uint64_t> (T); c[r] = static_cast <uint64_t> (T >> 64); }
 		}
-		// Запись приведённого столбца
+		// Записываем приведённый столбоц
 		P[i + J] = in;
 	}
 }
@@ -738,7 +738,7 @@ static inline void red4b(uint64_t * P, const uint64_t * n, const uint64_t n0, co
 		uint64_t in = Q[J];
 		// Вызываем вспомогательной функции
 		RSTEP(m0, J, c0) RSTEP(m1, J - 1, c1) RSTEP(m2, J - 2, c2) RSTEP(m3, J - 3, c3)
-		// Запись приведённого столбца J
+		// Записываем приведённый столбоц J
 		Q[J] = in;
 	}
 	// Столбец с номером count: хвост ряда ноль и шаги рядов один-три
@@ -1091,7 +1091,7 @@ extern "C" __attribute__((noinline)) void montSqr3(const uint64_t * first, const
 	 * Перебираем элементы по счётчику до count
 	 */
 	for(size_t k = 0; k < count; k++){ const wide_t s = (static_cast <wide_t> (t[k]) + P[count + k] + c); t[k] = static_cast <uint64_t> (s); c = static_cast <uint64_t> (s >> 64); }
-	// Добавление старшего разряда к сумме
+	// Добавляем старший разряд к сумме
 	t[count] += c;
 	// Проводим финальную редукцию результата
 	finish(t, modulus, count, result);

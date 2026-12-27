@@ -902,7 +902,7 @@ bool nts::tsp::Anchor::check(const void * message, const size_t size, const vect
 	return true;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Anchor
  *
  * @param transport функция обмена с сервисом времени
  * @param context   указатель сведений потребителя

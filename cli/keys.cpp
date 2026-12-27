@@ -666,7 +666,7 @@ int32_t nts::cli::ecKey(const int32_t argc, const char * const argv[]) noexcept 
 			}
 		// Иначе выводим секретный ключ в записи ECPrivateKey по RFC 5915
 		} else {
-			// Запись ключа в кодировке DER
+			// Записываем ключ в кодировке DER
 			vector <uint8_t> der;
 			// Если ключ в DER записать не удалось
 			if(keys::encodeECPrivateKey(key, der) != keys::error_t::NONE){
@@ -677,7 +677,7 @@ int32_t nts::cli::ecKey(const int32_t argc, const char * const argv[]) noexcept 
 			}
 			// Текст записи PEM
 			string text = "";
-			// Запись PEM с меткой EC PRIVATE KEY
+			// Записываем PEM с меткой EC PRIVATE KEY
 			pem::block_t block;
 			// Метка записи
 			block.label = "EC PRIVATE KEY";

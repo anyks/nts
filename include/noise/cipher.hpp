@@ -366,20 +366,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Cipher
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Cipher
 				 *
 				 * \~
 				 */
 				Cipher() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Cipher
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Cipher
 				 *
 				 * \~
 				 */

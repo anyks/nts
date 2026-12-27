@@ -123,7 +123,7 @@ TEST(AcmeTest, Directory) {
 		"}";
 	// Разбираем ответ
 	acme::directory_t directory;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(directory.parse(__nts_view__(std::string(ANSWER))), acme::error_t::NONE);
 	// Сверяем адреса ресурсов
 	ASSERT_EQ(directory.newNonce, "https://example.com/acme/new-nonce");
@@ -171,7 +171,7 @@ TEST(AcmeTest, Order) {
 		"}";
 	// Разбираем ответ
 	acme::order_t order;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(order.parse(__nts_view__(std::string(ANSWER))), acme::error_t::NONE);
 	// Сверяем поля заказа
 	ASSERT_EQ(order.status, "pending");
@@ -232,7 +232,7 @@ TEST(AcmeTest, Authorization) {
 		"}";
 	// Разбираем ответ
 	acme::authorization_t authorization;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(authorization.parse(__nts_view__(std::string(ANSWER))), acme::error_t::NONE);
 	// Сверяем поля записи
 	ASSERT_EQ(authorization.status, "valid");
@@ -277,7 +277,7 @@ TEST(AcmeTest, Problem) {
 		"}";
 	// Разбираем ответ
 	acme::problem_t problem;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(problem.parse(__nts_view__(std::string(ANSWER))), acme::error_t::NONE);
 	// Сверяем поля отказа
 	ASSERT_EQ(problem.type, "urn:ietf:params:acme:error:malformed");
@@ -334,7 +334,7 @@ TEST(AcmeTest, Payloads) {
 	{
 		// Итог сборки
 		std::string payload;
-		// Запись запроса
+		// Записываем запрос
 		const uint8_t csr[] = {0x30, 0x03, 0x02, 0x01, 0x00};
 		// Собираем полезную нагрузку
 		acme::finalize(view_t(csr, sizeof(csr)), payload);
@@ -345,7 +345,7 @@ TEST(AcmeTest, Payloads) {
 	{
 		// Итог сборки
 		std::string payload;
-		// Запись сертификата
+		// Записываем сертификат
 		const uint8_t certificate[] = {0x30, 0x03, 0x02, 0x01, 0x00};
 		// Собираем полезную нагрузку
 		acme::revokeCert(view_t(certificate, sizeof(certificate)), 1, payload);
@@ -375,7 +375,7 @@ TEST(AcmeTest, KeyAuthorization) {
 		"\"e\":\"AQAB\"}";
 	// Разбираем ключ
 	keys::key_t key;
-	// Запись ключа разбирается без ошибок
+	// Записываем ключ разбирается без ошибок
 	ASSERT_EQ(jws::unjwk(__nts_view__(std::string(JWK)), key), jws::error_t::NONE);
 	// Вырабатываем владение ключом
 	std::string possession;
@@ -404,7 +404,7 @@ TEST(AcmeTest, Request) {
 	__nts_load__(std::string(CORPUS) + "/ca-ec.key", key);
 	// Готовим ключ подписи
 	keys::signer_t signer;
-	// Подготовка ключа подписи удаётся
+	// Готовим ключ подписи удаётся
 	ASSERT_EQ(signer.prepare(__nts_view__(__nts_slurp__(std::string(CORPUS) + "/ca-ec.key"))), keys::error_t::NONE);
 	// Полезная нагрузка запроса
 	std::string payload;
@@ -447,7 +447,7 @@ TEST(AcmeTest, Request) {
 	{
 		// Итог сборки
 		std::string other;
-		// Сборка обязана удаться
+		// Собираем обязан удаться
 		ASSERT_EQ(acme::request("https://example.com/acme/order/1/finalize", "Ab8IqOGY7eL2lsGoTZYifg", "https://example.com/acme/acct/1", key, __nts_view__(std::string("{\"csr\":\"AA\"}")), signer, other), acme::error_t::NONE);
 		// Извлекаем заголовок записи
 		const size_t head = other.find("\"protected\":\"") + 13;
@@ -467,7 +467,7 @@ TEST(AcmeTest, Request) {
 	{
 		// Итог сборки
 		std::string other;
-		// Сборка обязана удаться
+		// Собираем обязан удаться
 		ASSERT_EQ(acme::request("https://example.com/acme/order/1", "Ab8IqOGY7eL2lsGoTZYifg", "https://example.com/acme/acct/1", key, view_t(), signer, other), acme::error_t::NONE);
 		// Полезная нагрузка пуста
 		ASSERT_NE(other.find("\"payload\":\"\""), std::string::npos);
@@ -508,7 +508,7 @@ TEST(AcmeTest, Escapes) {
 		"}";
 	// Разбираем ответ
 	acme::order_t order;
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(order.parse(__nts_view__(std::string(ANSWER))), acme::error_t::NONE);
 	// Сверяем состояние с экранированной кавычкой
 	ASSERT_EQ(order.status, "pend\"ing");
@@ -523,7 +523,7 @@ TEST(AcmeTest, Escapes) {
 		"\"authorizations\": [],"
 		"\"finalize\": \"https://f/\""
 		"}";
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(order.parse(__nts_view__(std::string(CONTROLS))), acme::error_t::NONE);
 	// Сверяем состояние: управляющие знаки и коды A (U+0041), ß (U+00DF), U+6C34
 	ASSERT_EQ(order.status, std::string("a\b\f\n\r\t" "A" "A" "\xC3\x9F" "\xE6\xB0\xB4"));
@@ -550,7 +550,7 @@ TEST(AcmeTest, Escapes) {
 		"\"authorizations\": [],"
 		"\"finalize\": \"https://f/\""
 		"}";
-	// Разбор обязан удаться
+	// Разбираем обязаны удаться
 	ASSERT_EQ(order.parse(__nts_view__(std::string(CAPITAL))), acme::error_t::NONE);
 	// Сверяем состояние: коды A, ß и é
 	ASSERT_EQ(order.status, std::string("A\xC3\x9F\xC3\xA9"));

@@ -218,7 +218,7 @@ const vector <nts::context::ticket_t> & nts::client::Context::tickets() const no
 void nts::client::Context::suites(const vector <protect::suite_t> & suites) noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Установка предлагаемых наборов шифрования
+		// Устанавливаем предлагаемые наборы шифрования
 		this->_engine->suites(suites);
 }
 /**
@@ -230,7 +230,7 @@ void nts::client::Context::suites(const vector <protect::suite_t> & suites) noex
 void nts::client::Context::keylog(const context::keylog_t & keylog) noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Установка журнала секретов
+		// Устанавливаем журнал секретов
 		this->_engine->keylog(keylog);
 }
 /**
@@ -242,7 +242,7 @@ void nts::client::Context::keylog(const context::keylog_t & keylog) noexcept {
 void nts::client::Context::pinned(const view_t & pinned) noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Установка закреплённого ключа
+		// Устанавливаем закреплённый ключ
 		this->_engine->pinned(pinned);
 }
 /**
@@ -290,7 +290,7 @@ nts::context::error_t nts::client::Context::versions(const uint16_t lowest, cons
 void nts::client::Context::master(const bool mandatory) noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Установка обязательности расширенного главного секрета
+		// Устанавливаем обязательностю расширенного главного секрета
 		this->_engine->master(mandatory);
 }
 /**
@@ -343,7 +343,7 @@ uint16_t nts::client::Context::version() const noexcept {
 void nts::client::Context::groups(const vector <extension::group_t> & groups) noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Установка предлагаемых кривых обмена ключами
+		// Устанавливаем предлагаемые кривыхи обмена ключами
 		this->_engine->groups(groups);
 }
 /**
@@ -368,7 +368,7 @@ const vector <nts::extension::group_t> & nts::client::Context::groups() const no
 void nts::client::Context::shares(const vector <extension::group_t> & shares) noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Установка групп долей ключа
+		// Устанавливаем группы долей ключа
 		this->_engine->shares(shares);
 }
 /**
@@ -393,7 +393,7 @@ const vector <nts::extension::group_t> & nts::client::Context::shares() const no
 void nts::client::Context::schemes(const vector <extension::scheme_t> & schemes) noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Установка признаваемых схем подписи
+		// Устанавливаем признаваемые схемы подписи
 		this->_engine->schemes(schemes);
 }
 /**
@@ -418,7 +418,7 @@ const vector <nts::extension::scheme_t> & nts::client::Context::schemes() const 
 void nts::client::Context::codecs(const vector <context::codec_t> & codecs, const size_t inflation) noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Установка алгоритмов сжатия цепочки сертификатов
+		// Устанавливаем алгоритомва сжатия цепочки сертификатов
 		this->_engine->codecs(codecs, inflation);
 }
 /**
@@ -431,7 +431,7 @@ void nts::client::Context::codecs(const vector <context::codec_t> & codecs, cons
 void nts::client::Context::status(const bool request) noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Установка запроса состояния сертификата собеседника
+		// Устанавливаем запрос состояния сертификата собеседника
 		this->_engine->inquire(request);
 }
 /**
@@ -444,7 +444,7 @@ void nts::client::Context::status(const bool request) noexcept {
 void nts::client::Context::timestamps(const bool request) noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Установка запроса меток времени
+		// Устанавливаем запрос меток времени
 		this->_engine->timestamps(request);
 }
 /**
@@ -456,7 +456,7 @@ void nts::client::Context::timestamps(const bool request) noexcept {
 void nts::client::Context::negotiation(const bool negotiation) noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Установка выработки NPN
+		// Устанавливаем выработку NPN
 		this->_engine->negotiation(negotiation);
 }
 /**
@@ -504,7 +504,7 @@ const vector <vector <uint8_t>> & nts::client::Context::authorities() const noex
 void nts::client::Context::status(const vector <uint8_t> & response, const size_t index) noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Установка ответа о состоянии своего сертификата
+		// Устанавливаем ответ о состоянии своего сертификата
 		this->_engine->staple(response, index);
 }
 /**
@@ -583,7 +583,7 @@ uint16_t nts::client::Context::profile() const noexcept {
 void nts::client::Context::verification(const bool verify, const int64_t leeway, const trust::store_t & store) noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Установка проверки принятого ответа о состоянии
+		// Устанавливаем проверку принятого ответа о состоянии
 		this->_engine->verification(verify, leeway, store);
 }
 /**
@@ -605,7 +605,7 @@ nts::ocsp::status_t nts::client::Context::certified() const noexcept {
 void nts::client::Context::credential(const context::credential_t & credential) noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Установка подлинности своей стороны связи
+		// Устанавливаем подлинностю своей стороны связи
 		this->_engine->credential(credential);
 }
 /**
@@ -617,7 +617,7 @@ void nts::client::Context::credential(const context::credential_t & credential) 
 void nts::client::Context::name(const string & name) noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Установка имени узла, запрашиваемого у сервера
+		// Устанавливаем имень узла, запрашиваемого у сервера
 		this->_engine->name(name);
 }
 /**
@@ -629,7 +629,7 @@ void nts::client::Context::name(const string & name) noexcept {
 void nts::client::Context::protocols(const vector <string> & protocols) noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Установка предлагаемых прикладных протоколов
+		// Устанавливаем предлагаемые прикладные протоколы
 		this->_engine->protocols(protocols);
 }
 /**
@@ -654,7 +654,7 @@ void nts::client::Context::settings(const string & protocol, const vector <uint8
 void nts::client::Context::codepoint(const extension::type_t type) noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Установка точки кода
+		// Устанавливаем точку кода
 		this->_engine->codepoint(static_cast <uint16_t> (type));
 }
 /**
@@ -698,7 +698,7 @@ nts::extension::type_t nts::client::Context::codepoint() const noexcept {
 void nts::client::Context::moment(const int64_t moment) noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Установка мига суждения о сроках билетов
+		// Устанавливаем миг суждения о сроках билетов
 		this->_engine->moment(moment);
 }
 /**
@@ -710,7 +710,7 @@ void nts::client::Context::moment(const int64_t moment) noexcept {
 void nts::client::Context::resume(const context::ticket_t & ticket) noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Установка билетов возобновления связи
+		// Устанавливаем билеты возобновления связи
 		this->_engine->resume(ticket);
 }
 /**
@@ -722,7 +722,7 @@ void nts::client::Context::resume(const context::ticket_t & ticket) noexcept {
 void nts::client::Context::psk(const context::psk_t & psk) noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Установка заранее разделённого ключа
+		// Устанавливаем заранее разделённый ключ
 		this->_engine->psk(psk);
 }
 /**
@@ -734,7 +734,7 @@ void nts::client::Context::psk(const context::psk_t & psk) noexcept {
 void nts::client::Context::etm(const bool required) noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Установка требования порядка
+		// Устанавливаем требование порядка
 		this->_engine->etm(required);
 }
 /**
@@ -756,7 +756,7 @@ bool nts::client::Context::etm() const noexcept {
 void nts::client::Context::grease(const bool grease) noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Установка вставки значений GREASE
+		// Устанавливаем вставку значений GREASE
 		this->_engine->grease(grease);
 }
 /**
@@ -779,7 +779,7 @@ bool nts::client::Context::grease() const noexcept {
 void nts::client::Context::wiping(const vector <context::wiping_t> & classes) noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Установка классов затирания
+		// Устанавливаем класосва затирания
 		this->_engine->wiping(classes);
 }
 /**
@@ -892,7 +892,7 @@ bool nts::client::Context::shared() const noexcept {
 void nts::client::Context::advance(const bool advance, const uint32_t limit) noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Установка предложения упреждающих данных
+		// Устанавливаем предложение упреждающих данных
 		this->_engine->advance(advance, limit);
 }
 /**
@@ -915,7 +915,7 @@ bool nts::client::Context::accepted() const noexcept {
 void nts::client::Context::renewal(const bool automatic, const uint64_t records) noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Установка порядка смены ключей по счётчику записей
+		// Устанавливаем порядок смены ключей по счётчику записей
 		this->_engine->renewal(automatic, records);
 }
 /**
@@ -1022,7 +1022,7 @@ nts::view_t nts::client::Context::output(const context::level_t level) const noe
 void nts::client::Context::consume(const context::level_t level, const size_t size) noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Снятие отправленных сообщений с накопителя уровня
+		// Снимаем отправленные сообщения с накопителя уровня
 		this->_engine->consume(level, size);
 }
 /**
@@ -1080,7 +1080,7 @@ bool nts::client::Context::rejected() const noexcept {
 void nts::client::Context::mtu(const size_t mtu) noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Установка размера дейтаграммы связи
+		// Устанавливаем размер дейтаграммы связи
 		this->_engine->mtu(mtu);
 }
 /**
@@ -1159,7 +1159,7 @@ nts::context::error_t nts::client::Context::start() noexcept {
 void nts::client::Context::clear() noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Сброс состояния связи
+		// Сбрасываем состояние связи
 		this->_engine->clear();
 }
 /**
@@ -1196,7 +1196,7 @@ nts::view_t nts::client::Context::output() const noexcept {
 void nts::client::Context::consume(const size_t size) noexcept {
 	// Если ведение связи заведено
 	if(this->_engine != nullptr)
-		// Снятие отправленных байтов с накопителя
+		// Снимаем отправленные байотва с накопителя
 		this->_engine->consume(size);
 }
 /**
@@ -1259,7 +1259,7 @@ nts::context::error_t nts::client::Context::close() noexcept {
 	return this->_engine->close();
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Context
  *
  */
 nts::client::Context::Context() noexcept : _engine(nullptr) {
@@ -1273,12 +1273,12 @@ nts::client::Context::Context() noexcept : _engine(nullptr) {
 	 * Выполняем перехват ошибок
 	 */
 	} catch(const bad_alloc &) {
-		// Сброс объекта ведения связи
+		// Сбрасываем объект ведения связи
 		this->_engine = nullptr;
 	}
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Context
  *
  */
 nts::client::Context::~Context() noexcept {

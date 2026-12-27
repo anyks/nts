@@ -42,10 +42,10 @@
 #include "rfc8448.hpp"
 #include "pem/pem.hpp"
 #include "record/record.hpp"
-#include <message/message.hpp>
-#include <handshake/handshake.hpp>
+#include "../../include/message/message.hpp"
+#include "../../include/handshake/handshake.hpp"
 #include "protect/protect.hpp"
-#include <session/session.hpp>
+#include "../../include/session/session.hpp"
 #include "schedule/schedule.hpp"
 #include "extension/extension.hpp"
 #include "digest/hash.hpp"
@@ -715,7 +715,7 @@ TEST(QuicTest, Records){
 		const string text = "Прикладные данные, защищённые записью";
 		// Отправляем прикладные данные сервером
 		ASSERT_EQ(server.write(view_t(reinterpret_cast <const uint8_t *> (text.data()), text.size())), context::error_t::NONE);
-		// Запись прикладных данных сервера
+		// Записываем прикладные данныхи сервера
 		const view_t sealed = server.output();
 		// Переносим запись прикладных данных
 		const vector <uint8_t> record(sealed.data, sealed.data + sealed.size);
@@ -1105,7 +1105,7 @@ TEST(QuicTest, Ticket){
 	ticket.parameters = SERVER_PARAMETERS;
 	// Устанавливаем признак порядка «шифрование, затем имитовставка»: у билета 1.3 он ничего не значит, но запись его переносит
 	ticket.etm = true;
-	// Запись билета
+	// Записываем билет
 	vector <uint8_t> encoded;
 	// Записываем билет
 	ASSERT_EQ(context::encode(ticket, encoded), context::error_t::NONE);
@@ -1283,11 +1283,11 @@ TEST(QuicTest, Ticket){
 		__nts_converse__(client, server);
 		// Проверяем получение билета
 		ASSERT_EQ(client.tickets().size(), static_cast <size_t> (1));
-		// Запись билета клиента
+		// Записываем билет клиента
 		vector <uint8_t> clientside;
 		// Записываем билет клиента
 		ASSERT_EQ(context::encode(client.tickets()[0], clientside), context::error_t::NONE);
-		// Запись билета сервера
+		// Записываем билет сервера
 		vector <uint8_t> serverside;
 		// Записываем билет сервера
 		ASSERT_EQ(context::encode(server.tickets()[0], serverside), context::error_t::NONE);
@@ -1496,7 +1496,7 @@ TEST(QuicTest, Starved){
 	for(size_t budget = 0; (budget < 64) && !rounded; budget++){
 		// Отказы записи и чтения
 		context::error_t written = context::error_t::NONE, read = context::error_t::NONE;
-		// Запись билета
+		// Записываем билет
 		vector <uint8_t> encoded;
 		// Прочитанный билет
 		context::ticket_t decoded;

@@ -971,7 +971,7 @@ TEST(HybridTest, NistOpenssl){
 			for(size_t k = 0; (k < 16) && reply.empty(); k++){
 				// Передаём байты между стороной и сокетом
 				__nts_relay__(client, own);
-				// Чтение ответа прошло без ошибки
+				// Читаем ответ прошло без ошибки
 				ASSERT_EQ(client.read(reply), context::error_t::NONE);
 			}
 			// Проверяем несовпадение полученного значения с ожидаемым
@@ -1161,7 +1161,7 @@ TEST(HybridTest, Openssl){
 		for(size_t i = 0; (i < 16) && answer.empty(); i++){
 			// Передаём байты между стороной и сокетом
 			__nts_relay__(client, own);
-			// Чтение ответа прошло без ошибки
+			// Читаем ответ прошло без ошибки
 			ASSERT_EQ(client.read(answer), context::error_t::NONE);
 		}
 		// Задаём строку максимальной длины
@@ -1293,7 +1293,7 @@ TEST(HybridTest, Boringssl){
 		for(size_t i = 0; (i < 16) && answer.empty(); i++){
 			// Передаём байты между стороной и сокетом
 			__nts_relay__(client, own);
-			// Чтение ответа прошло без ошибки
+			// Читаем ответ прошло без ошибки
 			ASSERT_EQ(client.read(answer), context::error_t::NONE);
 		}
 		// Задаём строку максимальной длины

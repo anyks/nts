@@ -63,7 +63,7 @@ namespace {
 	static constexpr uint8_t LOSS      = 0x08;
 	// Намеренная порча байта переноса
 	static constexpr uint8_t DAMAGE    = 0x10;
-	// Закрытие связи после прикладного обмена
+	// Закрываем связю после прикладного обмена
 	static constexpr uint8_t CLOSE     = 0x20;
 	// Выдача и проверка билета возобновления
 	static constexpr uint8_t RESUME    = 0x40;

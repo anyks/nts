@@ -94,7 +94,7 @@ namespace nts {
 					// Набор членов объекта
 					vector <pair <string, Value>> members;
 					/**
-					 * @brief Конструктор
+					 * @brief Конструктор класса Value
 					 *
 					 */
 					explicit Value() noexcept : kind(kind_t::NONE) {}
@@ -520,7 +520,7 @@ namespace nts {
 				}
 			public:
 				/**
-				 * @brief Конструктор
+				 * @brief Конструктор класса Json
 				 *
 				 */
 				explicit Json() noexcept : _position(0) {}
@@ -985,7 +985,7 @@ namespace nts {
 			 * Обходим идентификаторы заказа
 			 */
 			for(size_t position = 0; position < identifiers->items.size(); position++){
-				// Запись идентификатора
+				// Берём идентификатор
 				const json_t::value_t & entry = identifiers->items[position];
 				// Вид и значение идентификатора
 				string type = "", value = "";
@@ -1145,7 +1145,7 @@ namespace nts {
 			for(size_t position = 0; position < challenges->items.size(); position++){
 				// Разобранное испытание
 				challenge_t challenge;
-				// Запись испытания
+				// Берём испытание
 				const json_t::value_t & entry = challenges->items[position];
 				// Если обязательные члены записи не найдены
 				if(!__nts_member__(entry, "type", challenge.type) || !__nts_member__(entry, "url", challenge.url) || !__nts_member__(entry, "status", challenge.status))
@@ -1323,7 +1323,7 @@ namespace nts {
 				return error_t::EMPTY;
 			// Вырабатываем отпечаток ключа учётной записи
 			string thumbprint = "";
-			// Вывод отпечатка ключа учётной записи
+			// Выводим отпечаток ключа учётной записи
 			const jws::error_t printed = jws::thumbprint(key, thumbprint);
 			// Если отпечаток выработать не удалось
 			if(printed != jws::error_t::NONE){
@@ -1521,7 +1521,7 @@ namespace nts {
 			} else {
 				// Собираем запись ключа JWK
 				string jwk = "";
-				// Вывод записи ключа JWK
+				// Выводим записю ключа JWK
 				const jws::error_t encoded = jws::jwk(key, jwk);
 				// Если запись собрать не удалось
 				if(encoded != jws::error_t::NONE){
@@ -1549,7 +1549,7 @@ namespace nts {
 			header += '}';
 			// Собираем запись JWS
 			string jws = "";
-			// Вывод записи JWS
+			// Выводим записю JWS
 			const jws::error_t signedResult = jws::encode(algorithm, header, payload, signer, jws);
 			// Если запись собрать не удалось
 			if(signedResult != jws::error_t::NONE){
@@ -1562,7 +1562,7 @@ namespace nts {
 			}
 			// Разбираем запись JWS на части
 			jws::signature_t signature;
-			// Вывод разбора записи JWS
+			// Выводим разбор записи JWS
 			const jws::error_t parsed = signature.parse(view_t(reinterpret_cast <const uint8_t *> (jws.data()), jws.size()));
 			// Если запись разобрать не удалось
 			if(parsed != jws::error_t::NONE){

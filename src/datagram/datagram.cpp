@@ -666,14 +666,14 @@ bool nts::datagram::mask(const protect::suite_t suite, const view_t & key, const
 			uint8_t block[cipher::AES_BLOCK];
 			// Если блок зашифровать не удалось
 			if(!aes.encrypt(sample, block)){
-				// Затирание блока
+				// Затираем блок
 				wipe(block, sizeof(block));
 				// Выводим отказ выработки маски
 				return false;
 			}
 			// Переносим первые байты блока на место маски
 			::memcpy(result, block, DATAGRAM_MASK);
-			// Затирание блока
+			// Затираем блок
 			wipe(block, sizeof(block));
 			// Выводим успешность выработки маски
 			return true;
@@ -698,14 +698,14 @@ bool nts::datagram::mask(const protect::suite_t suite, const view_t & key, const
 			uint8_t gamma[cipher::CHACHA_BLOCK];
 			// Если блок гаммы выработать не удалось
 			if(!chacha.block(gamma)){
-				// Затирание блока гаммы
+				// Затираем блок гаммы
 				wipe(gamma, sizeof(gamma));
 				// Выводим отказ выработки маски
 				return false;
 			}
 			// Переносим первые байты гаммы на место маски
 			::memcpy(result, gamma, DATAGRAM_MASK);
-			// Затирание блока гаммы
+			// Затираем блок гаммы
 			wipe(gamma, sizeof(gamma));
 			// Выводим успешность выработки маски
 			return true;
@@ -826,13 +826,13 @@ void nts::datagram::Window::clear() noexcept {
 	this->_bits = 0;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Window
  *
  */
 nts::datagram::Window::Window() noexcept : _filled(false), _top(0), _bits(0) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Header
  *
  */
 nts::datagram::Header::Header() noexcept :
@@ -840,7 +840,7 @@ nts::datagram::Header::Header() noexcept :
  type(record::type_t::NONE), epoch(0), sequence(0), size(0), length(0), version(0) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Fragment
  *
  */
 nts::datagram::Fragment::Fragment() noexcept :
@@ -848,13 +848,13 @@ nts::datagram::Fragment::Fragment() noexcept :
  size(0), offset(0), length(0) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Number
  *
  */
 nts::datagram::Number::Number() noexcept : epoch(0), sequence(0) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Number
  *
  * @param epoch    пора ключей записи
  * @param sequence порядковый номер записи

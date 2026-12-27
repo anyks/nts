@@ -307,20 +307,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Symmetric
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Symmetric
 				 *
 				 * \~
 				 */
 				Symmetric() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Symmetric
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Symmetric
 				 *
 				 * \~
 				 */

@@ -1134,7 +1134,7 @@ namespace nts {
 				return (this->_error = error_t::STRUCTURE);
 			// Извлекаем член alg заголовка
 			view_t alg;
-			// Извлечение члена алгоритма
+			// Извлекаем член алгоритма
 			if(!__nts_member__(view_t(reinterpret_cast <const uint8_t *> (this->_header.data()), this->_header.size()), "alg", alg))
 				// Запоминаем причину отказа
 				return (this->_error = error_t::STRUCTURE);
@@ -1290,7 +1290,7 @@ namespace nts {
 		}
 	}
 	/**
-	 * @brief Конструктор
+	 * @brief Конструктор класса Signature
 	 *
 	 */
 	jws::Signature::Signature() noexcept :

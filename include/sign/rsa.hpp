@@ -91,7 +91,7 @@ namespace nts {
 		enum class scheme_t : uint8_t {
 			// Схема не установлена
 			NONE  = 0x00, /*!< \~russian Схема не установлена \~english The scheme is not set \~ */
-			// Дополнение PKCS #1 v1.5
+			// Дополняем PKCS #1 v1.5
 			PKCS1 = 0x01, /*!< \~russian Дополнение PKCS #1 v1.5 \~english Padding PKCS #1 v1.5 \~ */
 			// Вероятностная схема подписи PSS
 			PSS   = 0x02, /*!< \~russian Вероятностная схема подписи PSS \~english Probabilistic signature scheme PSS \~ */
@@ -781,20 +781,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Rsa
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Rsa
 				 *
 				 * \~
 				 */
 				Rsa() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Rsa
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Rsa
 				 *
 				 * \~
 				 */

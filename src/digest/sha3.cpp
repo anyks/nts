@@ -451,7 +451,7 @@ bool nts::digest::Keccak::squeeze(uint8_t * result, const size_t size) noexcept 
 		return false;
 	// Если выжимание ещё не началось
 	if(!this->_squeezing)
-		// Дополнение сообщения и переход к выжиманию
+		// Дополняем сообщение и переход к выжиманию
 		this->seal();
 	// Число оставшихся байтов куска итога
 	size_t left = size;
@@ -529,7 +529,7 @@ bool nts::digest::Keccak::finish(uint8_t * result, const size_t size) noexcept {
 	if(size != length(this->_type))
 		// Выводим отказ снятия итога
 		return false;
-	// Дополнение сообщения и переход к выжиманию
+	// Дополняем сообщение и переход к выжиманию
 	this->seal();
 	/**
 	 * Перебираем целые полосы итога: итог хеша целиком лежит в первом блоке
@@ -547,13 +547,13 @@ bool nts::digest::Keccak::finish(uint8_t * result, const size_t size) noexcept {
 	return true;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Keccak
  *
  * @param type разновидность преобразования
  *
  */
 nts::digest::Keccak::Keccak(const sha3_t type) noexcept : _type(sha3_t::NONE), _squeezing(false), _size(0), _rate(0) {
-	// Сброс преобразования
+	// Сбрасываем преобразование
 	this->reset(type);
 }
 /**
@@ -561,7 +561,7 @@ nts::digest::Keccak::Keccak(const sha3_t type) noexcept : _type(sha3_t::NONE), _
  *
  */
 nts::digest::Keccak::~Keccak() noexcept {
-	// Затирание состояния губки
+	// Затираем состояние губки
 	sys::wipe(this->_state, sizeof(this->_state));
 }
 /**
@@ -633,7 +633,7 @@ size_t nts::digest::rate(const sha3_t type) noexcept {
  *
  */
 bool nts::digest::sha3(const sha3_t type, const view_t & data, uint8_t * result, const size_t size) noexcept {
-	// Преобразование заданной разновидности
+	// Преобразуем заданнойы разновидности
 	keccak_t keccak(type);
 	// Если сообщение поглотить не удалось
 	if(!keccak.update(data))

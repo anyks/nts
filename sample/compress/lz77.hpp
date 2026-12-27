@@ -98,7 +98,7 @@ namespace {
 		// Длина последнего сжатого тела
 		size_t packed;
 		/**
-		 * @brief Конструктор
+		 * @brief Конструктор класса Tally
 		 *
 		 */
 		Tally() noexcept : compressions(0), decompressions(0), source(0), packed(0) {}

@@ -423,20 +423,20 @@ namespace nts {
 			bool load(sign::mldsa_t & mldsa) const noexcept;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Key
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Key
 			 *
 			 * \~
 			 */
 			Key() noexcept;
 			/**
 			 * \~russian
-			 * @brief Деструктор
+			 * @brief Деструктор класса Key
 			 *
 			 * \~english
-			 * @brief Destructor
+			 * @brief Destructor of the class Key
 			 *
 			 * \~
 			 */
@@ -711,10 +711,10 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Signer
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Signer
 				 *
 				 * \~
 				 */
@@ -741,10 +741,10 @@ namespace nts {
 				Signer & operator = (const Signer &) = delete;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Signer
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Signer
 				 *
 				 * \~
 				 */

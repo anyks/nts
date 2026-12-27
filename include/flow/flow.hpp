@@ -40,8 +40,8 @@
  * Подключаем заголовочные файлы проекта
  */
 #include "sys/global.hpp"
-#include <session/session.hpp>
-#include <handshake/handshake.hpp>
+#include "../session/session.hpp"
+#include "../handshake/handshake.hpp"
 
 /**
  * \~russian
@@ -413,10 +413,10 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Machine
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Machine
 				 *
 				 * \~
 				 */

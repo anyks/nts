@@ -140,7 +140,7 @@ namespace nts {
 			MEMORY     = 0x0A, /*!< \~russian Памяти под разбор цепочки не хватило \~english There was not enough memory for the parsing of the chain \~ */
 			// Сертификат несёт неизвестное расширение, объявленное критичным
 			CRITICAL   = 0x0B, /*!< \~russian Сертификат несёт неизвестное расширение, объявленное критичным \~english A certificate carries an unknown extension declared critical \~ */
-			// Назначение ключа сертификата подписи владения не дозволяет
+			// Назначаем ключ сертификата подписи владения не дозволяет
 			PURPOSE    = 0x0C, /*!< \~russian Назначение ключа сертификата подписи владения не дозволяет \~english The purpose of the key of the certificate does not allow the signature of the possession \~ */
 			// Имя сертификата нарушает ограничения имён издателя (раздел 4.2.1.10 RFC 5280) либо ограничения не разобрать
 			CONSTRAINED = 0x0D, /*!< \~russian Имя сертификата нарушает ограничения имён издателя (раздел 4.2.1.10 RFC 5280) либо ограничения не разобрать \~english A name of a certificate violates the name constraints of an issuer (the section 4.2.1.10 of RFC 5280) or the constraints cannot be parsed \~ */
@@ -306,20 +306,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Store
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Store
 				 *
 				 * \~
 				 */
 				Store() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Store
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Store
 				 *
 				 * \~
 				 */

@@ -91,7 +91,7 @@
 #include "digest/kdf.hpp"
 #include "digest/hmac.hpp"
 #include "entropy/entropy.hpp"
-#include <message/message.hpp>
+#include "../../include/message/message.hpp"
 
 /**
  * Подключаем заголовочный файл модуля
@@ -616,7 +616,7 @@ bool nts::protect::tree(const suite_t suite, const view_t & key, const uint64_t 
 	if(ok)
 		// Переносим ключ записи на место итога
 		::memcpy(result, buffer, PROTECT_KEY);
-	// Затирание ключа яруса построения
+	// Затираем ключ яруса построения
 	wipe(buffer, sizeof(buffer));
 	// Выводим признак успешности выработки ключа записи
 	return ok;
@@ -686,7 +686,7 @@ nts::protect::error_t nts::protect::Protection::prepare(const uint64_t sequence,
 		uint8_t key[PROTECT_KEY];
 		// Если ключ записи выработать не удалось
 		if(!nts::protect::tree(this->_suite, view_t(this->_key, this->_width), sequence, key)){
-			// Затирание ключа записи
+			// Затираем ключ записи
 			wipe(key, sizeof(key));
 			// Выводим отказ подготовки базового шифра
 			return error_t::CIPHER;
@@ -699,7 +699,7 @@ nts::protect::error_t nts::protect::Protection::prepare(const uint64_t sequence,
 			ok = this->_magma.key(view_t(key, sizeof(key)));
 		// Устанавливаем ключ базового шифра «Кузнечик»
 		else ok = this->_kuznyechik.key(view_t(key, sizeof(key)));
-		// Затирание ключа записи
+		// Затираем ключ записи
 		wipe(key, sizeof(key));
 		// Если ключ базового шифра установить не удалось
 		if(!ok)
@@ -794,7 +794,7 @@ bool nts::protect::Protection::start(const suite_t suite, const view_t & key, co
  *
  */
 bool nts::protect::Protection::start(const suite_t suite, const view_t & key, const view_t & vector, const view_t & mac) noexcept {
-	// Сброс прежнего ключевого материала
+	// Сбрасываем прежний ключевый материал
 	this->clear();
 	// Получаем описание набора шифрования
 	const sample_t * sample = ::__nts_search__(suite);
@@ -859,7 +859,7 @@ bool nts::protect::Protection::start(const suite_t suite, const view_t & key, co
 	cipher::block_t block;
 	// Если базовый шифр к первой записи подготовить не удалось
 	if(this->prepare(0, block) != error_t::NONE){
-		// Сброс ключевого материала
+		// Сбрасываем ключевый материал
 		this->clear();
 		// Выводим отказ установки ключевого материала
 		return false;
@@ -871,20 +871,20 @@ bool nts::protect::Protection::start(const suite_t suite, const view_t & key, co
 	if(this->_classic && !this->_stream && !this->_cbc){
 		// Заполнение-заглушка: настоящее ставится на каждую запись
 		uint8_t zeros[12];
-		// Обнуление заглушки
+		// Обнуляем заглушку
 		::memset(zeros, 0, sizeof(zeros));
 		// Если набор шифрования - SM4-CCM по RFC 8998
 		if(this->_ccm){
 			// Если режим CCM завести не удалось
 			if(!this->_mode.start(block, view_t(zeros, sizeof(zeros)), this->_tag)){
-				// Сброс состояния защиты записей
+				// Сбрасываем состояние защиты записей
 				this->clear();
 				// Выводим отказ установки ключевого материала
 				return false;
 			}
 		// Если режим GCM завести не удалось
 		} else if(!this->_gcm.start(block, view_t(zeros, sizeof(zeros)), this->_tag)){
-			// Сброс состояния защиты записей
+			// Сбрасываем состояние защиты записей
 			this->clear();
 			// Выводим отказ установки ключевого материала
 			return false;
@@ -898,11 +898,11 @@ bool nts::protect::Protection::start(const suite_t suite, const view_t & key, co
 	if(this->_stream){
 		// Заполнение-заглушка: настоящее ставится на каждую запись
 		uint8_t zeros[12];
-		// Обнуление заглушки
+		// Обнуляем заглушку
 		::memset(zeros, 0, sizeof(zeros));
 		// Если режим ChaCha20-Poly1305 завести не удалось
 		if(!this->_chachapoly.start(view_t(this->_key, this->_width), view_t(zeros, sizeof(zeros)))){
-			// Сброс состояния защиты записей
+			// Сбрасываем состояние защиты записей
 			this->clear();
 			// Выводим отказ установки ключевого материала
 			return false;
@@ -922,11 +922,11 @@ void nts::protect::Protection::clear() noexcept {
 	const bool ready = this->_ready;
 	// Если ключевой материал был установлен
 	if(ready){
-		// Затирание корневого ключа направления связи
+		// Затираем корневый ключ направления связи
 		wipe(this->_key, sizeof(this->_key));
-		// Затирание ключа имитовставки направления связи
+		// Затираем ключ имитовставки направления связи
 		wipe(this->_mac, sizeof(this->_mac));
-		// Затирание вектора замены направления связи
+		// Затираем вектор замены направления связи
 		wipe(this->_vector, sizeof(this->_vector));
 	}
 	// Сбрасываем признак набора CBC
@@ -953,19 +953,19 @@ void nts::protect::Protection::clear() noexcept {
 	this->_derived = 0;
 	// Сбрасываем порядковый номер очередной записи
 	this->_sequence = 0;
-	// Сброс базового шифра AES
+	// Сбрасываем базовый шифр AES
 	this->_aes.clear();
-	// Сброс базового шифра SM4
+	// Сбрасываем базовый шифр SM4
 	this->_sm4.clear();
-	// Сброс режима GCM: таблица кратных ключа хеширования затирается
+	// Сбрасываем режим GCM: таблица кратных ключа хеширования затирается
 	this->_gcm.clear();
-	// Сброс режима CCM
+	// Сбрасываем режим CCM
 	this->_mode.clear();
-	// Сброс базового шифра «Магма»
+	// Сбрасываем базовый шифр «Магма»
 	this->_magma.clear();
-	// Сброс базового шифра «Кузнечик»
+	// Сбрасываем базовый шифр «Кузнечик»
 	this->_kuznyechik.clear();
-	// Сброс режима ChaCha20-Poly1305: ключ и одноразовый ключ имитовставки затираются
+	// Сбрасываем режим ChaCha20-Poly1305: ключ и одноразовый ключ имитовставки затираются
 	this->_chachapoly.clear();
 	// Сбрасываем набор шифрования направления связи
 	this->_suite = suite_t::NONE;
@@ -1089,7 +1089,7 @@ nts::protect::error_t nts::protect::Protection::open(const record::header_t & he
 	if(record::build(header, associated) != record::error_t::NONE)
 		// Выводим отказ снятия защиты
 		return error_t::LENGTH;
-	// Снятие защиты с записи собственным порядковым номером
+	// Снимаем защиту с записи собственным порядковым номером
 	const error_t outcome = this->open(view_t(associated, record::RECORD_HEADER), this->_sequence, data, type, result);
 	// Если защиту снять не удалось
 	if(outcome != error_t::NONE)
@@ -1155,7 +1155,7 @@ nts::protect::error_t nts::protect::Protection::seal(const view_t & associated, 
 		return error_t::LENGTH;
 	// Описание базового шифра записи
 	cipher::block_t block;
-	// Подготовка базового шифра к защите записи
+	// Готовим базовый шифр к защите записи
 	const error_t error = this->prepare(sequence, block);
 	// Если базовый шифр подготовить не удалось
 	if(error != error_t::NONE)
@@ -1199,7 +1199,7 @@ nts::protect::error_t nts::protect::Protection::seal(const view_t & associated, 
 			if(this->_mode.restart(view_t(nonce, this->_size)))
 				// Наложение шифрования с проверкой целостности
 				ok = this->_mode.encrypt(associated, view_t(plain.data(), plain.size()), cipher, (cipher + length));
-			// Затирание открытого текста записи
+			// Затираем открытый текст записи
 			wipe(plain.data(), plain.size());
 		// Если набор шифрования классический на AES-GCM либо SM4-GCM
 		} else if(this->_classic) {
@@ -1223,7 +1223,7 @@ nts::protect::error_t nts::protect::Protection::seal(const view_t & associated, 
 			if(galois.start(block, view_t(nonce, this->_size), this->_tag))
 				// Наложение шифрования с проверкой целостности
 				ok = galois.encrypt(associated, view_t(plain.data(), plain.size()), cipher, (cipher + length));
-			// Затирание открытого текста записи
+			// Затираем открытый текст записи
 			wipe(plain.data(), plain.size());
 		}
 		// Если наложить шифрование не удалось
@@ -1240,7 +1240,7 @@ nts::protect::error_t nts::protect::Protection::seal(const view_t & associated, 
 		// Запоминаем отказ нехватки памяти
 		outcome = error_t::MEMORY;
 	}
-	// Затирание одноразового значения
+	// Затираем одноразовое значение
 	wipe(nonce, sizeof(nonce));
 	// Выводим итог наложения защиты на запись
 	return outcome;
@@ -1286,7 +1286,7 @@ nts::protect::error_t nts::protect::Protection::open(const view_t & associated, 
 		return error_t::LENGTH;
 	// Описание базового шифра записи
 	cipher::block_t block;
-	// Подготовка базового шифра к снятию защиты
+	// Готовим базовый шифр к снятию защиты
 	const error_t error = this->prepare(sequence, block);
 	// Если базовый шифр подготовить не удалось
 	if(error != error_t::NONE)
@@ -1314,13 +1314,13 @@ nts::protect::error_t nts::protect::Protection::open(const view_t & associated, 
 		if(this->_stream){
 			// Если заполнение записи установить удалось: ключ режима ставится при заведении ключа
 			if(this->_chachapoly.restart(view_t(nonce, this->_size)))
-				// Снятие шифрования с проверкой целостности прямо в накопитель
+				// Снимаем шифрование с проверкой целостности прямо в накопитель
 				ok = this->_chachapoly.decrypt(associated, view_t(data.data, length), plain, view_t((data.data + length), this->_tag));
 		// Если набор шифрования - SM4-CCM по RFC 8998
 		} else if(this->_ccm) {
 			// Если заполнение записи установить удалось
 			if(this->_mode.restart(view_t(nonce, this->_size)))
-				// Снятие шифрования с проверкой целостности прямо в накопитель
+				// Снимаем шифрование с проверкой целостности прямо в накопитель
 				ok = this->_mode.decrypt(associated, view_t(data.data, length), view_t((data.data + length), this->_tag), plain);
 		// Если набор шифрования классический на AES-GCM либо SM4-GCM
 		} else if(this->_classic) {
@@ -1336,7 +1336,7 @@ nts::protect::error_t nts::protect::Protection::open(const view_t & associated, 
 			cipher::galois_t galois;
 			// Если режим MGM запустить удалось
 			if(galois.start(block, view_t(nonce, this->_size), this->_tag))
-				// Снятие шифрования с проверкой целостности прямо в накопитель
+				// Снимаем шифрование с проверкой целостности прямо в накопитель
 				ok = galois.decrypt(associated, view_t(data.data, length), plain, view_t((data.data + length), this->_tag));
 		}
 		// Длина открытого содержимого записи без дополнения и вида: ноль остаётся при отказе
@@ -1376,7 +1376,7 @@ nts::protect::error_t nts::protect::Protection::open(const view_t & associated, 
 				}
 			}
 		}
-		// Затирание хвоста открытого текста: вида и дополнения, а при отказе - всего расшифрованного
+		// Затираем хвост открытого текста: вида и дополнения, а при отказе - всего расшифрованного
 		wipe(plain + inner, (length - inner));
 		// Возвращаем накопитель к длине открытого содержимого: при отказе - к прежней
 		result.resize(offset + inner);
@@ -1387,7 +1387,7 @@ nts::protect::error_t nts::protect::Protection::open(const view_t & associated, 
 		// Запоминаем отказ нехватки памяти
 		outcome = error_t::MEMORY;
 	}
-	// Затирание одноразового значения
+	// Затираем одноразовое значение
 	wipe(nonce, sizeof(nonce));
 	// Выводим итог снятия защиты с записи
 	return outcome;
@@ -1536,7 +1536,7 @@ nts::protect::error_t nts::protect::Protection::wrap(const uint64_t sequence, co
 	const size_t prefix = (this->_stream ? 0 : LEGACY_EXPLICIT);
 	// Описание базового шифра записи
 	cipher::block_t block;
-	// Подготовка базового шифра к защите записи
+	// Готовим базовый шифр к защите записи
 	const error_t error = this->prepare(sequence, block);
 	// Если базовый шифр подготовить не удалось
 	if(error != error_t::NONE)
@@ -1604,7 +1604,7 @@ nts::protect::error_t nts::protect::Protection::wrap(const uint64_t sequence, co
 		// Запоминаем отказ нехватки памяти
 		outcome = error_t::MEMORY;
 	}
-	// Затирание одноразового значения
+	// Затираем одноразовое значение
 	wipe(nonce, sizeof(nonce));
 	// Выводим итог наложения защиты на запись
 	return outcome;
@@ -1692,7 +1692,7 @@ nts::protect::error_t nts::protect::Protection::unwrap(const uint64_t sequence, 
 		return error_t::LENGTH;
 	// Описание базового шифра записи
 	cipher::block_t block;
-	// Подготовка базового шифра к снятию защиты
+	// Готовим базовый шифр к снятию защиты
 	const error_t error = this->prepare(sequence, block);
 	// Если базовый шифр подготовить не удалось
 	if(error != error_t::NONE)
@@ -1734,13 +1734,13 @@ nts::protect::error_t nts::protect::Protection::unwrap(const uint64_t sequence, 
 		if(this->_stream){
 			// Если заполнение записи установить удалось: ключ режима ставится при заведении ключа
 			if(this->_chachapoly.restart(view_t(nonce, this->_size)))
-				// Снятие шифрования с проверкой целостности
+				// Снимаем шифрование с проверкой целостности
 				ok = this->_chachapoly.decrypt(view_t(associated, sizeof(associated)), view_t(data.data + prefix, length), plain.data(), view_t((data.data + prefix + length), this->_tag));
 		// Если набор шифрования - AES-GCM
 		} else {
 			// Если режим GCM запустить не удалось
 			if(this->_gcm.restart(view_t(nonce, LEGACY_SALT + LEGACY_EXPLICIT)))
-				// Снятие шифрования с проверкой целостности
+				// Снимаем шифрование с проверкой целостности
 				ok = this->_gcm.decrypt(view_t(associated, sizeof(associated)), view_t(data.data + prefix, length), plain.data(), view_t((data.data + prefix + length), this->_tag));
 		}
 		// Если метка целостности записи не сошлась
@@ -1756,7 +1756,7 @@ nts::protect::error_t nts::protect::Protection::unwrap(const uint64_t sequence, 
 			// Складываем открытое содержимое записи в накопитель
 			::memcpy(result.data() + start, plain.data(), length);
 		}
-		// Затирание открытого текста записи
+		// Затираем открытый текст записи
 		wipe(plain.data(), plain.size());
 	/**
 	 * Выполняем перехват ошибок
@@ -1765,7 +1765,7 @@ nts::protect::error_t nts::protect::Protection::unwrap(const uint64_t sequence, 
 		// Запоминаем отказ нехватки памяти
 		outcome = error_t::MEMORY;
 	}
-	// Затирание одноразового значения
+	// Затираем одноразовое значение
 	wipe(nonce, sizeof(nonce));
 	// Выводим итог снятия защиты с записи
 	return outcome;
@@ -1805,7 +1805,7 @@ bool nts::protect::Protection::etm() const noexcept {
 nts::protect::error_t nts::protect::Protection::chain(const uint64_t sequence, const record::version_t version, const record::type_t type, const view_t & data, vector <uint8_t> & result) noexcept {
 	// Описание базового шифра записи
 	cipher::block_t block;
-	// Подготовка базового шифра к защите записи
+	// Готовим базовый шифр к защите записи
 	const error_t error = this->prepare(sequence, block);
 	// Длина имитовставки набора
 	const size_t width = digest::length(this->_digest);
@@ -1863,7 +1863,7 @@ nts::protect::error_t nts::protect::Protection::chain(const uint64_t sequence, c
 			mac.update(view_t(plain.data(), total));
 			// Если имитовставку над содержимым снять не удалось
 			if(!mac.finish(plain.data() + total, width)){
-				// Затирание открытого текста записи
+				// Затираем открытый текст записи
 				wipe(plain.data(), plain.size());
 				// Выводим отказ базового шифра
 				return error_t::CIPHER;
@@ -1897,7 +1897,7 @@ nts::protect::error_t nts::protect::Protection::chain(const uint64_t sequence, c
 				outcome = error_t::CIPHER;
 			}
 		}
-		// Затирание открытого текста записи
+		// Затираем открытый текст записи
 		wipe(plain.data(), plain.size());
 	/**
 	 * Выполняем перехват ошибок
@@ -1945,7 +1945,7 @@ nts::protect::error_t nts::protect::Protection::unchain(const uint64_t sequence,
 		return error_t::LENGTH;
 	// Описание базового шифра записи
 	cipher::block_t block;
-	// Подготовка базового шифра к снятию защиты
+	// Готовим базовый шифр к снятию защиты
 	const error_t error = this->prepare(sequence, block);
 	// Если базовый шифр подготовить не удалось
 	if(error != error_t::NONE)
@@ -1973,14 +1973,14 @@ nts::protect::error_t nts::protect::Protection::unchain(const uint64_t sequence,
 		mac.update(view_t(data.data, (CBC_BLOCK + length)));
 		// Если ожидаемую имитовставку снять не удалось
 		if(!mac.finish(expected, width)){
-			// Затирание ожидаемой имитовставки
+			// Затираем ожидаемойы имитовставки
 			wipe(expected, sizeof(expected));
 			// Выводим отказ базового шифра
 			return error_t::CIPHER;
 		}
 		// Если принятая имитовставка не сошлась с ожидаемой: сличение за постоянное время
 		if(!message::compare(view_t(data.data + CBC_BLOCK + length, width), view_t(expected, width))){
-			// Затирание ожидаемой имитовставки
+			// Затираем ожидаемойы имитовставки
 			wipe(expected, sizeof(expected));
 			// Выводим отказ метки целостности
 			return error_t::TAG;
@@ -1998,9 +1998,9 @@ nts::protect::error_t nts::protect::Protection::unchain(const uint64_t sequence,
 		cipher::chaining_t chaining;
 		// Если режим запустить либо расшифровать шифртекст не удалось
 		if(!chaining.start(block, view_t(data.data, CBC_BLOCK)) || !chaining.decrypt(view_t(data.data + CBC_BLOCK, length), plain.data())){
-			// Затирание открытого текста записи
+			// Затираем открытый текст записи
 			wipe(plain.data(), plain.size());
-			// Затирание ожидаемой имитовставки
+			// Затираем ожидаемойы имитовставки
 			wipe(expected, sizeof(expected));
 			// Выводим отказ базового шифра
 			return error_t::CIPHER;
@@ -2030,7 +2030,7 @@ nts::protect::error_t nts::protect::Protection::unchain(const uint64_t sequence,
 			// Складываем открытое содержимое записи в накопитель
 			::memcpy(result.data() + start, plain.data(), total);
 		}
-		// Затирание открытого текста записи
+		// Затираем открытый текст записи
 		wipe(plain.data(), plain.size());
 	/**
 	 * Выполняем перехват ошибок
@@ -2039,7 +2039,7 @@ nts::protect::error_t nts::protect::Protection::unchain(const uint64_t sequence,
 		// Запоминаем отказ нехватки памяти
 		outcome = error_t::MEMORY;
 	}
-	// Затирание ожидаемой имитовставки
+	// Затираем ожидаемойы имитовставки
 	wipe(expected, sizeof(expected));
 	// Выводим итог снятия защиты с записи
 	return outcome;
@@ -2167,15 +2167,15 @@ uint8_t nts::protect::Protection::uncover(const uint64_t sequence, const record:
 		diff = static_cast <uint8_t> (diff | (expected[k] ^ received[k]));
 	// Учитываем схождение имитовставок и их выработку в итоговом признаке
 	good = static_cast <uint8_t> (good & ::__nts_same__(diff, 0) & produced);
-	// Затирание ожидаемой имитовставки
+	// Затираем ожидаемойы имитовставки
 	wipe(expected, sizeof(expected));
-	// Затирание принятой имитовставки
+	// Затираем принятойы имитовставки
 	wipe(received, sizeof(received));
 	// Выводим маску годности записи
 	return good;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Protection
  *
  */
 nts::protect::Protection::Protection() noexcept :
@@ -2191,10 +2191,10 @@ nts::protect::Protection::Protection() noexcept :
 	::memset(this->_mac, 0, sizeof(this->_mac));
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Protection
  *
  */
 nts::protect::Protection::~Protection() noexcept {
-	// Сброс ключевого материала
+	// Сбрасываем ключевый материал
 	this->clear();
 }

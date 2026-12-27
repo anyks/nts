@@ -49,10 +49,10 @@
 #include "hello/hello.hpp"
 #include "field/field.hpp"
 #include "record/record.hpp"
-#include <message/message.hpp>
+#include "../../include/message/message.hpp"
 #include "datagram/datagram.hpp"
 #include "protect/protect.hpp"
-#include <handshake/handshake.hpp>
+#include "../../include/handshake/handshake.hpp"
 #include "extension/extension.hpp"
 #include "client/client.hpp"
 #include "server/server.hpp"
@@ -142,7 +142,7 @@ namespace {
 		// Издание первым в перечне изданий
 		uint16_t version;
 		/**
-		 * @brief Конструктор
+		 * @brief Конструктор класса Places
 		 *
 		 */
 		Places() noexcept : suite(0), first(0), second(0), group(0), share(0), version(0) {}
@@ -777,7 +777,7 @@ namespace {
 		if(scanner.vector(binding, 1) != field::error_t::NONE)
 			// Выводим отказ разбора
 			return false;
-		// Запись перечня расширений
+		// Записываем перечнь расширений
 		view_t record;
 		// Если запись перечня расширений прочитать не удалось
 		if(scanner.vector(record, 2) != field::error_t::NONE)
@@ -1699,7 +1699,7 @@ TEST(GreaseTest, Openssl13){
 	std::string text;
 	// Дожидаемся отметки завершения
 	ASSERT_TRUE(__nts_settle__(log, text)) << text;
-	// Проверка подлинности сервера у клиента обязана сойтись
+	// Проверяем подлинностю сервера у клиента обязана сойтись
 	ASSERT_NE(text.find("Verify return code: 0 (ok)"), std::string::npos) << text;
 	// Билет оглашён журналом клиента
 	ASSERT_NE(text.find("Post-Handshake New Session Ticket arrived"), std::string::npos) << text;
@@ -1767,7 +1767,7 @@ TEST(GreaseTest, OpensslGrease){
 	record::header_t header;
 	// Разбираем заголовок записи
 	ASSERT_EQ(record::parse(view_t(wire.data(), wire.size()), header), record::error_t::NONE);
-	// Запись рукопожатия
+	// Записываем рукопожатие
 	ASSERT_EQ(header.type, record::type_t::HANDSHAKE);
 	// Заголовок сообщения рукопожатия
 	handshake::header_t message;
@@ -1910,7 +1910,7 @@ TEST(GreaseTest, OpensslGrease){
 	std::string text;
 	// Дожидаемся отметки завершения
 	ASSERT_TRUE(__nts_settle__(log, text)) << text;
-	// Проверка подлинности сервера у клиента обязана сойтись
+	// Проверяем подлинностю сервера у клиента обязана сойтись
 	ASSERT_NE(text.find("Verify return code: 0 (ok)"), std::string::npos) << text;
 	// Удаляем журнал
 	::remove(log.c_str());

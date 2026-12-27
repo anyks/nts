@@ -499,20 +499,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса SLH_DSA
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class SLH_DSA
 				 *
 				 * \~
 				 */
 				explicit SLH_DSA() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса SLH_DSA
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class SLH_DSA
 				 *
 				 * \~
 				 */

@@ -58,7 +58,7 @@ typedef struct Defect {
 	bool trailing;
 	// Необязательные поля записаны с нарушением порядка
 	bool order;
-	// Запись издания сертификата несёт лишнее поле сверх самого издания
+	// Записываем издание сертификата несёт лишнее поле сверх самого издания
 	bool crowded;
 	// Содержимое расширения записано составной строкой байтов
 	bool enclosed;
@@ -85,7 +85,7 @@ typedef struct Defect {
 	// Составляющая имени владельца несёт два признака одного вида
 	bool doubled;
 	/**
-	 * @brief Конструктор
+	 * @brief Конструктор класса Defect
 	 *
 	 */
 	Defect() noexcept :
@@ -416,7 +416,7 @@ TEST(X509Test, Ragged) {
 			}
 			// Создаём объект разбираемого сертификата
 			x509::certificate_t certificate;
-			// Разбор порченой записи обязан обойтись без отказа работы
+			// Разбираем порченойы записи обязан обойтись без отказа работы
 			(void) certificate.parse(view_t(spoiled.data(), spoiled.size()));
 		}
 	}
@@ -847,13 +847,13 @@ TEST(X509Test, Malformed) {
 	extension.value = view_t(simple, sizeof(simple));
 	// Проверяем успешность разбора пустой записи основных ограничений
 	ASSERT_EQ(x509::constraints(extension, authority, depth), x509::error_t::NONE);
-	// Запись основных ограничений, за которой идут лишние поля
+	// Записываем основные ограничения за которой идут лишние поля
 	const uint8_t trailed[] = {0x30, 0x00, 0x30, 0x00};
 	// Устанавливаем тело расширения записью с лишними полями
 	extension.value = view_t(trailed, sizeof(trailed));
 	// Проверяем отказ разбора записи основных ограничений с лишними полями
 	ASSERT_EQ(x509::constraints(extension, authority, depth), x509::error_t::STRUCTURE);
-	// Запись основных ограничений с предельной глубиной цепочки не целым числом
+	// Записываем основные ограничения с предельной глубиной цепочки не целым числом
 	const uint8_t bogus[] = {0x30, 0x05, 0x01, 0x01, 0xFF, 0x05, 0x00};
 	// Устанавливаем тело расширения записью с негодной предельной глубиной
 	extension.value = view_t(bogus, sizeof(bogus));
@@ -869,7 +869,7 @@ TEST(X509Test, Malformed) {
 	extension.value = view_t(depthless, sizeof(depthless));
 	// Проверяем отказ разбора глубины цепочки без признака удостоверяющего центра
 	ASSERT_EQ(x509::constraints(extension, authority, depth), x509::error_t::EXTENSION);
-	// Запись основных ограничений с отрицательной предельной глубиной цепочки
+	// Записываем основные ограничения с отрицательной предельной глубиной цепочки
 	const uint8_t negative[] = {0x30, 0x06, 0x01, 0x01, 0xFF, 0x02, 0x01, 0x81};
 	// Устанавливаем тело расширения записью с отрицательной глубиной
 	extension.value = view_t(negative, sizeof(negative));
@@ -879,13 +879,13 @@ TEST(X509Test, Malformed) {
 	uint16_t usage = 0;
 	// Устанавливаем опознаватель расширения назначения ключа
 	extension.oid = "2.5.29.15";
-	// Запись назначения ключа, не содержащая ни одного разряда
+	// Записываем назначение ключа, не содержащая ни одного разряда
 	const uint8_t bitless[] = {0x03, 0x01, 0x00};
 	// Устанавливаем тело расширения записью без разрядов назначения
 	extension.value = view_t(bitless, sizeof(bitless));
 	// Проверяем отказ разбора назначения ключа без единого разряда
 	ASSERT_EQ(x509::usage(extension, usage), x509::error_t::EXTENSION);
-	// Запись назначения ключа, занявшая больше двух байтов разрядов
+	// Записываем назначение ключа, занявшая больше двух байтов разрядов
 	const uint8_t lengthy[] = {0x03, 0x04, 0x00, 0xFF, 0xFF, 0xFF};
 	// Устанавливаем тело расширения записью с непомерным числом разрядов
 	extension.value = view_t(lengthy, sizeof(lengthy));
@@ -903,7 +903,7 @@ TEST(X509Test, Malformed) {
 	ASSERT_EQ(x509::usage(extension, usage), x509::error_t::NONE);
 	// Проверяем извлечение девятого разряда назначения ключа
 	ASSERT_EQ((usage & static_cast <uint16_t> (x509::usage_t::DECIPHER_ONLY)), static_cast <uint16_t> (x509::usage_t::DECIPHER_ONLY));
-	// Запись назначения ключа с двумя байтами, у которых девятый разряд снят
+	// Записываем назначение ключа с двумя байтами, у которых девятый разряд снят
 	const uint8_t undeciphering[] = {0x03, 0x03, 0x07, 0xFF, 0x00};
 	// Устанавливаем тело расширения записью со снятым девятым разрядом
 	extension.value = view_t(undeciphering, sizeof(undeciphering));
@@ -924,7 +924,7 @@ TEST(X509Test, Illformed) {
 	 * записчик не может - встречается она только у подделки
 	 */
 	const uint8_t primitive[] = {0x10, 0x00};
-	// Запись последовательности с лишними полями следом
+	// Записываем последовательностю с лишними полями следом
 	const uint8_t trailed[] = {0x30, 0x00, 0x30, 0x00};
 	// Составляемое расширение сертификата
 	x509::extension_t extension;
@@ -1012,7 +1012,7 @@ TEST(X509Test, Illformed) {
 	extension.value = view_t(compound, sizeof(compound));
 	// Проверяем отказ разбора опознавателя ключа составной строкой октетов
 	ASSERT_EQ(x509::subjectKey(extension, identifier), x509::error_t::STRUCTURE);
-	// Запись опознавателя ключа стороны с лишними полями следом
+	// Записываем опознаватель ключа стороны с лишними полями следом
 	const uint8_t doubled[] = {0x04, 0x01, 0xA0, 0x04, 0x01, 0xA1};
 	// Устанавливаем тело расширения записью с лишними полями
 	extension.value = view_t(doubled, sizeof(doubled));
@@ -1441,7 +1441,7 @@ TEST(X509Test, Peripheral) {
 	x509::certificate_t named;
 	// Проверяем успешность разбора сертификата с порядковым номером в имени
 	ASSERT_EQ(named.parse(numbered.data()), x509::error_t::NONE);
-	// Запись имени владельца сертификата
+	// Записываем имень владельца сертификата
 	string subject;
 	// Проверяем успешность записи имени владельца
 	ASSERT_EQ(x509::text(named.subjects(), subject), x509::error_t::NONE);
@@ -1941,7 +1941,7 @@ TEST(X509Test, ConstraintsBranches) {
 		// Проверяем предельную глубину
 		ASSERT_EQ(depth, int64_t(-1));
 	}
-	// Запись с явным false отвергается
+	// Записываем с явным false отвергается
 	{
 		// Создаём записчик записи основных ограничений
 		asn1::writer_t writer;
@@ -2119,7 +2119,7 @@ TEST(X509Test, TextBranches) {
  *
  */
 TEST(X509Test, NameConstraintsBranches) {
-	// Добавление поддерева с основанием выбранного вида
+	// Добавляем поддерев с основанием выбранного вида
 	auto subtree = [](asn1::writer_t & writer, const uint32_t tag, const view_t & value, const bool constructed = false){
 		// Открываем запись GeneralSubtree
 		writer.open(asn1::tag_t::SEQUENCE);
@@ -2202,7 +2202,7 @@ TEST(X509Test, DeepRefusals) {
 	build(writer, defect);
 	// Проверяем успешность сборки сертификата
 	ASSERT_EQ(writer.error(), asn1::error_t::NONE);
-	// Запись годного сертификата
+	// Записываем годный сертификат
 	const std::vector <uint8_t> record(writer.data().data, writer.data().data + writer.data().size);
 	// Разборщик сертификата
 	x509::certificate_t certificate;

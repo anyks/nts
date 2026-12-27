@@ -2027,50 +2027,50 @@ namespace {
 };
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Share
  *
  */
 nts::fingerprint::Share::Share() noexcept :
  group(extension::group_t::NONE) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Identity
  *
  */
 nts::fingerprint::Identity::Identity() noexcept : age(0) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Extension
  *
  */
 nts::fingerprint::Extension::Extension() noexcept :
  grease(false), type(0), value(0) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Profile
  *
  */
 nts::fingerprint::Profile::Profile() noexcept :
  grease(false), datagram(false), epoch(0), length(0),
  record(0), version(0), message(0), sequence(0), random{0} {
-	// Обнуление случайного значения приветствия
+	// Обнуляем случайное значение приветствия
 	::memset(this->random, 0, FINGERPRINT_RANDOM);
 }
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Imprint
  *
  */
 nts::fingerprint::Imprint::Imprint() noexcept : record(0), negotiated(0) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Setting
  *
  */
 nts::fingerprint::Setting::Setting() noexcept : id(0), value(0) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Priority
  *
  */
 nts::fingerprint::Priority::Priority() noexcept :
@@ -2078,14 +2078,14 @@ nts::fingerprint::Priority::Priority() noexcept :
  stream(0), dependency(0) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Stream
  *
  */
 nts::fingerprint::Stream::Stream() noexcept :
  pseudo{""}, window(0) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Entry
  *
  */
 nts::fingerprint::Store::Entry::Entry() noexcept : id(0) {}
@@ -2380,7 +2380,7 @@ nts::fingerprint::error_t nts::fingerprint::imprint(const profile_t & profile, i
 			if(::__nts_listing__(extensions, ',', true, originalExtensions) != fingerprint::error_t::NONE)
 				// Выводим отказ нехватки памяти
 				return fingerprint::error_t::MEMORY;
-			// Запись расширений со схемами
+			// Заводим расширения со схемами
 			string combined = extensionsText;
 			// Если схемы подписи есть
 			if(!signatures.empty()){
@@ -2598,7 +2598,7 @@ nts::fingerprint::error_t nts::fingerprint::print(const profile_t & profile, str
 		{
 			// Возвращаем издание приветствия и его код
 			out << "    Legacy Version : " << ::__nts_tls_version_name__(profile.version) << "  (" << ::__nts_hex16__(profile.version) << ")" << endl;
-			// Запись случайного значения
+			// Заводим случайное значение
 			string random = "";
 			// Составляем запись случайного значения
 			if(::__nts_hexed__(profile.random, FINGERPRINT_RANDOM, random) != fingerprint::error_t::NONE)
@@ -2608,7 +2608,7 @@ nts::fingerprint::error_t nts::fingerprint::print(const profile_t & profile, str
 			out << "    Random         : " << random << endl;
 			// Если опознаватель связи есть
 			if(!profile.session.empty()){
-				// Запись опознавателя связи
+				// Заводим опознаватель связи
 				string session = "";
 				// Составляем запись опознавателя связи
 				if(::__nts_hexed__(profile.session.data(), profile.session.size(), session) != fingerprint::error_t::NONE)
@@ -2620,7 +2620,7 @@ nts::fingerprint::error_t nts::fingerprint::print(const profile_t & profile, str
 			} else out << "    Session ID     : (empty)" << endl;
 			// Метка возврата состояния выводится лишь когда присутствует
 			if(!profile.cookie.empty()){
-				// Запись метки возврата
+				// Заводим метку возврата
 				string cookie = "";
 				// Составляем запись метки возврата
 				if(::__nts_hexed__(profile.cookie.data(), profile.cookie.size(), cookie) != fingerprint::error_t::NONE)
@@ -3502,7 +3502,7 @@ nts::fingerprint::id_t nts::fingerprint::Store::add(const profile_t & profile) n
 		if(profile.suites.empty() || (this->_entries.size() >= 0xFF))
 			// Выводим отсутствие опознавателя
 			return 0;
-		// Запись хранилища
+		// Записываем хранилищ
 		entry_t entry;
 		// Переносим профиль
 		entry.profile = profile;
@@ -3727,7 +3727,7 @@ nts::fingerprint::error_t nts::fingerprint::Store::load(const view_t & data) noe
 			if((offset + 5) > data.size)
 				// Выводим отказ снимка
 				return error_t::FORMAT;
-			// Запись хранилища
+			// Записываем хранилищ
 			entry_t entry;
 			// Читаем опознаватель профиля
 			entry.id = data.data[offset];
@@ -3780,7 +3780,7 @@ nts::fingerprint::error_t nts::fingerprint::Store::load(const view_t & data) noe
 	}
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Store
  *
  */
 nts::fingerprint::Store::Store() noexcept = default;

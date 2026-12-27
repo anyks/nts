@@ -83,7 +83,7 @@ namespace nts {
 		enum class error_t : uint8_t {
 			// Отказа нет, работа удалась
 			NONE       = 0x00, /*!< \~russian Отказа нет, работа удалась \~english There is no failure, the work has succeeded \~ */
-			// Запись пуста либо ключ не установлен
+			// Записываем пуст либо ключ не установлен
 			EMPTY      = 0x01, /*!< \~russian Запись пуста либо ключ не установлен \~english The record is empty or the key is not set \~ */
 			// Запись не отвечает устройству компактной записи JWS
 			STRUCTURE  = 0x02, /*!< \~russian Запись не отвечает устройству компактной записи JWS \~english The record does not meet the structure of the JWS compact serialization \~ */
@@ -305,10 +305,10 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Signature
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Signature
 				 *
 				 * \~
 				 */

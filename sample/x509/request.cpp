@@ -163,7 +163,7 @@ int main(int argc, char * argv[]) noexcept {
 		// Выходим из приложения с признаком отказа
 		return EXIT_FAILURE;
 	}
-	// Запись имени владельца запроса строкой по RFC 4514
+	// Записываем имень владельца запроса строкой по RFC 4514
 	string subject;
 	// Собираем запись имени владельца
 	if(x509::text(reference.subjects(), subject) == x509::error_t::NONE)

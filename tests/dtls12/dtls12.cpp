@@ -54,7 +54,7 @@
 #include "record/record.hpp"
 #include "protect/protect.hpp"
 #include "datagram/datagram.hpp"
-#include <handshake/handshake.hpp>
+#include "../../include/handshake/handshake.hpp"
 #include "extension/extension.hpp"
 #include "digest/hash.hpp"
 #include "digest/hmac.hpp"
@@ -165,7 +165,7 @@ namespace {
 		// Наибольшая длина перенесённой дейтаграммы
 		size_t largest;
 		/**
-		 * @brief Конструктор
+		 * @brief Конструктор класса Bond
 		 *
 		 */
 		Bond() noexcept : period(0), seed(0), initial(0), reverse(false), duplicate(false), dropped(0), moved(0), largest(0) {
@@ -1076,7 +1076,7 @@ namespace {
 			 * Перебираем записи дейтаграммы
 			 */
 			while(offset < datagrams[i].size()){
-				// Запись описи сторон
+				// Записываем описю сторон
 				wired_t item;
 				// Длина содержимого
 				size_t size = 0;
@@ -1496,7 +1496,7 @@ namespace {
 					result.sequence = fragment.sequence;
 					// Тело куска дейтаграммы
 					result.body.assign(fragment.size, 0);
-					// Сборка начата
+					// Собираем начат
 					started = true;
 				}
 				// Если кусок чужой либо вышел за тело
@@ -2216,7 +2216,7 @@ TEST(Dtls12Test, VectorClient){
 			ASSERT_EQ(answered[0].body[2], 20) << path;
 			// Длина тела
 			ASSERT_EQ(answered[0].body.size(), static_cast <size_t> (3 + 20)) << path;
-			// Запись просьбы с изданием DTLS 1.0 в заголовке
+			// Записываем просьбу с изданием DTLS 1.0 в заголовке
 			ASSERT_EQ(theirs[0].version, DTLS10) << path;
 			// Первое приветствие
 			hello::client_t first;
@@ -2475,7 +2475,7 @@ TEST(Dtls12Test, VectorFinished){
 			for(size_t i = 2; i < asked.size(); i++)
 				// Добавляем сообщение
 				transcript.push_back(asked[i].framed);
-			// Запись завершения клиента
+			// Записываем завершение клиента
 			const wired_t * finishing = __nts_sealed__(ours);
 			// Проверяем наличие
 			ASSERT_NE(finishing, nullptr) << path;
@@ -2487,7 +2487,7 @@ TEST(Dtls12Test, VectorFinished){
 			protect::protection_t incoming;
 			// Заводим ключом клиента
 			ASSERT_TRUE(__nts_keyed__(suite, master, random, foreign, incoming, true)) << path;
-			// Завершение клиента: собирается из всех защищённых записей рукопожатия, ибо чужой узел дробит и его
+			// Завершаем клиент: собирается из всех защищённых записей рукопожатия, ибо чужой узел дробит и его
 			taken_t finish;
 			// Собираем завершение клиента
 			ASSERT_TRUE(__nts_unsealed__(ours, incoming, finish)) << path;
@@ -2530,7 +2530,7 @@ TEST(Dtls12Test, VectorFinished){
 			ASSERT_TRUE(__nts_completion__(suite, master, "client finished", shortened, expected)) << path;
 			// Не сходится
 			ASSERT_NE(finish.body, vector <uint8_t> (expected, expected + sizeof(expected))) << path;
-			// Завершение клиента в переписку одним куском
+			// Завершаем клиент в переписку одним куском
 			transcript.push_back(finish.framed);
 			/**
 			 * Перебираем отложенные билеты: они идут за завершением клиента
@@ -2538,7 +2538,7 @@ TEST(Dtls12Test, VectorFinished){
 			for(size_t i = 0; i < tickets.size(); i++)
 				// Добавляем билет
 				transcript.push_back(tickets[i]);
-			// Запись завершения сервера
+			// Записываем завершение сервера
 			const wired_t * finished = __nts_sealed__(theirs);
 			// Проверяем наличие
 			ASSERT_NE(finished, nullptr) << path;
@@ -2546,7 +2546,7 @@ TEST(Dtls12Test, VectorFinished){
 			protect::protection_t outgoing;
 			// Заводим ключом сервера
 			ASSERT_TRUE(__nts_keyed__(suite, master, random, foreign, outgoing, false)) << path;
-			// Завершение сервера
+			// Завершаем сервер
 			taken_t done;
 			// Собираем завершение сервера
 			ASSERT_TRUE(__nts_unsealed__(theirs, outgoing, done)) << path;
@@ -3166,7 +3166,7 @@ TEST(Dtls12Test, Counterfeit){
 		if(item == 1)
 			// Меняем один разряд
 			completion[0] = static_cast <uint8_t> (completion[0] ^ 0x01);
-		// Завершение в обвязке DTLS номером три
+		// Завершаем в обвязке DTLS номером три
 		const vector <uint8_t> finishing = framed(handshake::type_t::FINISHED, vector <uint8_t> (completion, completion + sizeof(completion)), 3);
 		// Защита записей поддельного клиента: ключ клиента первым, соль клиента третьей
 		protect::protection_t sealing;
@@ -3176,7 +3176,7 @@ TEST(Dtls12Test, Counterfeit){
 		vector <uint8_t> wire = plain(handshake::type_t::PREMASTER, exchange, 2, 2);
 		// Тело смены набора
 		static const uint8_t change[1] = {0x01};
-		// Запись смены набора номером три
+		// Записываем смену набора номером три
 		__nts_enclose__(record::type_t::CHANGE, 0, 3, sizeof(change), wire);
 		// Добавляем тело смены
 		wire.insert(wire.end(), change, change + sizeof(change));
@@ -3184,7 +3184,7 @@ TEST(Dtls12Test, Counterfeit){
 		vector <uint8_t> sealed;
 		// Раздел 4.1.2.1 RFC 6347: номер записи в связанных данных - пора один и номер ноль
 		ASSERT_EQ(sealing.wrap((static_cast <uint64_t> (1) << 48), record::version_t::DTLS12, record::type_t::HANDSHAKE, view_t(finishing.data(), finishing.size()), sealed), protect::error_t::NONE);
-		// Запись завершения первой порой номером ноль
+		// Записываем завершение первой порой номером ноль
 		__nts_enclose__(record::type_t::HANDSHAKE, 1, 0, sealed.size(), wire);
 		// Добавляем защищённое содержимое
 		wire.insert(wire.end(), sealed.begin(), sealed.end());
@@ -3244,7 +3244,7 @@ TEST(Dtls12Test, Counterfeit){
 			datagram::fragment_t fragment;
 			// Разбираем обвязку
 			ASSERT_EQ(datagram::parse(view_t(content.data(), content.size()), fragment), datagram::error_t::NONE);
-			// Завершение сервера номером пять
+			// Завершаем сервер номером пять
 			ASSERT_EQ(fragment.type, handshake::type_t::FINISHED);
 			// Номер сообщения
 			ASSERT_EQ(fragment.sequence, 5);
@@ -3258,7 +3258,7 @@ TEST(Dtls12Test, Counterfeit){
 			uint8_t expected[12];
 			// Считаем завершение сервера
 			ASSERT_TRUE(digest::prf(digest::hash_t::SHA256, view_t(master, sizeof(master)), view_t(reinterpret_cast <const uint8_t *> (mark), ::strlen(mark)), view_t(session, sizeof(session)), expected, sizeof(expected)));
-			// Завершение сервера сошлось с независимым расчётом
+			// Завершаем сервер сошлось с независимым расчётом
 			ASSERT_EQ(vector <uint8_t> (content.begin() + datagram::DATAGRAM_FRAGMENT_HEADER, content.end()), vector <uint8_t> (expected, expected + sizeof(expected)));
 		// Если завершение порчено при верных ключах
 		} else if(item == 1){
@@ -3593,7 +3593,7 @@ TEST(Dtls12Test, Replay){
 	ASSERT_EQ(server.output().size, static_cast <size_t> (0));
 	// Связь не оборвана
 	ASSERT_EQ(server.state(), context::state_t::ESTABLISHED);
-	// Запись неведомой поры: пора два
+	// Записываем неведомойы поры: пора два
 	vector <uint8_t> foreign = next[0];
 	// Ставим пору два
 	foreign[4] = 0x02;
@@ -3663,7 +3663,7 @@ TEST(Dtls12Test, Change){
 		bond_t bond;
 		// Смена набора серверу до согласования издания отбрасывается видом: DTLS 1.3 её не знает
 		vector <uint8_t> early;
-		// Запись смены нулевой порой
+		// Записываем смену нулевой порой
 		__nts_enclose__(record::type_t::CHANGE, 0, 7, 1, early);
 		// Тело смены набора
 		early.push_back(0x01);
@@ -3687,7 +3687,7 @@ TEST(Dtls12Test, Change){
 		ASSERT_FALSE(client.established());
 		// Смена набора шифрования снаружи
 		vector <uint8_t> change;
-		// Запись смены нулевой порой номером девять
+		// Записываем смену нулевой порой номером девять
 		__nts_enclose__(record::type_t::CHANGE, 0, 9, 1, change);
 		// Тело: единица либо негодная двойка
 		change.push_back((item == 0) ? 0x01 : 0x02);
@@ -4457,7 +4457,7 @@ TEST(Dtls12Test, Unverified){
 			// Ответа нет
 			ASSERT_EQ(server.output().size, static_cast <size_t> (0)) << i;
 		}
-		// Запись первой поры до метки: отложить некуда - EPOCH
+		// Записываем первойы поры до метки: отложить некуда - EPOCH
 		vector <uint8_t> early;
 		// Заголовок защищённой записи первой поры
 		__nts_enclose__(record::type_t::HANDSHAKE, 1, 0, 40, early);
@@ -4842,7 +4842,7 @@ TEST(Dtls12Test, Exhausted){
 	__nts_converse__(client, server, bond, 400);
 	// Связь установлена
 	ASSERT_TRUE(client.established() && server.established());
-	// Завершение клиента - единственная запись первой поры
+	// Завершаем клиент - единственная запись первой поры
 	ASSERT_EQ(client.sequence(false), static_cast <uint64_t> (1));
 	// Порог записей на ключе: три
 	client.renewal(true, 3);

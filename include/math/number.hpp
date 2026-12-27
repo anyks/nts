@@ -135,10 +135,10 @@ namespace nts {
 			uint64_t words[NUMBER_WORDS];
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Number
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Number
 			 *
 			 * \~
 			 */
@@ -688,20 +688,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Modulus
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Modulus
 				 *
 				 * \~
 				 */
 				Modulus() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Modulus
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Modulus
 				 *
 				 * \~
 				 */

@@ -424,7 +424,7 @@ namespace {
 	 *
 	 */
 	static __NTS_INLINE__ uint64_t __nts_poly64__(const uint64_t key, const view_t & data) noexcept {
-		// Дополнение модуля до 2^64 (2^64 - modulus)
+		// Дополняем модуль до 2^64 (2^64 - modulus)
 		const uint64_t offset = 59;
 		// Метка модуля (modulus - 1)
 		const uint64_t marker = (~static_cast <uint64_t> (0)) - 59;
@@ -573,7 +573,7 @@ bool nts::digest::umac(const view_t & key, const view_t & nonce, const view_t & 
 	::__nts_kdf__(aes, 4, l3key2, iters * 4);
 	// Итог универсального хеширования (по четыре байта на итерацию)
 	uint8_t hashed[UMAC_128];
-	// Вывод слоя L1: по восемь байтов на каждый блок сообщения в 1024 байта
+	// Выводим слоь L1: по восемь байтов на каждый блок сообщения в 1024 байта
 	uint8_t * l1Buffer = nullptr;
 	// Если сообщение длиннее ключа слоя L1, вывод слоя L1 идёт потоком в слой L2
 	if(data.size > 1024){

@@ -1197,7 +1197,7 @@ TEST(ProtectTest, Datagram){
 		const std::vector <uint8_t> content(8, 0x33);
 		// Наложение защиты отвергается состоянием
 		ASSERT_EQ(protection.wrap(1, record::version_t::DTLS12, record::type_t::APPLICATION, view_t(content.data(), content.size()), sealed), protect::error_t::STATE);
-		// Снятие защиты отвергается состоянием
+		// Снимаем защиту отвергается состоянием
 		ASSERT_EQ(protection.unwrap(1, record::version_t::DTLS12, record::type_t::APPLICATION, view_t(content.data(), content.size()), sealed), protect::error_t::STATE);
 		// Явной части у набора издания 1.3 нет
 		ASSERT_EQ(protect::prefix(protect::suite_t::AES_128_GCM_SHA256), static_cast <size_t> (0));
@@ -1400,7 +1400,7 @@ TEST(ProtectTest, Chaining){
 				}
 				// Накопитель открытого содержимого
 				std::vector <uint8_t> opened;
-				// Снятие защиты тем же номером
+				// Снимаем защиту тем же номером
 				ASSERT_EQ(opening.unwrap(number, record::version_t::TLS12, record::type_t::APPLICATION, view_t(sealed.data(), sealed.size()), opened), protect::error_t::NONE) << s << " " << total << " " << etm;
 				// Содержимое сошлось
 				ASSERT_EQ(opened, content) << s << " " << total;
@@ -1570,7 +1570,7 @@ TEST(ProtectTest, Accumulate){
 		record::header_t header;
 		// Проверяем разбор заголовка записи
 		ASSERT_EQ(record::parse(view_t(sealed.data() + prefix.size(), sealed.size() - prefix.size()), header), record::error_t::NONE) << "набор " << s;
-		// Снятие защиты дописывает лишь содержимое: дополнение и вид отброшены, прежнее содержимое накопителя цело
+		// Снимаем защиту дописывает лишь содержимое: дополнение и вид отброшены, прежнее содержимое накопителя цело
 		// Инициализируем накопитель снятого содержимого прежним содержимым
 		std::vector <uint8_t> opened = {0x11, 0x22};
 		// Объявляем вид снятого содержимого

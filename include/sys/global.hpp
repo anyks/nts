@@ -386,23 +386,23 @@ namespace nts {
 		const uint8_t * data;
 		/**
 		 * \~russian
-		 * @brief Конструктор
+		 * @brief Конструктор класса View
 		 *
 		 * \~english
-		 * @brief Constructor
+		 * @brief Constructor of the class View
 		 *
 		 * \~
 		 */
 		constexpr View() noexcept : size(0), data(nullptr) {}
 		/**
 		 * \~russian
-		 * @brief Конструктор
+		 * @brief Конструктор класса View
 		 *
 		 * @param data указатель на начало области байтов
 		 * @param size размер области байтов
 		 *
 		 * \~english
-		 * @brief Constructor
+		 * @brief Constructor of the class View
 		 *
 		 * @param data pointer to the beginning of the byte area
 		 * @param size size of the byte area

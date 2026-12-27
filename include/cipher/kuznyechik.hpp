@@ -248,20 +248,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Kuznyechik
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Kuznyechik
 				 *
 				 * \~
 				 */
 				Kuznyechik() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Kuznyechik
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Kuznyechik
 				 *
 				 * \~
 				 */

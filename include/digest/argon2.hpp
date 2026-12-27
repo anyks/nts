@@ -135,7 +135,7 @@ namespace nts {
 			Argon() noexcept;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Argon
 			 *
 			 * @param type   разновидность
 			 * @param memory память в кибибайтах
@@ -143,7 +143,7 @@ namespace nts {
 			 * @param lanes  число дорожек
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Argon
 			 *
 			 * @param type   kind
 			 * @param memory memory in kibibytes

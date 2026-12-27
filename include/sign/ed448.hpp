@@ -350,20 +350,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Ed448
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Ed448
 				 *
 				 * \~
 				 */
 				Ed448() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Ed448
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Ed448
 				 *
 				 * \~
 				 */

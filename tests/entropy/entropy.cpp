@@ -387,7 +387,7 @@ TEST(EntropyTest, Fork) {
 	ASSERT_GE(child, 0);
 	// Если это потомок
 	if(child == 0){
-		// Выдача потомка
+		// Выдаём потомок
 		uint8_t mine[sizeof(before)];
 		// Итог выдачи потомка
 		const uint8_t outcome = (entropy::bytes(mine, sizeof(mine)) ? 1 : 0);

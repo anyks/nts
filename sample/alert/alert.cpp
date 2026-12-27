@@ -32,7 +32,7 @@
 /**
  * Подключаем заголовочные файлы проекта
  */
-#include <alert/alert.hpp>
+#include "../../include/alert/alert.hpp"
 #include "record/record.hpp"
 
 /**

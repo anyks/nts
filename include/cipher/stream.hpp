@@ -317,20 +317,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Stream
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Stream
 				 *
 				 * \~
 				 */
 				Stream() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Stream
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Stream
 				 *
 				 * \~
 				 */

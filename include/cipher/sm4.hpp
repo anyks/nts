@@ -209,20 +209,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Sm4
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Sm4
 				 *
 				 * \~
 				 */
 				Sm4() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Sm4
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Sm4
 				 *
 				 * \~
 				 */

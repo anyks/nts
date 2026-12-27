@@ -178,7 +178,7 @@ namespace nts {
 			VERIFY        = 0x0F, /*!< \~russian Подпись владения ключом сертификата \~english The signature of the possession of the key of the certificate \~ */
 			// Обмен ключами клиента ClientKeyExchange (раздел 7.4.7 RFC 5246, TLS 1.2)
 			PREMASTER     = 0x10, /*!< \~russian Обмен ключами клиента ClientKeyExchange (раздел 7.4.7 RFC 5246, TLS 1.2) \~english The ClientKeyExchange of the client (the section 7.4.7 of RFC 5246, TLS 1.2) \~ */
-			// Завершение рукопожатия
+			// Завершаем рукопожатие
 			FINISHED      = 0x14, /*!< \~russian Завершение рукопожатия \~english The completion of the handshake \~ */
 			// Состояние сертификата CertificateStatus (раздел 8 RFC 6066, TLS 1.2)
 			STATUS        = 0x16, /*!< \~russian Состояние сертификата CertificateStatus (раздел 8 RFC 6066, TLS 1.2) \~english The CertificateStatus (the section 8 of RFC 6066, TLS 1.2) \~ */
@@ -210,10 +210,10 @@ namespace nts {
 			size_t size;
 			/**
 			 * \~russian
-			 * @brief Конструктор
+			 * @brief Конструктор класса Header
 			 *
 			 * \~english
-			 * @brief Constructor
+			 * @brief Constructor of the class Header
 			 *
 			 * \~
 			 */
@@ -438,20 +438,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Reader
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Reader
 				 *
 				 * \~
 				 */
 				Reader() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Reader
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Reader
 				 *
 				 * \~
 				 */
@@ -541,20 +541,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Writer
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Writer
 				 *
 				 * \~
 				 */
 				Writer() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Writer
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Writer
 				 *
 				 * \~
 				 */

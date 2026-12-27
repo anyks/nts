@@ -1241,7 +1241,7 @@ TEST(ModeTest, Descriptor) {
 TEST(ModeTest, Unready) {
 	// Секретный ключ Кузнечика
 	uint8_t secret[32];
-	// Разбор секретного ключа из шестнадцатеричной записи
+	// Разбираем секретный ключ из шестнадцатеричной записи
 	bytes(KUZNYECHIK_SECRET, secret);
 	// Базовый шифр Кузнечик
 	cipher::kuznyechik_t base;
@@ -1256,14 +1256,14 @@ TEST(ModeTest, Unready) {
 	cipher::codebook_t codebook;
 	// Простая замена до установки не готова
 	ASSERT_FALSE(codebook.ready());
-	// Запуск простой замены на шифре
+	// Запускаем простойы замены на шифре
 	ASSERT_TRUE(codebook.start(cipher::block_t(base)));
 	ASSERT_TRUE(codebook.ready());
 	// Гаммирование сцеплением счётчика
 	cipher::counter_t counter;
 	// Гаммирование до установки не готово
 	ASSERT_FALSE(counter.ready());
-	// Запуск гаммирования с укороченной синхропосылкой
+	// Запускаем гаммирование с укороченной синхропосылкой
 	ASSERT_TRUE(counter.start(cipher::block_t(base), view_t(iv, size / 2)));
 	ASSERT_TRUE(counter.ready());
 	/**
@@ -1276,7 +1276,7 @@ TEST(ModeTest, Unready) {
 	ASSERT_FALSE(output.start(cipher::block_t(), view_t(iv, size)));
 	// Длина гаммы не больше блока: раздел 5.3 ГОСТ Р 34.13-2015
 	ASSERT_FALSE(output.start(cipher::block_t(base), view_t(iv, size), size + 1));
-	// Запуск гаммирования с обратной связью по выходу на шифре
+	// Запускаем гаммирование с обратной связью по выходу на шифре
 	ASSERT_TRUE(output.start(cipher::block_t(base), view_t(iv, size)));
 	ASSERT_TRUE(output.ready());
 	// Сцепление блоков
@@ -1284,7 +1284,7 @@ TEST(ModeTest, Unready) {
 	// Сцепление до установки не готово
 	ASSERT_FALSE(chaining.ready());
 	ASSERT_FALSE(chaining.start(cipher::block_t(), view_t(iv, size)));
-	// Запуск сцепления на шифре
+	// Запускаем сцепление на шифре
 	ASSERT_TRUE(chaining.start(cipher::block_t(base), view_t(iv, size)));
 	ASSERT_TRUE(chaining.ready());
 	// Гаммирование с обратной связью по шифротексту
@@ -1294,7 +1294,7 @@ TEST(ModeTest, Unready) {
 	ASSERT_FALSE(feedback.start(cipher::block_t(), view_t(iv, size)));
 	// Длина гаммы не больше блока: раздел 5.5 ГОСТ Р 34.13-2015
 	ASSERT_FALSE(feedback.start(cipher::block_t(base), view_t(iv, size), size + 1));
-	// Запуск гаммирования с обратной связью по шифротексту на шифре
+	// Запускаем гаммирование с обратной связью по шифротексту на шифре
 	ASSERT_TRUE(feedback.start(cipher::block_t(base), view_t(iv, size)));
 	ASSERT_TRUE(feedback.ready());
 	// Режим выработки имитовставки
@@ -1302,7 +1302,7 @@ TEST(ModeTest, Unready) {
 	// Имитовставка до установки не готова
 	ASSERT_FALSE(imitation.ready());
 	ASSERT_FALSE(imitation.start(cipher::block_t()));
-	// Запуск имитовставки на шифре
+	// Запускаем имитовставку на шифре
 	ASSERT_TRUE(imitation.start(cipher::block_t(base)));
 	ASSERT_TRUE(imitation.ready());
 }

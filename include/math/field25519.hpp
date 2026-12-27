@@ -135,10 +135,10 @@ namespace nts {
 				uint64_t limbs[LIMBS];
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Element
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Element
 				 *
 				 * \~
 				 */

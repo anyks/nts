@@ -403,7 +403,7 @@ TEST(InteropTest, Client){
 				std::string text;
 				// Клиент обязан завершиться
 				ASSERT_TRUE(__nts_settle__(log, text)) << text;
-				// Проверка подлинности сервера у клиента обязана сойтись
+				// Проверяем подлинностю сервера у клиента обязана сойтись
 				ASSERT_NE(text.find("Verify return code: 0 (ok)"), std::string::npos) << text;
 				// Удаляем журнал
 				::remove(log.c_str());
@@ -629,7 +629,7 @@ TEST(InteropTest, MldsaClient){
 		std::string text;
 		// Клиент обязан завершиться
 		ASSERT_TRUE(__nts_settle__(log, text)) << text;
-		// Проверка подлинности сервера у клиента обязана сойтись
+		// Проверяем подлинностю сервера у клиента обязана сойтись
 		ASSERT_NE(text.find("Verify return code: 0 (ok)"), std::string::npos) << text;
 		// Удаляем журнал
 		::remove(log.c_str());

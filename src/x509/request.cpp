@@ -279,7 +279,7 @@ namespace {
 		 * Выполняем перехват ошибок
 		 */
 		try {
-			// Копирование опознавателя
+			// Копируем опознаватель
 			oid.assign(value);
 		/**
 		 * Выполняем перехват ошибок
@@ -481,7 +481,7 @@ namespace {
 			while(!reader.empty()){
 				// Объект разобранной составляющей имени
 				asn1::element_t item;
-				// Разбор составляющей имени
+				// Разбираем составляющи имени
 				if(!reader.next(asn1::tag_t::SET, item))
 					// Выводим причину отказа
 					return nts::x509::error_t::ENCODING;
@@ -506,7 +506,7 @@ namespace {
 				while(!items.empty()){
 					// Объект разобранного признака
 					asn1::element_t pair;
-					// Разбор признака
+					// Разбираем признак
 					if(!items.next(asn1::tag_t::SEQUENCE, pair))
 						// Выводим причину отказа
 						return nts::x509::error_t::ENCODING;
@@ -520,7 +520,7 @@ namespace {
 					asn1::element_t field;
 					// Разбираемый признак имени
 					nts::x509::attribute_t attribute;
-					// Разбор опознавателя признака
+					// Разбираем опознаватель признака
 					if(!fields.next(asn1::tag_t::OBJECT, field))
 						// Выводим причину отказа
 						return nts::x509::error_t::ENCODING;
@@ -534,7 +534,7 @@ namespace {
 					if(named != asn1::error_t::NONE)
 						// Выводим причину отказа
 						return nts::x509::error_t::NAME;
-					// Разбор значения признака
+					// Разбираем значение признака
 					if(!fields.next(field))
 						// Выводим причину отказа
 						return nts::x509::error_t::ENCODING;
@@ -802,7 +802,7 @@ namespace {
 						// Выработка подписи
 						made = sm2ctx.make(content, view_t(random, sizeof(random)), raw);
 					}
-					// Затирание случайного числа
+					// Затираем случайное число
 					nts::sys::wipe(random, sizeof(random));
 					// Если подпись выработать не удалось
 					if(!made)
@@ -952,7 +952,7 @@ namespace {
  *
  */
 nts::x509::error_t nts::x509::Request::parse(const view_t & data) noexcept {
-	// Очистка разобранных сведений
+	// Очищаем разобранные сведения
 	this->clear();
 	/**
 	 * Выполняем перехват ошибок
@@ -962,7 +962,7 @@ nts::x509::error_t nts::x509::Request::parse(const view_t & data) noexcept {
 		asn1::reader_t reader(data);
 		// Объект разобранной записи запроса
 		asn1::element_t request;
-		// Разбор записи запроса
+		// Разбираем записю запроса
 		if(!reader.next(asn1::tag_t::SEQUENCE, request))
 			// Запоминаем причину отказа
 			return (this->_error = error_t::ENCODING);
@@ -976,7 +976,7 @@ nts::x509::error_t nts::x509::Request::parse(const view_t & data) noexcept {
 		asn1::reader_t top(request.content);
 		// Объект разобранной подписываемой части запроса
 		asn1::element_t body;
-		// Разбор подписываемой части запроса
+		// Разбираем подписываемойы части запроса
 		if(!top.next(asn1::tag_t::SEQUENCE, body))
 			// Запоминаем причину отказа
 			return (this->_error = error_t::ENCODING);
@@ -992,7 +992,7 @@ nts::x509::error_t nts::x509::Request::parse(const view_t & data) noexcept {
 		asn1::element_t params;
 		// Признак наличия настроек алгоритма подписи
 		bool present = false;
-		// Извлечение опознавателя алгоритма подписи
+		// Извлекаем опознаватель алгоритма подписи
 		this->_error = ::__nts_algorithm_identifier__(top, this->_algorithm, params, present);
 		// Если извлечение опознавателя алгоритма подписи не удалось
 		if(this->_error != error_t::NONE)
@@ -1002,11 +1002,11 @@ nts::x509::error_t nts::x509::Request::parse(const view_t & data) noexcept {
 		if(present)
 			// Запоминаем настройки подписи
 			this->_parameters = params.element;
-		// Разбор подписи запроса
+		// Разбираем подписю запроса
 		if(!top.next(asn1::tag_t::BIT_STRING, item))
 			// Запоминаем причину отказа
 			return (this->_error = error_t::ENCODING);
-		// Извлечение подписи запроса
+		// Извлекаем подписю запроса
 		if(asn1::bits(item, this->_signature, this->_unused) != asn1::error_t::NONE)
 			// Запоминаем причину отказа
 			return (this->_error = error_t::ENCODING);
@@ -1016,13 +1016,13 @@ nts::x509::error_t nts::x509::Request::parse(const view_t & data) noexcept {
 			return (this->_error = error_t::STRUCTURE);
 		// Создаём разборщик содержимого подписываемой части запроса
 		asn1::reader_t inner(body.content);
-		// Разбор издания запроса
+		// Разбираем издание запроса
 		if(!inner.next(asn1::tag_t::INTEGER, item))
 			// Запоминаем причину отказа
 			return (this->_error = error_t::ENCODING);
 		// Издание запроса
 		int64_t version = -1;
-		// Извлечение издания запроса
+		// Извлекаем издание запроса
 		if(::__nts_small_integer__(item, version) != error_t::NONE)
 			// Запоминаем причину отказа
 			return (this->_error = error_t::STRUCTURE);
@@ -1030,17 +1030,17 @@ nts::x509::error_t nts::x509::Request::parse(const view_t & data) noexcept {
 		if(version != 0)
 			// Запоминаем причину отказа
 			return (this->_error = error_t::STRUCTURE);
-		// Разбор имени владельца запрашиваемого сертификата
+		// Разбираем имень владельца запрашиваемого сертификата
 		if(!inner.next(asn1::tag_t::SEQUENCE, item))
 			// Запоминаем причину отказа
 			return (this->_error = error_t::ENCODING);
-		// Извлечение имени владельца запрашиваемого сертификата
+		// Извлекаем имень владельца запрашиваемого сертификата
 		this->_error = ::__nts_distinguished__(item, this->_subject);
 		// Если извлечение имени владельца не удалось
 		if(this->_error != error_t::NONE)
 			// Выводим причину отказа
 			return this->_error;
-		// Разбор сведений об открытом ключе
+		// Разбираем сведения об открытом ключе
 		if(!inner.next(asn1::tag_t::SEQUENCE, item))
 			// Запоминаем причину отказа
 			return (this->_error = error_t::ENCODING);
@@ -1055,7 +1055,7 @@ nts::x509::error_t nts::x509::Request::parse(const view_t & data) noexcept {
 			asn1::reader_t info(item.content);
 			// Объект разобранного поля сведений об открытом ключе
 			asn1::element_t field;
-			// Извлечение опознавателя алгоритма ключа
+			// Извлекаем опознаватель алгоритма ключа
 			this->_error = ::__nts_algorithm_identifier__(info, this->_key.algorithm, params, present);
 			// Если извлечение опознавателя алгоритма ключа не удалось
 			if(this->_error != error_t::NONE)
@@ -1065,11 +1065,11 @@ nts::x509::error_t nts::x509::Request::parse(const view_t & data) noexcept {
 			if(present)
 				// Запоминаем настройки ключа
 				this->_key.parameters = params.element;
-			// Разбор открытого ключа
+			// Разбираем открытый ключ
 			if(!info.next(asn1::tag_t::BIT_STRING, field))
 				// Запоминаем причину отказа
 				return (this->_error = error_t::ENCODING);
-			// Извлечение открытого ключа
+			// Извлекаем открытый ключ
 			if(asn1::bits(field, this->_key.key, this->_key.unused) != asn1::error_t::NONE)
 				// Запоминаем причину отказа
 				return (this->_error = error_t::KEY);
@@ -1078,7 +1078,7 @@ nts::x509::error_t nts::x509::Request::parse(const view_t & data) noexcept {
 				// Запоминаем причину отказа
 				return (this->_error = error_t::STRUCTURE);
 		}
-		// Разбор атрибутов запроса
+		// Разбираем атрибуты запроса
 		if(!inner.next(item))
 			// Запоминаем причину отказа
 			return (this->_error = error_t::ENCODING);
@@ -1095,7 +1095,7 @@ nts::x509::error_t nts::x509::Request::parse(const view_t & data) noexcept {
 		while(!attrs.empty()){
 			// Объект разобранного атрибута
 			asn1::element_t attr;
-			// Разбор атрибута
+			// Разбираем атрибут
 			if(!attrs.next(asn1::tag_t::SEQUENCE, attr))
 				// Запоминаем причину отказа
 				return (this->_error = error_t::ENCODING);
@@ -1107,7 +1107,7 @@ nts::x509::error_t nts::x509::Request::parse(const view_t & data) noexcept {
 			asn1::reader_t fields(attr.content);
 			// Объект разобранного поля атрибута
 			asn1::element_t field;
-			// Разбор опознавателя атрибута
+			// Разбираем опознаватель атрибута
 			if(!fields.next(asn1::tag_t::OBJECT, field))
 				// Запоминаем причину отказа
 				return (this->_error = error_t::ENCODING);
@@ -1119,7 +1119,7 @@ nts::x509::error_t nts::x509::Request::parse(const view_t & data) noexcept {
 			if(named != error_t::NONE)
 				// Запоминаем причину отказа
 				return (this->_error = named);
-			// Разбор значения атрибута
+			// Разбираем значение атрибута
 			if(!fields.next(field))
 				// Запоминаем причину отказа
 				return (this->_error = error_t::ENCODING);
@@ -1133,7 +1133,7 @@ nts::x509::error_t nts::x509::Request::parse(const view_t & data) noexcept {
 				asn1::reader_t values(field.content);
 				// Объект разобранного значения
 				asn1::element_t value;
-				// Разбор значения: Extensions
+				// Разбираем значение: Extensions
 				if(!values.next(asn1::tag_t::SEQUENCE, value))
 					// Запоминаем причину отказа
 					return (this->_error = error_t::ENCODING);
@@ -1149,7 +1149,7 @@ nts::x509::error_t nts::x509::Request::parse(const view_t & data) noexcept {
 				while(!items.empty()){
 					// Объект разобранного расширения
 					asn1::element_t entry;
-					// Разбор расширения
+					// Разбираем расширение
 					if(!items.next(asn1::tag_t::SEQUENCE, entry))
 						// Запоминаем причину отказа
 						return (this->_error = error_t::ENCODING);
@@ -1163,7 +1163,7 @@ nts::x509::error_t nts::x509::Request::parse(const view_t & data) noexcept {
 					asn1::element_t extField;
 					// Разбираемое расширение
 					extension_t extension;
-					// Разбор опознавателя расширения
+					// Разбираем опознаватель расширения
 					if(!ext.next(asn1::tag_t::OBJECT, extField))
 						// Запоминаем причину отказа
 						return (this->_error = error_t::ENCODING);
@@ -1173,17 +1173,17 @@ nts::x509::error_t nts::x509::Request::parse(const view_t & data) noexcept {
 					if(status != error_t::NONE)
 						// Запоминаем причину отказа
 						return (this->_error = status);
-					// Разбор следующего поля расширения
+					// Разбираем следующий поль расширения
 					if(!ext.next(extField))
 						// Запоминаем причину отказа
 						return (this->_error = error_t::ENCODING);
 					// Если признак критичности записан явно
 					if((extField.cls == asn1::cls_t::UNIVERSAL) && (extField.tag == static_cast <uint32_t> (asn1::tag_t::BOOLEAN))){
-						// Извлечение признака критичности
+						// Извлекаем признак критичности
 						if(asn1::boolean(extField, extension.critical) != asn1::error_t::NONE)
 							// Запоминаем причину отказа
 							return (this->_error = error_t::EXTENSION);
-						// Разбор следующего поля расширения
+						// Разбираем следующий поль расширения
 						if(!ext.next(extField))
 							// Запоминаем причину отказа
 							return (this->_error = error_t::ENCODING);
@@ -1333,7 +1333,7 @@ const vector <nts::x509::extension_t> & nts::x509::Request::extension() const no
  */
 nts::x509::Request::Request() noexcept : _error(error_t::NONE), _unused(0) {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Request
  *
  */
 nts::x509::Request::~Request() noexcept = default;
@@ -1451,7 +1451,7 @@ nts::x509::error_t nts::x509::encode(const name_t & subject, const nts::x509::ke
 	 * Выполняем перехват ошибок
 	 */
 	try {
-		// Сборка содержимого записи запроса
+		// Собираем содержимое записи запроса
 		content.reserve(signedPart.size + tailPart.size);
 		// Дописываем подписываемую часть
 		content.insert(content.end(), signedPart.data, signedPart.data + signedPart.size);
@@ -1478,7 +1478,7 @@ nts::x509::error_t nts::x509::encode(const name_t & subject, const nts::x509::ke
 	 * Выполняем перехват ошибок
 	 */
 	try {
-		// Копирование записи
+		// Копируем записю
 		result.assign(data.data, data.data + data.size);
 	/**
 	 * Выполняем перехват ошибок

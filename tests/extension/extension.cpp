@@ -33,7 +33,7 @@
 #include "hello/hello.hpp"
 #include "curve/curve.hpp"
 #include "curve/parameters.hpp"
-#include <handshake/handshake.hpp>
+#include "../../include/handshake/handshake.hpp"
 #include "extension/extension.hpp"
 
 /**

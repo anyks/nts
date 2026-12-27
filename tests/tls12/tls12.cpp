@@ -53,7 +53,7 @@
 #include "pem/pem.hpp"
 #include "hello/hello.hpp"
 #include "record/record.hpp"
-#include <handshake/handshake.hpp>
+#include "../../include/handshake/handshake.hpp"
 #include "protect/protect.hpp"
 #include "extension/extension.hpp"
 #include "digest/hmac.hpp"
@@ -766,7 +766,7 @@ namespace {
 			if(header.type != record::type_t::HANDSHAKE){
 				// За защищённым завершением идёт лишь извещение закрытия; без строгости извещение кончает разбор и до смены набора
 				if(result.changed || !strict)
-					// Разбор окончен
+					// Разбираем окончены
 					break;
 				// До смены набора иных записей быть не должно
 				return false;
@@ -777,7 +777,7 @@ namespace {
 				result.header = header;
 				// Запоминаем содержимое защищённой записи
 				result.sealed.assign(payload.data, payload.data + payload.size);
-				// Разбор окончен
+				// Разбираем окончены
 				break;
 			}
 			// Если содержимое в сборщик сообщений не легло
@@ -1575,7 +1575,7 @@ TEST(Tls12Test, Master){
 		ASSERT_EQ(server.master(), mandatory) << item;
 		// Заводим сервер
 		ASSERT_EQ(server.start(), context::error_t::NONE) << item;
-		// Запись приветствия чужого клиента
+		// Записываем приветствие чужого клиента
 		vector <uint8_t> wire;
 		// Составляем приветствие руками
 		ASSERT_TRUE(__nts_greeting__(offered, protect::suite_t::ECDHE_ECDSA_AES_128_GCM_SHA256, wire, false, extension::group_t::SECP256R1)) << item;
@@ -1733,7 +1733,7 @@ TEST(Tls12Test, Corruption){
 		const string request = "Запись, которую испортят по дороге";
 		// Пишем данные, чью метку целостности испортят по дороге
 		ASSERT_EQ(client.write(view_t(reinterpret_cast <const uint8_t *> (request.data()), request.size())), context::error_t::NONE);
-		// Запись клиента
+		// Записываем клиент
 		const view_t data = client.output();
 		// Переносим запись
 		vector <uint8_t> forged(data.data, data.data + data.size);
@@ -2172,7 +2172,7 @@ TEST(Tls12Test, Openssl){
 			std::string text;
 			// Клиент обязан завершиться
 			ASSERT_TRUE(__nts_settle__(log, text)) << text;
-			// Проверка подлинности сервера у клиента сошлась
+			// Проверяем подлинностю сервера у клиента сошлась
 			ASSERT_NE(text.find("Verify return code: 0 (ok)"), std::string::npos) << text;
 			// Издание 1.2
 			ASSERT_NE(text.find("Protocol  : TLSv1.2"), std::string::npos) << text;
@@ -2229,7 +2229,7 @@ TEST(Tls12Test, Openssl){
 		ASSERT_TRUE(__nts_settle__(log, text)) << text;
 		// Издание 1.2 у клиента openssl без предела
 		ASSERT_NE(text.find("Protocol  : TLSv1.2"), std::string::npos) << text;
-		// Проверка подлинности сошлась
+		// Проверяем подлинностю сошлась
 		ASSERT_NE(text.find("Verify return code: 0 (ok)"), std::string::npos) << text;
 		// Удаляем журнал
 		::remove(log.c_str());
@@ -2391,7 +2391,7 @@ TEST(Tls12Test, HelloRequest){
 	record::writer_t records;
 	// Составляем открытую запись просьбы
 	ASSERT_EQ(records.push(record::type_t::HANDSHAKE, record::version_t::TLS12, writer.data()), record::error_t::NONE);
-	// Запись просьбы о пересогласовании
+	// Записываем просьбу о пересогласовании
 	const view_t request = records.data();
 	// Тело порченой просьбы
 	const uint8_t alien[1] = {0x00};
@@ -2403,7 +2403,7 @@ TEST(Tls12Test, HelloRequest){
 	record::writer_t spoiled;
 	// Составляем открытую запись порченой просьбы
 	ASSERT_EQ(spoiled.push(record::type_t::HANDSHAKE, record::version_t::TLS12, spoiler.data()), record::error_t::NONE);
-	// Запись порченой просьбы
+	// Записываем порченойы просьбы
 	const view_t corrupted = spoiled.data();
 	/**
 	 * Ведём два круга: просьба пустая пропускается, порченая - обрывает связь
@@ -2870,7 +2870,7 @@ TEST(Tls12Test, Versioned){
 			const string request = "Запись с подменённым изданием заголовка";
 			// Пишем данные для записи с подменённым изданием заголовка
 			ASSERT_EQ(client.write(view_t(reinterpret_cast <const uint8_t *> (request.data()), request.size())), context::error_t::NONE);
-			// Запись клиента
+			// Записываем клиент
 			const view_t data = client.output();
 			// Переносим запись
 			vector <uint8_t> forged(data.data, data.data + data.size);
@@ -2906,7 +2906,7 @@ TEST(Tls12Test, Versioned){
 			const string request = "Запись с изданием заголовка вне реестра";
 			// Пишем данные для записи с изданием заголовка вне реестра
 			ASSERT_EQ(client.write(view_t(reinterpret_cast <const uint8_t *> (request.data()), request.size())), context::error_t::NONE);
-			// Запись клиента
+			// Записываем клиент
 			const view_t data = client.output();
 			// Переносим запись
 			vector <uint8_t> forged(data.data, data.data + data.size);
@@ -3119,7 +3119,7 @@ TEST(Tls12Test, Nonce){
 			const string request = "Запись " + std::to_string(i);
 			// Пишем очередную запись нарезки потока
 			ASSERT_EQ(client.write(view_t(reinterpret_cast <const uint8_t *> (request.data()), request.size())), context::error_t::NONE);
-			// Запись клиента
+			// Записываем клиент
 			const view_t data = client.output();
 			// Переносим запись
 			const vector <uint8_t> wire(data.data, data.data + data.size);
@@ -3230,7 +3230,7 @@ TEST(Tls12Test, Exhausted){
 		ASSERT_EQ(server.error(), context::error_t::NONE);
 		// Если порядок самодеятельный: четвёртая запись за порогом
 		if(item == 0){
-			// Отправка отвергается исчерпанием записей на ключе
+			// Отправляем отвергаетсь исчерпанием записей на ключе
 			ASSERT_EQ(client.write(view_t(reinterpret_cast <const uint8_t *> (request.data()), request.size())), context::error_t::EXHAUSTED);
 			// Связь закрыта своей стороной
 			ASSERT_EQ(client.state(), context::state_t::CLOSED);
@@ -3238,7 +3238,7 @@ TEST(Tls12Test, Exhausted){
 			const view_t closed = client.output();
 			// Ушло извещение: вид записи в заголовке открыт
 			ASSERT_GT(closed.size, record::RECORD_HEADER);
-			// Запись извещения
+			// Записываем извещение
 			ASSERT_EQ(closed.data[0], 0x15);
 			// Передаём закрытие серверу
 			__nts_converse__(client, server);
@@ -3254,7 +3254,7 @@ TEST(Tls12Test, Exhausted){
 			 * Отправляем записей за порогом ручки
 			 */
 			for(size_t i = 0; i < 3; i++)
-				// Отправка проходит
+				// Отправляем проходиты
 				ASSERT_EQ(client.write(view_t(reinterpret_cast <const uint8_t *> (request.data()), request.size())), context::error_t::NONE) << i;
 			// Связь по-прежнему установлена
 			ASSERT_TRUE(client.established());
@@ -3306,7 +3306,7 @@ TEST(Tls12Test, Oversize){
 		const size_t length = (record::RECORD_PROTECTED + item);
 		// Предел равен 2^14 + 2048
 		ASSERT_EQ(record::RECORD_PROTECTED, static_cast <size_t> (16384 + 2048));
-		// Запись прикладных данных с заголовком
+		// Записываем прикладные данныхи с заголовком
 		vector <uint8_t> wire(record::RECORD_HEADER + length, 0x00);
 		// Вид содержимого
 		wire[0] = 0x17;
@@ -3405,7 +3405,7 @@ TEST(Tls12Test, Forged){
 			case 2: {
 				// Тело состояния сертификата: вид ocsp и ответ из одного байта
 				static const uint8_t status[5] = {0x01, 0x00, 0x00, 0x01, 0x00};
-				// Запись состояния
+				// Записываем состояние
 				vector <uint8_t> record;
 				// Составляем запись
 				ASSERT_TRUE(__nts_framed__(handshake::type_t::STATUS, view_t(status, sizeof(status)), record));
@@ -3490,7 +3490,7 @@ TEST(Tls12Test, Forged){
 			case 0: {
 				// Передаём приветствие клиента
 				ASSERT_TRUE(__nts_deliver__(client, server));
-				// Запись смены набора шифрования
+				// Записываем смену набора шифрования
 				wire = {0x14, 0x03, 0x03, 0x00, 0x01, 0x01};
 				// Отказ записи
 				error = context::error_t::RECORD;
@@ -3509,7 +3509,7 @@ TEST(Tls12Test, Forged){
 				ASSERT_EQ(pieces.size(), static_cast <size_t> (4));
 				// Тело подписи владения: схема и подпись из одного байта
 				static const uint8_t verify[5] = {0x04, 0x03, 0x00, 0x01, 0x00};
-				// Запись подписи владения
+				// Записываем подписю владения
 				vector <uint8_t> record;
 				// Составляем запись
 				ASSERT_TRUE(__nts_framed__(handshake::type_t::VERIFY, view_t(verify, sizeof(verify)), record));
@@ -3592,7 +3592,7 @@ TEST(Tls12Test, Counterfeit){
 		ASSERT_EQ(server.versions(0x0303, 0x0303), context::error_t::NONE);
 		// Заводим сервер
 		ASSERT_EQ(server.start(), context::error_t::NONE);
-		// Запись приветствия поддельного клиента: случайное значение в нём - байты 0…31
+		// Записываем приветствие поддельного клиента: случайное значение в нём - байты 0…31
 		vector <uint8_t> hello;
 		// Составляем приветствие с расширенным главным секретом по группе X25519
 		ASSERT_TRUE(__nts_greeting__(true, suite, hello, false, extension::group_t::X25519));
@@ -3644,7 +3644,7 @@ TEST(Tls12Test, Counterfeit){
 		vector <uint8_t> body = {static_cast <uint8_t> (agreement::X25519_SIZE)};
 		// Добавляем точку
 		body.insert(body.end(), opened, opened + sizeof(opened));
-		// Запись обмена ключами клиента
+		// Записываем обмен ключами клиента
 		vector <uint8_t> exchange;
 		// Составляем запись
 		ASSERT_TRUE(__nts_framed__(handshake::type_t::PREMASTER, view_t(body.data(), body.size()), exchange));
@@ -3676,7 +3676,7 @@ TEST(Tls12Test, Counterfeit){
 		uint8_t digested[32];
 		// Вычисляем хеш переписки
 		ASSERT_TRUE(digest::hash(digest::hash_t::SHA256, view_t(transcript.data(), transcript.size()), digested, sizeof(digested)));
-		// Завершение рукопожатия
+		// Завершаем рукопожатие
 		uint8_t __nts_completion__[12];
 		// Раздел 7.4.9 RFC 5246: двенадцать байтов от главного секрета меткой стороны
 		ASSERT_TRUE(digest::prf(digest::hash_t::SHA256, view_t(master, sizeof(master)), view_t(reinterpret_cast <const uint8_t *> (label), ::strlen(label)), view_t(digested, sizeof(digested)), __nts_completion__, sizeof(__nts_completion__)));
@@ -3836,7 +3836,7 @@ TEST(Tls12Test, VectorServer){
 					ASSERT_EQ(server.alert().description, alert::description_t::HANDSHAKE) << path;
 					// Извещение обязано уйти на провод
 					ASSERT_GT(server.output().size, static_cast <size_t> (0)) << path;
-					// Запись на проводе обязана быть извещением
+					// Записываем н проводе обязана быть извещением
 					ASSERT_EQ(server.output().data[0], 0x15) << path;
 					// Переходим к следующему пределу
 					continue;
@@ -4276,7 +4276,7 @@ TEST(Tls12Test, VectorFinished){
 			record::type_t type = record::type_t::NONE;
 			// Открытое содержимое записи
 			vector <uint8_t> plain;
-			// Завершение клиента обязано расшифроваться нашим ключевым материалом
+			// Завершаем клиент обязано расшифроваться нашим ключевым материалом
 			ASSERT_EQ(incoming.open(c2s.header, view_t(c2s.sealed.data(), c2s.sealed.size()), type, plain), protect::error_t::NONE) << path;
 			// Содержимое обязано быть рукопожатием
 			ASSERT_EQ(type, record::type_t::HANDSHAKE) << path;
@@ -4290,7 +4290,7 @@ TEST(Tls12Test, VectorFinished){
 			ASSERT_TRUE(__nts_completion__(suite, master, "client finished", transcript, expected)) << path;
 			// verify_data клиента обязан сойтись с переписью
 			ASSERT_EQ(vector <uint8_t> (plain.begin() + handshake::HANDSHAKE_HEADER, plain.end()), vector <uint8_t> (expected, expected + sizeof(expected))) << path;
-			// Завершение клиента входит в перепись сервера
+			// Завершаем клиент входит в перепись сервера
 			transcript.push_back(plain);
 			/**
 			 * Перебираем отложенных билетов: они идут за завершением клиента
@@ -4304,7 +4304,7 @@ TEST(Tls12Test, VectorFinished){
 			ASSERT_TRUE(__nts_keyed__(suite, master, random, theirs, outgoing, false, etm)) << path;
 			// Защита доливает открытый текст в накопитель: перед новой записью он очищается
 			plain.clear();
-			// Завершение сервера обязано расшифроваться нашим ключевым материалом
+			// Завершаем сервер обязано расшифроваться нашим ключевым материалом
 			ASSERT_EQ(outgoing.open(s2c.header, view_t(s2c.sealed.data(), s2c.sealed.size()), type, plain), protect::error_t::NONE) << path;
 			// Содержимое обязано быть рукопожатием
 			ASSERT_EQ(type, record::type_t::HANDSHAKE) << path;
@@ -4733,7 +4733,7 @@ TEST(Tls12Test, Chained){
 		const string request = "запись CBC второго круга";
 		// Отправляем прикладные данные клиентом
 		ASSERT_EQ(client.write(view_t(reinterpret_cast <const uint8_t *> (request.data()), request.size())), context::error_t::NONE);
-		// Запись клиента
+		// Записываем клиент
 		const view_t sealed = client.output();
 		// Порченая запись: последний байт - имитовставка (encrypt-then-MAC)
 		vector <uint8_t> spoiled(sealed.data, sealed.data + sealed.size);
@@ -4765,7 +4765,7 @@ TEST(Tls12Test, Chained){
 		ASSERT_TRUE(again.established() && peer.established()) << CHAINED[s].title;
 		// Отправляем прикладные данные повторной связи
 		ASSERT_EQ(again.write(view_t(reinterpret_cast <const uint8_t *> (request.data()), request.size())), context::error_t::NONE);
-		// Запись прикладных данных повторной связи
+		// Записываем прикладные данные повторнойы связи
 		const view_t other = again.output();
 		// Порченая запись: байт шифртекста за вектором замены
 		vector <uint8_t> broken(other.data, other.data + other.size);
@@ -5063,7 +5063,7 @@ TEST(Tls12Test, Plain){
 		const context::error_t outcome = server.push(view_t(answer[1].data(), answer[1].size()));
 		// Смена набора принята
 		ASSERT_EQ(outcome, context::error_t::NONE) << path;
-		// Завершение рукопожатия серверу
+		// Завершаем рукопожатие серверу
 		const context::error_t verdict = server.push(view_t(answer[2].data(), answer[2].size()));
 		// Если путь годный
 		if(path == 0){
@@ -5288,7 +5288,7 @@ TEST(Tls12Test, Preshared){
 		ASSERT_EQ(server.output().size, static_cast <size_t> (0));
 		// Смена набора
 		ASSERT_EQ(server.push(view_t(answer[1].data(), answer[1].size())), context::error_t::NONE);
-		// Завершение клиента под чужими ключами не расшифровывается
+		// Завершаем клиент под чужими ключами не расшифровывается
 		ASSERT_EQ(server.push(view_t(answer[2].data(), answer[2].size())), context::error_t::PROTECTION);
 		// Извещение bad_record_mac
 		ASSERT_EQ(server.alert().description, alert::description_t::MAC);
@@ -5513,7 +5513,7 @@ TEST(Tls12Test, PresharedCallbackThrows){
 		mine.identity.assign(hint.begin(), hint.end());
 		// Устанавливаем кольцо сервера
 		server.psk(mine);
-		// Запуск сервера проходит без ошибки
+		// Запускаем сервер проходит без ошибки
 		ASSERT_EQ(server.start(), context::error_t::NONE);
 		ASSERT_EQ(client.start(), context::error_t::NONE);
 		// Залп записей между сторонами
@@ -5558,7 +5558,7 @@ TEST(Tls12Test, PresharedCallbackThrows){
 		client.psk(yours);
 		// Клиент закреплён на TLS 1.2
 		client.versions(0x0303, 0x0303);
-		// Запуск сервера проходит без ошибки
+		// Запускаем сервер проходит без ошибки
 		ASSERT_EQ(server.start(), context::error_t::NONE);
 		ASSERT_EQ(client.start(), context::error_t::NONE);
 		// Залп записей между сторонами
@@ -5637,7 +5637,7 @@ TEST(Tls12Test, Tickets){
 		ASSERT_EQ(records[0], record::type_t::HANDSHAKE);
 		// Смена набора
 		ASSERT_EQ(records[1], record::type_t::CHANGE);
-		// Завершение под защитой
+		// Завершаем поды защитой
 		ASSERT_EQ(records[2], record::type_t::HANDSHAKE);
 		// Открытое сообщение одно - билет
 		ASSERT_EQ(messages.size(), static_cast <size_t> (1));
@@ -6521,7 +6521,7 @@ TEST(Tls12Test, VectorSecond){
 			record::header_t header;
 			// Разбираем запись потока байтов
 			ASSERT_EQ(record::parse(view_t(wire.data(), wire.size()), header), record::error_t::NONE) << path;
-			// Запись приветствия
+			// Записываем приветствие
 			const vector <uint8_t> first(wire.begin(), wire.begin() + record::RECORD_HEADER + header.size);
 			// Наш сервер
 			server::context_t ours;
@@ -6590,7 +6590,7 @@ TEST(Tls12Test, VectorSecond){
 				__nts_join__(pieces, flight);
 				// Поток как записи
 				stream_t mine;
-				// Разбор потока залпа без смены набора не сходится, потому ищем сообщение сборщиком
+				// Разбираем поток залпа без смены набора не сходится, потому ищем сообщение сборщиком
 				handshake::reader_t reader;
 				/**
 				 * Перебираем записей
@@ -6658,7 +6658,7 @@ TEST(Tls12Test, VectorSecond){
 			record::type_t type = record::type_t::NONE;
 			// Открытый текст записи
 			vector <uint8_t> plain;
-			// Завершение клиента расшифровывается
+			// Завершаем клиент расшифровывается
 			ASSERT_EQ(incoming.open(c2s.header, view_t(c2s.sealed.data(), c2s.sealed.size()), type, plain), protect::error_t::NONE) << path;
 			// Вид записи - рукопожатие
 			ASSERT_EQ(type, record::type_t::HANDSHAKE) << path;
@@ -6696,7 +6696,7 @@ TEST(Tls12Test, VectorSecond){
 				ASSERT_TRUE(chaining.decrypt(view_t(c2s.sealed.data() + 16, length), opened.data()));
 				// Длина дополнения
 				const size_t padding = opened.back();
-				// Дополнение умещается
+				// Дополняем умещаетсь
 				ASSERT_LT(padding + 1 + (etm ? 0 : width), length + 1) << path;
 				/**
 				 * Сверяем байтов дополнения
@@ -6744,7 +6744,7 @@ TEST(Tls12Test, VectorSecond){
 					ASSERT_EQ(vector <uint8_t> (c2s.sealed.end() - width, c2s.sealed.end()), vector <uint8_t> (stamp, stamp + width)) << path;
 				}
 			}
-			// Завершение клиента в перепись
+			// Завершаем клиент в перепись
 			transcript.push_back(plain);
 			/**
 			 * Перебираем билетов
@@ -6767,7 +6767,7 @@ TEST(Tls12Test, VectorSecond){
 			plain.clear();
 			// Итог вскрытия завершения сервера
 			const protect::error_t verdict = outgoing.open(s2c.header, view_t(s2c.sealed.data(), s2c.sealed.size()), type, plain);
-			// Завершение сервера вскрылось без отказа
+			// Завершаем сервер вскрылось без отказа
 			ASSERT_EQ(verdict, protect::error_t::NONE) << path;
 			// Определяем вид завершения записи
 			ASSERT_EQ(__nts_kind__(plain), handshake::type_t::FINISHED) << path;
@@ -7116,7 +7116,7 @@ namespace {
 		if(result.secret.empty() || text.empty())
 			// Выводим отрицательный результат - ключ либо цепочка не прочитаны
 			return false;
-		// Сброс цепочки
+		// Сбрасываем цепочку
 		result.chain.clear();
 		// Выводим итог разбора
 		return (pem::certificates(std::string(text.begin(), text.end()), result.chain) == pem::error_t::NONE);
@@ -7273,7 +7273,7 @@ TEST(Tls12Test, Counterfeited){
 		body.push_back(static_cast <uint8_t> (encrypted.size() & 0xFF));
 		// Дописываем байты шифртекста
 		body.insert(body.end(), encrypted.begin(), encrypted.end());
-		// Запись обмена ключами
+		// Записываем обмен ключами
 		vector <uint8_t> exchange;
 		// Составляем запись обмена ключами
 		ASSERT_TRUE(__nts_framed__(handshake::type_t::PREMASTER, view_t(body.data(), body.size()), exchange));
@@ -7472,7 +7472,7 @@ TEST(Tls12Test, Retained){
 		vector <uint8_t> body = {0x00, 0x00, 0x1C, 0x20, 0x00, 0x20};
 		// Октеты билета
 		body.insert(body.end(), 32, 0x99);
-		// Запись билета
+		// Записываем билет
 		vector <uint8_t> granted;
 		// Составляем запись билета
 		ASSERT_TRUE(__nts_framed__(handshake::type_t::TICKET, view_t(body.data(), body.size()), granted));
@@ -7808,9 +7808,9 @@ TEST(Tls12Test, VersionsOmitted){
 		ASSERT_EQ(client.start(), context::error_t::NONE);
 		// Первое приветствие: запись с сообщением рукопожатия
 		const view_t data = client.output();
-		// Запись есть и несёт обвязку записи и сообщения
+		// Записываем естьы и несёт обвязку записи и сообщения
 		ASSERT_GT(data.size, static_cast <size_t> (5 + handshake::HANDSHAKE_HEADER)) << pinned;
-		// Запись рукопожатия
+		// Записываем рукопожатие
 		ASSERT_EQ(data.data[0], static_cast <uint8_t> (record::type_t::HANDSHAKE)) << pinned;
 		// Обвязка сообщения
 		handshake::header_t header;
@@ -8014,7 +8014,7 @@ TEST(Tls12Test, MasterInterop){
 		ASSERT_TRUE(__nts_settle__(log, text)) << text;
 		// Если связь велась
 		if(mandatory == 0){
-			// Проверка подлинности сервера у клиента сошлась
+			// Проверяем подлинностю сервера у клиента сошлась
 			ASSERT_NE(text.find("Verify return code: 0 (ok)"), std::string::npos) << text;
 			// Издание 1.2
 			ASSERT_NE(text.find("Protocol  : TLSv1.2"), std::string::npos) << text;

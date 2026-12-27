@@ -316,7 +316,7 @@ namespace {
 };
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Element
  *
  */
 nts::asn1::Element::Element() noexcept :
@@ -522,7 +522,7 @@ bool nts::asn1::Reader::next(element_t & element) noexcept {
  *
  */
 bool nts::asn1::Reader::next(const tag_t tag, element_t & element) noexcept {
-	// Разбор очередного элемента
+	// Разбираем очередный элемент
 	if(!this->next(element))
 		// Выводим отказ разбора
 		return false;
@@ -609,7 +609,7 @@ nts::asn1::Reader::Reader(const view_t & view) noexcept :
 nts::asn1::Reader::Reader(const uint8_t * data, const size_t size) noexcept :
  _view(data, size), _offset(0), _error(error_t::NONE) {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Reader
  *
  */
 nts::asn1::Reader::~Reader() noexcept = default;
@@ -701,7 +701,7 @@ nts::asn1::error_t nts::asn1::integer(const element_t & element, view_t & result
 nts::asn1::error_t nts::asn1::integer(const element_t & element, int64_t & result) noexcept {
 	// Просмотр содержимого числа
 	view_t view;
-	// Извлечение содержимого числа
+	// Извлекаем содержимое числа
 	const error_t error = integer(element, view);
 	// Если извлечение содержимого числа не удалось
 	if(error != error_t::NONE)
@@ -915,7 +915,7 @@ nts::asn1::error_t nts::asn1::time(const element_t & element, const tag_t type, 
 	uint32_t year = 0;
 	// Определяем место начала записи месяца
 	const size_t offset = (shortly ? 2 : 4);
-	// Извлечение года
+	// Извлекаем год
 	if(!__nts_digits__(element.content.data, offset, year))
 		// Выводим причину отказа
 		return error_t::VALUE;
@@ -928,7 +928,7 @@ nts::asn1::error_t nts::asn1::time(const element_t & element, const tag_t type, 
 		year += (year >= 50 ? 1900 : 2000);
 	// Значения месяца, дня, часа, минуты и секунды
 	uint32_t month = 0, day = 0, hour = 0, minute = 0, second = 0;
-	// Извлечение остальных составляющих записи времени
+	// Извлекаем остальные составляющихи записи времени
 	if(!__nts_digits__(element.content.data + offset, 2, month) ||
 	   !__nts_digits__(element.content.data + offset + 2, 2, day) ||
 	   !__nts_digits__(element.content.data + offset + 4, 2, hour) ||
@@ -985,7 +985,7 @@ nts::asn1::error_t nts::asn1::text(const element_t & element, const tag_t type, 
 		switch(static_cast <uint32_t> (type)){
 			// Если строка записана знаками кодировки UTF-8
 			case static_cast <uint32_t> (tag_t::UTF8_STRING): {
-				// Проверка записи строки
+				// Проверяем записю строки
 				const error_t error = __nts_utf8__(element.content, nullptr);
 				// Если запись строки не отвечает правилам кодировки
 				if(error != error_t::NONE)
@@ -1360,7 +1360,7 @@ bool nts::asn1::Writer::open(const cls_t cls, const uint32_t tag) noexcept {
  *
  */
 bool nts::asn1::Writer::open(const tag_t tag) noexcept {
-	// Открытие составного элемента универсального класса
+	// Открываем составный элемент универсального класса
 	return this->open(cls_t::UNIVERSAL, static_cast <uint32_t> (tag));
 }
 /**
@@ -1443,7 +1443,7 @@ bool nts::asn1::Writer::element(const cls_t cls, const bool constructed, const u
 				// Выводим отказ записи
 				return false;
 			}
-			// Запись содержимого элемента
+			// Записываем содержимый элемент
 			this->_buffer.insert(this->_buffer.end(), content.data, content.data + content.size);
 		}
 	/**
@@ -1468,7 +1468,7 @@ bool nts::asn1::Writer::element(const cls_t cls, const bool constructed, const u
 bool nts::asn1::Writer::boolean(const bool value) noexcept {
 	// Собираем содержимое логического значения
 	const uint8_t content = (value ? 0xFF : 0x00);
-	// Запись логического значения
+	// Записываем логическое значение
 	return this->element(cls_t::UNIVERSAL, false, static_cast <uint32_t> (tag_t::BOOLEAN), view_t(&content, 1));
 }
 /**
@@ -1478,7 +1478,7 @@ bool nts::asn1::Writer::boolean(const bool value) noexcept {
  *
  */
 bool nts::asn1::Writer::nothing() noexcept {
-	// Запись отсутствия значения
+	// Записываем отсутствие значения
 	return this->element(cls_t::UNIVERSAL, false, static_cast <uint32_t> (tag_t::NOTHING), view_t());
 }
 /**
@@ -1510,7 +1510,7 @@ bool nts::asn1::Writer::integer(const int64_t value) noexcept {
 	       ((content[offset] == 0xFF) && ((content[offset + 1] & 0x80) != 0))))
 		// Отбрасываем лишний старший байт записи
 		offset++;
-	// Запись целого числа
+	// Записываем целое число
 	return this->element(cls_t::UNIVERSAL, false, static_cast <uint32_t> (tag_t::INTEGER), view_t(content + offset, sizeof(int64_t) - offset));
 }
 /**
@@ -1521,7 +1521,7 @@ bool nts::asn1::Writer::integer(const int64_t value) noexcept {
  *
  */
 bool nts::asn1::Writer::octets(const view_t & value) noexcept {
-	// Запись строки байтов
+	// Записываем строку байтов
 	return this->element(cls_t::UNIVERSAL, false, static_cast <uint32_t> (tag_t::OCTET_STRING), value);
 }
 /**
@@ -1565,7 +1565,7 @@ bool nts::asn1::Writer::bits(const view_t & value, const uint8_t unused) noexcep
 		if((value.data != nullptr) && (value.size > 0))
 			// Записываем содержимое строки битов
 			content.insert(content.end(), value.data, value.data + value.size);
-		// Запись строки битов
+		// Записываем строку битов
 		return this->element(cls_t::UNIVERSAL, false, static_cast <uint32_t> (tag_t::BIT_STRING), view_t(content.data(), content.size()));
 	/**
 	 * Выполняем перехват ошибок
@@ -1709,7 +1709,7 @@ bool nts::asn1::Writer::oid(const string & value) noexcept {
 				// Записываем очередные семь разрядов составляющей
 				content.push_back(static_cast <uint8_t> (((item >> (7 * (j - 1))) & 0x7F) | (j > 1 ? 0x80 : 0x00)));
 		}
-		// Запись опознавателя объекта
+		// Записываем опознаватель объекта
 		return this->element(cls_t::UNIVERSAL, false, static_cast <uint32_t> (tag_t::OBJECT), view_t(content.data(), content.size()));
 	/**
 	 * Выполняем перехват ошибок
@@ -1802,7 +1802,7 @@ bool nts::asn1::Writer::time(const tag_t type, const int64_t value) noexcept {
 	}
 	// Записываем обозначение всемирного времени
 	content[offset + 10] = 0x5A;
-	// Запись времени
+	// Записываем времень
 	return this->element(cls_t::UNIVERSAL, false, static_cast <uint32_t> (type), view_t(content, offset + 11));
 }
 /**
@@ -1830,7 +1830,7 @@ bool nts::asn1::Writer::text(const tag_t type, const string & value) noexcept {
 		switch(static_cast <uint32_t> (type)){
 			// Если строка записывается знаками кодировки UTF-8
 			case static_cast <uint32_t> (tag_t::UTF8_STRING): {
-				// Проверка записи строки
+				// Проверяем записю строки
 				const error_t error = __nts_utf8__(view, nullptr);
 				// Если запись строки не отвечает правилам кодировки
 				if(error != error_t::NONE){
@@ -1839,7 +1839,7 @@ bool nts::asn1::Writer::text(const tag_t type, const string & value) noexcept {
 					// Выводим отказ записи
 					return false;
 				}
-				// Запись строки
+				// Записываем строку
 				return this->element(cls_t::UNIVERSAL, false, static_cast <uint32_t> (type), view);
 			}
 			// Если строка записывается знаками печатного набора, набора IA5 либо видимыми знаками
@@ -1871,7 +1871,7 @@ bool nts::asn1::Writer::text(const tag_t type, const string & value) noexcept {
 						return false;
 					}
 				}
-				// Запись строки
+				// Записываем строку
 				return this->element(cls_t::UNIVERSAL, false, static_cast <uint32_t> (type), view);
 			}
 			// Если строка записывается знаками кодировки UCS-2 либо UCS-4
@@ -1879,7 +1879,7 @@ bool nts::asn1::Writer::text(const tag_t type, const string & value) noexcept {
 			case static_cast <uint32_t> (tag_t::UNIVERSAL_STRING): {
 				// Набор знаков записываемой строки
 				vector <uint32_t> codes;
-				// Проверка записи строки с извлечением знаков
+				// Проверяем записю строки с извлечением знаков
 				const error_t error = __nts_utf8__(view, &codes);
 				// Если запись строки не отвечает правилам кодировки
 				if(error != error_t::NONE){
@@ -1916,12 +1916,12 @@ bool nts::asn1::Writer::text(const tag_t type, const string & value) noexcept {
 						// Записываем очередной байт знака
 						content.push_back(static_cast <uint8_t> ((codes[i] >> (8 * (j - 1))) & 0xFF));
 				}
-				// Запись строки
+				// Записываем строку
 				return this->element(cls_t::UNIVERSAL, false, static_cast <uint32_t> (type), view_t(content.data(), content.size()));
 			}
 			// Если строка записывается кодировкой T.61
 			case static_cast <uint32_t> (tag_t::T61_STRING):
-				// Запись строки как есть
+				// Записываем строку как есть
 				return this->element(cls_t::UNIVERSAL, false, static_cast <uint32_t> (type), view);
 			// Если вид строки не поддерживается
 			default: {
@@ -1947,7 +1947,7 @@ bool nts::asn1::Writer::text(const tag_t type, const string & value) noexcept {
  */
 nts::asn1::Writer::Writer() noexcept : _error(error_t::NONE) {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Writer
  *
  */
 nts::asn1::Writer::~Writer() noexcept = default;

@@ -192,7 +192,7 @@ namespace {
 			while(!reader.empty()){
 				// Объект разобранной составляющей имени
 				asn1::element_t item;
-				// Разбор составляющей имени
+				// Разбираем составляющи имени
 				if(!reader.next(asn1::tag_t::SET, item))
 					// Выводим причину отказа
 					return nts::x509::error_t::ENCODING;
@@ -217,7 +217,7 @@ namespace {
 				while(!items.empty()){
 					// Объект разобранного признака
 					asn1::element_t pair;
-					// Разбор признака
+					// Разбираем признак
 					if(!items.next(asn1::tag_t::SEQUENCE, pair))
 						// Выводим причину отказа
 						return nts::x509::error_t::ENCODING;
@@ -231,7 +231,7 @@ namespace {
 					asn1::element_t field;
 					// Разбираемый признак имени
 					attribute_t attribute;
-					// Разбор опознавателя признака
+					// Разбираем опознаватель признака
 					if(!fields.next(asn1::tag_t::OBJECT, field))
 						// Выводим причину отказа
 						return nts::x509::error_t::ENCODING;
@@ -245,7 +245,7 @@ namespace {
 					if(named != asn1::error_t::NONE)
 						// Выводим причину отказа
 						return nts::x509::error_t::NAME;
-					// Разбор значения признака
+					// Разбираем значение признака
 					if(!fields.next(field))
 						// Выводим причину отказа
 						return nts::x509::error_t::ENCODING;
@@ -318,7 +318,7 @@ nts::x509::error_t nts::x509::Certificate::identifier(const asn1::element_t & el
 	asn1::reader_t reader(element.content);
 	// Объект разобранного элемента
 	asn1::element_t item;
-	// Разбор опознавателя алгоритма
+	// Разбираем опознаватель алгоритма
 	if(!reader.next(asn1::tag_t::OBJECT, item))
 		// Выводим причину отказа
 		return nts::x509::error_t::ENCODING;
@@ -337,7 +337,7 @@ nts::x509::error_t nts::x509::Certificate::identifier(const asn1::element_t & el
 	 * алгоритмом, и разбирать их разборщику сертификата нечем
 	 */
 	if(!reader.empty()){
-		// Разбор настроек алгоритма
+		// Разбираем настроки алгоритма
 		if(!reader.next(item))
 			// Выводим причину отказа
 			return nts::x509::error_t::ENCODING;
@@ -371,7 +371,7 @@ nts::x509::error_t nts::x509::Certificate::name(const asn1::element_t & element,
  *
  */
 nts::x509::error_t nts::x509::Certificate::parse(const view_t & data) noexcept {
-	// Очистка разобранных сведений
+	// Очищаем разобранные сведения
 	this->clear();
 	/**
 	 * Выполняем перехват ошибок
@@ -381,7 +381,7 @@ nts::x509::error_t nts::x509::Certificate::parse(const view_t & data) noexcept {
 		asn1::reader_t reader(data);
 		// Объект разобранной записи сертификата
 		asn1::element_t certificate;
-		// Разбор записи сертификата
+		// Разбираем записю сертификата
 		if(!reader.next(asn1::tag_t::SEQUENCE, certificate))
 			// Запоминаем причину отказа
 			return (this->_error = error_t::ENCODING);
@@ -398,7 +398,7 @@ nts::x509::error_t nts::x509::Certificate::parse(const view_t & data) noexcept {
 		asn1::reader_t top(certificate.content);
 		// Объект разобранной подписываемой части сертификата
 		asn1::element_t body;
-		// Разбор подписываемой части сертификата
+		// Разбираем подписываемойы части сертификата
 		if(!top.next(asn1::tag_t::SEQUENCE, body))
 			// Запоминаем причину отказа
 			return (this->_error = error_t::ENCODING);
@@ -414,23 +414,23 @@ nts::x509::error_t nts::x509::Certificate::parse(const view_t & data) noexcept {
 		this->_body = body.element;
 		// Объект разобранного элемента
 		asn1::element_t item;
-		// Разбор опознавателя алгоритма подписи
+		// Разбираем опознаватель алгоритма подписи
 		if(!top.next(asn1::tag_t::SEQUENCE, item))
 			// Запоминаем причину отказа
 			return (this->_error = error_t::ENCODING);
 		// Просмотр записи настроек алгоритма подписи снаружи
 		view_t params;
-		// Извлечение опознавателя алгоритма подписи
+		// Извлекаем опознаватель алгоритма подписи
 		this->_error = this->identifier(item, this->_outer, params);
 		// Если извлечение опознавателя алгоритма подписи не удалось
 		if(this->_error != error_t::NONE)
 			// Выводим причину отказа
 			return this->_error;
-		// Разбор подписи сертификата
+		// Разбираем подписю сертификата
 		if(!top.next(asn1::tag_t::BIT_STRING, item))
 			// Запоминаем причину отказа
 			return (this->_error = error_t::ENCODING);
-		// Извлечение подписи сертификата
+		// Извлекаем подписю сертификата
 		if(asn1::bits(item, this->_signature, this->_unused) != asn1::error_t::NONE)
 			// Запоминаем причину отказа
 			return (this->_error = error_t::ENCODING);
@@ -440,7 +440,7 @@ nts::x509::error_t nts::x509::Certificate::parse(const view_t & data) noexcept {
 			return (this->_error = error_t::STRUCTURE);
 		// Создаём разборщик содержимого подписываемой части сертификата
 		asn1::reader_t inner(body.content);
-		// Разбор первого поля подписываемой части
+		// Разбираем первый поль подписываемой части
 		if(!inner.next(item))
 			// Запоминаем причину отказа
 			return (this->_error = error_t::ENCODING);
@@ -454,13 +454,13 @@ nts::x509::error_t nts::x509::Certificate::parse(const view_t & data) noexcept {
 			asn1::reader_t release(item.content);
 			// Объект разобранного издания сертификата
 			asn1::element_t number;
-			// Разбор издания сертификата
+			// Разбираем издание сертификата
 			if(!release.next(asn1::tag_t::INTEGER, number))
 				// Запоминаем причину отказа
 				return (this->_error = error_t::ENCODING);
 			// Значение издания сертификата
 			int64_t value = 0;
-			// Извлечение издания сертификата
+			// Извлекаем издание сертификата
 			if((asn1::integer(number, value) != asn1::error_t::NONE) || !release.empty())
 				// Запоминаем причину отказа
 				return (this->_error = error_t::VERSION);
@@ -473,7 +473,7 @@ nts::x509::error_t nts::x509::Certificate::parse(const view_t & data) noexcept {
 				return (this->_error = error_t::VERSION);
 			// Запоминаем издание сертификата
 			this->_version = static_cast <version_t> (value);
-			// Разбор следующего поля подписываемой части
+			// Разбираем следующий поль подписываемой части
 			if(!inner.next(item))
 				// Запоминаем причину отказа
 				return (this->_error = error_t::ENCODING);
@@ -482,15 +482,15 @@ nts::x509::error_t nts::x509::Certificate::parse(const view_t & data) noexcept {
 		if((item.cls != asn1::cls_t::UNIVERSAL) || (item.tag != static_cast <uint32_t> (asn1::tag_t::INTEGER)))
 			// Запоминаем причину отказа
 			return (this->_error = error_t::STRUCTURE);
-		// Извлечение порядкового номера сертификата
+		// Извлекаем порядковый номер сертификата
 		if(asn1::integer(item, this->_serial) != asn1::error_t::NONE)
 			// Запоминаем причину отказа
 			return (this->_error = error_t::SERIAL);
-		// Разбор опознавателя алгоритма подписи внутри подписываемой части
+		// Разбираем опознаватель алгоритма подписи внутри подписываемой части
 		if(!inner.next(asn1::tag_t::SEQUENCE, item))
 			// Запоминаем причину отказа
 			return (this->_error = error_t::ENCODING);
-		// Извлечение опознавателя алгоритма подписи
+		// Извлекаем опознаватель алгоритма подписи
 		this->_error = this->identifier(item, this->_algorithm, this->_parameters);
 		// Если извлечение опознавателя алгоритма подписи не удалось
 		if(this->_error != error_t::NONE)
@@ -503,17 +503,17 @@ nts::x509::error_t nts::x509::Certificate::parse(const view_t & data) noexcept {
 		if(this->_outer.compare(this->_algorithm) != 0)
 			// Запоминаем причину отказа
 			return (this->_error = error_t::STRUCTURE);
-		// Разбор имени издателя сертификата
+		// Разбираем имень издателя сертификата
 		if(!inner.next(asn1::tag_t::SEQUENCE, item))
 			// Запоминаем причину отказа
 			return (this->_error = error_t::ENCODING);
-		// Извлечение имени издателя сертификата
+		// Извлекаем имень издателя сертификата
 		this->_error = this->name(item, this->_issuer);
 		// Если извлечение имени издателя сертификата не удалось
 		if(this->_error != error_t::NONE)
 			// Выводим причину отказа
 			return this->_error;
-		// Разбор срока действия сертификата
+		// Разбираем срок действия сертификата
 		if(!inner.next(asn1::tag_t::SEQUENCE, item))
 			// Запоминаем причину отказа
 			return (this->_error = error_t::ENCODING);
@@ -531,7 +531,7 @@ nts::x509::error_t nts::x509::Certificate::parse(const view_t & data) noexcept {
 		for(size_t i = 0; i < 2; i++){
 			// Объект разобранной границы срока действия
 			asn1::element_t moment;
-			// Разбор границы срока действия
+			// Разбираем границу срока действия
 			if(!validity.next(moment))
 				// Запоминаем причину отказа
 				return (this->_error = error_t::ENCODING);
@@ -545,7 +545,7 @@ nts::x509::error_t nts::x509::Certificate::parse(const view_t & data) noexcept {
 			if((type != asn1::tag_t::UTC_TIME) && (type != asn1::tag_t::GENERALIZED_TIME))
 				// Запоминаем причину отказа
 				return (this->_error = error_t::VALIDITY);
-			// Извлечение границы срока действия
+			// Извлекаем границу срока действия
 			if(asn1::time(moment, type, *bounds[i]) != asn1::error_t::NONE)
 				// Запоминаем причину отказа
 				return (this->_error = error_t::VALIDITY);
@@ -563,17 +563,17 @@ nts::x509::error_t nts::x509::Certificate::parse(const view_t & data) noexcept {
 		if(!validity.empty())
 			// Запоминаем причину отказа
 			return (this->_error = error_t::STRUCTURE);
-		// Разбор имени владельца сертификата
+		// Разбираем имень владельца сертификата
 		if(!inner.next(asn1::tag_t::SEQUENCE, item))
 			// Запоминаем причину отказа
 			return (this->_error = error_t::ENCODING);
-		// Извлечение имени владельца сертификата
+		// Извлекаем имень владельца сертификата
 		this->_error = this->name(item, this->_subject);
 		// Если извлечение имени владельца сертификата не удалось
 		if(this->_error != error_t::NONE)
 			// Выводим причину отказа
 			return this->_error;
-		// Разбор сведений об открытом ключе
+		// Разбираем сведения об открытом ключе
 		if(!inner.next(asn1::tag_t::SEQUENCE, item))
 			// Запоминаем причину отказа
 			return (this->_error = error_t::ENCODING);
@@ -588,21 +588,21 @@ nts::x509::error_t nts::x509::Certificate::parse(const view_t & data) noexcept {
 			asn1::reader_t info(item.content);
 			// Объект разобранного поля сведений об открытом ключе
 			asn1::element_t field;
-			// Разбор опознавателя алгоритма ключа
+			// Разбираем опознаватель алгоритма ключа
 			if(!info.next(asn1::tag_t::SEQUENCE, field))
 				// Запоминаем причину отказа
 				return (this->_error = error_t::ENCODING);
-			// Извлечение опознавателя алгоритма ключа
+			// Извлекаем опознаватель алгоритма ключа
 			this->_error = this->identifier(field, this->_key.algorithm, this->_key.parameters);
 			// Если извлечение опознавателя алгоритма ключа не удалось
 			if(this->_error != error_t::NONE)
 				// Выводим причину отказа
 				return this->_error;
-			// Разбор открытого ключа
+			// Разбираем открытый ключ
 			if(!info.next(asn1::tag_t::BIT_STRING, field))
 				// Запоминаем причину отказа
 				return (this->_error = error_t::ENCODING);
-			// Извлечение открытого ключа
+			// Извлекаем открытый ключ
 			if(asn1::bits(field, this->_key.key, this->_key.unused) != asn1::error_t::NONE)
 				// Запоминаем причину отказа
 				return (this->_error = error_t::KEY);
@@ -617,7 +617,7 @@ nts::x509::error_t nts::x509::Certificate::parse(const view_t & data) noexcept {
 		 * Обходим необязательные поля подписываемой части
 		 */
 		while(!inner.empty()){
-			// Разбор необязательного поля
+			// Разбираем необязательный поль
 			if(!inner.next(item))
 				// Запоминаем причину отказа
 				return (this->_error = error_t::ENCODING);
@@ -654,7 +654,7 @@ nts::x509::error_t nts::x509::Certificate::parse(const view_t & data) noexcept {
 					uint8_t bits = 0;
 					// Просмотр записи опознавателя
 					view_t value;
-					// Извлечение опознавателя
+					// Извлекаем опознаватель
 					if(asn1::bits(item, value, bits) != asn1::error_t::NONE)
 						// Запоминаем причину отказа
 						return (this->_error = error_t::STRUCTURE);
@@ -678,7 +678,7 @@ nts::x509::error_t nts::x509::Certificate::parse(const view_t & data) noexcept {
 					asn1::reader_t outside(item.content);
 					// Объект разобранного набора расширений
 					asn1::element_t list;
-					// Разбор набора расширений
+					// Разбираем набор расширений
 					if(!outside.next(asn1::tag_t::SEQUENCE, list))
 						// Запоминаем причину отказа
 						return (this->_error = error_t::ENCODING);
@@ -701,7 +701,7 @@ nts::x509::error_t nts::x509::Certificate::parse(const view_t & data) noexcept {
 					while(!items.empty()){
 						// Объект разобранного расширения
 						asn1::element_t entry;
-						// Разбор расширения
+						// Разбираем расширение
 						if(!items.next(asn1::tag_t::SEQUENCE, entry))
 							// Запоминаем причину отказа
 							return (this->_error = error_t::ENCODING);
@@ -715,7 +715,7 @@ nts::x509::error_t nts::x509::Certificate::parse(const view_t & data) noexcept {
 						asn1::element_t field;
 						// Разбираемое расширение сертификата
 						extension_t extension;
-						// Разбор опознавателя расширения
+						// Разбираем опознаватель расширения
 						if(!fields.next(asn1::tag_t::OBJECT, field))
 							// Запоминаем причину отказа
 							return (this->_error = error_t::ENCODING);
@@ -729,13 +729,13 @@ nts::x509::error_t nts::x509::Certificate::parse(const view_t & data) noexcept {
 						if(status != asn1::error_t::NONE)
 							// Запоминаем причину отказа
 							return (this->_error = error_t::EXTENSION);
-						// Разбор следующего поля расширения
+						// Разбираем следующий поль расширения
 						if(!fields.next(field))
 							// Запоминаем причину отказа
 							return (this->_error = error_t::ENCODING);
 						// Если признак обязательности расширения записан явно
 						if((field.cls == asn1::cls_t::UNIVERSAL) && (field.tag == static_cast <uint32_t> (asn1::tag_t::BOOLEAN))){
-							// Извлечение признака обязательности расширения
+							// Извлекаем признак обязательности расширения
 							if(asn1::boolean(field, extension.critical) != asn1::error_t::NONE)
 								// Запоминаем причину отказа
 								return (this->_error = error_t::EXTENSION);
@@ -746,7 +746,7 @@ nts::x509::error_t nts::x509::Certificate::parse(const view_t & data) noexcept {
 							if(!extension.critical)
 								// Запоминаем причину отказа
 								return (this->_error = error_t::EXTENSION);
-							// Разбор следующего поля расширения
+							// Разбираем следующий поль расширения
 							if(!fields.next(field))
 								// Запоминаем причину отказа
 								return (this->_error = error_t::ENCODING);
@@ -1012,7 +1012,7 @@ nts::x509::Certificate::Certificate() noexcept :
  _version(version_t::V1), _error(error_t::NONE),
  _unused(0), _before(0), _after(0) {}
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Certificate
  *
  */
 nts::x509::Certificate::~Certificate() noexcept = default;
@@ -1155,7 +1155,7 @@ nts::x509::error_t nts::x509::constraints(const extension_t & extension, bool & 
 	asn1::reader_t reader(extension.value);
 	// Объект разобранной записи основных ограничений
 	asn1::element_t item;
-	// Разбор записи основных ограничений
+	// Разбираем записю основных ограничений
 	if(!reader.next(asn1::tag_t::SEQUENCE, item))
 		// Выводим причину отказа
 		return error_t::ENCODING;
@@ -1171,13 +1171,13 @@ nts::x509::error_t nts::x509::constraints(const extension_t & extension, bool & 
 		return error_t::NONE;
 	// Объект разобранного поля основных ограничений
 	asn1::element_t field;
-	// Разбор первого поля основных ограничений
+	// Разбираем первый поль основных ограничений
 	if(!fields.next(field))
 		// Выводим причину отказа
 		return error_t::ENCODING;
 	// Если признак принадлежности удостоверяющему центру записан явно
 	if((field.cls == asn1::cls_t::UNIVERSAL) && (field.tag == static_cast <uint32_t> (asn1::tag_t::BOOLEAN))){
-		// Извлечение признака принадлежности удостоверяющему центру
+		// Извлекаем признак принадлежности удостоверяющему центру
 		if(asn1::boolean(field, authority) != asn1::error_t::NONE)
 			// Выводим причину отказа
 			return error_t::EXTENSION;
@@ -1192,7 +1192,7 @@ nts::x509::error_t nts::x509::constraints(const extension_t & extension, bool & 
 		if(fields.empty())
 			// Выводим успешность извлечения
 			return error_t::NONE;
-		// Разбор следующего поля основных ограничений
+		// Разбираем следующий поль основных ограничений
 		if(!fields.next(field))
 			// Выводим причину отказа
 			return error_t::ENCODING;
@@ -1201,7 +1201,7 @@ nts::x509::error_t nts::x509::constraints(const extension_t & extension, bool & 
 	if((field.cls != asn1::cls_t::UNIVERSAL) || (field.tag != static_cast <uint32_t> (asn1::tag_t::INTEGER)))
 		// Выводим причину отказа
 		return error_t::STRUCTURE;
-	// Извлечение предельной глубины цепочки
+	// Извлекаем предельнойы глубины цепочки
 	if(asn1::integer(field, depth) != asn1::error_t::NONE)
 		// Выводим причину отказа
 		return error_t::EXTENSION;
@@ -1234,7 +1234,7 @@ nts::x509::error_t nts::x509::usage(const extension_t & extension, uint16_t & re
 	asn1::reader_t reader(extension.value);
 	// Объект разобранной записи назначения ключа
 	asn1::element_t item;
-	// Разбор записи назначения ключа
+	// Разбираем записю назначения ключа
 	if(!reader.next(asn1::tag_t::BIT_STRING, item))
 		// Выводим причину отказа
 		return error_t::ENCODING;
@@ -1246,7 +1246,7 @@ nts::x509::error_t nts::x509::usage(const extension_t & extension, uint16_t & re
 	view_t view;
 	// Количество неиспользуемых разрядов последнего байта
 	uint8_t unused = 0;
-	// Извлечение разрядов назначения ключа
+	// Извлекаем разряды назначения ключа
 	if(asn1::bits(item, view, unused) != asn1::error_t::NONE)
 		// Выводим причину отказа
 		return error_t::EXTENSION;
@@ -1285,7 +1285,7 @@ nts::x509::error_t nts::x509::purpose(const extension_t & extension, vector <str
 		asn1::reader_t reader(extension.value);
 		// Объект разобранной записи расширенного назначения ключа
 		asn1::element_t item;
-		// Разбор записи расширенного назначения ключа
+		// Разбираем записю расширенного назначения ключа
 		if(!reader.next(asn1::tag_t::SEQUENCE, item))
 			// Выводим причину отказа
 			return error_t::ENCODING;
@@ -1305,7 +1305,7 @@ nts::x509::error_t nts::x509::purpose(const extension_t & extension, vector <str
 		while(!items.empty()){
 			// Объект разобранного опознавателя назначения ключа
 			asn1::element_t entry;
-			// Разбор опознавателя назначения ключа
+			// Разбираем опознаватель назначения ключа
 			if(!items.next(asn1::tag_t::OBJECT, entry))
 				// Выводим причину отказа
 				return error_t::ENCODING;
@@ -1353,7 +1353,7 @@ nts::x509::error_t nts::x509::alternatives(const extension_t & extension, vector
 		asn1::reader_t reader(extension.value);
 		// Объект разобранной записи дополнительных имён
 		asn1::element_t item;
-		// Разбор записи дополнительных имён
+		// Разбираем записю дополнительных имён
 		if(!reader.next(asn1::tag_t::SEQUENCE, item))
 			// Выводим причину отказа
 			return error_t::ENCODING;
@@ -1376,7 +1376,7 @@ nts::x509::error_t nts::x509::alternatives(const extension_t & extension, vector
 		while(!items.empty()){
 			// Объект разобранного дополнительного имени
 			asn1::element_t entry;
-			// Разбор дополнительного имени
+			// Разбираем дополнительное имя
 			if(!items.next(entry))
 				// Выводим причину отказа
 				return error_t::ENCODING;
@@ -1488,7 +1488,7 @@ nts::x509::error_t nts::x509::subjectKey(const extension_t & extension, view_t &
 	asn1::reader_t reader(extension.value);
 	// Объект разобранной записи опознавателя ключа
 	asn1::element_t item;
-	// Разбор записи опознавателя ключа
+	// Разбираем записю опознавателя ключа
 	if(!reader.next(asn1::tag_t::OCTET_STRING, item))
 		// Выводим причину отказа
 		return error_t::ENCODING;
@@ -1516,7 +1516,7 @@ nts::x509::error_t nts::x509::authorityKey(const extension_t & extension, view_t
 	asn1::reader_t reader(extension.value);
 	// Объект разобранной записи опознавателя ключа издателя
 	asn1::element_t item;
-	// Разбор записи опознавателя ключа издателя
+	// Разбираем записю опознавателя ключа издателя
 	if(!reader.next(asn1::tag_t::SEQUENCE, item))
 		// Выводим причину отказа
 		return error_t::ENCODING;
@@ -1534,7 +1534,7 @@ nts::x509::error_t nts::x509::authorityKey(const extension_t & extension, view_t
 	while(!fields.empty()){
 		// Объект разобранного поля
 		asn1::element_t field;
-		// Разбор поля
+		// Разбираем поль
 		if(!fields.next(field))
 			// Выводим причину отказа
 			return error_t::ENCODING;
@@ -1750,7 +1750,7 @@ nts::x509::error_t nts::x509::constraints(const extension_t & extension, vector 
 					return error_t::EXTENSION;
 				// Имя поддерева
 				alternative_t alternative;
-				// Запись имени целиком
+				// Записываем имень целиком
 				alternative.element = base.element;
 				/**
 				 * Определяем вид имени
@@ -1830,25 +1830,25 @@ nts::x509::error_t nts::x509::constraints(const extension_t & extension, vector 
 }
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Attribute
  *
  */
 nts::x509::Attribute::Attribute() noexcept : type(asn1::tag_t::UTF8_STRING) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Alternative
  *
  */
 nts::x509::Alternative::Alternative() noexcept : kind(kind_t::OTHER) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Extension
  *
  */
 nts::x509::Extension::Extension() noexcept : critical(false) {}
 
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Key
  *
  */
 nts::x509::Key::Key() noexcept : unused(0) {}

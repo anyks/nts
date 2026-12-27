@@ -103,7 +103,7 @@ namespace nts {
 		enum class error_t : uint8_t {
 			// Отказа не произошло
 			NONE = 0x00, /*!< \~russian Отказа нет \~english There is no failure \~ */
-			// Запись оборвана
+			// Записываем оборван
 			HUNGRY = 0x01, /*!< \~russian Запись оборвана \~english The record is truncated \~ */
 			// Длина поля негодна
 			LENGTH = 0x02, /*!< \~russian Длина поля негодна \~english The length of a field is unfit \~ */
@@ -289,13 +289,13 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Anchor
 				 *
 				 * @param transport функция обмена с TPM
 				 * @param context   указатель сведений потребителя
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Anchor
 				 *
 				 * @param transport the function of the exchange with the TPM
 				 * @param context   the pointer of the data of the consumer
@@ -305,7 +305,7 @@ namespace nts {
 				explicit Anchor(const transport_t transport, void * context) noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Anchor
 				 *
 				 * @details Сбрасывает transient-объекты ключей командой TPM2_FlushContext, чтобы
 				 *          они не копились в TPM между процессами: предел загруженных объектов
@@ -313,7 +313,7 @@ namespace nts {
 				 *          ключи. Транспорт потребителя должен переживать якорь.
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Anchor
 				 *
 				 * @details Flushes the transient key objects by the TPM2_FlushContext command so they
 				 *          do not accumulate in the TPM between processes: the limit of loaded objects

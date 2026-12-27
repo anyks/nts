@@ -723,7 +723,7 @@ TEST(PemTest, Unwrapped){
 	enclose(view_t(missing.data, missing.size), unnumbered);
 	// Проверяем отказ извлечения ключа из набора без номера вида записи
 	EXPECT_EQ(extract(unnumbered), pem::error_t::CONTENT);
-	// Запись самого ключа, у которой нет самого числа ключа
+	// Записываем самый ключ, у которой нет самого числа ключа
 	asn1::Writer keyless;
 	// Открываем набор значений записи самого ключа
 	keyless.open(asn1::tag_t::SEQUENCE);
@@ -744,7 +744,7 @@ TEST(PemTest, Unwrapped){
 	 * отвечает: раздел 8.3.2 X.690 велит записывать число наименьшим числом байтов
 	 */
 	const vector <uint8_t> padded = {0x00, 0x01, 0x02, 0x03};
-	// Запись ключа целым числом с незначащим старшим байтом
+	// Записываем ключ целым числом с незначащим старшим байтом
 	asn1::Writer excessive;
 	// Записываем число ключа с незначащим старшим байтом
 	excessive.element(asn1::cls_t::UNIVERSAL, false, static_cast <uint32_t> (asn1::tag_t::INTEGER), view_t(padded.data(), padded.size()));
@@ -761,7 +761,7 @@ TEST(PemTest, Unwrapped){
 	 * наибольшей разрядности ключом быть не может
 	 */
 	const vector <uint8_t> vast(65, 0x41);
-	// Запись ключа непомерной длины
+	// Записываем ключ непомерной длины
 	asn1::Writer lengthy;
 	// Записываем число ключа непомерной длины
 	lengthy.octets(view_t(vast.data(), vast.size()));
@@ -985,7 +985,7 @@ TEST(PemTest, UnrequestedScoured){
 	ASSERT_EQ(pem::encode(secret, text), pem::error_t::NONE);
 	// Образец: середина тела секретного ключа
 	imprint.assign(secret.data.begin() + 8, secret.data.begin() + 40);
-	// Обнуляем число освобождённых блоков с образцом
+	// Обнуляем числоо освобождённых блоков с образцом
 	traces = 0;
 	// Извлечённые сертификаты
 	vector <vector <uint8_t>> chain;
@@ -1048,7 +1048,7 @@ TEST(PemTest, EncodeNoTraces){
 	const size_t body = (text.find('\n') + 1);
 	// Образец: знаки основания 64 из первой строки тела
 	imprint.assign(text.begin() + static_cast <ptrdiff_t> (body + 20), text.begin() + static_cast <ptrdiff_t> (body + 44));
-	// Обнуляем число освобождённых блоков с образцом
+	// Обнуляем числоо освобождённых блоков с образцом
 	traces = 0;
 	// Текст записи в пустой накопитель
 	string again;
@@ -1064,7 +1064,7 @@ TEST(PemTest, EncodeNoTraces){
 	ASSERT_EQ(again, text);
 	// Проверяем, что ни один освобождённый блок основания 64 ключа не нёс
 	EXPECT_EQ(traces, size_t(0));
-	// Обнуляем число освобождённых блоков с образцом
+	// Обнуляем числоо освобождённых блоков с образцом
 	traces = 0;
 	// Текст записи в накопитель, уже несущий ту же запись: ёмкости под вторую недостаёт
 	string twice = text;
@@ -1128,7 +1128,7 @@ TEST(PemTest, DecodeErrorScoured){
 	imprint.assign(secret.data.begin() + 16, secret.data.begin() + 48);
 	// decode(text, label): отказ обязан прийти, а тело ключа - быть затёртым
 	{
-		// Обнуляем число освобождённых блоков с образцом
+		// Обнуляем числоо освобождённых блоков с образцом
 		traces = 0;
 		// Извлечённые по метке записи
 		vector <vector <uint8_t>> result;
@@ -1145,7 +1145,7 @@ TEST(PemTest, DecodeErrorScoured){
 	}
 	// secret(text): тот же отказной путь извлечения секретного ключа
 	{
-		// Обнуляем число освобождённых блоков с образцом
+		// Обнуляем числоо освобождённых блоков с образцом
 		traces = 0;
 		// Извлечённый секретный ключ
 		vector <uint8_t> key;

@@ -266,20 +266,20 @@ namespace nts {
 			public:
 				/**
 				 * \~russian
-				 * @brief Конструктор
+				 * @brief Конструктор класса Poly1305
 				 *
 				 * \~english
-				 * @brief Constructor
+				 * @brief Constructor of the class Poly1305
 				 *
 				 * \~
 				 */
 				Poly1305() noexcept;
 				/**
 				 * \~russian
-				 * @brief Деструктор
+				 * @brief Деструктор класса Poly1305
 				 *
 				 * \~english
-				 * @brief Destructor
+				 * @brief Destructor of the class Poly1305
 				 *
 				 * \~
 				 */

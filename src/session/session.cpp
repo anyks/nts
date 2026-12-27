@@ -250,7 +250,7 @@ void nts::session::Transcript::start() noexcept {
 	 * Перебираем хеши, которыми ведётся переписка
 	 */
 	for(size_t i = 0; i < CANDIDATES; i++)
-		// Сброс объекта хеширования переписки очередным хешем
+		// Сбрасываем объект хеширования переписки очередным хешем
 		this->_hashers[i].reset(::CANDIDATES[i]);
 }
 /**
@@ -415,7 +415,7 @@ nts::session::error_t nts::session::Transcript::replace() noexcept {
 		return chosen;
 	// Место, в которое помещается хеш накопленной переписки
 	uint8_t digest[schedule::SCHEDULE_WIDEST];
-	// Получение хеша накопленной переписки
+	// Получаем хеш накопленной переписки
 	const error_t error = this->digest(digest);
 	// Если хеш накопленной переписки получить не удалось
 	if(error != error_t::NONE)
@@ -447,13 +447,13 @@ nts::session::error_t nts::session::Transcript::replace() noexcept {
 			this->_hashers[i].update(view_t(digest, length));
 		}
 	}
-	// Затирание хеша замещённой переписки
+	// Затираем хеш замещённой переписки
 	wipe(digest, sizeof(digest));
 	// Выводим успешность замены накопленной переписки
 	return error_t::NONE;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Transcript
  *
  */
 nts::session::Transcript::Transcript() noexcept : _selected(digest::hash_t::NONE) {
@@ -496,7 +496,7 @@ stage_t nts::session::Secrets::stage() const noexcept {
  *
  */
 void nts::session::Secrets::clear() noexcept {
-	// Затирание всех значений расписания ключей в укрытой памяти
+	// Затираем всехи значений расписания ключей в укрытой памяти
 	this->_shelter.wipe();
 	// Сбрасываем хеш расписания ключей на хеш ветви ГОСТ
 	this->_algorithm = DEFAULT;
@@ -533,7 +533,7 @@ nts::session::error_t nts::session::Secrets::start(const digest::hash_t algorith
 	if(this->_keys == nullptr)
 		// Выводим отказ состояния расписания
 		return error_t::STATE;
-	// Сброс значений расписания ключей
+	// Сбрасываем значения расписания ключей
 	this->clear();
 	// Получаем длину хеша расписания ключей
 	const size_t length = digest::length(algorithm);
@@ -553,7 +553,7 @@ nts::session::error_t nts::session::Secrets::start(const digest::hash_t algorith
 	const view_t material = (((secret.data != nullptr) && (secret.size > 0)) ? secret : view_t(zeroes, length));
 	// Если начальное значение расписания извлечь не удалось
 	if(!schedule::extract(algorithm, view_t(zeroes, length), material, this->_keys->secret)){
-		// Сброс значений расписания ключей
+		// Сбрасываем значения расписания ключей
 		this->clear();
 		// Выводим отказ заведения начальной ступени
 		return error_t::SCHEDULE;
@@ -588,19 +588,19 @@ nts::session::error_t nts::session::Secrets::handshake(const view_t & shared, co
 	uint8_t derived[schedule::SCHEDULE_WIDEST];
 	// Если промежуточное значение вывести не удалось
 	if(!::__nts_stepping__(this->_algorithm, this->_keys->secret, derived)){
-		// Затирание промежуточного значения
+		// Затираем промежуточное значение
 		wipe(derived, sizeof(derived));
 		// Выводим отказ вывода ступени рукопожатия
 		return error_t::SCHEDULE;
 	}
 	// Если значение ступени рукопожатия извлечь не удалось
 	if(!schedule::extract(this->_algorithm, view_t(derived, this->_length), shared, this->_keys->secret)){
-		// Затирание промежуточного значения
+		// Затираем промежуточное значение
 		wipe(derived, sizeof(derived));
 		// Выводим отказ вывода ступени рукопожатия
 		return error_t::SCHEDULE;
 	}
-	// Затирание промежуточного значения
+	// Затираем промежуточное значение
 	wipe(derived, sizeof(derived));
 	// Если значение направления связи от клиента вывести не удалось
 	if(!schedule::secret(this->_algorithm, view_t(this->_keys->secret, this->_length), ::__nts_label__(CLIENT_HANDSHAKE), transcript, this->_keys->client))
@@ -639,7 +639,7 @@ nts::session::error_t nts::session::Secrets::application(const view_t & transcri
 	uint8_t derived[schedule::SCHEDULE_WIDEST];
 	// Если промежуточное значение вывести не удалось
 	if(!::__nts_stepping__(this->_algorithm, this->_keys->secret, derived)){
-		// Затирание промежуточного значения
+		// Затираем промежуточное значение
 		wipe(derived, sizeof(derived));
 		// Выводим отказ вывода ступени прикладных данных
 		return error_t::SCHEDULE;
@@ -650,12 +650,12 @@ nts::session::error_t nts::session::Secrets::application(const view_t & transcri
 	::memset(zeroes, 0, sizeof(zeroes));
 	// Если значение ступени прикладных данных извлечь не удалось
 	if(!schedule::extract(this->_algorithm, view_t(derived, this->_length), view_t(zeroes, this->_length), this->_keys->secret)){
-		// Затирание промежуточного значения
+		// Затираем промежуточное значение
 		wipe(derived, sizeof(derived));
 		// Выводим отказ вывода ступени прикладных данных
 		return error_t::SCHEDULE;
 	}
-	// Затирание промежуточного значения
+	// Затираем промежуточное значение
 	wipe(derived, sizeof(derived));
 	// Если значение направления связи от клиента вывести не удалось
 	if(!schedule::secret(this->_algorithm, view_t(this->_keys->secret, this->_length), ::__nts_label__(CLIENT_APPLICATION), transcript, this->_keys->client))
@@ -727,11 +727,11 @@ nts::session::error_t nts::session::material(const view_t & traffic, const prote
 	if((key == nullptr) || (vector == nullptr))
 		// Выводим отказ вывода ключевого материала
 		return error_t::EMPTY;
-	// Вывод корневого ключа направления связи
+	// Выводим корневый ключ направления связи
 	bool ok = schedule::derive(algorithm, traffic, ::__nts_label__("key"), view_t(nullptr, 0), key, protect::key(suite));
 	// Если корневой ключ выведен
 	if(ok)
-		// Вывод вектора замены направления связи
+		// Выводим вектор замены направления связи
 		ok = schedule::derive(algorithm, traffic, ::__nts_label__("iv"), view_t(nullptr, 0), vector, size);
 	// Выводим итог вывода ключевого материала направления связи
 	return (ok ? error_t::NONE : error_t::SCHEDULE);
@@ -753,7 +753,7 @@ nts::session::error_t nts::session::Secrets::material(const side_t side, const p
 		return error_t::STATE;
 	// Место, в которое помещается значение направления связи
 	uint8_t traffic[schedule::SCHEDULE_WIDEST];
-	// Получение значения направления связи
+	// Получаем значение направления связи
 	const error_t error = this->traffic(side, traffic);
 	// Если значение направления связи получить не удалось
 	if(error != error_t::NONE)
@@ -764,14 +764,14 @@ nts::session::error_t nts::session::Secrets::material(const side_t side, const p
 	 * ведёт расписание хешем набора, и материал под набор с иным хешем невыводим
 	 */
 	if(protect::hash(suite) != this->_algorithm){
-		// Затирание значения направления связи
+		// Затираем значение направления связи
 		wipe(traffic, sizeof(traffic));
 		// Выводим отказ вывода ключевого материала
 		return error_t::SUITE;
 	}
-	// Вывод ключевого материала направления связи
+	// Выводим ключевый материал направления связи
 	const error_t outcome = nts::session::material(view_t(traffic, this->_length), suite, key, vector);
-	// Затирание значения направления связи
+	// Затираем значение направления связи
 	wipe(traffic, sizeof(traffic));
 	// Выводим итог вывода ключевого материала направления связи
 	return outcome;
@@ -924,7 +924,7 @@ nts::session::error_t nts::session::Secrets::exporting(const view_t & label, con
 	const uint8_t * source = (early ? this->_keys->early_exporter : this->_keys->exporter);
 	// Если значение по метке назначения вывести не удалось
 	if(!schedule::secret(this->_algorithm, view_t(source, this->_length), label, view_t(empty, this->_length), secret)){
-		// Затирание значения по метке назначения
+		// Затираем значение по метке назначения
 		wipe(secret, sizeof(secret));
 		// Выводим отказ вывода экспортируемого материала
 		return error_t::SCHEDULE;
@@ -935,14 +935,14 @@ nts::session::error_t nts::session::Secrets::exporting(const view_t & label, con
 	const view_t binding(((context.data != nullptr) && (context.size > 0)) ? context : view_t(nullptr, 0));
 	// Если хеш привязки вычислить не удалось
 	if(!digest::hash(this->_algorithm, binding, hashed, sizeof(hashed))){
-		// Затирание значения по метке назначения
+		// Затираем значение по метке назначения
 		wipe(secret, sizeof(secret));
 		// Выводим отказ вывода экспортируемого материала
 		return error_t::SCHEDULE;
 	}
 	// Растяжение значения по метке хешем привязки до требуемой длины
 	const bool ok = schedule::expand(this->_algorithm, view_t(secret, this->_length), view_t(hashed, this->_length), result, size);
-	// Затирание значения по метке назначения
+	// Затираем значение по метке назначения
 	wipe(secret, sizeof(secret));
 	// Выводим итог вывода экспортируемого материала
 	return (ok ? error_t::NONE : error_t::SCHEDULE);
@@ -962,7 +962,7 @@ nts::session::error_t nts::session::Secrets::finished(const side_t side, uint8_t
 		return error_t::STATE;
 	// Место, в которое помещается значение направления связи
 	uint8_t traffic[schedule::SCHEDULE_WIDEST];
-	// Получение значения направления связи
+	// Получаем значение направления связи
 	const error_t error = this->traffic(side, traffic);
 	// Если значение направления связи получить не удалось
 	if(error != error_t::NONE)
@@ -970,14 +970,14 @@ nts::session::error_t nts::session::Secrets::finished(const side_t side, uint8_t
 		return error;
 	// Если место для ключа завершения не передано
 	if(result == nullptr){
-		// Затирание значения направления связи
+		// Затираем значение направления связи
 		wipe(traffic, sizeof(traffic));
 		// Выводим отказ вывода ключа завершения
 		return error_t::EMPTY;
 	}
-	// Вывод ключа завершения рукопожатия
+	// Выводим ключ завершения рукопожатия
 	const bool ok = schedule::derive(this->_algorithm, view_t(traffic, this->_length), ::__nts_label__("finished"), view_t(nullptr, 0), result, this->_length);
-	// Затирание значения направления связи
+	// Затираем значение направления связи
 	wipe(traffic, sizeof(traffic));
 	// Выводим итог вывода ключа завершения рукопожатия
 	return (ok ? error_t::NONE : error_t::SCHEDULE);
@@ -1068,7 +1068,7 @@ nts::session::error_t nts::session::Secrets::binder(const view_t & transcript, u
 	uint8_t secret[schedule::SCHEDULE_WIDEST];
 	// Если значение привязки вывести не удалось
 	if(!schedule::secret(this->_algorithm, view_t(this->_keys->secret, this->_length), ::__nts_label__(BINDER), view_t(empty, this->_length), secret)){
-		// Затирание значения привязки
+		// Затираем значение привязки
 		wipe(secret, sizeof(secret));
 		// Выводим отказ выработки привязки
 		return error_t::SCHEDULE;
@@ -1077,18 +1077,18 @@ nts::session::error_t nts::session::Secrets::binder(const view_t & transcript, u
 	uint8_t key[schedule::SCHEDULE_WIDEST];
 	// Если ключ привязки вывести не удалось
 	if(!schedule::derive(this->_algorithm, view_t(secret, this->_length), ::__nts_label__("finished"), view_t(nullptr, 0), key, this->_length)){
-		// Затирание ключа привязки
+		// Затираем ключ привязки
 		wipe(key, sizeof(key));
-		// Затирание значения привязки
+		// Затираем значение привязки
 		wipe(secret, sizeof(secret));
 		// Выводим отказ выработки привязки
 		return error_t::SCHEDULE;
 	}
 	// Выработка привязки имитовставкой от хеша переписки
 	const bool ok = digest::hmac(this->_algorithm, view_t(key, this->_length), transcript, result, this->_length);
-	// Затирание ключа привязки
+	// Затираем ключ привязки
 	wipe(key, sizeof(key));
-	// Затирание значения привязки
+	// Затираем значение привязки
 	wipe(secret, sizeof(secret));
 	// Выводим итог выработки привязки заранее разделённого ключа
 	return (ok ? error_t::NONE : error_t::DIGEST);
@@ -1115,20 +1115,20 @@ nts::session::error_t nts::session::Secrets::renew(const side_t side) noexcept {
 	uint8_t result[schedule::SCHEDULE_WIDEST];
 	// Если новое значение направления связи вывести не удалось
 	if(!schedule::derive(this->_algorithm, view_t(traffic, this->_length), ::__nts_label__(UPDATE), view_t(nullptr, 0), result, this->_length)){
-		// Затирание нового значения направления связи
+		// Затираем новое значение направления связи
 		wipe(result, sizeof(result));
 		// Выводим отказ смены значения направления связи
 		return error_t::SCHEDULE;
 	}
 	// Переносим новое значение направления связи на место прежнего
 	::memcpy(traffic, result, this->_length);
-	// Затирание нового значения направления связи
+	// Затираем новое значение направления связи
 	wipe(result, sizeof(result));
 	// Выводим успешность смены значения направления связи
 	return error_t::NONE;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Secrets
  *
  */
 nts::session::Secrets::Secrets() noexcept :
@@ -1143,10 +1143,10 @@ nts::session::Secrets::Secrets() noexcept :
 		this->_keys = reinterpret_cast <keys_t *> (this->_shelter.data());
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Secrets
  *
  */
 nts::session::Secrets::~Secrets() noexcept {
-	// Сброс значений расписания ключей
+	// Сбрасываем значения расписания ключей
 	this->clear();
 }

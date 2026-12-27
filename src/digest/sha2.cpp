@@ -1778,7 +1778,7 @@ namespace {
 		#if defined(__NTS_SHA256_ARM__)
 			// Если машина хеширует командами
 			if(machine::has(machine::feature_t::SHA256)){
-				// Разбор пачки командами
+				// Разбираем пачку командами
 				__nts_compress_arm__(data, count, hash);
 				// Выходим из метода
 				return;
@@ -1790,7 +1790,7 @@ namespace {
 		#if defined(__NTS_SHA2_X86_64_MSVC__)
 			// Если перестановка байтов SSSE3 есть
 			if(machine::has(machine::feature_t::SSSE3)){
-				// Разбор пачки ядром на интринсиках
+				// Разбираем пачку ядром на интринсиках
 				__nts_compress256_msvc__(data, count, hash);
 				// Выходим из метода
 				return;
@@ -1814,15 +1814,15 @@ namespace {
 				if(machine::has(machine::feature_t::AVX2) && machine::has(machine::feature_t::ADX)){
 					// Если пар блоков хотя бы одна
 					if(count >= 2)
-						// Разбор пар блоков ядром AVX2
+						// Разбираем пары блоков ядром AVX2
 						kernel::sha256Avx2(words, data, count / 2, PAIRS256.words);
 					// Если остался нечётный блок
 					if((count & 1) != 0)
-						// Разбор последнего блока ядром AVX
+						// Разбираем последний блок ядром AVX
 						kernel::sha256Avx(words, data + ((count & ~static_cast <size_t> (1)) * 64), 1, K256);
 				// Если есть AVX и BMI2
 				} else if(machine::has(machine::feature_t::AVX) && machine::has(machine::feature_t::ADX))
-					// Разбор блоков ядром AVX
+					// Разбираем блоки ядром AVX
 					kernel::sha256Avx(words, data, count, K256);
 				// Иначе разбираем блоки ядром SSSE3
 				else kernel::sha256Ssse3(words, data, count, K256);
@@ -1840,7 +1840,7 @@ namespace {
 		 * Перебираем блоки переносимым путём
 		 */
 		for(size_t block = 0; block < count; block++)
-			// Разбор очередного блока
+			// Разбираем очередный блок
 			__nts_compress256__(data + (block * 64), hash);
 	}
 	/**
@@ -1861,7 +1861,7 @@ namespace {
 		#if defined(__NTS_SHA512_ARM__)
 			// Если машина хеширует командами
 			if(machine::has(machine::feature_t::SHA512)){
-				// Разбор пачки командами
+				// Разбираем пачку командами
 				__nts_compress_arm512__(data, count, hash);
 				// Выходим из метода
 				return;
@@ -1873,7 +1873,7 @@ namespace {
 		#if defined(__NTS_SHA2_X86_64_MSVC__)
 			// Если перестановка байтов SSSE3 есть
 			if(machine::has(machine::feature_t::SSSE3)){
-				// Разбор пачки ядром на интринсиках
+				// Разбираем пачку ядром на интринсиках
 				__nts_compress512_msvc__(data, count, hash);
 				// Выходим из метода
 				return;
@@ -1889,15 +1889,15 @@ namespace {
 				if(machine::has(machine::feature_t::AVX2) && machine::has(machine::feature_t::ADX)){
 					// Если пар блоков хотя бы одна
 					if(count >= 2)
-						// Разбор пар блоков ядром AVX2
+						// Разбираем пары блоков ядром AVX2
 						kernel::sha512Avx2(hash, data, count / 2, PAIRS512.words);
 					// Если остался нечётный блок
 					if((count & 1) != 0)
-						// Разбор последнего блока ядром AVX
+						// Разбираем последний блок ядром AVX
 						kernel::sha512Avx(hash, data + ((count & ~static_cast <size_t> (1)) * 128), 1, K512);
 				// Если есть AVX и BMI2
 				} else if(machine::has(machine::feature_t::AVX) && machine::has(machine::feature_t::ADX))
-					// Разбор блоков ядром AVX
+					// Разбираем блоки ядром AVX
 					kernel::sha512Avx(hash, data, count, K512);
 				// Иначе разбираем блоки ядром SSSE3
 				else kernel::sha512Ssse3(hash, data, count, K512);
@@ -1909,7 +1909,7 @@ namespace {
 		 * Перебираем блоки переносимым путём
 		 */
 		for(size_t block = 0; block < count; block++)
-			// Разбор очередного блока
+			// Разбираем очередный блок
 			__nts_compress512__(data + (block * 128), hash);
 	}
 	/**
@@ -1924,7 +1924,7 @@ namespace {
 	static __NTS_INLINE__ void __nts_blocks__(const size_t width, const uint8_t * data, const size_t count, uint64_t * hash) noexcept {
 		// Если хеш вырабатывается над словами в 64 разряда
 		if(width == 128)
-			// Разбор пачки преобразованием SHA-512
+			// Разбираем пачку преобразованием SHA-512
 			__nts_blocks512__(data, count, hash);
 		// Иначе хеш вырабатывается над словами в 32 разряда
 		else __nts_blocks256__(data, count, hash);
@@ -1938,7 +1938,7 @@ namespace {
  *
  */
 void nts::digest::Sha2::compress(const uint8_t * block) noexcept {
-	// Разбор одного блока
+	// Разбираем одный блок
 	::__nts_blocks__(this->block(), block, 1, this->_hash);
 }
 /**
@@ -2020,13 +2020,13 @@ void nts::digest::Sha2::reset(const sha_t type) noexcept {
 		} break;
 		// Если разновидность хеша не установлена
 		default: {
-			// Затирание значения хеша
+			// Затираем значение хеша
 			wipe(this->_hash, sizeof(this->_hash));
 			// Считаем хеш снятым: вырабатывать нечего
 			this->_finished = true;
 		}
 	}
-	// Затирание накопителя незавершённого блока
+	// Затираем накопитель незавершённого блока
 	wipe(this->_block, sizeof(this->_block));
 }
 /**
@@ -2081,7 +2081,7 @@ void nts::digest::Sha2::update(const view_t & data) noexcept {
 		left -= taken;
 		// Если блок набрался целиком
 		if(this->_size == width){
-			// Разбор накопленного блока
+			// Разбираем накопленный блок
 			this->compress(this->_block);
 			// Сбрасываем количество байтов незавершённого блока
 			this->_size = 0;
@@ -2144,7 +2144,7 @@ bool nts::digest::Sha2::finish(uint8_t * result, const size_t size) noexcept {
 		for(size_t i = this->_size; i < width; i++)
 			// Записываем очередной нулевой байт
 			this->_block[i] = 0;
-		// Разбор дополненного блока
+		// Разбираем дополненный блок
 		this->compress(this->_block);
 		// Сбрасываем количество байтов незавершённого блока
 		this->_size = 0;
@@ -2161,7 +2161,7 @@ bool nts::digest::Sha2::finish(uint8_t * result, const size_t size) noexcept {
 		::__nts_store64__(high, this->_block + (width - 16));
 	// Записываем младшую часть длины сообщения
 	::__nts_store64__(low, this->_block + (width - 8));
-	// Разбор последнего блока
+	// Разбираем последний блок
 	this->compress(this->_block);
 	// Если хеш вырабатывается над словами в 64 разряда
 	if(width == 128){
@@ -2180,9 +2180,9 @@ bool nts::digest::Sha2::finish(uint8_t * result, const size_t size) noexcept {
 			// Записываем очередное слово хеша
 			::__nts_store32__(static_cast <uint32_t> (this->_hash[i]), result + (i * 4));
 	}
-	// Затирание значения хеша
+	// Затираем значение хеша
 	wipe(this->_hash, sizeof(this->_hash));
-	// Затирание накопителя незавершённого блока
+	// Затираем накопитель незавершённого блока
 	wipe(this->_block, sizeof(this->_block));
 	// Сбрасываем количество байтов незавершённого блока
 	this->_size = 0;
@@ -2192,25 +2192,25 @@ bool nts::digest::Sha2::finish(uint8_t * result, const size_t size) noexcept {
 	return true;
 }
 /**
- * @brief Конструктор
+ * @brief Конструктор класса Sha2
  *
  * @param type разновидность вырабатываемого хеша
  *
  */
 nts::digest::Sha2::Sha2(const sha_t type) noexcept : _type(sha_t::NONE), _finished(true), _size(0) {
-	// Сброс состояния хеширования
+	// Сбрасываем состояние хеширования
 	this->reset(type);
 }
 /**
- * @brief Деструктор
+ * @brief Деструктор класса Sha2
  *
  */
 nts::digest::Sha2::~Sha2() noexcept {
-	// Затирание значения хеша
+	// Затираем значение хеша
 	wipe(this->_hash, sizeof(this->_hash));
-	// Затирание накопителя незавершённого блока
+	// Затираем накопитель незавершённого блока
 	wipe(this->_block, sizeof(this->_block));
-	// Затирание количества разобранных байтов
+	// Затираем количество разобранных байтов
 	wipe(this->_count, sizeof(this->_count));
 }
 /**

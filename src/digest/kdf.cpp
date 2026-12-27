@@ -93,7 +93,7 @@ bool nts::digest::kdf(const view_t & key, const view_t & label, const view_t & s
 	buffer[offset++] = 0x00;
 	// Выработка производного ключа
 	const bool ok = nts::digest::hmac(type_t::SHORT, key, view_t(buffer, offset), result, KDF_KEY);
-	// Затирание слитной строки выработки ключа
+	// Затираем слитную строку выработки ключа
 	sys::wipe(buffer, sizeof(buffer));
 	// Выводим признак успешности выработки производного ключа
 	return ok;
@@ -142,7 +142,7 @@ bool nts::digest::snmpv3(const hash_t algorithm, const view_t & password, const 
 	uint8_t key[64];
 	// Если ключ Ku снять не удалось
 	if(!hasher.finish(key, width)){
-		// Затирание буфера
+		// Затираем буфер
 		sys::wipe(buffer, sizeof(buffer));
 		// Выводим отказ выработки ключа
 		return false;
@@ -157,13 +157,13 @@ bool nts::digest::snmpv3(const hash_t algorithm, const view_t & password, const 
 	hasher.update(view_t(key, width));
 	// Если локализованный ключ Kul снять не удалось
 	if(!hasher.finish(result, width)){
-		// Затирание рабочих областей
+		// Затираем рабочие области
 		sys::wipe(key, sizeof(key));
 		sys::wipe(buffer, sizeof(buffer));
 		// Выводим отказ выработки ключа
 		return false;
 	}
-	// Затирание рабочих областей
+	// Затираем рабочие области
 	sys::wipe(key, sizeof(key));
 	sys::wipe(buffer, sizeof(buffer));
 	// Выводим признак успешности выработки ключа
@@ -203,7 +203,7 @@ bool nts::digest::prfplus(const hash_t algorithm, const view_t & key, const view
 		nts::digest::mac_t mac;
 		// Если ключ имитовставки установить не удалось
 		if(!mac.start(algorithm, key)){
-			// Затирание звена
+			// Затираем звен
 			sys::wipe(link, sizeof(link));
 			// Выводим отказ выработки ключевого материала
 			return false;
@@ -218,7 +218,7 @@ bool nts::digest::prfplus(const hash_t algorithm, const view_t & key, const view
 		mac.update(view_t(&round, 1));
 		// Если звено цепочки снять не удалось
 		if(!mac.finish(link, width)){
-			// Затирание звена
+			// Затираем звен
 			sys::wipe(link, sizeof(link));
 			// Выводим отказ выработки ключевого материала
 			return false;
@@ -234,7 +234,7 @@ bool nts::digest::prfplus(const hash_t algorithm, const view_t & key, const view
 		// Наращиваем порядковый номер звена
 		round++;
 	}
-	// Затирание звена цепочки
+	// Затираем звен цепочки
 	sys::wipe(link, sizeof(link));
 	// Выводим признак успешности выработки ключевого материала
 	return true;

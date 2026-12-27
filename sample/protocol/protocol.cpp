@@ -39,7 +39,7 @@
  * Подключаем заголовочные файлы проекта
  */
 #include "asn1/asn1.hpp"
-#include <alert/alert.hpp>
+#include "../../include/alert/alert.hpp"
 #include "sign/gost.hpp"
 #include "client/client.hpp"
 #include "server/server.hpp"

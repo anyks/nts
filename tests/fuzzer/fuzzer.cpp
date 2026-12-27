@@ -52,11 +52,11 @@
 #include "jws/jws.hpp"
 #include "acme/acme.hpp"
 #include <openssl.hpp>
-#include <alert/alert.hpp>
+#include "../../include/alert/alert.hpp"
 #include "hello/hello.hpp"
 #include "record/record.hpp"
-#include <message/message.hpp>
-#include <handshake/handshake.hpp>
+#include "../../include/message/message.hpp"
+#include "../../include/handshake/handshake.hpp"
 #include "extension/extension.hpp"
 #include "client/client.hpp"
 #include "server/server.hpp"
@@ -162,7 +162,7 @@ namespace {
 			}
 		public:
 			/**
-			 * @brief Конструктор
+			 * @brief Конструктор класса Random
 			 *
 			 * @param seed зерно источника случайных значений
 			 *

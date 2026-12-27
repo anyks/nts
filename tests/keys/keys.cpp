@@ -485,7 +485,7 @@ namespace {
 			}
 		public:
 			/**
-			 * @brief Конструктор
+			 * @brief Конструктор класса Sandbox
 			 *
 			 */
 			Sandbox() {
@@ -509,7 +509,7 @@ namespace {
 					this->_path = pattern;
 			}
 			/**
-			 * @brief Деструктор
+			 * @brief Деструктор класса Sandbox
 			 *
 			 */
 			~Sandbox() {
@@ -609,7 +609,7 @@ TEST(KeysTest, Canonical){
 		keys::key_t secret;
 		// Проверяем разбор секретного ключа
 		ASSERT_EQ(keys::decode(__nts_corpus__(std::string(entry.name) + ".pem"), view_t(), secret), keys::error_t::NONE) << "Ключ: " << entry.name;
-		// Запись PrivateKeyInfo
+		// Записываем PrivateKeyInfo
 		std::vector <uint8_t> der;
 		// Проверяем запись PrivateKeyInfo
 		ASSERT_EQ(keys::encodePrivateKeyInfo(secret, der), keys::error_t::NONE) << "Ключ: " << entry.name;
@@ -685,7 +685,7 @@ TEST(KeysTest, Bare){
 	ASSERT_TRUE(__nts_alike__(sec1, wrapped));
 	// Проверяем совпадение секретных частей
 	ASSERT_EQ(sec1.d, wrapped.d);
-	// Запись в кодировке DER
+	// Записываем в кодировке DER
 	std::vector <uint8_t> der;
 	// Проверяем запись ECPrivateKey
 	ASSERT_EQ(keys::encodeECPrivateKey(wrapped, der), keys::error_t::NONE);
@@ -757,7 +757,7 @@ TEST(KeysTest, Encrypted){
 			ASSERT_EQ(keys::decode(text, __nts_view__(PASSWORD_CORPUS), key), keys::error_t::NONE) << "Файл: " << name;
 			// Проверяем вид ключа
 			ASSERT_EQ(key.kind, entry.kind) << "Файл: " << name;
-			// Запись расшифрованного ключа
+			// Записываем расшифрованный ключ
 			std::vector <uint8_t> der;
 			// Проверяем запись расшифрованного ключа
 			ASSERT_EQ(keys::encodePrivateKeyInfo(key, der), keys::error_t::NONE) << "Файл: " << name;
@@ -836,7 +836,7 @@ TEST(KeysTest, Sealed){
  * сертификатов сходятся с исходными, чужой пароль отвергается имитовставкой
  */
 TEST(KeysTest, Pkcs12){
-	// Запись PKCS #12 набора
+	// Записываем PKCS #12 набора
 	const std::vector <uint8_t> der = bytes(__nts_corpus__("test.p12"));
 	// Проверяем наличие записи
 	ASSERT_FALSE(der.empty());
@@ -1040,7 +1040,7 @@ TEST(KeysTest, Openssl){
 			keys::key_t key;
 			// Проверяем разбор зашифрованной openssl записи
 			ASSERT_EQ(keys::decode(__nts_slurp__(sealed), __nts_view__(password), key), keys::error_t::NONE) << "Ключ: " << entry.name << ", имитовставка: " << prf;
-			// Запись расшифрованного ключа
+			// Записываем расшифрованный ключ
 			std::vector <uint8_t> der;
 			// Проверяем запись расшифрованного ключа
 			ASSERT_EQ(keys::encodePrivateKeyInfo(key, der), keys::error_t::NONE) << "Ключ: " << entry.name;
@@ -1133,7 +1133,7 @@ TEST(KeysTest, OpensslRefusals){
 	ASSERT_EQ(keys::decode(__nts_corpus__("ed448.key"), view_t(), secret), keys::error_t::NONE);
 	// Разобранный ключ для отказов
 	keys::key_t key;
-	// Запись PrivateKeyInfo Ed448 с запрещёнными настройками алгоритма
+	// Записываем PrivateKeyInfo Ed448 с запрещёнными настройками алгоритма
 	asn1::writer_t writer;
 	// Открываем набор PrivateKeyInfo
 	writer.open(asn1::tag_t::SEQUENCE);
@@ -1177,7 +1177,7 @@ TEST(KeysTest, OpensslRefusals){
 	ASSERT_NE(keys::decodePrivateKeyInfo(__nts_view__(truncated), key), keys::error_t::NONE);
 	// Проверяем отказ OpenSSL на той же обрезке
 	ASSERT_NE(__nts_shell__(tool + " pkey -inform DER -in " + shorty + " -noout >" + nullDevice + " 2>&1"), 0);
-	// Запись PKCS #12 с чужим видом содержимого
+	// Записываем PKCS #12 с чужим видом содержимого
 	std::vector <uint8_t> foreign = bytes(__nts_corpus__("test.p12"));
 	// Опознаватель данных PKCS #7
 	const uint8_t data[] = {0x06, 0x09, 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x07, 0x01};
@@ -1232,7 +1232,7 @@ TEST(KeysTest, Gost){
 		ASSERT_TRUE(__nts_gost__(set[0], set[1], made)) << "Кривая: " << set[0];
 		// Проверяем, что открытой части у выработанного ключа нет
 		ASSERT_TRUE(made.x.empty());
-		// Запись секретного ключа
+		// Записываем секретный ключ
 		std::vector <uint8_t> der;
 		// Проверяем запись PrivateKeyInfo: открытая часть выводится при записи
 		ASSERT_EQ(keys::encodePrivateKeyInfo(made, der), keys::error_t::NONE) << "Кривая: " << set[0];
@@ -1248,7 +1248,7 @@ TEST(KeysTest, Gost){
 		ASSERT_EQ(secret.d, made.d) << "Кривая: " << set[0];
 		// Проверяем размер ключа
 		ASSERT_EQ(secret.size(), made.d.size()) << "Кривая: " << set[0];
-		// Запись открытого ключа
+		// Записываем открытый ключ
 		std::vector <uint8_t> spki;
 		// Проверяем запись SubjectPublicKeyInfo
 		ASSERT_EQ(keys::encodeSubjectPublicKeyInfo(secret, spki), keys::error_t::NONE) << "Кривая: " << set[0];
@@ -1310,7 +1310,7 @@ TEST(KeysTest, Gost){
 	keys::key_t wrong;
 	// Проверяем выработку ключа
 	ASSERT_TRUE(__nts_gost__("1.2.643.7.1.2.1.1.1", "1.2.643.7.1.1.1.2", wrong));
-	// Запись ключа
+	// Записываем ключ
 	std::vector <uint8_t> der;
 	// Проверяем запись PrivateKeyInfo: запись согласованности не проверяет
 	ASSERT_EQ(keys::encodePrivateKeyInfo(wrong, der), keys::error_t::NONE);
@@ -1448,7 +1448,7 @@ TEST(KeysTest, Refusal){
 			ASSERT_EQ(keys::decodeSubjectPublicKeyInfo(__nts_view__(opened), donor), keys::error_t::NONE) << "Ключ: " << entry.name;
 			// Обмениваем координаты местами: точка симметричной кривой ей не принадлежит либо не отвечает скаляру
 			mixed.x.swap(mixed.y);
-			// Запись ключа с подменённой открытой частью
+			// Записываем ключ с подменённой открытой частью
 			std::vector <uint8_t> der;
 			// Проверяем запись ключа: запись согласия не проверяет
 			ASSERT_EQ(keys::encodePrivateKeyInfo(mixed, der), keys::error_t::NONE) << "Ключ: " << entry.name;
@@ -1485,7 +1485,7 @@ TEST(KeysTest, Refusal){
 			writer.close();
 			// Проверяем отказ разбора записи с ключом чужой длины
 			ASSERT_EQ(keys::decodeSubjectPublicKeyInfo(writer.data(), key), keys::error_t::VALUE) << "Ключ: " << entry.name;
-			// Запись зерна длиной в тридцать три байта
+			// Записываем зерн длиной в тридцать три байта
 			std::vector <uint8_t> longer = secret;
 			// Удлиняем зерно
 			longer.push_back(0x00);
@@ -1497,7 +1497,7 @@ TEST(KeysTest, Refusal){
 			longer[1] += 1;
 			// Проверяем отказ разбора записи с зерном чужой длины
 			ASSERT_EQ(keys::decodePrivateKeyInfo(__nts_view__(longer), key), keys::error_t::VALUE) << "Ключ: " << entry.name;
-			// Запись с настройками алгоритма: раздел 3 RFC 8410 их запрещает
+			// Записываем с настройками алгоритма: раздел 3 RFC 8410 их запрещает
 			writer.clear();
 			// Открываем набор записи
 			writer.open(asn1::tag_t::SEQUENCE);
@@ -1526,7 +1526,7 @@ TEST(KeysTest, Refusal){
 			ASSERT_EQ(keys::decodePrivateKeyInfo(__nts_view__(secret), parsed), keys::error_t::NONE);
 			// Портим открытый ключ
 			parsed.key[0] ^= 0x01;
-			// Запись SubjectPublicKeyInfo с испорченным ключом: точка вправе оказаться годной, но чужой
+			// Записываем SubjectPublicKeyInfo с испорченным ключом: точка вправе оказаться годной, но чужой
 			std::vector <uint8_t> spki;
 			// Проверяем запись открытого ключа
 			ASSERT_EQ(keys::encodeSubjectPublicKeyInfo(parsed, spki), keys::error_t::NONE);
@@ -1545,7 +1545,7 @@ TEST(KeysTest, Refusal){
 			ASSERT_EQ(keys::decodePrivateKeyInfo(__nts_view__(secret), parsed), keys::error_t::NONE);
 			// Портим секретный показатель
 			parsed.d.back() ^= 0x01;
-			// Запись ключа с испорченным показателем
+			// Записываем ключ с испорченным показателем
 			std::vector <uint8_t> der;
 			// Проверяем запись ключа: запись согласия не проверяет
 			ASSERT_EQ(keys::encodePrivateKeyInfo(parsed, der), keys::error_t::NONE);
@@ -1563,7 +1563,7 @@ TEST(KeysTest, Refusal){
 			ASSERT_EQ(keys::encodePrivateKeyInfo(parsed, der), keys::error_t::NONE);
 			// Проверяем отказ разбора: составляющие не согласованы
 			ASSERT_EQ(keys::decodePrivateKeyInfo(__nts_view__(der), key), keys::error_t::VALUE);
-			// Запись открытого ключа без пустых настроек
+			// Записываем открытый ключ без пустых настроек
 			asn1::writer_t writer;
 			// Открываем набор записи
 			writer.open(asn1::tag_t::SEQUENCE);
@@ -1573,7 +1573,7 @@ TEST(KeysTest, Refusal){
 			writer.oid("1.2.840.113549.1.1.1");
 			// Закрываем набор алгоритма
 			writer.close();
-			// Запись RSAPublicKey
+			// Записываем RSAPublicKey
 			std::vector <uint8_t> body;
 			// Проверяем запись RSAPublicKey
 			ASSERT_EQ(keys::encodeRSAPublicKey(parsed, body), keys::error_t::NONE);
@@ -1639,7 +1639,7 @@ TEST(KeysTest, Refusal){
 	ASSERT_EQ(keys::decodeEncryptedPrivateKeyInfo(__nts_view__(bytes(__nts_corpus__("ec256.pub.der"))), __nts_view__(PASSWORD_CORPUS), key), keys::error_t::CIPHER);
 	// Пустой ключ
 	keys::key_t empty;
-	// Запись пустого ключа
+	// Записываем пустый ключ
 	std::vector <uint8_t> der;
 	// Проверяем отказ записи пустого ключа
 	ASSERT_EQ(keys::encodePrivateKeyInfo(empty, der), keys::error_t::EMPTY);
@@ -1809,9 +1809,9 @@ TEST(KeysTest, Signer){
 	 * Перебираем ключи набора
 	 */
 	for(const entry_t & entry : ENTRIES){
-		// Запись ключа в PEM
+		// Записываем ключ в PEM
 		const std::string pem = __nts_corpus__(std::string(entry.name) + ".pem");
-		// Запись ключа в DER
+		// Записываем ключ в DER
 		const std::vector <uint8_t> der = bytes(__nts_corpus__(std::string(entry.name) + ".der"));
 		// Подготовленный ключ
 		keys::signer_t signer;
@@ -1904,7 +1904,7 @@ TEST(KeysTest, Signer){
 			// Прочие виды здесь не встречаются
 			default: FAIL() << "Ключ: " << entry.name;
 		}
-		// Сброс ключа снимает готовность
+		// Сбрасываем ключ снимает готовность
 		signer.clear();
 		// Готовность снята
 		ASSERT_FALSE(signer.ready());
@@ -1915,7 +1915,7 @@ TEST(KeysTest, Signer){
 	keys::key_t made;
 	// Создаём ключ ГОСТ по опознавателям алгоритмов
 	ASSERT_TRUE(__nts_gost__("1.2.643.7.1.2.1.1.1", "1.2.643.7.1.1.1.1", made));
-	// Запись ключа в кодировке DER
+	// Записываем ключ в кодировке DER
 	std::vector <uint8_t> der;
 	// Записываем секретный ключ в запись PKCS #8
 	ASSERT_EQ(keys::encodePrivateKeyInfo(made, der), keys::error_t::NONE);
@@ -1987,7 +1987,7 @@ TEST(KeysTest, Mldsa){
 	static const char * FORMS[] = {"seed-only", "priv-only", "seed-priv", "bare-seed", "bare-priv", "oqskeypair"};
 	// Наборы параметров и размеры их подписей
 	static const struct Suit {
-		// Запись набора
+		// Записываем набор
 		const char * name;
 		// Набор параметров
 		sign::mldsa_t::set_t set;
@@ -2021,7 +2021,7 @@ TEST(KeysTest, Mldsa){
 		 * Перебираем виды записей ключа
 		 */
 		for(const char * form : FORMS){
-			// Запись ключа очередного вида
+			// Записываем ключ очередного вида
 			const std::string pem = __nts_corpus__(std::string("mldsa/") + "mldsa" + suit.name + "-" + form + ".pem");
 			// Подготовленный ключ
 			keys::signer_t signer;
@@ -2040,7 +2040,7 @@ TEST(KeysTest, Mldsa){
 			// Модули иных видов пусты
 			ASSERT_FALSE(signer.rsa().ready());
 			ASSERT_FALSE(signer.curve().ready());
-			// Сброс ключа снимает готовность
+			// Сбрасываем ключ снимает готовность
 			signer.clear();
 			// Готовность снята
 			ASSERT_FALSE(signer.ready());
@@ -2058,7 +2058,7 @@ TEST(KeysTest, Mldsa){
 TEST(KeysTest, MldsaRoundtrip){
 	// Наборы параметров и опознаватели их алгоритмов
 	static const struct Suit {
-		// Запись набора
+		// Записываем набор
 		const char * name;
 		// Опознаватель алгоритма
 		const char * oid;
@@ -2134,7 +2134,7 @@ TEST(KeysTest, MldsaRoundtrip){
 			// Заполняем очередной байт зерна
 			seeded.d[i] = static_cast <uint8_t> (i);
 		}
-		// Запись секретного ключа в кодировке DER
+		// Записываем секретный ключ в кодировке DER
 		std::vector <uint8_t> der;
 		// Проверяем запись зерна
 		ASSERT_EQ(keys::encodePrivateKeyInfo(seeded, der), keys::error_t::NONE);
@@ -2168,7 +2168,7 @@ TEST(KeysTest, MldsaRoundtrip){
  *
  */
 TEST(KeysTest, Pkcs12Bags){
-	// Запись PKCS #12 набора
+	// Записываем PKCS #12 набора
 	const std::vector <uint8_t> der = bytes(__nts_corpus__("test.p12"));
 	// Проверяем наличие записи
 	ASSERT_FALSE(der.empty());
@@ -2210,7 +2210,7 @@ TEST(KeysTest, Pkcs12Bags){
 		ASSERT_EQ(keys::decodePkcs12(__nts_view__(foreign), __nts_view__("secret"), key, chain), keys::error_t::STRUCTURE);
 	}
 	{
-		// Запись с чужим алгоритмом имитовставки: опознаватель SHA-256 порчен
+		// Записываем с чужим алгоритмом имитовставки: опознаватель SHA-256 порчен
 		std::vector <uint8_t> foreign = der;
 		// Портим последний байт опознавателя хеша имитовставки
 		foreign[atSha256 + sizeof(sha256) - 1] = 0x7F;
@@ -2274,7 +2274,7 @@ TEST(KeysTest, PrivateKeyInfoRefusal){
 	 * Перебираем ключи набора
 	 */
 	for(const entry_t & entry : ENTRIES){
-		// Запись секретного ключа набора
+		// Записываем секретный ключ набора
 		const std::vector <uint8_t> secret = bytes(__nts_corpus__(std::string(entry.name) + ".der"));
 		// Проверяем наличие записи
 		ASSERT_FALSE(secret.empty()) << "Ключ: " << entry.name;
@@ -2305,7 +2305,7 @@ TEST(KeysTest, PrivateKeyInfoRefusal){
 			ASSERT_EQ(keys::decodePrivateKeyInfo(__nts_view__(foreign), key), keys::error_t::ALGORITHM) << "Ключ: " << entry.name;
 		}
 		{
-			// Запись с порченой меткой набора алгоритма: SEQUENCE заменён на SET
+			// Записываем с порченой меткой набора алгоритма: SEQUENCE заменён на SET
 			std::vector <uint8_t> tagged = secret;
 			// Портим метку набора алгоритма
 			tagged[static_cast <size_t> (algorithm.element.data - secret.data())] = 0x31;
@@ -2347,7 +2347,7 @@ TEST(KeysTest, Derive){
 	ASSERT_EQ(ec521.oid, "1.3.132.0.35");
 	// Проверяем размер ключа
 	ASSERT_EQ(ec521.size(), static_cast <size_t> (66));
-	// Запись секретного ключа
+	// Записываем секретный ключ
 	std::vector <uint8_t> der;
 	// Проверяем запись PrivateKeyInfo
 	ASSERT_EQ(keys::encodePrivateKeyInfo(ec521, der), keys::error_t::NONE);
@@ -2359,7 +2359,7 @@ TEST(KeysTest, Derive){
 	ASSERT_TRUE(__nts_alike__(ec521, again));
 	// Проверяем совпадение секретных частей
 	ASSERT_EQ(ec521.d, again.d);
-	// Запись открытого ключа
+	// Записываем открытый ключ
 	std::vector <uint8_t> spki;
 	// Проверяем запись SubjectPublicKeyInfo
 	ASSERT_EQ(keys::encodeSubjectPublicKeyInfo(ec521, spki), keys::error_t::NONE);
@@ -2407,7 +2407,7 @@ TEST(KeysTest, Derive){
 		ASSERT_EQ(keys::decode(__nts_corpus__(std::string(name) + ".pem"), view_t(), secret), keys::error_t::NONE) << "Ключ: " << name;
 		// Проверяем вид ключа
 		ASSERT_EQ(secret.kind, keys::kind_t::MLDSA) << "Ключ: " << name;
-		// Запись секретного ключа
+		// Записываем секретный ключ
 		std::vector <uint8_t> record;
 		// Проверяем запись PrivateKeyInfo
 		ASSERT_EQ(keys::encodePrivateKeyInfo(secret, record), keys::error_t::NONE) << "Ключ: " << name;
@@ -2419,7 +2419,7 @@ TEST(KeysTest, Derive){
 		ASSERT_TRUE(__nts_alike__(secret, direct)) << "Ключ: " << name;
 		// Проверяем совпадение секретных частей
 		ASSERT_EQ(secret.d, direct.d) << "Ключ: " << name;
-		// Запись открытого ключа
+		// Записываем открытый ключ
 		std::vector <uint8_t> subject;
 		// Проверяем запись SubjectPublicKeyInfo
 		ASSERT_EQ(keys::encodeSubjectPublicKeyInfo(secret, subject), keys::error_t::NONE) << "Ключ: " << name;
@@ -2487,7 +2487,7 @@ TEST(KeysTest, Pbes2Refusal){
 	// Проверяем, что опознаватель шифра найден
 	ASSERT_NE(atAes, std::string::npos);
 	{
-		// Запись с чужой схемой защиты: опознаватель PBES2 порчен
+		// Записываем с чужой схемой защиты: опознаватель PBES2 порчен
 		std::vector <uint8_t> foreign = sealed;
 		// Портим последний байт опознавателя схемы защиты
 		foreign[atPbes2 + sizeof(pbes2) - 1] ^= 0x7F;
@@ -2495,7 +2495,7 @@ TEST(KeysTest, Pbes2Refusal){
 		ASSERT_EQ(keys::decodeEncryptedPrivateKeyInfo(__nts_view__(foreign), __nts_view__(PASSWORD_CORPUS), key), keys::error_t::CIPHER);
 	}
 	{
-		// Запись с чужой выработкой ключа: опознаватель PBKDF2 порчен
+		// Записываем с чужой выработкой ключа: опознаватель PBKDF2 порчен
 		std::vector <uint8_t> foreign = sealed;
 		// Портим последний байт опознавателя выработки ключа
 		foreign[atPbkdf2 + sizeof(pbkdf2) - 1] ^= 0x7F;
@@ -2503,7 +2503,7 @@ TEST(KeysTest, Pbes2Refusal){
 		ASSERT_EQ(keys::decodeEncryptedPrivateKeyInfo(__nts_view__(foreign), __nts_view__(PASSWORD_CORPUS), key), keys::error_t::CIPHER);
 	}
 	{
-		// Запись с чужой имитовставкой: опознаватель HMAC-SHA256 порчен
+		// Записываем с чужой имитовставкой: опознаватель HMAC-SHA256 порчен
 		std::vector <uint8_t> foreign = sealed;
 		// Портим последний байт опознавателя имитовставки
 		foreign[atHmac + sizeof(hmac) - 1] ^= 0x7F;
@@ -2511,7 +2511,7 @@ TEST(KeysTest, Pbes2Refusal){
 		ASSERT_EQ(keys::decodeEncryptedPrivateKeyInfo(__nts_view__(foreign), __nts_view__(PASSWORD_CORPUS), key), keys::error_t::CIPHER);
 	}
 	{
-		// Запись с чужим шифром: опознаватель AES-256-CBC порчен
+		// Записываем с чужим шифром: опознаватель AES-256-CBC порчен
 		std::vector <uint8_t> foreign = sealed;
 		// Портим последний байт опознавателя шифра
 		foreign[atAes + sizeof(aes) - 1] ^= 0x7F;
@@ -2562,7 +2562,7 @@ TEST(KeysTest, GostForms){
 	keys::key_t made;
 	// Проверяем выработку ключа
 	ASSERT_TRUE(__nts_gost__("1.2.643.7.1.2.1.1.1", "1.2.643.7.1.1.1.1", made));
-	// Запись секретного ключа
+	// Записываем секретный ключ
 	std::vector <uint8_t> der;
 	// Проверяем запись PrivateKeyInfo
 	ASSERT_EQ(keys::encodePrivateKeyInfo(made, der), keys::error_t::NONE);
@@ -2575,7 +2575,7 @@ TEST(KeysTest, GostForms){
 	// Развёрнутый скаляр ключа порядком от младшего байта к старшему
 	std::vector <uint8_t> reversed(secret.d.rbegin(), secret.d.rend());
 	{
-		// Запись ключа целым числом порядком от старшего байта к младшему
+		// Записываем ключ целым числом порядком от старшего байта к младшему
 		asn1::writer_t body;
 		// Смещение значащей части скаляра: кодировка DER требует кратчайшей записи числа
 		size_t offset = 0;
@@ -2597,7 +2597,7 @@ TEST(KeysTest, GostForms){
 		number.insert(number.end(), significant.begin(), significant.end());
 		// Записываем целое число ключа
 		body.element(asn1::cls_t::UNIVERSAL, false, static_cast <uint32_t> (asn1::tag_t::INTEGER), __nts_view__(number));
-		// Запись PrivateKeyInfo с телом целым числом
+		// Записываем PrivateKeyInfo с телом целым числом
 		asn1::writer_t writer;
 		// Открываем набор записи
 		writer.open(asn1::tag_t::SEQUENCE);
@@ -2631,7 +2631,7 @@ TEST(KeysTest, GostForms){
 		ASSERT_EQ(key.d, significant);
 	}
 	{
-		// Запись ключа набором из издания и строки байтов порядком от старшего байта
+		// Записываем ключ набором из издания и строки байтов порядком от старшего байта
 		asn1::writer_t body;
 		// Открываем набор записи ключа
 		body.open(asn1::tag_t::SEQUENCE);
@@ -2641,7 +2641,7 @@ TEST(KeysTest, GostForms){
 		body.octets(__nts_view__(secret.d));
 		// Закрываем набор записи ключа
 		body.close();
-		// Запись PrivateKeyInfo с телом набором
+		// Записываем PrivateKeyInfo с телом набором
 		asn1::writer_t writer;
 		// Открываем набор записи
 		writer.open(asn1::tag_t::SEQUENCE);
@@ -2675,13 +2675,13 @@ TEST(KeysTest, GostForms){
 		ASSERT_EQ(key.d, secret.d);
 	}
 	{
-		// Запись ключа строкой байтов с хвостом
+		// Записываем ключ строкой байтов с хвостом
 		asn1::writer_t body;
 		// Записываем скаляр строкой байтов порядком от младшего байта
 		body.octets(__nts_view__(reversed));
 		// Записываем хвост строкой байтов
 		body.octets(__nts_view__(reversed));
-		// Запись PrivateKeyInfo с телом с хвостом
+		// Записываем PrivateKeyInfo с телом с хвостом
 		asn1::writer_t writer;
 		// Открываем набор записи
 		writer.open(asn1::tag_t::SEQUENCE);
@@ -2709,11 +2709,11 @@ TEST(KeysTest, GostForms){
 		ASSERT_EQ(keys::decodePrivateKeyInfo(writer.data(), key), keys::error_t::STRUCTURE);
 	}
 	{
-		// Запись ключа пустой строкой байтов
+		// Записываем ключ пустой строкой байтов
 		asn1::writer_t body;
 		// Записываем пустую строку байтов
 		body.octets(view_t());
-		// Запись PrivateKeyInfo с пустым телом
+		// Записываем PrivateKeyInfo с пустым телом
 		asn1::writer_t writer;
 		// Открываем набор записи
 		writer.open(asn1::tag_t::SEQUENCE);
@@ -2740,12 +2740,12 @@ TEST(KeysTest, GostForms){
 		// Проверяем отказ разбора записи с пустым ключом
 		ASSERT_NE(keys::decodePrivateKeyInfo(writer.data(), key), keys::error_t::NONE);
 	}
-	// Запись открытого ключа
+	// Записываем открытый ключ
 	std::vector <uint8_t> spki;
 	// Проверяем запись SubjectPublicKeyInfo
 	ASSERT_EQ(keys::encodeSubjectPublicKeyInfo(secret, spki), keys::error_t::NONE);
 	{
-		// Запись открытого ключа с порченой строкой координат: длина не двух координат
+		// Записываем открытый ключ с порченой строкой координат: длина не двух координат
 		std::vector <uint8_t> damaged = spki;
 		// Портим последний байт записи: строка координат обрывается
 		damaged.pop_back();
@@ -2755,7 +2755,7 @@ TEST(KeysTest, GostForms){
 		ASSERT_NE(keys::decodeSubjectPublicKeyInfo(__nts_view__(damaged), key), keys::error_t::NONE);
 	}
 	{
-		// Запись открытого ключа с точкой вне кривой
+		// Записываем открытый ключ с точкой вне кривой
 		std::vector <uint8_t> outside = spki;
 		// Портим последний байт второй координаты
 		outside.back() ^= 0x01;
@@ -2860,7 +2860,7 @@ TEST(KeysTest, MldsaRefusal){
 	// Разобранный ключ
 	keys::key_t key;
 	{
-		// Запись ключа ML-DSA-44 с зерном
+		// Записываем ключ ML-DSA-44 с зерном
 		const std::string pem = __nts_corpus__("mldsa/mldsa44-seed-only.pem");
 		// Проверяем наличие записи
 		ASSERT_FALSE(pem.empty());
@@ -2868,7 +2868,7 @@ TEST(KeysTest, MldsaRefusal){
 		const std::vector <uint8_t> der = body(pem);
 		// Проверяем наличие тела
 		ASSERT_FALSE(der.empty());
-		// Запись с чужим опознавателем алгоритма: ML-DSA-44 становится ML-DSA-65
+		// Записываем с чужим опознавателем алгоритма: ML-DSA-44 становится ML-DSA-65
 		std::vector <uint8_t> foreign = der;
 		// Разборщик записи
 		asn1::reader_t reader(__nts_view__(der));
@@ -2892,7 +2892,7 @@ TEST(KeysTest, MldsaRefusal){
 		ASSERT_EQ(keys::decodePrivateKeyInfo(__nts_view__(foreign), key), keys::error_t::ALGORITHM);
 	}
 	{
-		// Запись ключа ML-DSA-44 с зерном и хвостом после разновидности
+		// Записываем ключ ML-DSA-44 с зерном и хвостом после разновидности
 		const std::string pem = __nts_corpus__("mldsa/mldsa44-seed-only.pem");
 		// Тело записи
 		std::vector <uint8_t> der = body(pem);
@@ -2930,7 +2930,7 @@ TEST(KeysTest, MldsaRefusal){
 		ASSERT_NE(keys::decodePrivateKeyInfo(__nts_view__(spoiled), key), keys::error_t::NONE);
 	}
 	{
-		// Запись ключа ML-DSA-44 с зерном и развёрнутым ключом, не согласованным с зерном
+		// Записываем ключ ML-DSA-44 с зерном и развёрнутым ключом, не согласованным с зерном
 		const std::string pem = __nts_corpus__("mldsa/mldsa44-seed-priv.pem");
 		// Проверяем наличие записи
 		ASSERT_FALSE(pem.empty());
@@ -2946,7 +2946,7 @@ TEST(KeysTest, MldsaRefusal){
 		ASSERT_EQ(keys::decodePrivateKeyInfo(__nts_view__(spoiled), key), keys::error_t::VALUE);
 	}
 	{
-		// Запись ключа ML-DSA-44 с настройками алгоритма: раздел 5 RFC 9881 их запрещает
+		// Записываем ключ ML-DSA-44 с настройками алгоритма: раздел 5 RFC 9881 их запрещает
 		const std::string pem = __nts_corpus__("mldsa/mldsa44-seed-only.pem");
 		// Тело записи
 		const std::vector <uint8_t> der = body(pem);
@@ -3018,7 +3018,7 @@ TEST(KeysTest, Ed448){
 	ASSERT_EQ(secret.key.size(), static_cast <size_t> (57));
 	// Разобранный ключ
 	keys::key_t key;
-	// Запись PrivateKeyInfo в кодировке DER
+	// Записываем PrivateKeyInfo в кодировке DER
 	std::vector <uint8_t> der;
 	// Проверяем запись секретного ключа
 	ASSERT_EQ(keys::encodePrivateKeyInfo(secret, der), keys::error_t::NONE);
@@ -3030,7 +3030,7 @@ TEST(KeysTest, Ed448){
 	ASSERT_TRUE(__nts_alike__(secret, key));
 	// Проверяем совпадение секретных частей после круга
 	ASSERT_EQ(key.d, secret.d);
-	// Запись SubjectPublicKeyInfo в кодировке DER
+	// Записываем SubjectPublicKeyInfo в кодировке DER
 	std::vector <uint8_t> spki;
 	// Проверяем запись открытого ключа
 	ASSERT_EQ(keys::encodeSubjectPublicKeyInfo(secret, spki), keys::error_t::NONE);
@@ -3059,7 +3059,7 @@ TEST(KeysTest, Ed448){
 	// Проверяем совпадение открытых частей после круга PEM
 	ASSERT_TRUE(__nts_alike__(secret, key));
 	{
-		// Запись OneAsymmetricKey второго издания с открытым ключом
+		// Записываем OneAsymmetricKey второго издания с открытым ключом
 		asn1::writer_t writer;
 		// Открываем набор записи
 		writer.open(asn1::tag_t::SEQUENCE);
@@ -3153,7 +3153,7 @@ TEST(KeysTest, Ed448){
 		shorty.kind = keys::kind_t::ED448;
 		// Устанавливаем зерно чужой длины
 		shorty.d.assign(56, 0);
-		// Запись секретного ключа
+		// Записываем секретный ключ
 		std::vector <uint8_t> wrong;
 		// Проверяем отказ записи зерна чужой длины
 		ASSERT_EQ(keys::encodePrivateKeyInfo(shorty, wrong), keys::error_t::VALUE);
@@ -3183,7 +3183,7 @@ TEST(KeysTest, Ed448){
 		ASSERT_EQ(keys::decodePrivateKeyInfo(writer.data(), key), keys::error_t::VALUE);
 	}
 	{
-		// Запись с настройками алгоритма: раздел 3 RFC 8410 их запрещает
+		// Записываем с настройками алгоритма: раздел 3 RFC 8410 их запрещает
 		asn1::writer_t writer;
 		// Открываем набор записи
 		writer.open(asn1::tag_t::SEQUENCE);
@@ -3215,7 +3215,7 @@ TEST(KeysTest, Ed448){
 		body.octets(__nts_view__(secret.d));
 		// Записываем хвост строкой байтов
 		body.octets(__nts_view__(secret.d));
-		// Запись PrivateKeyInfo с телом с хвостом
+		// Записываем PrivateKeyInfo с телом с хвостом
 		asn1::writer_t writer;
 		// Открываем набор записи
 		writer.open(asn1::tag_t::SEQUENCE);
@@ -3241,7 +3241,7 @@ TEST(KeysTest, Ed448){
 		shorty.kind = keys::kind_t::ED448;
 		// Устанавливаем открытый ключ чужой длины
 		shorty.key.assign(56, 0);
-		// Запись открытого ключа
+		// Записываем открытый ключ
 		std::vector <uint8_t> der;
 		// Проверяем отказ записи открытого ключа чужой длины
 		ASSERT_EQ(keys::encodeSubjectPublicKeyInfo(shorty, der), keys::error_t::EMPTY);
@@ -3275,7 +3275,7 @@ TEST(KeysTest, PrivateKeyInfoV1){
 	// Дописываем вторую координату
 	point.insert(point.end(), secret.y.begin(), secret.y.end());
 	{
-		// Запись второго издания с набором свойств и открытым ключом
+		// Записываем второе издание с набором свойств и открытым ключом
 		asn1::writer_t writer;
 		// Открываем набор записи
 		writer.open(asn1::tag_t::SEQUENCE);
@@ -3313,7 +3313,7 @@ TEST(KeysTest, PrivateKeyInfoV1){
 		ASSERT_EQ(key.d, secret.d);
 	}
 	{
-		// Запись второго издания с открытым ключом, не согласованным с секретным
+		// Записываем второе издание с открытым ключом, не согласованным с секретным
 		asn1::writer_t writer;
 		// Открываем набор записи
 		writer.open(asn1::tag_t::SEQUENCE);
@@ -3351,7 +3351,7 @@ TEST(KeysTest, PrivateKeyInfoV1){
 		ASSERT_EQ(keys::decodePrivateKeyInfo(writer.data(), key), keys::error_t::CURVE);
 	}
 	{
-		// Запись первого издания с открытым ключом: он дозволен лишь второму изданию
+		// Записываем первое издание с открытым ключом: он дозволен лишь второму изданию
 		asn1::writer_t writer;
 		// Открываем набор записи
 		writer.open(asn1::tag_t::SEQUENCE);
@@ -3381,7 +3381,7 @@ TEST(KeysTest, PrivateKeyInfoV1){
 		ASSERT_EQ(keys::decodePrivateKeyInfo(writer.data(), key), keys::error_t::STRUCTURE);
 	}
 	{
-		// Запись второго издания с полем неведомого вида после тела ключа
+		// Записываем второе издание с полем неведомого вида после тела ключа
 		asn1::writer_t writer;
 		// Открываем набор записи
 		writer.open(asn1::tag_t::SEQUENCE);
@@ -3405,11 +3405,11 @@ TEST(KeysTest, PrivateKeyInfoV1){
 		ASSERT_EQ(keys::decodePrivateKeyInfo(writer.data(), key), keys::error_t::STRUCTURE);
 	}
 	{
-		// Запись второго издания ключа Ed25519 с открытым ключом в обёртке
+		// Записываем второе издание ключа Ed25519 с открытым ключом в обёртке
 		keys::key_t edKey;
 		// Проверяем разбор секретного ключа Ed25519
 		ASSERT_EQ(keys::decode(__nts_corpus__("ed25519.pem"), view_t(), edKey), keys::error_t::NONE);
-		// Запись второго издания с открытым ключом
+		// Записываем второе издание с открытым ключом
 		asn1::writer_t writer;
 		// Открываем набор записи
 		writer.open(asn1::tag_t::SEQUENCE);
@@ -3475,7 +3475,7 @@ TEST(KeysTest, PrivateKeyInfoV1){
 		ASSERT_EQ(keys::decodePrivateKeyInfo(spoiled.data(), key), keys::error_t::VALUE);
 	}
 	{
-		// Запись ключа SM2 с опознавателем алгоритма SM2 без настроек
+		// Записываем ключ SM2 с опознавателем алгоритма SM2 без настроек
 		keys::key_t sm2Key;
 		// Проверяем разбор секретного ключа SM2
 		ASSERT_EQ(keys::decode(__nts_corpus__("sm2.pem"), view_t(), sm2Key), keys::error_t::NONE);
@@ -3505,7 +3505,7 @@ TEST(KeysTest, PrivateKeyInfoV1){
 		inner.close();
 		// Закрываем набор записи ключа
 		inner.close();
-		// Запись PrivateKeyInfo с алгоритмом SM2
+		// Записываем PrivateKeyInfo с алгоритмом SM2
 		asn1::writer_t writer;
 		// Открываем набор записи
 		writer.open(asn1::tag_t::SEQUENCE);
@@ -3527,7 +3527,7 @@ TEST(KeysTest, PrivateKeyInfoV1){
 		ASSERT_EQ(key.kind, keys::kind_t::SM2);
 		// Проверяем совпадение секретных частей
 		ASSERT_EQ(key.d, sm2Key.d);
-		// Запись с настройками алгоритма SM2: GB/T 32918 их не несёт
+		// Записываем с настройками алгоритма SM2: GB/T 32918 их не несёт
 		asn1::writer_t present;
 		// Открываем набор записи
 		present.open(asn1::tag_t::SEQUENCE);
@@ -3549,11 +3549,11 @@ TEST(KeysTest, PrivateKeyInfoV1){
 		ASSERT_EQ(keys::decodePrivateKeyInfo(present.data(), key), keys::error_t::ALGORITHM);
 	}
 	{
-		// Запись ключа ML-DSA-44 второго издания с открытым ключом, не согласованным с зерном
+		// Записываем ключ ML-DSA-44 второго издания с открытым ключом, не согласованным с зерном
 		keys::key_t mldsa;
 		// Проверяем разбор секретного ключа ML-DSA-44
 		ASSERT_EQ(keys::decode(__nts_corpus__("mldsa44.pem"), view_t(), mldsa), keys::error_t::NONE);
-		// Запись зерна из набора: читаем запись зерна из набора
+		// Записываем зерн из набора: читаем запись зерна из набора
 		const std::vector <uint8_t> seedonly = body(__nts_corpus__("mldsa/mldsa44-seed-only.pem"));
 		// Проверяем наличие записи зерна
 		ASSERT_FALSE(seedonly.empty());
@@ -3571,7 +3571,7 @@ TEST(KeysTest, PrivateKeyInfoV1){
 		ASSERT_TRUE(fields.next(asn1::tag_t::SEQUENCE, algorithm));
 		// Проверяем разбор строки байтов тела ключа
 		ASSERT_TRUE(fields.next(asn1::tag_t::OCTET_STRING, octets));
-		// Запись второго издания с открытым ключом
+		// Записываем второе издание с открытым ключом
 		asn1::writer_t writer;
 		// Открываем набор записи
 		writer.open(asn1::tag_t::SEQUENCE);
@@ -3616,19 +3616,19 @@ TEST(KeysTest, Pkcs12Deep){
 	keys::key_t donor;
 	// Проверяем разбор донора
 	ASSERT_EQ(keys::decodePrivateKeyInfo(__nts_view__(bytes(__nts_corpus__("ec256.der"))), donor), keys::error_t::NONE);
-	// Запись PrivateKeyInfo донора
+	// Записываем PrivateKeyInfo донора
 	std::vector <uint8_t> pki;
 	// Проверяем запись PrivateKeyInfo донора
 	ASSERT_EQ(keys::encodePrivateKeyInfo(donor, pki), keys::error_t::NONE);
-	// Запись сертификата донора
+	// Записываем сертификат донора
 	const std::vector <uint8_t> cert = bytes(__nts_corpus__("ec256.crt.der"));
 	// Проверяем наличие сертификата
 	ASSERT_FALSE(cert.empty());
-	// Запись EncryptedPrivateKeyInfo донора
+	// Записываем EncryptedPrivateKeyInfo донора
 	std::vector <uint8_t> epi;
 	// Проверяем запись EncryptedPrivateKeyInfo донора
 	ASSERT_EQ(keys::encodeEncryptedPrivateKeyInfo(donor, __nts_view__("secret"), epi, 256, 1000), keys::error_t::NONE);
-	// Сборка мешка SafeBag по виду и значению
+	// Собираем мешок SafeBag по виду и значению
 	auto bag = [](const char * kind, const std::vector <uint8_t> & value){
 		// Записываем мешок: опознаватель вида и явное значение [0]
 		asn1::writer_t writer;
@@ -3653,7 +3653,7 @@ TEST(KeysTest, Pkcs12Deep){
 		// Выводим собранную запись
 		return std::vector <uint8_t> (writer.data().data, writer.data().data + writer.data().size);
 	};
-	// Сборка сведений о содержимом по виду и телу
+	// Собираем сведения о содержимом по виду и телу
 	auto content = [](const char * kind, const std::vector <uint8_t> & body, const bool octets = true){
 		// Записываем сведения: опознаватель вида и явное тело
 		asn1::writer_t writer;
@@ -3685,7 +3685,7 @@ TEST(KeysTest, Pkcs12Deep){
 		// Выводим собранную запись
 		return std::vector <uint8_t> (writer.data().data, writer.data().data + writer.data().size);
 	};
-	// Сборка SafeContents из набора сведений о содержимом
+	// Собираем SafeContents из набора сведений о содержимом
 	auto safe = [](const std::vector <std::vector <uint8_t>> & items){
 		// Записываем набор сведений о содержимом мешков
 		asn1::writer_t writer;
@@ -3709,7 +3709,7 @@ TEST(KeysTest, Pkcs12Deep){
 		// Выводим собранную запись
 		return std::vector <uint8_t> (writer.data().data, writer.data().data + writer.data().size);
 	};
-	// Сборка записи PFX: издание 3, AuthenticatedSafe, необязательные MacData и хвост
+	// Собираем записю PFX: издание 3, AuthenticatedSafe, необязательные MacData и хвост
 	auto pfx = [](const std::vector <uint8_t> & safeBytes, const std::vector <uint8_t> & mac, const bool trailing){
 		// Записываем PFX: издание, сведения о содержимом, мак если задан, хвост если порчен
 		asn1::writer_t writer;
@@ -3749,7 +3749,7 @@ TEST(KeysTest, Pkcs12Deep){
 		// Выводим собранную запись
 		return std::vector <uint8_t> (writer.data().data, writer.data().data + writer.data().size);
 	};
-	// Сборка сведений имитовставки MacData
+	// Собираем сведения имитовставки MacData
 	auto macdata = [](const std::vector <uint8_t> & mac, const std::vector <uint8_t> & salt, const int64_t iterations, const bool extra){
 		// Записываем MacData: DigestInfo, соль, обороты и лишний элемент если порчен
 		asn1::writer_t writer;
@@ -3780,7 +3780,7 @@ TEST(KeysTest, Pkcs12Deep){
 		// Выводим собранную запись
 		return std::vector <uint8_t> (writer.data().data, writer.data().data + writer.data().size);
 	};
-	// Сборка EncryptedData с выбранными видом содержимого и схемой
+	// Собираем EncryptedData с выбранными видом содержимого и схемой
 	auto encrypted = [](const char * viewOid, const char * schemeOid, const std::vector <uint8_t> & body){
 		// Записываем EncryptedData: издание, вид содержимого, алгоритм и шифртекст [0]
 		asn1::writer_t writer;
@@ -3826,12 +3826,12 @@ TEST(KeysTest, Pkcs12Deep){
 	const char * encryptedOid = "1.2.840.113549.1.7.6";
 	// Опознаватель схемы PBES2
 	const char * pbes2 = "1.2.840.113549.1.5.13";
-	// Сборка сведений данных с одним мешком внутри SafeContents
+	// Собираем сведения данных с одним мешком внутри SafeContents
 	auto dataContent = [&](const std::vector <uint8_t> & value){
 		// Оборачиваем мешок в набор SafeContents и кладём в сведения данных
 		return content(data, safe({value}));
 	};
-	// Запись certBag годного вида: X.509 и строка байтов сертификата
+	// Записываем certBag годного вида: X.509 и строка байтов сертификата
 	auto certbagValue = [&](const char * certOid, const std::vector <uint8_t> & record){
 		// Записываем значение certBag: вид сертификата и явная строка байтов записи
 		asn1::writer_t writer;
@@ -4079,7 +4079,7 @@ TEST(KeysTest, Pkcs12Deep){
  *
  */
 TEST(KeysTest, DeriveMismatch){
-	// Сборка OneAsymmetricKey с необязательной открытой частью
+	// Собираем OneAsymmetricKey с необязательной открытой частью
 	auto openKey = [](const keys::key_t & donor, const std::vector <uint8_t> & opened){
 		// Опознаватель алгоритма ключа по RFC 8410
 		const char * algorithm = nullptr;
@@ -4200,7 +4200,7 @@ TEST(KeysTest, DeriveMismatch){
 		ASSERT_TRUE(stripped);
 		// Закрываем укороченный набор ECPrivateKey
 		shortened.close();
-		// Запись PrivateKeyInfo без открытой части
+		// Записываем PrivateKeyInfo без открытой части
 		std::vector <uint8_t> open;
 		// Записываем PrivateKeyInfo с укороченным ECPrivateKey
 		asn1::writer_t writer;
@@ -4237,13 +4237,13 @@ TEST(KeysTest, DeriveMismatch){
 		keys::key_t mixed = donor;
 		// Обнуляем открытый ключ
 		mixed.key.assign(donor.key.size(), 0);
-		// Запись OneAsymmetricKey с несовпадающим открытым ключом
+		// Записываем OneAsymmetricKey с несовпадающим открытым ключом
 		const std::vector <uint8_t> der = openKey(donor, mixed.key);
 		// Проверяем отказ: открытый ключ не сошёлся с выведенным
 		keys::key_t key;
 		// Проверяем отказ несовпадения открытой части
 		ASSERT_EQ(keys::decodePrivateKeyInfo(__nts_view__(der), key), keys::error_t::VALUE) << name;
-		// Запись без открытого ключа: derive восполняет его из зерна
+		// Записываем безы открытого ключа: derive восполняет его из зерна
 		const std::vector <uint8_t> open = openKey(donor, {});
 		// Проверяем успешный разбор с восполнением открытого ключа
 		// Проверяем успешное восполнение открытой части
@@ -4262,13 +4262,13 @@ TEST(KeysTest, DeriveMismatch){
 		keys::key_t mixed = donor;
 		// Обнуляем открытый ключ
 		mixed.key.assign(donor.key.size(), 0);
-		// Запись OneAsymmetricKey с несовпадающим открытым ключом
+		// Записываем OneAsymmetricKey с несовпадающим открытым ключом
 		const std::vector <uint8_t> der = openKey(donor, mixed.key);
 		// Проверяем отказ: открытый ключ не сошёлся с выведенным
 		keys::key_t key;
 		// Проверяем отказ несовпадения открытой части
 		ASSERT_EQ(keys::decodePrivateKeyInfo(__nts_view__(der), key), keys::error_t::VALUE);
-		// Запись без открытого ключа: derive восполняет его из зерна
+		// Записываем безы открытого ключа: derive восполняет его из зерна
 		const std::vector <uint8_t> open = openKey(donor, {});
 		// Проверяем успешный разбор с восполнением открытого ключа
 		// Проверяем успешное восполнение открытой части
@@ -4284,7 +4284,7 @@ TEST(KeysTest, DeriveMismatch){
  *
  */
 TEST(KeysTest, DeepRefusals){
-	// Проверка обрезков и побайтовых мутаций записи переданным разборщиком
+	// Проверяем обрезоква и побайтовых мутаций записи переданным разборщиком
 	auto refuse = [](const std::vector <uint8_t> & record, auto && decode){
 		/**
 		 * Перебираем строго укороченные формы записи
@@ -4339,7 +4339,7 @@ TEST(KeysTest, DeepRefusals){
 	keys::key_t ed448;
 	// Разбираем секретный ключ Ed448
 	ASSERT_EQ(keys::decode(__nts_corpus__("ed448.key"), view_t(), ed448), keys::error_t::NONE);
-	// Запись SubjectPublicKeyInfo Ed448
+	// Записываем SubjectPublicKeyInfo Ed448
 	std::vector <uint8_t> spki;
 	// Записываем открытый ключ Ed448
 	ASSERT_EQ(keys::encodeSubjectPublicKeyInfo(ed448, spki), keys::error_t::NONE);
