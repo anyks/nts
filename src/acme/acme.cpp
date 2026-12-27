@@ -54,7 +54,7 @@ namespace nts {
 		 * @details Разбирается подмножество JSON ответов ACME: объекты, массивы,
 		 *          строки с экранировками, числа, булевы значения и null. Просмотры
 		 *          строк указывают внутрь разбираемого текста, экранированные строки
-		 *          материализуются
+		 *          материализуются.
 		 *
 		 */
 		typedef class Json {
@@ -77,6 +77,7 @@ namespace nts {
 					// Булево значение либо null
 					VALUE = 0x05
 				};
+			public:
 				/**
 				 * @brief Значение JSON
 				 *
@@ -88,15 +89,15 @@ namespace nts {
 					view_t view;
 					// Материализованная строка с экранировками
 					string text;
-					// Набор членов объекта
-					vector <pair <string, Value>> members;
 					// Набор значений массива
 					vector <Value> items;
+					// Набор членов объекта
+					vector <pair <string, Value>> members;
 					/**
 					 * @brief Конструктор
 					 *
 					 */
-					Value() noexcept : kind(kind_t::NONE) {}
+					explicit Value() noexcept : kind(kind_t::NONE) {}
 				} value_t;
 			private:
 				// Просмотр разбираемого текста
@@ -112,10 +113,13 @@ namespace nts {
 					/**
 					 * Пропускаем символы промежутка
 					 */
-					while((this->_position < this->_text.size) && ((this->_text.data[this->_position] == ' ') || (this->_text.data[this->_position] == '\t') || (this->_text.data[this->_position] == '\r') || (this->_text.data[this->_position] == '\n')))
+					while((this->_position < this->_text.size) && ((this->_text.data[this->_position] == ' ') ||
+					     (this->_text.data[this->_position] == '\t') || (this->_text.data[this->_position] == '\r') ||
+						 (this->_text.data[this->_position] == '\n')))
 						// Переносим позицию
 						this->_position++;
 				}
+			private:
 				/**
 				 * @brief Метод разбора строки
 				 *
@@ -276,6 +280,7 @@ namespace nts {
 					// Выводим успешность разбора
 					return true;
 				}
+			private:
 				/**
 				 * @brief Метод разбора значения
 				 *
@@ -317,7 +322,7 @@ namespace nts {
 							/**
 							 * Разбираем члены объекта
 							 */
-							while(true){
+							for(;;){
 								// Имя члена
 								value_t name;
 								// Пропускаем промежуток
@@ -341,7 +346,7 @@ namespace nts {
 									// Выводим отказ разбора
 									return false;
 								// Запоминаем член объекта
-								result.members.emplace_back(((name.view.size != 0) ? std::string(reinterpret_cast <const char *> (name.view.data), name.view.size) : name.text), std::move(value));
+								result.members.emplace_back(((name.view.size != 0) ? string(reinterpret_cast <const char *> (name.view.data), name.view.size) : name.text), std::move(value));
 								// Пропускаем промежуток
 								this->gap();
 								// Если объект кончился
@@ -377,7 +382,7 @@ namespace nts {
 							/**
 							 * Разбираем значения массива
 							 */
-							while(true){
+							for(;;){
 								// Значение массива
 								value_t value;
 								// Если значение разобрать не удалось
@@ -518,9 +523,28 @@ namespace nts {
 				 * @brief Конструктор
 				 *
 				 */
-				Json() noexcept : _position(0) {}
+				explicit Json() noexcept : _position(0) {}
 		} json_t;
 
+		/**
+		 * @brief Функция извлечения строки значения
+		 *
+		 * @param value разобранное значение
+		 * @return      строка значения, пустая у значения иного вида
+		 *
+		 */
+		static __NTS_INLINE__ string __nts_text__(const json_t::value_t & value) {
+			// Если значение не строка
+			if(value.kind != json_t::kind_t::STRING)
+				// Выводим пустую строку
+				return "";
+			// Если строка материализована
+			if(value.view.size == 0)
+				// Выводим материализованную строку
+				return value.text;
+			// Выводим строку просмотра
+			return string(reinterpret_cast <const char *> (value.view.data), value.view.size);
+		}
 		/**
 		 * @brief Функция извлечения члена объекта по имени
 		 *
@@ -545,25 +569,6 @@ namespace nts {
 			}
 			// Член не найден
 			return nullptr;
-		}
-		/**
-		 * @brief Функция извлечения строки значения
-		 *
-		 * @param value разобранное значение
-		 * @return      строка значения, пустая у значения иного вида
-		 *
-		 */
-		static __NTS_INLINE__ string __nts_text__(const json_t::value_t & value) {
-			// Если значение не строка
-			if(value.kind != json_t::kind_t::STRING)
-				// Выводим пустую строку
-				return string();
-			// Если строка материализована
-			if(value.view.size == 0)
-				// Выводим материализованную строку
-				return value.text;
-			// Выводим строку просмотра
-			return string(reinterpret_cast <const char *> (value.view.data), value.view.size);
 		}
 		/**
 		 * @brief Функция извлечения строкового члена объекта
@@ -761,363 +766,25 @@ namespace nts {
 	};
 
 	/**
-	 * @brief Функция сборки запроса ACME
-	 *
-	 * @param url     адрес ресурса запроса
-	 * @param nonce   метка новизны из ответа службы
-	 * @param kid     адрес учётной записи, пустой при записи ключа JWK
-	 * @param key     сведения об открытом ключе учётной записи для записи JWK
-	 * @param payload полезная нагрузка запроса, пустая у запроса POST-as-GET
-	 * @param signer  подготовленный секретный ключ учётной записи
-	 * @param result  строка, в которую помещается тело запроса application/jose+json
-	 * @return        причина отказа либо error_t::NONE
+	 * @brief Метод очистки разобранных сведений
 	 *
 	 */
-	acme::error_t acme::request(const string & url, const string & nonce, const string & kid, const keys::key_t & key, const view_t & payload, const keys::signer_t & signer, string & result) noexcept {
-		/**
-		 * Выполняем перехват ошибок
-		 */
-		try {
-			// Очищаем строку тела запроса перед сборкой
-			result.clear();
-			// Если адрес либо метка пусты
-			if(url.empty() || nonce.empty())
-				// Выводим отказ записи
-				return error_t::EMPTY;
-			// Если ключ не подготовлен
-			if(!signer.ready())
-				// Выводим отказ ключа
-				return error_t::EMPTY;
-			// Алгоритм подписи по ключу
-			const jws::algorithm_t algorithm = jws::algorithm(signer);
-			// Если алгоритм не определён
-			if(algorithm == jws::algorithm_t::NONE)
-				// Выводим отказ алгоритма
-				return error_t::ALGORITHM;
-			// Собираем заголовок запроса
-			string header;
-			// Дописываем открывающую скобку
-			header += '{';
-			// Если задан адрес учётной записи: заголовок несёт kid
-			if(!kid.empty()){
-				// Дописываем член kid
-				header += "\"kid\":";
-				// Выводим адрес учётной записи
-				__nts_write__(kid, header);
-			// Иначе заголовок несёт jwk
-			} else {
-				// Собираем запись ключа JWK
-				string jwk;
-				// Вывод записи ключа JWK
-				const jws::error_t encoded = jws::jwk(key, jwk);
-				// Если запись собрать не удалось
-				if(encoded != jws::error_t::NONE){
-					// Если не удалось выделить память
-					if(encoded == jws::error_t::MEMORY)
-						// Выводим отказ нехватки памяти
-						return error_t::MEMORY;
-					// Выводим отказ ключа
-					return error_t::ALGORITHM;
-				}
-				// Дописываем член jwk
-				header += "\"jwk\":";
-				// Дописываем запись ключа
-				header += jwk;
-			}
-			// Дописываем член nonce
-			header += ",\"nonce\":";
-			// Выводим метку новизны
-			__nts_write__(nonce, header);
-			// Дописываем член url
-			header += ",\"url\":";
-			// Выводим адрес ресурса
-			__nts_write__(url, header);
-			// Дописываем закрывающую скобку
-			header += '}';
-			// Собираем запись JWS
-			string jws;
-			// Вывод записи JWS
-			const jws::error_t signedResult = jws::encode(algorithm, header, payload, signer, jws);
-			// Если запись собрать не удалось
-			if(signedResult != jws::error_t::NONE){
-				// Если не удалось выделить память
-				if(signedResult == jws::error_t::MEMORY)
-					// Выводим отказ нехватки памяти
-					return error_t::MEMORY;
-				// Выводим отказ подписи
-				return error_t::SIGNATURE;
-			}
-			// Разбираем запись JWS на части
-			jws::signature_t signature;
-			// Вывод разбора записи JWS
-			const jws::error_t parsed = signature.parse(view_t(reinterpret_cast <const uint8_t *> (jws.data()), jws.size()));
-			// Если запись разобрать не удалось
-			if(parsed != jws::error_t::NONE){
-				// Если не удалось выделить память
-				if(parsed == jws::error_t::MEMORY)
-					// Выводим отказ нехватки памяти
-					return error_t::MEMORY;
-				// Выводим отказ подписи
-				return error_t::SIGNATURE;
-			}
-			// Кодируем подпись в base64url
-			string tail;
-			// Кодируем подпись в base64url
-			jws::base64url(view_t(signature.sign().data(), signature.sign().size()), tail);
-			// Собираем тело запроса: записи заголовка и полезной нагрузки указывают внутрь записи JWS
-			result.assign("{\"protected\":");
-			// Выводим запись заголовка
-			__nts_write__(string(reinterpret_cast <const char *> (jws.data()), jws.find('.')), result);
-			// Дописываем полезную нагрузку
-			result += ",\"payload\":";
-			// Выводим запись полезной нагрузки
-			__nts_write__(string(reinterpret_cast <const char *> (jws.data()) + jws.find('.') + 1, jws.rfind('.') - jws.find('.') - 1), result);
-			// Дописываем подпись
-			result += ",\"signature\":";
-			// Выводим запись подписи
-			__nts_write__(tail, result);
-			// Дописываем закрывающую скобку
-			result += '}';
-			// Выводим успешность сборки
-			return error_t::NONE;
-		/**
-		 * Выполняем перехват ошибок
-		 */
-		} catch(const bad_alloc &) {
-			// Выводим отказ нехватки памяти
-			return error_t::MEMORY;
-		}
+	void acme::Directory::clear() noexcept {
+		// Сбрасываем адреса ресурсов
+		this->newNonce.clear();
+		// Сбрасываем адрес заведения заказа
+		this->newOrder.clear();
+		// Сбрасываем адрес заведения полномочия
+		this->newAuthz.clear();
+		// Сбрасываем адрес смены ключа
+		this->keyChange.clear();
+		// Сбрасываем адрес отзыва сертификата
+		this->revokeCert.clear();
+		// Сбрасываем адрес заведения учётной записи
+		this->newAccount.clear();
+		// Сбрасываем адрес сведений о продлении
+		this->renewalInfo.clear();
 	}
-	/**
-	 * @brief Функция сборки полезной нагрузки заведения учётной записи
-	 *
-	 * @param contacts             набор адресов связи («mailto:…»), вправе быть пустым
-	 * @param termsOfServiceAgreed признак согласия с условиями службы
-	 * @param onlyReturnExisting   признак запроса лишь существующей записи
-	 * @param result               строка, в которую помещается полезная нагрузка
-	 *
-	 */
-	void acme::newAccount(const vector <string> & contacts, const bool termsOfServiceAgreed, const bool onlyReturnExisting, string & result) noexcept {
-		// Очищаем строку полезной нагрузки записи
-		result.clear();
-		// Если задан запрос лишь существующей записи
-		if(onlyReturnExisting){
-			// Собираем полезную нагрузку
-			result.assign("{\"onlyReturnExisting\":true}");
-			// Выходим: полезная нагрузка собрана
-			return;
-		}
-		// Дописываем открывающую скобку
-		result += '{';
-		// Дописываем член contact
-		result += "\"contact\":[";
-		/**
-		 * Обходим адреса связи
-		 */
-		for(size_t position = 0; position < contacts.size(); position++){
-			// Если адрес не первый
-			if(position > 0)
-				// Дописываем разделитель
-				result += ',';
-			// Дописываем адрес
-			__nts_write__(contacts[position], result);
-		}
-		// Дописываем закрывающую скобку массива
-		result += ']';
-		// Если задано согласие с условиями службы
-		if(termsOfServiceAgreed)
-			// Дописываем член termsOfServiceAgreed
-			result += ",\"termsOfServiceAgreed\":true";
-		// Дописываем закрывающую скобку
-		result += '}';
-	}
-	/**
-	 * @brief Функция сборки полезной нагрузки заведения заказа
-	 *
-	 * @param identifiers набор идентификаторов заказа: вид и значение
-	 * @param result      строка, в которую помещается полезная нагрузка
-	 * @return            причина отказа либо error_t::NONE
-	 *
-	 */
-	acme::error_t acme::newOrder(const vector <pair <identifier_t, string>> & identifiers, string & result) noexcept {
-		// Очищаем строку полезной нагрузки заказа
-		result.clear();
-		// Если набор идентификаторов пуст
-		if(identifiers.empty())
-			// Выводим отказ записи
-			return error_t::EMPTY;
-		// Дописываем открывающую скобку
-		result += '{';
-		// Дописываем член identifiers
-		result += "\"identifiers\":[";
-		/**
-		 * Обходим идентификаторы заказа
-		 */
-		for(size_t position = 0; position < identifiers.size(); position++){
-			// Имя вида идентификатора
-			const char * type = __nts_identifier_name__(identifiers[position].first);
-			// Если вид идентификатора не установлен
-			if(type[0] == '\0')
-				// Выводим отказ записи
-				return error_t::STRUCTURE;
-			// Если идентификатор не первый
-			if(position > 0)
-				// Дописываем разделитель
-				result += ',';
-			// Дописываем запись идентификатора
-			result += "{\"type\":\"";
-			// Выводим вид идентификатора
-			result += type;
-			// Дописываем разделитель значения
-			result += "\",\"value\":";
-			// Выводим значение идентификатора
-			__nts_write__(identifiers[position].second, result);
-			// Закрываем запись идентификатора
-			result += '}';
-		}
-		// Дописываем закрывающие скобки
-		result += "]}";
-		// Выводим успешность сборки
-		return error_t::NONE;
-	}
-	/**
-	 * @brief Функция сборки полезной нагрузки завершения заказа
-	 *
-	 * @param csr    запись запроса на сертификат в кодировке DER
-	 * @param result строка, в которую помещается полезная нагрузка
-	 *
-	 */
-	void acme::finalize(const view_t & csr, string & result) noexcept {
-		// Кодируем запись запроса в base64url
-		string encoded;
-		// Кодируем запрос
-		jws::base64url(csr, encoded);
-		// Собираем полезную нагрузку
-		result.assign("{\"csr\":\"");
-		// Дописываем запись запроса
-		result += encoded;
-		// Закрываем запись полезной нагрузки
-		result += "\"}";
-	}
-	/**
-	 * @brief Функция сборки полезной нагрузки отзыва сертификата
-	 *
-	 * @param certificate запись сертификата в кодировке DER
-	 * @param reason      причина отзыва по разделу 5.3.1 RFC 5280
-	 * @param result      строка, в которую помещается полезная нагрузка
-	 *
-	 */
-	void acme::revokeCert(const view_t & certificate, const uint8_t reason, string & result) noexcept {
-		// Кодируем запись сертификата в base64url
-		string encoded;
-		// Кодируем сертификат
-		jws::base64url(certificate, encoded);
-		// Собираем полезную нагрузку
-		result.assign("{\"certificate\":\"");
-		// Дописываем запись сертификата
-		result += encoded;
-		// Дописываем разделитель причины
-		result += "\",\"reason\":";
-		// Дописываем запись причины отзыва
-		if(reason > 9)
-			// Дописываем старший разряд причины
-			result += static_cast <char> ('0' + (reason / 10));
-		// Дописываем младший разряд причины
-		result += static_cast <char> ('0' + (reason % 10));
-		// Закрываем запись полезной нагрузки
-		result += '}';
-	}
-	/**
-	 * @brief Функция сборки полезной нагрузки ответа на испытание
-	 *
-	 * @param result строка, в которую помещается полезная нагрузка
-	 *
-	 */
-	void acme::answer(string & result) noexcept {
-		// Ответ на испытание - пустой объект
-		result.assign("{}");
-	}
-	/**
-	 * @brief Функция выработки полномочного ключа испытания
-	 *
-	 * @param token  метка испытания
-	 * @param key    сведения об открытом ключе учётной записи
-	 * @param result строка, в которую помещается ключ в base64url
-	 * @return       причина отказа либо error_t::NONE
-	 *
-	 */
-	acme::error_t acme::keyAuthorization(const string & token, const keys::key_t & key, string & result) noexcept {
-		// Очищаем строку ключа полномочия
-		result.clear();
-		// Вырабатываем владение ключом
-		string possession;
-		// Если владение выработать не удалось
-		const error_t outcome = keyPossession(token, key, possession);
-		// Если выработка отказала
-		if(outcome != error_t::NONE)
-			// Выводим причину отказа
-			return outcome;
-		// Место, в которое помещается хеш владения
-		uint8_t digest[32];
-		// Если хеш владения выработать не удалось
-		if(!digest::hash(digest::hash_t::SHA256, view_t(reinterpret_cast <const uint8_t *> (possession.data()), possession.size()), digest, sizeof(digest)))
-			// Выводим отказ памяти
-			return error_t::MEMORY;
-		// Кодируем ключ в base64url
-		jws::base64url(view_t(digest, sizeof(digest)), result);
-		// Выводим успешность выработки
-		return error_t::NONE;
-	}
-	/**
-	 * @brief Функция выработки владения ключом испытания
-	 *
-	 * @param token  метка испытания
-	 * @param key    сведения об открытом ключе учётной записи
-	 * @param result строка, в которую помещается владение
-	 * @return       причина отказа либо error_t::NONE
-	 *
-	 */
-	acme::error_t acme::keyPossession(const string & token, const keys::key_t & key, string & result) noexcept {
-		/**
-		 * Выполняем перехват ошибок
-		 */
-		try {
-			// Очищаем строку владения ключом
-			result.clear();
-			// Если метка пуста
-			if(token.empty())
-				// Выводим отказ записи
-				return error_t::EMPTY;
-			// Вырабатываем отпечаток ключа учётной записи
-			string thumbprint;
-			// Вывод отпечатка ключа учётной записи
-			const jws::error_t printed = jws::thumbprint(key, thumbprint);
-			// Если отпечаток выработать не удалось
-			if(printed != jws::error_t::NONE){
-				// Если не удалось выделить память
-				if(printed == jws::error_t::MEMORY)
-					// Выводим отказ нехватки памяти
-					return error_t::MEMORY;
-				// Выводим отказ ключа
-				return error_t::ALGORITHM;
-			}
-			// Собираем владение: метка ‖ '.' ‖ отпечаток
-			result.assign(token);
-			// Дописываем разделитель
-			result += '.';
-			// Дописываем отпечаток ключа
-			result += thumbprint;
-			// Выводим успешность выработки
-			return error_t::NONE;
-		/**
-		 * Выполняем перехват ошибок
-		 */
-		} catch(const bad_alloc &) {
-			// Выводим отказ нехватки памяти
-			return error_t::MEMORY;
-		}
-	}
-
 	/**
 	 * @brief Метод разбора ответа ресурса directory
 	 *
@@ -1175,26 +842,24 @@ namespace nts {
 		}
 	}
 	/**
+	 * @brief Конструктор класса записи каталога службы ACME
+	 *
+	 */
+	acme::Directory::Directory() noexcept :
+	 newNonce{""}, newOrder{""}, newAuthz{""},
+	 keyChange{""}, revokeCert{""}, newAccount{""},
+	 renewalInfo{""} {}
+
+	/**
 	 * @brief Метод очистки разобранных сведений
 	 *
 	 */
-	void acme::Directory::clear() noexcept {
-		// Сбрасываем адреса ресурсов
-		this->newNonce.clear();
-		// Сбрасываем адрес заведения учётной записи
-		this->newAccount.clear();
-		// Сбрасываем адрес заведения заказа
-		this->newOrder.clear();
-		// Сбрасываем адрес заведения полномочия
-		this->newAuthz.clear();
-		// Сбрасываем адрес отзыва сертификата
-		this->revokeCert.clear();
-		// Сбрасываем адрес смены ключа
-		this->keyChange.clear();
-		// Сбрасываем адрес сведений о продлении
-		this->renewalInfo.clear();
+	void acme::Account::clear() noexcept {
+		// Сбрасываем состояние записи
+		this->status.clear();
+		// Сбрасываем набор адресов заказов
+		this->orders.clear();
 	}
-
 	/**
 	 * @brief Метод разбора ответа ресурса учётной записи
 	 *
@@ -1238,7 +903,7 @@ namespace nts {
 				// Иначе набор строкой: службы пишут и единственный адрес строкой
 				} else if(orders->kind == json_t::kind_t::STRING)
 					// Запоминаем единственный адрес
-					this->orders.emplace_back(__nts_text__(*orders));
+					this->orders.emplace_back(__nts_text__(* orders));
 				// Набор чужого вида
 				else
 					// Выводим отказ записи
@@ -1255,16 +920,29 @@ namespace nts {
 		}
 	}
 	/**
+	 * @brief Конструктор класса записи учётной записи ACME
+	 *
+	 */
+	acme::Account::Account() noexcept : status{""} {}
+
+	/**
 	 * @brief Метод очистки разобранных сведений
 	 *
 	 */
-	void acme::Account::clear() noexcept {
-		// Сбрасываем состояние записи
+	void acme::Order::clear() noexcept {
+		// Сбрасываем состояние заказа
 		this->status.clear();
-		// Сбрасываем набор адресов заказов
-		this->orders.clear();
+		// Сбрасываем срок действия заказа
+		this->expires.clear();
+		// Сбрасываем адрес ресурса завершения заказа
+		this->finalize.clear();
+		// Сбрасываем адрес ресурса выданного сертификата
+		this->certificate.clear();
+		// Сбрасываем набор идентификаторов
+		this->identifiers.clear();
+		// Сбрасываем набор адресов записей полномочий
+		this->authorizations.clear();
 	}
-
 	/**
 	 * @brief Метод разбора ответа ресурса заказа
 	 *
@@ -1310,7 +988,7 @@ namespace nts {
 				// Запись идентификатора
 				const json_t::value_t & entry = identifiers->items[position];
 				// Вид и значение идентификатора
-				string type, value;
+				string type = "", value = "";
 				// Если члены записи не найдены
 				if(!__nts_member__(entry, "type", type) || !__nts_member__(entry, "value", value))
 					// Выводим отказ записи
@@ -1347,41 +1025,53 @@ namespace nts {
 		}
 	}
 	/**
-	 * @brief Метод очистки разобранных сведений
+	 * @brief Конструктор класса записи заказа ACME
 	 *
 	 */
-	void acme::Order::clear() noexcept {
-		// Сбрасываем состояние заказа
-		this->status.clear();
-		// Сбрасываем срок действия заказа
-		this->expires.clear();
-		// Сбрасываем набор идентификаторов
-		this->identifiers.clear();
-		// Сбрасываем набор адресов записей полномочий
-		this->authorizations.clear();
-		// Сбрасываем адрес ресурса завершения заказа
-		this->finalize.clear();
-		// Сбрасываем адрес ресурса выданного сертификата
-		this->certificate.clear();
-	}
+	acme::Order::Order() noexcept :
+	 status{""}, expires{""},
+	 finalize{""}, certificate{""} {}
 
 	/**
 	 * @brief Метод очистки разобранных сведений
 	 *
 	 */
 	void acme::Challenge::clear() noexcept {
-		// Сбрасываем вид испытания
-		this->type.clear();
 		// Сбрасываем адрес ресурса испытания
 		this->url.clear();
-		// Сбрасываем состояние испытания
-		this->status.clear();
+		// Сбрасываем вид испытания
+		this->type.clear();
 		// Сбрасываем метку испытания
 		this->token.clear();
+		// Сбрасываем состояние испытания
+		this->status.clear();
 		// Сбрасываем дату проверки испытания
 		this->validated.clear();
 	}
+	/**
+	 * @brief Конструктор класса записи испытания ACME
+	 *
+	 */
+	acme::Challenge::Challenge() noexcept :
+	 url{""}, type{""}, token{""},
+	 status{""}, validated{""} {}
 
+	/**
+	 * @brief Метод очистки разобранных сведений
+	 *
+	 */
+	void acme::Authorization::clear() noexcept {
+		// Сбрасываем признак записи с маской
+		this->wildcard = false;
+		// Сбрасываем состояние записи
+		this->status.clear();
+		// Сбрасываем срок действия записи
+		this->expires.clear();
+		// Сбрасываем набор испытаний записи
+		this->challenges.clear();
+		// Сбрасываем идентификатор записи
+		this->identifier = std::make_pair(identifier_t::NONE, string());
+	}
 	/**
 	 * @brief Метод разбора ответа ресурса записи полномочий
 	 *
@@ -1421,9 +1111,9 @@ namespace nts {
 				// Выводим отказ записи
 				return error_t::STRUCTURE;
 			// Вид и значение идентификатора
-			string type, value;
+			string type = "", value = "";
 			// Если члены записи не найдены
-			if(!__nts_member__(*identity, "type", type) || !__nts_member__(*identity, "value", value))
+			if(!__nts_member__(* identity, "type", type) || !__nts_member__(* identity, "value", value))
 				// Выводим отказ записи
 				return error_t::STRUCTURE;
 			// Вид идентификатора
@@ -1433,13 +1123,13 @@ namespace nts {
 				// Выводим отказ записи
 				return error_t::STRUCTURE;
 			// Запоминаем идентификатор
-			this->identifier = std::make_pair(kind, value);
+			this->identifier = make_pair(kind, value);
 			// Извлекаем признак записи с маской
 			const json_t::value_t * wildcard = __nts_member__(answer, "wildcard");
 			// Если признак задан
 			if(wildcard != nullptr){
 				// Если признак не булев
-				if(!__nts_boolean__(*wildcard, this->wildcard))
+				if(!__nts_boolean__(* wildcard, this->wildcard))
 					// Выводим отказ записи
 					return error_t::STRUCTURE;
 			}
@@ -1453,10 +1143,10 @@ namespace nts {
 			 * Обходим испытания записи
 			 */
 			for(size_t position = 0; position < challenges->items.size(); position++){
-				// Запись испытания
-				const json_t::value_t & entry = challenges->items[position];
 				// Разобранное испытание
 				challenge_t challenge;
+				// Запись испытания
+				const json_t::value_t & entry = challenges->items[position];
 				// Если обязательные члены записи не найдены
 				if(!__nts_member__(entry, "type", challenge.type) || !__nts_member__(entry, "url", challenge.url) || !__nts_member__(entry, "status", challenge.status))
 					// Выводим отказ записи
@@ -1479,27 +1169,24 @@ namespace nts {
 		}
 	}
 	/**
+	 * @brief Конструктор класса записи полномочий ACME
+	 *
+	 */
+	acme::Authorization::Authorization() noexcept :
+	 wildcard(false), status{""}, expires{""} {}
+
+	/**
 	 * @brief Метод очистки разобранных сведений
 	 *
 	 */
-	void acme::Authorization::clear() noexcept {
-		// Сбрасываем состояние записи
-		this->status.clear();
-		// Сбрасываем срок действия записи
-		this->expires.clear();
-		// Сбрасываем идентификатор записи
-		this->identifier = std::make_pair(identifier_t::NONE, string());
-		// Сбрасываем признак записи с маской
-		this->wildcard = false;
-		// Сбрасываем набор испытаний записи
-		this->challenges.clear();
+	void acme::Problem::clear() noexcept {
+		// Сбрасываем состояние ответа
+		this->status = 0;
+		// Сбрасываем опознаватель вида отказа
+		this->type.clear();
+		// Сбрасываем краткое описание отказа
+		this->detail.clear();
 	}
-	/**
-	 * @brief Конструктор
-	 *
-	 */
-	acme::Authorization::Authorization() noexcept : wildcard(false) {}
-
 	/**
 	 * @brief Метод разбора ответа об отказе
 	 *
@@ -1537,7 +1224,7 @@ namespace nts {
 			// Если состояние задано
 			if(status != nullptr){
 				// Если состояние не числово
-				if(!__nts_number__(*status, this->status))
+				if(!__nts_number__(* status, this->status))
 					// Выводим отказ записи
 					return error_t::STRUCTURE;
 			}
@@ -1552,20 +1239,366 @@ namespace nts {
 		}
 	}
 	/**
-	 * @brief Метод очистки разобранных сведений
+	 * @brief Конструктор класса записи отказа ACME
 	 *
 	 */
-	void acme::Problem::clear() noexcept {
-		// Сбрасываем состояние ответа
-		this->status = 0;
-		// Сбрасываем опознаватель вида отказа
-		this->type.clear();
-		// Сбрасываем краткое описание отказа
-		this->detail.clear();
+	acme::Problem::Problem() noexcept : status(0), type{""}, detail{""} {}
+
+	/**
+	 * @brief Функция сборки полезной нагрузки ответа на испытание
+	 *
+	 * @param result строка, в которую помещается полезная нагрузка
+	 *
+	 */
+	void acme::answer(string & result) noexcept {
+		// Ответ на испытание - пустой объект
+		result.assign("{}");
 	}
 	/**
-	 * @brief Конструктор
+	 * @brief Функция сборки полезной нагрузки завершения заказа
+	 *
+	 * @param csr    запись запроса на сертификат в кодировке DER
+	 * @param result строка, в которую помещается полезная нагрузка
 	 *
 	 */
-	acme::Problem::Problem() noexcept : status(0) {}
+	void acme::finalize(const view_t & csr, string & result) noexcept {
+		// Кодируем запись запроса в base64url
+		string encoded = "";
+		// Кодируем запрос
+		jws::base64url(csr, encoded);
+		// Собираем полезную нагрузку
+		result.assign("{\"csr\":\"");
+		// Дописываем запись запроса
+		result += encoded;
+		// Закрываем запись полезной нагрузки
+		result += "\"}";
+	}
+	/**
+	 * @brief Функция сборки полезной нагрузки отзыва сертификата
+	 *
+	 * @param certificate запись сертификата в кодировке DER
+	 * @param reason      причина отзыва по разделу 5.3.1 RFC 5280
+	 * @param result      строка, в которую помещается полезная нагрузка
+	 *
+	 */
+	void acme::revokeCert(const view_t & certificate, const uint8_t reason, string & result) noexcept {
+		// Кодируем запись сертификата в base64url
+		string encoded = "";
+		// Кодируем сертификат
+		jws::base64url(certificate, encoded);
+		// Собираем полезную нагрузку
+		result.assign("{\"certificate\":\"");
+		// Дописываем запись сертификата
+		result += encoded;
+		// Дописываем разделитель причины
+		result += "\",\"reason\":";
+		// Дописываем запись причины отзыва
+		if(reason > 9)
+			// Дописываем старший разряд причины
+			result += static_cast <char> ('0' + (reason / 10));
+		// Дописываем младший разряд причины
+		result += static_cast <char> ('0' + (reason % 10));
+		// Закрываем запись полезной нагрузки
+		result += '}';
+	}
+	/**
+	 * @brief Функция выработки владения ключом испытания
+	 *
+	 * @param token  метка испытания
+	 * @param key    сведения об открытом ключе учётной записи
+	 * @param result строка, в которую помещается владение
+	 * @return       причина отказа либо error_t::NONE
+	 *
+	 */
+	acme::error_t acme::keyPossession(const string & token, const keys::key_t & key, string & result) noexcept {
+		/**
+		 * Выполняем перехват ошибок
+		 */
+		try {
+			// Очищаем строку владения ключом
+			result.clear();
+			// Если метка пуста
+			if(token.empty())
+				// Выводим отказ записи
+				return error_t::EMPTY;
+			// Вырабатываем отпечаток ключа учётной записи
+			string thumbprint = "";
+			// Вывод отпечатка ключа учётной записи
+			const jws::error_t printed = jws::thumbprint(key, thumbprint);
+			// Если отпечаток выработать не удалось
+			if(printed != jws::error_t::NONE){
+				// Если не удалось выделить память
+				if(printed == jws::error_t::MEMORY)
+					// Выводим отказ нехватки памяти
+					return error_t::MEMORY;
+				// Выводим отказ ключа
+				return error_t::ALGORITHM;
+			}
+			// Собираем владение: метка ‖ '.' ‖ отпечаток
+			result.assign(token);
+			// Дописываем разделитель
+			result += '.';
+			// Дописываем отпечаток ключа
+			result += thumbprint;
+			// Выводим успешность выработки
+			return error_t::NONE;
+		/**
+		 * Выполняем перехват ошибок
+		 */
+		} catch(const bad_alloc &) {
+			// Выводим отказ нехватки памяти
+			return error_t::MEMORY;
+		}
+	}
+	/**
+	 * @brief Функция выработки полномочного ключа испытания
+	 *
+	 * @param token  метка испытания
+	 * @param key    сведения об открытом ключе учётной записи
+	 * @param result строка, в которую помещается ключ в base64url
+	 * @return       причина отказа либо error_t::NONE
+	 *
+	 */
+	acme::error_t acme::keyAuthorization(const string & token, const keys::key_t & key, string & result) noexcept {
+		// Очищаем строку ключа полномочия
+		result.clear();
+		// Вырабатываем владение ключом
+		string possession = "";
+		// Если владение выработать не удалось
+		const error_t outcome = keyPossession(token, key, possession);
+		// Если выработка отказала
+		if(outcome != error_t::NONE)
+			// Выводим причину отказа
+			return outcome;
+		// Место, в которое помещается хеш владения
+		uint8_t digest[32];
+		// Если хеш владения выработать не удалось
+		if(!digest::hash(digest::hash_t::SHA256, view_t(reinterpret_cast <const uint8_t *> (possession.data()), possession.size()), digest, sizeof(digest)))
+			// Выводим отказ памяти
+			return error_t::MEMORY;
+		// Кодируем ключ в base64url
+		jws::base64url(view_t(digest, sizeof(digest)), result);
+		// Выводим успешность выработки
+		return error_t::NONE;
+	}
+	/**
+	 * @brief Функция сборки полезной нагрузки заведения заказа
+	 *
+	 * @param identifiers набор идентификаторов заказа: вид и значение
+	 * @param result      строка, в которую помещается полезная нагрузка
+	 * @return            причина отказа либо error_t::NONE
+	 *
+	 */
+	acme::error_t acme::newOrder(const vector <pair <identifier_t, string>> & identifiers, string & result) noexcept {
+		// Очищаем строку полезной нагрузки заказа
+		result.clear();
+		// Если набор идентификаторов пуст
+		if(identifiers.empty())
+			// Выводим отказ записи
+			return error_t::EMPTY;
+		// Дописываем открывающую скобку
+		result += '{';
+		// Дописываем член identifiers
+		result += "\"identifiers\":[";
+		/**
+		 * Обходим идентификаторы заказа
+		 */
+		for(size_t position = 0; position < identifiers.size(); position++){
+			// Имя вида идентификатора
+			const char * type = __nts_identifier_name__(identifiers[position].first);
+			// Если вид идентификатора не установлен
+			if(type[0] == '\0')
+				// Выводим отказ записи
+				return error_t::STRUCTURE;
+			// Если идентификатор не первый
+			if(position > 0)
+				// Дописываем разделитель
+				result += ',';
+			// Дописываем запись идентификатора
+			result += "{\"type\":\"";
+			// Выводим вид идентификатора
+			result += type;
+			// Дописываем разделитель значения
+			result += "\",\"value\":";
+			// Выводим значение идентификатора
+			__nts_write__(identifiers[position].second, result);
+			// Закрываем запись идентификатора
+			result += '}';
+		}
+		// Дописываем закрывающие скобки
+		result += "]}";
+		// Выводим успешность сборки
+		return error_t::NONE;
+	}
+	/**
+	 * @brief Функция сборки полезной нагрузки заведения учётной записи
+	 *
+	 * @param contacts             набор адресов связи («mailto:…»), вправе быть пустым
+	 * @param termsOfServiceAgreed признак согласия с условиями службы
+	 * @param onlyReturnExisting   признак запроса лишь существующей записи
+	 * @param result               строка, в которую помещается полезная нагрузка
+	 *
+	 */
+	void acme::newAccount(const vector <string> & contacts, const bool termsOfServiceAgreed, const bool onlyReturnExisting, string & result) noexcept {
+		// Очищаем строку полезной нагрузки записи
+		result.clear();
+		// Если задан запрос лишь существующей записи
+		if(onlyReturnExisting){
+			// Собираем полезную нагрузку
+			result.assign("{\"onlyReturnExisting\":true}");
+			// Выходим: полезная нагрузка собрана
+			return;
+		}
+		// Дописываем открывающую скобку
+		result += '{';
+		// Дописываем член contact
+		result += "\"contact\":[";
+		/**
+		 * Обходим адреса связи
+		 */
+		for(size_t position = 0; position < contacts.size(); position++){
+			// Если адрес не первый
+			if(position > 0)
+				// Дописываем разделитель
+				result += ',';
+			// Дописываем адрес
+			__nts_write__(contacts[position], result);
+		}
+		// Дописываем закрывающую скобку массива
+		result += ']';
+		// Если задано согласие с условиями службы
+		if(termsOfServiceAgreed)
+			// Дописываем член termsOfServiceAgreed
+			result += ",\"termsOfServiceAgreed\":true";
+		// Дописываем закрывающую скобку
+		result += '}';
+	}
+	/**
+	 * @brief Функция сборки запроса ACME
+	 *
+	 * @param url     адрес ресурса запроса
+	 * @param nonce   метка новизны из ответа службы
+	 * @param kid     адрес учётной записи, пустой при записи ключа JWK
+	 * @param key     сведения об открытом ключе учётной записи для записи JWK
+	 * @param payload полезная нагрузка запроса, пустая у запроса POST-as-GET
+	 * @param signer  подготовленный секретный ключ учётной записи
+	 * @param result  строка, в которую помещается тело запроса application/jose+json
+	 * @return        причина отказа либо error_t::NONE
+	 *
+	 */
+	acme::error_t acme::request(const string & url, const string & nonce, const string & kid, const keys::key_t & key, const view_t & payload, const keys::signer_t & signer, string & result) noexcept {
+		/**
+		 * Выполняем перехват ошибок
+		 */
+		try {
+			// Очищаем строку тела запроса перед сборкой
+			result.clear();
+			// Если адрес либо метка пусты
+			if(url.empty() || nonce.empty())
+				// Выводим отказ записи
+				return error_t::EMPTY;
+			// Если ключ не подготовлен
+			if(!signer.ready())
+				// Выводим отказ ключа
+				return error_t::EMPTY;
+			// Алгоритм подписи по ключу
+			const jws::algorithm_t algorithm = jws::algorithm(signer);
+			// Если алгоритм не определён
+			if(algorithm == jws::algorithm_t::NONE)
+				// Выводим отказ алгоритма
+				return error_t::ALGORITHM;
+			// Собираем заголовок запроса
+			string header = "";
+			// Дописываем открывающую скобку
+			header += '{';
+			// Если задан адрес учётной записи: заголовок несёт kid
+			if(!kid.empty()){
+				// Дописываем член kid
+				header += "\"kid\":";
+				// Выводим адрес учётной записи
+				__nts_write__(kid, header);
+			// Иначе заголовок несёт jwk
+			} else {
+				// Собираем запись ключа JWK
+				string jwk = "";
+				// Вывод записи ключа JWK
+				const jws::error_t encoded = jws::jwk(key, jwk);
+				// Если запись собрать не удалось
+				if(encoded != jws::error_t::NONE){
+					// Если не удалось выделить память
+					if(encoded == jws::error_t::MEMORY)
+						// Выводим отказ нехватки памяти
+						return error_t::MEMORY;
+					// Выводим отказ ключа
+					return error_t::ALGORITHM;
+				}
+				// Дописываем член jwk
+				header += "\"jwk\":";
+				// Дописываем запись ключа
+				header += jwk;
+			}
+			// Дописываем член nonce
+			header += ",\"nonce\":";
+			// Выводим метку новизны
+			__nts_write__(nonce, header);
+			// Дописываем член url
+			header += ",\"url\":";
+			// Выводим адрес ресурса
+			__nts_write__(url, header);
+			// Дописываем закрывающую скобку
+			header += '}';
+			// Собираем запись JWS
+			string jws = "";
+			// Вывод записи JWS
+			const jws::error_t signedResult = jws::encode(algorithm, header, payload, signer, jws);
+			// Если запись собрать не удалось
+			if(signedResult != jws::error_t::NONE){
+				// Если не удалось выделить память
+				if(signedResult == jws::error_t::MEMORY)
+					// Выводим отказ нехватки памяти
+					return error_t::MEMORY;
+				// Выводим отказ подписи
+				return error_t::SIGNATURE;
+			}
+			// Разбираем запись JWS на части
+			jws::signature_t signature;
+			// Вывод разбора записи JWS
+			const jws::error_t parsed = signature.parse(view_t(reinterpret_cast <const uint8_t *> (jws.data()), jws.size()));
+			// Если запись разобрать не удалось
+			if(parsed != jws::error_t::NONE){
+				// Если не удалось выделить память
+				if(parsed == jws::error_t::MEMORY)
+					// Выводим отказ нехватки памяти
+					return error_t::MEMORY;
+				// Выводим отказ подписи
+				return error_t::SIGNATURE;
+			}
+			// Кодируем подпись в base64url
+			string tail = "";
+			// Кодируем подпись в base64url
+			jws::base64url(view_t(signature.sign().data(), signature.sign().size()), tail);
+			// Собираем тело запроса: записи заголовка и полезной нагрузки указывают внутрь записи JWS
+			result.assign("{\"protected\":");
+			// Выводим запись заголовка
+			__nts_write__(string(reinterpret_cast <const char *> (jws.data()), jws.find('.')), result);
+			// Дописываем полезную нагрузку
+			result += ",\"payload\":";
+			// Выводим запись полезной нагрузки
+			__nts_write__(string(reinterpret_cast <const char *> (jws.data()) + jws.find('.') + 1, jws.rfind('.') - jws.find('.') - 1), result);
+			// Дописываем подпись
+			result += ",\"signature\":";
+			// Выводим запись подписи
+			__nts_write__(tail, result);
+			// Дописываем закрывающую скобку
+			result += '}';
+			// Выводим успешность сборки
+			return error_t::NONE;
+		/**
+		 * Выполняем перехват ошибок
+		 */
+		} catch(const bad_alloc &) {
+			// Выводим отказ нехватки памяти
+			return error_t::MEMORY;
+		}
+	}
 };
