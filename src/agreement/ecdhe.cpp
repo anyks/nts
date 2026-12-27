@@ -132,7 +132,9 @@ bool nts::agreement::generate(const curve::curve_t & curve, uint8_t * secret, ui
 			// Выводим отказ выработки мимолётной пары ключей
 			return false;
 		}
-	// Продолжаем отбор, пока значение обращается в ноль
+	/**
+	 * Продолжаем отбор, пока значение обращается в ноль
+	 */
 	} while(order.zero(value));
 	// Места, в которые записываются число и координаты открытого ключа
 	uint8_t buffer[math::NUMBER_SIZE], first[math::NUMBER_SIZE], second[math::NUMBER_SIZE];
@@ -141,7 +143,7 @@ bool nts::agreement::generate(const curve::curve_t & curve, uint8_t * secret, ui
 	// Если секретный ключ записать удалось
 	if(ok){
 		// Разворот записи секретного ключа
-		__nts_reverse__(buffer, secret, size);
+		::__nts_reverse__(buffer, secret, size);
 		// Открытый ключ мимолётной пары
 		curve::point_t point;
 		// Умножение образующей точки на секретный ключ
@@ -149,9 +151,9 @@ bool nts::agreement::generate(const curve::curve_t & curve, uint8_t * secret, ui
 		// Если координаты открытого ключа записать удалось
 		if((ok = curve.coordinates(point, first, second, size))){
 			// Разворот записи первой координаты открытого ключа
-			__nts_reverse__(first, key, size);
+			::__nts_reverse__(first, key, size);
 			// Разворот записи второй координаты открытого ключа
-			__nts_reverse__(second, key + size, size);
+			::__nts_reverse__(second, key + size, size);
 		}
 	}
 	// Затирание записанных координат открытого ключа
@@ -200,11 +202,11 @@ bool nts::agreement::ecdhe(const curve::curve_t & curve, const view_t & secret, 
 	// Места, в которые записываются число и координаты открытого ключа
 	uint8_t buffer[math::NUMBER_SIZE], first[math::NUMBER_SIZE], second[math::NUMBER_SIZE];
 	// Разворот записи секретного ключа своей стороны
-	__nts_reverse__(secret.data, buffer, size);
+	::__nts_reverse__(secret.data, buffer, size);
 	// Разворот записи первой координаты открытого ключа
-	__nts_reverse__(key.data, first, size);
+	::__nts_reverse__(key.data, first, size);
 	// Разворот записи второй координаты открытого ключа
-	__nts_reverse__(key.data + size, second, size);
+	::__nts_reverse__(key.data + size, second, size);
 	// Получаем арифметику порядка подгруппы точек кривой
 	const math::modulus_t & order = curve.order();
 	// Секретный ключ своей стороны
@@ -227,12 +229,11 @@ bool nts::agreement::ecdhe(const curve::curve_t & curve, const view_t & secret, 
 	math::number_t entered, item;
 	// Если открытый ключ встречной стороны разобрать удалось
 	if(ok){
-		// Приведение секретного ключа в область Монтгомери
+		// Выполняем приведение секретного ключа в область Монтгомери
 		order.enter(value, entered);
-		// Кофактор кривой, на который множится секретный ключ
-		// Приведение секретного ключа из области Монтгомери
+		// Выполняем приведение секретного ключа из области Монтгомери
 		order.leave(entered, value);
-		// Проверяем множитель на ноль: нулевой отвергается
+		// Выполняем проверку множителя на ноль: нулевой отвергается
 		ok = !order.zero(value);
 	}
 	// Если множитель кратной точки выработать удалось
@@ -259,7 +260,8 @@ bool nts::agreement::ecdhe(const curve::curve_t & curve, const view_t & secret, 
 		if(h <= 1)
 			// При единице точка берётся как есть
 			cleared = point;
-		else if((h & (h - 1)) == 0){
+		// Если кофактор является степенью двойки
+		else if((h & (h - 1)) == 0) {
 			// Начинаем с самой точки
 			cleared = point;
 			/**
@@ -268,6 +270,7 @@ bool nts::agreement::ecdhe(const curve::curve_t & curve, const view_t & secret, 
 			for(uint64_t step = h; step > 1; step >>= 1)
 				// Удваиваем точку
 				curve.twice(cleared, cleared);
+		// Если кофактор не является степенью двойки
 		} else {
 			// Записываем кофактор кривой числом
 			order.word(h, cofactor);
@@ -286,7 +289,7 @@ bool nts::agreement::ecdhe(const curve::curve_t & curve, const view_t & secret, 
 			// Если координаты кратной точки записать удалось
 			if((ok = curve.coordinates(common, first, second, size)))
 				// Разворот записи первой координаты кратной точки
-				__nts_reverse__(first, result, size);
+				::__nts_reverse__(first, result, size);
 		}
 		// Затирание кратной точки обмена мимолётными ключами
 		wipe(&common, sizeof(common));
