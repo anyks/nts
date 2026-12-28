@@ -39,7 +39,7 @@
 /**
  * Системные заголовочные файлы сокетов: у Windows — Winsock, у прочих — POSIX
  */
-#if defined(_WIN32)
+#if (defined(_WIN32) || defined(__CYGWIN__))
 	/**
 	 * Урезанный windows.h: без него winsock2.h тянет rpcndr/objidl, где ::byte
 	 * спорит со std::byte при using namespace std; min/max макросами тоже не нужны
@@ -77,6 +77,16 @@
 	#include <windows.h>
 	#include <io.h>
 	#include <fcntl.h>
+
+	/**
+	 * Под Cygwin чтение и запись стандартного ввода и вывода POSIX-именами
+	 */
+	#if defined(__CYGWIN__)
+		/**
+		 * Заголовочный файл POSIX-дескрипторов: STDIN_FILENO, read, write
+		 */
+		#include <unistd.h>
+	#endif
 /**
  * Прочие системы: POSIX-заголовки сокетов
  */
@@ -121,7 +131,7 @@ namespace {
 	/**
 	 * Вид описателя сокета: у Windows — SOCKET, у прочих — int32_t
 	 */
-	#if defined(_WIN32)
+	#if (defined(_WIN32) || defined(__CYGWIN__))
 		/**
 		 * @brief Создаём тип сокета системы
 		 *
@@ -200,7 +210,7 @@ namespace {
 		/**
 		 * У Windows сокет закрывается своим вызовом
 		 */
-		#if defined(_WIN32)
+		#if (defined(_WIN32) || defined(__CYGWIN__))
 			// Закрываем сокет собеседника
 			::closesocket(peer);
 		/**
@@ -224,7 +234,7 @@ namespace {
 		/**
 		 * У Windows буфер send() — const char *, длина — int32_t
 		 */
-		#if defined(_WIN32)
+		#if (defined(_WIN32) || defined(__CYGWIN__))
 			// Отправляем байты собеседнику
 			return ::send(peer, static_cast <const char *> (data), static_cast <int32_t> (size), 0);
 		/**
@@ -248,7 +258,7 @@ namespace {
 		/**
 		 * У Windows буфер recv() — char *, длина — int32_t
 		 */
-		#if defined(_WIN32)
+		#if (defined(_WIN32) || defined(__CYGWIN__))
 			// Принимаем байты от собеседника
 			return ::recv(peer, static_cast <char *> (data), static_cast <int32_t> (size), 0);
 		/**
@@ -269,11 +279,22 @@ namespace {
 	 */
 	static __NTS_INLINE__ long __nts_input__(void * data, const size_t size) noexcept {
 		/**
-		 * У Windows ввод читается вызовом _read по описателю ноль
+		 * У Windows ввод читается вызовом _read по описателю ноль; у Cygwin — обычным read
 		 */
-		#if defined(_WIN32)
-			// Читаем стандартный ввод
-			return ::_read(0, data, static_cast <unsigned int> (size));
+		#if (defined(_WIN32) || defined(__CYGWIN__))
+			/**
+			 * У Windows чтение идёт _read, у Cygwin — обычным read
+			 */
+			#if defined(_WIN32)
+				// Читаем стандартный ввод
+				return ::_read(0, data, static_cast <unsigned int> (size));
+			/**
+			 * У Cygwin чтение идёт обычным read
+			 */
+			#else
+				// Читаем стандартный ввод
+				return static_cast <long> (::read(STDIN_FILENO, data, size));
+			#endif
 		/**
 		 * У POSIX ввод читается обычным read
 		 */
@@ -291,11 +312,22 @@ namespace {
 	 */
 	static __NTS_INLINE__ void __nts_output__(const void * data, const size_t size) noexcept {
 		/**
-		 * У Windows вывод пишется вызовом _write по описателю один
+		 * У Windows вывод пишется вызовом _write по описателю один; у Cygwin — обычным write
 		 */
-		#if defined(_WIN32)
-			// Пишем на стандартный вывод
-			[[maybe_unused]] auto result = ::_write(1, data, static_cast <unsigned int> (size));
+		#if (defined(_WIN32) || defined(__CYGWIN__))
+			/**
+			 * У Windows запись идёт _write, у Cygwin — обычным write
+			 */
+			#if defined(_WIN32)
+				// Пишем на стандартный вывод
+				[[maybe_unused]] auto result = ::_write(1, data, static_cast <unsigned int> (size));
+			/**
+			 * У Cygwin запись идёт обычным write
+			 */
+			#else
+				// Пишем на стандартный вывод
+				[[maybe_unused]] auto result = ::write(STDOUT_FILENO, data, size);
+			#endif
 		/**
 		 * У POSIX вывод пишется обычным write
 		 */
@@ -311,7 +343,8 @@ namespace {
 	 */
 	static __NTS_INLINE__ void __nts_binary__() noexcept {
 		/**
-		 * Перевод в двоичный вид нужен лишь Windows
+		 * Перевод в двоичный вид нужен лишь Windows: под Cygwin ввод и вывод
+		 * бинарны всегда, а _setmode там нет вовсе
 		 */
 		#if defined(_WIN32)
 			// Переводим стандартный ввод в двоичный вид
@@ -338,7 +371,7 @@ namespace {
 		/**
 		 * Ожидание у Windows: сокет через WSAPoll, ввод — ожиданием описателя
 		 */
-		#if defined(_WIN32)
+		#if (defined(_WIN32) || defined(__CYGWIN__))
 			/**
 			 * Ожидаем готовности сокета либо ввода короткими промежутками
 			 */

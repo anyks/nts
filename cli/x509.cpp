@@ -35,7 +35,7 @@
 /**
  * Сетевые заголовочные файлы разбора адресов IP для subjectAltName
  */
-#if defined(_WIN32)
+#if (defined(_WIN32) || defined(__CYGWIN__))
 	/**
 	 * Целевое издание Windows: без него ws2tcpip.h не объявляет inet_pton
 	 */
