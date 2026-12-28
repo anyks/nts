@@ -39,6 +39,19 @@
 	/**
 	 * Системный заголовочный файл
 	 */
+	/**
+	 * Целевое издание Windows: без него ws2tcpip.h не объявляет inet_pton
+	 */
+	#if !defined(_WIN32_WINNT)
+		/**
+		 * Поднимаем целевое издание до Windows 10: MinGW соответствует, старые SDK — выше Vista
+		 */
+		#define _WIN32_WINNT 0x0A00
+	#endif
+
+	/**
+	 * Системный заголовочный файл
+	 */
 	#include <ws2tcpip.h>
 /**
  * Иначе подключаем сетевые заголовки POSIX
@@ -47,16 +60,16 @@
 	/**
 	 * Системные заголовочные файлы: на BSD до arpa/inet.h нужны сокеты и адреса
 	 */
+	#include <arpa/inet.h>
 	#include <sys/socket.h>
 	#include <netinet/in.h>
-	#include <arpa/inet.h>
 #endif
 
 /**
  * Подключаем заголовочные файлы проекта
  */
-#include "common.hpp"
 #include "x509.hpp"
+#include "common.hpp"
 #include "pem/pem.hpp"
 #include "sys/wipe.hpp"
 #include "keys/keys.hpp"
