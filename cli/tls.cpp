@@ -59,15 +59,15 @@
 		 */
 		#define NOMINMAX
 	#endif
+
 	/**
 	 * Целевое издание Windows: без него ws2tcpip.h не объявляет addrinfo и getaddrinfo
 	 */
-	#if !defined(_WIN32_WINNT)
-		/**
-		 * Поднимаем целевое издание до Windows 10: MinGW соответствует, старые SDK — выше XP
-		 */
-		#define _WIN32_WINNT 0x0A00
-	#endif
+	#undef _WIN32_WINNT
+	/**
+	 * Поднимаем целевое издание до Windows 10: MinGW соответствует, старые SDK — выше XP
+	 */
+	#define _WIN32_WINNT 0x0A00
 
 	/**
 	 * Системные заголовочные файлы
@@ -95,8 +95,8 @@
 /**
  * Подключаем заголовочные файлы проекта
  */
-#include "common.hpp"
 #include "tls.hpp"
+#include "common.hpp"
 #include "pem/pem.hpp"
 #include "x509/x509.hpp"
 #include "trust/trust.hpp"
